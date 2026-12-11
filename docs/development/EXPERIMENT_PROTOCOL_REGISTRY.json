@@ -1,0 +1,62 @@
+{
+ "generated_at": "2026-12-01T20:08:21",
+ "protocols": [
+  {
+   "external_actions_authorized": false,
+   "frozen": true,
+   "manifest": "audit/ucr_lifecycle_scenarios_v1.json",
+   "manifest_sha256": "6371c92af4be83148089ca39a800428b4f8c5cf599979137a1de7ca35ce70ead",
+   "protocol": "ucr-1",
+   "qualified": true,
+   "real_world_evidence": false,
+   "results": "audit/ucr_lifecycle_qualification_results_v1.json",
+   "results_sha256": "4d809cece91e43d187f82b1595a34252c7065778c7e4e8a4584d3bd27521d7bc",
+   "scenario_count": 20,
+   "scenarios_passed": 20,
+   "scope": "synthetic-local lifecycle control"
+  },
+  {
+   "external_actions_authorized": false,
+   "frozen": true,
+   "manifest": "audit/ucr_evidence_adjustment_scenarios_v1.json",
+   "manifest_sha256": "161353ef2cde3addb8faf41baa12d37647f15cf5d7d8ddee71886a3f62068644",
+   "protocol": "ucr-1-evidence-adjustment",
+   "qualified": true,
+   "real_world_evidence": false,
+   "results": "audit/ucr_evidence_adjustment_results_v1.json",
+   "results_sha256": "b5dc92701409db42be8f55bfb2bea55c07cfa5d19fb61aff18fe053421dd01e4",
+   "scenario_count": 13,
+   "scenarios_passed": 13,
+   "scope": "synthetic-local validated evidence adjustment"
+  },
+  {
+   "external_actions_authorized": false,
+   "frozen": true,
+   "manifest": "audit/ucr_outcome_decision_scenarios_v1.json",
+   "manifest_sha256": "1d93f7090bd52cdbfbc76b0779b75b9d79036ef922e1d470dc1e3b1aa0b05e57",
+   "protocol": "ucr-lifecycle-v1",
+   "qualified": true,
+   "real_world_evidence": false,
+   "results": "audit/ucr_outcome_decision_results_v1.json",
+   "results_sha256": "e56ee23f19cd10d1abde08612f79fae26f389e4268f1cdf0dbd05c6953d902f6",
+   "scenario_count": 4,
+   "scenarios_passed": 4,
+   "scope": "synthetic-local attributed outcome to decision"
+  },
+  {
+   "external_actions_authorized": false,
+   "frozen": false,
+   "manifest": "audit/ucr_learning_transfer_scenarios_v1.json",
+   "manifest_sha256": "5338f286cf2fcbb3c2dd923392b79505b3755eca67a47b985946f3f5c326f86f",
+   "protocol": "ucr-learning-transfer-v1",
+   "qualified": true,
+   "real_world_evidence": false,
+   "results": "audit/ucr_learning_transfer_results_v1.json",
+   "results_sha256": "6e8b58ca262a3c127222c4898828472d2f5e2176c1c845df6a0833164111dca9",
+   "scenario_count": 4,
+   "scenarios_passed": 4,
+   "scope": "synthetic-local transfer-channel boundary"
+  }
+ ],
+ "schema": "experiment-protocol-registry-v1"
+}

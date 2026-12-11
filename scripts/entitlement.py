@@ -89,62 +89,65 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run(args):
     operator = Operator(args.db)
-    auth = AuthorizationLedger(operator)
-    service = EntitlementService(operator, auth)
-    common = {"actor": args.actor}
-    if args.command == "auth-issue":
-        return auth.issue(
-            args.venture, args.action, _json(args.scope), by=args.actor,
-            expires_at=args.expires_at, note=args.note)
-    if args.command == "create":
-        return service.create(
-            args.order, args.venture, _json(args.terms),
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "authorize":
-        return service.authorize(
-            args.entitlement, args.venture,
-            authorization_id=args.authorization,
-            renewal_terms=_json(args.renewal_terms)
-            if args.renewal_terms else None,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "provision-start":
-        return service.begin_provisioning(
-            args.entitlement, args.venture,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "provider-receipt":
-        return service.record_provider_receipt(
-            args.entitlement, args.venture, outcome=args.outcome,
-            provider_reference_hash=args.provider_reference_hash,
-            artifact_hash=args.artifact_hash, observed_at=args.observed_at,
-            verification_status="verified_provider_receipt",
-            license_reference_hash=args.license_reference_hash,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "suspend-request":
-        return service.request_suspend(
-            args.entitlement, args.venture,
-            authorization_id=args.authorization, reason=args.reason,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "revoke-request":
-        return service.request_revoke(
-            args.entitlement, args.venture,
-            authorization_id=args.authorization, reason=args.reason,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "renewal-due":
-        return service.mark_renewal_due(
-            args.entitlement, args.venture,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "expire":
-        return service.expire(
-            args.entitlement, args.venture,
-            idempotency_key=args.idempotency_key, **common)
-    if args.command == "access":
-        return service.effective_access(
+    try:
+        auth = AuthorizationLedger(operator)
+        service = EntitlementService(operator, auth)
+        common = {"actor": args.actor}
+        if args.command == "auth-issue":
+            return auth.issue(
+                args.venture, args.action, _json(args.scope), by=args.actor,
+                expires_at=args.expires_at, note=args.note)
+        if args.command == "create":
+            return service.create(
+                args.order, args.venture, _json(args.terms),
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "authorize":
+            return service.authorize(
+                args.entitlement, args.venture,
+                authorization_id=args.authorization,
+                renewal_terms=_json(args.renewal_terms)
+                if args.renewal_terms else None,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "provision-start":
+            return service.begin_provisioning(
+                args.entitlement, args.venture,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "provider-receipt":
+            return service.record_provider_receipt(
+                args.entitlement, args.venture, outcome=args.outcome,
+                provider_reference_hash=args.provider_reference_hash,
+                artifact_hash=args.artifact_hash, observed_at=args.observed_at,
+                verification_status="verified_provider_receipt",
+                license_reference_hash=args.license_reference_hash,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "suspend-request":
+            return service.request_suspend(
+                args.entitlement, args.venture,
+                authorization_id=args.authorization, reason=args.reason,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "revoke-request":
+            return service.request_revoke(
+                args.entitlement, args.venture,
+                authorization_id=args.authorization, reason=args.reason,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "renewal-due":
+            return service.mark_renewal_due(
+                args.entitlement, args.venture,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "expire":
+            return service.expire(
+                args.entitlement, args.venture,
+                idempotency_key=args.idempotency_key, **common)
+        if args.command == "access":
+            return service.effective_access(
+                args.entitlement, args.venture, principal_id=args.actor)
+        if args.command == "replay":
+            return service.replay(
+                args.entitlement, args.venture, principal_id=args.actor)
+        return service.get(
             args.entitlement, args.venture, principal_id=args.actor)
-    if args.command == "replay":
-        return service.replay(
-            args.entitlement, args.venture, principal_id=args.actor)
-    return service.get(
-        args.entitlement, args.venture, principal_id=args.actor)
+    finally:
+        operator.db.close()
 
 
 def main(argv=None) -> int:

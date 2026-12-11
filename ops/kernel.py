@@ -39,6 +39,7 @@ TASK_STATUS = ("queued", "claimed", "running", "done", "resolved",
                "failed", "partial", "cancelled")
 VERIFICATION_OUTCOMES = ("supported", "contradicted",
                          "insufficient_evidence")
+MAX_TOOL_RESULT_BYTES = 1_000_000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ventures(
@@ -100,6 +101,15 @@ class PermissionDenied(Exception):
     pass
 
 
+class _ConcurrentTransition(Exception):
+    """A row moved between the validating read and the conditional
+    write — roll back and refuse; never overwrite a newer state."""
+    pass
+
+
+_TERMINAL_TASK_STATUSES = "'done','failed','cancelled','resolved','partial'"
+
+
 class VerificationError(Exception):
     pass
 
@@ -107,6 +117,13 @@ class VerificationError(Exception):
 class Operator:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path)
+        try:
+            self._init()
+        except Exception:
+            self.db.close()
+            raise
+
+    def _init(self):
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
@@ -184,7 +201,7 @@ class Operator:
         try:
             yield
             self._append_event(kind, entity, entity_id, agent_id,
-                               json.dumps(data))
+                               self._canonical_json(data))
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -194,7 +211,7 @@ class Operator:
                   entity_id=None, agent_id: str | None = None, **data):
         """For denial/diagnostic events with no accompanying mutation."""
         self._append_event(kind, entity, entity_id, agent_id,
-                           json.dumps(data))
+                           self._canonical_json(data))
         self.db.commit()
 
     @staticmethod
@@ -251,14 +268,70 @@ class Operator:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM events ORDER BY id")]
 
+    def _event_venture_id(self, event: dict) -> int | None:
+        """Best-effort ownership projection for a global audit event.
+
+        The event table is deliberately append-only and older rows did not
+        carry a venture column. Ownership is therefore resolved from explicit
+        event data first and owned entity references second. Rows that cannot
+        be attributed are global infrastructure events, not venture memory.
+        """
+        try:
+            data = json.loads(event.get("data") or "{}")
+        except Exception:
+            data = {}
+        vid = data.get("venture_id") if isinstance(data, dict) else None
+        if isinstance(vid, int) and not isinstance(vid, bool):
+            return vid
+        entity, entity_id = event.get("entity"), event.get("entity_id")
+        if entity == "venture" and isinstance(entity_id, int):
+            return entity_id
+        table = {"task": "tasks", "report": "reports",
+                 "artifact": "artifacts", "receipt": "tool_receipts"}.get(entity)
+        if table and isinstance(entity_id, int):
+            row = self.db.execute(
+                f"SELECT venture_id FROM {table} WHERE id=?",
+                (entity_id,)).fetchone()
+            if row is not None:
+                return row["venture_id"]
+        return None
+
+    def events_for_venture(self, venture_id: int) -> list[dict]:
+        """Venture-scoped read projection over the global hash-chained log.
+
+        Unattributable legacy/global rows are excluded rather than guessed.
+        This projection is for cognitive memory isolation; it is not a filter
+        or alteration of the authoritative audit chain.
+        """
+        return [e for e in self.event_log()
+                if self._event_venture_id(e) == venture_id]
+
+    @staticmethod
+    def _canonical_json(value) -> str:
+        return json.dumps(value, separators=(",", ":"), sort_keys=True,
+                          allow_nan=False)
+
     @staticmethod
     def _hash(*parts) -> str:
+        """Canonical multi-part hash for report/request binding.
+
+        The legacy pipe-joined form was ambiguous ('a|b','c' equaled
+        'a','b|c') and truncated to 96 bits. New rows use full-length
+        JSON canonicalization; `_legacy_hash` remains only so old rows can
+        be recognized during evidence migration checks."""
+        return hashlib.sha256(
+            Operator._canonical_json(list(parts)).encode()).hexdigest()
+
+    @staticmethod
+    def _legacy_hash(*parts) -> str:
         return hashlib.sha256(
             "|".join(str(p) for p in parts).encode()).hexdigest()[:24]
 
     # ---------- agent registry (runtime-owned identity) ----------
 
     def register_agent(self, agent_id: str, role: str = "worker") -> None:
+        self._nonempty_text(agent_id, 'agent id')
+        self._nonempty_text(role, 'agent role')
         with self._tx("agent_registered", "agent", None, agent_id,
                       role=role):
             self.db.execute(
@@ -279,11 +352,20 @@ class Operator:
                        agent_id: str | None = None) -> int:
         """Store the underlying material a report cites. The verifier
         reaches THIS, not the claim text."""
+        self.require_active_venture(venture_id)
+        self._nonempty_text(source_id, 'artifact source_id')
+        if content is not None and not isinstance(content, str):
+            raise ValueError('artifact content must be text when supplied')
+        if locator is not None and not isinstance(locator, str):
+            raise ValueError('artifact locator must be text when supplied')
+        if excerpt is not None and not isinstance(excerpt, str):
+            raise ValueError('artifact excerpt must be text when supplied')
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
+        self._past_time(observed_at, 'artifact observed_at')
         ch = self._hash(content) if content is not None else None
         with self._tx("artifact_stored", "artifact", None, agent_id,
-                      source_id=source_id):
+                      venture_id=venture_id, source_id=source_id):
             cur = self.db.execute(
                 "INSERT INTO artifacts(venture_id,source_id,locator,"
                 "content_hash,excerpt,observed_at,stored_at)"
@@ -317,7 +399,22 @@ class Operator:
 
     # ---------- ventures & tasks ----------
 
+    @staticmethod
+    def _nonempty_text(value, name: str) -> None:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f'{name} must be non-empty text')
+
+    def require_active_venture(self, venture_id: int) -> None:
+        row = self.db.execute(
+            "SELECT status FROM ventures WHERE id=?",
+            (venture_id,)).fetchone()
+        if row is None:
+            raise ValueError("unknown venture")
+        if row["status"] != "active":
+            raise PermissionDenied("venture is no longer active")
+
     def create_venture(self, name: str) -> int:
+        self._nonempty_text(name, 'venture name')
         with self._tx("venture_created", "venture", None, name=name):
             cur = self.db.execute(
                 "INSERT INTO ventures(name,created_at) VALUES(?,?)",
@@ -329,14 +426,35 @@ class Operator:
                    payload: dict | None = None,
                    budget_cap: float | None = None,
                    parent_id: int | None = None,
-                   depends_on: list[int] | None = None) -> int:
+                   depends_on: list[int] | None = None,
+                   actor: str | None = None) -> int:
         """budget_cap: NULL = uncapped, 0 = strict zero spend.
         depends_on/parent_id must be tasks in THIS venture — a foreign
-        task id is an ownership violation, not a typo."""
+        task id is an ownership violation, not a typo.
+        actor: the principal the task write is attributed to.  Required on
+        tenant-owned ventures (`task:spawn` at member level); legacy
+        databases and unowned ventures keep their local behavior."""
+        self.require_active_venture(venture_id)
+        self.require_tenant_access(
+            venture_id, actor, "task:spawn", 1)
+        self._nonempty_text(kind, 'task kind')
+        if payload is not None and not isinstance(payload, dict):
+            raise ValueError('task payload must be a JSON object')
+        payload_json = self._canonical_json(payload or {})
+        if depends_on is None:
+            depends_on = []
+        if not isinstance(depends_on, (list, tuple)):
+            raise ValueError('depends_on must be a list of task ids')
+        depends_on = list(depends_on)
+        refs = depends_on + ([parent_id] if parent_id is not None else [])
+        for ref in refs:
+            if isinstance(ref, bool) or not isinstance(ref, int) or ref <= 0:
+                raise ValueError('task references must be positive integer ids')
+        if len(set(depends_on)) != len(depends_on):
+            raise ValueError('depends_on must not contain duplicate task ids')
         if budget_cap is not None:
             self._nonnegative(budget_cap, 'budget cap')
-        for ref in (depends_on or []) + ([parent_id] if parent_id
-                                         is not None else []):
+        for ref in refs:
             owner = self.db.execute(
                 "SELECT venture_id FROM tasks WHERE id=?",
                 (ref,)).fetchone()
@@ -344,16 +462,17 @@ class Operator:
                 raise PermissionDenied(
                     f"task {ref} does not exist in venture "
                     f"{venture_id} — dependencies cannot cross ventures")
+        deps_json = self._canonical_json(depends_on)
         now = time.time()
         with self._tx("task_spawned", "task", None,
-                      task_kind=kind, budget_cap=budget_cap,
-                      parent_id=parent_id, depends_on=depends_on or []):
+                      venture_id=venture_id, task_kind=kind,
+                      budget_cap=budget_cap, parent_id=parent_id,
+                      depends_on=depends_on):
             cur = self.db.execute(
                 "INSERT INTO tasks(venture_id,kind,payload,depends_on,"
                 "budget_cap,parent_id,created_at,updated_at)"
                 " VALUES(?,?,?,?,?,?,?,?)",
-                (venture_id, kind, json.dumps(payload or {}),
-                 json.dumps(depends_on or []), budget_cap,
+                (venture_id, kind, payload_json, deps_json, budget_cap,
                  parent_id, now, now))
             tid = cur.lastrowid
         return tid
@@ -373,24 +492,30 @@ class Operator:
             "SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
         if t is None:
             raise ValueError(f"task {task_id} does not exist")
-        for dep in self._deps_of(task_id):
-            d = self.db.execute("SELECT status FROM tasks WHERE id=?",
-                                (dep,)).fetchone()
-            if d and d["status"] not in ("resolved", "cancelled"):
-                raise VerificationError(
-                    f"task {task_id} blocked by unresolved dep {dep}")
-        pending = self.db.execute(
-            "SELECT id FROM reports WHERE task_id=? AND provenance IN "
-            "('observed','reported_by_source') AND status NOT IN "
-            "('verified','committed')", (task_id,)).fetchall()
-        if pending:
-            raise VerificationError(
-                f"task {task_id}: {len(pending)} evidence-claim report(s) "
-                f"unverified — resolve needs checked work")
         with self._tx("task_resolved", "task", task_id, agent_id):
-            self.db.execute(
+            if not self.db.in_transaction:
+                self.db.execute('BEGIN IMMEDIATE')
+            for dep in self._deps_of(task_id):
+                d = self.db.execute("SELECT status FROM tasks WHERE id=?",
+                                    (dep,)).fetchone()
+                if d and d["status"] not in ("resolved", "cancelled"):
+                    raise VerificationError(
+                        f"task {task_id} blocked by unresolved dep {dep}")
+            pending = self.db.execute(
+                "SELECT id FROM reports WHERE task_id=? AND provenance IN "
+                "('observed','reported_by_source') AND status NOT IN "
+                "('verified','committed')", (task_id,)).fetchall()
+            if pending:
+                raise VerificationError(
+                    f"task {task_id}: {len(pending)} evidence-claim "
+                    f"report(s) unverified — resolve needs checked work")
+            cur = self.db.execute(
                 "UPDATE tasks SET status='resolved',updated_at=? "
-                "WHERE id=?", (time.time(), task_id))
+                "WHERE id=? AND status NOT IN "
+                "(" + _TERMINAL_TASK_STATUSES + ")",
+                (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
 
     def fail_task(self, task_id: int, agent_id: str,
                   reason: str = "") -> list[int]:
@@ -400,23 +525,33 @@ class Operator:
         cancelled = []
         with self._tx("task_failed", "task", task_id, agent_id,
                       reason=reason):
-            self.db.execute(
-                "UPDATE tasks SET status='failed',updated_at=? WHERE id=?",
+            cur = self.db.execute(
+                "UPDATE tasks SET status='failed',updated_at=? WHERE id=? "
+                "AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
                 (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
         frontier = [task_id]
         while frontier:
             cur = frontier.pop()
             rows = self.db.execute(
                 "SELECT id,depends_on FROM tasks WHERE status NOT IN "
-                "('resolved','cancelled','failed','partial')").fetchall()
+                "(" + _TERMINAL_TASK_STATUSES + ")").fetchall()
             nxt = [r["id"] for r in rows
                    if cur in json.loads(r["depends_on"])]
             for nid in nxt:
-                with self._tx("task_cancelled", "task", nid, agent_id,
-                              reason=f"dep {cur} failed"):
-                    self.db.execute(
-                        "UPDATE tasks SET status='cancelled',updated_at=?"
-                        " WHERE id=?", (time.time(), nid))
+                try:
+                    with self._tx("task_cancelled", "task", nid, agent_id,
+                                  reason=f"dep {cur} failed"):
+                        c = self.db.execute(
+                            "UPDATE tasks SET status='cancelled',"
+                            "updated_at=? WHERE id=? AND status NOT IN "
+                            "(" + _TERMINAL_TASK_STATUSES + ")",
+                            (time.time(), nid))
+                        if c.rowcount != 1:
+                            raise _ConcurrentTransition(nid)
+                except _ConcurrentTransition:
+                    continue
                 cancelled.append(nid)
             frontier.extend(nxt)
         return cancelled
@@ -433,9 +568,13 @@ class Operator:
             committed.append(r["id"])
         with self._tx("task_partial", "task", task_id, agent_id,
                       committed=committed):
-            self.db.execute(
+            cur = self.db.execute(
                 "UPDATE tasks SET status='partial',updated_at=? "
-                "WHERE id=?", (time.time(), task_id))
+                "WHERE id=? AND status NOT IN "
+                "(" + _TERMINAL_TASK_STATUSES + ")",
+                (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
         return {"committed": committed}
 
     def claim_task(self, task_id: int, agent_id: str) -> bool:
@@ -454,9 +593,16 @@ class Operator:
     def complete_task(self, task_id: int, agent_id: str,
                       ok: bool = True) -> None:
         with self._tx("task_completed", "task", task_id, agent_id, ok=ok):
-            self.db.execute(
-                "UPDATE tasks SET status=?,updated_at=? WHERE id=?",
+            # Terminal statuses match execute_tool's non-executable
+            # set — a racing cancel/complete must not be overwritten.
+            cur = self.db.execute(
+                "UPDATE tasks SET status=?,updated_at=? WHERE id=? "
+                "AND status NOT IN "
+                "('done','failed','cancelled','resolved','partial')",
                 ("done" if ok else "failed", time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"task {task_id} is already terminal")
 
     def record_cost(self, task_id: int, amount: float,
                     kind: str = "compute",
@@ -478,14 +624,29 @@ class Operator:
             self.db.execute("UPDATE tasks SET cost_incurred=? WHERE id=?",
                             (new, task_id))
 
-    def task_table(self, venture_id: int | None = None) -> list[dict]:
-        """The orchestrator's status view — the Apodex status table."""
+    def task_table(self, venture_id: int | None = None,
+                   principal_id: str | None = None) -> list[dict]:
+        """The orchestrator's status view — the Apodex status table.
+
+        A specific tenant-owned venture requires `data:task:read`.
+        An aggregate view returns only the caller's readable owned
+        ventures; unowned rows never enter a tenant aggregate.  Legacy
+        databases without the tenant layer keep the unfiltered table."""
         q = "SELECT id,venture_id,kind,status,budget_cap,cost_incurred," \
             "assignee,parent_id FROM tasks"
-        rows = (self.db.execute(q + " WHERE venture_id=?",
-                                (venture_id,)) if venture_id is not None
-                else self.db.execute(q))
-        return [dict(r) for r in rows]
+        if venture_id is not None:
+            self.require_tenant_read(venture_id, principal_id, "task")
+            rows = self.db.execute(q + " WHERE venture_id=?",
+                                   (venture_id,))
+            return [dict(r) for r in rows]
+        readable = self.tenant_readable_ventures(principal_id, "task")
+        if readable is None:
+            return [dict(r) for r in self.db.execute(q)]
+        if not readable:
+            return []
+        marks = ",".join("?" for _ in readable)
+        return [dict(r) for r in self.db.execute(
+            q + f" WHERE venture_id IN ({marks})", tuple(readable))]
 
     # ---------- report pool ----------
 
@@ -495,12 +656,17 @@ class Operator:
                       known_at: float | None = None,
                       task_id: int | None = None,
                       opportunity_id: int | None = None) -> int:
+        self.require_active_venture(venture_id)
+        self._nonempty_text(agent_id, 'report author')
+        self._nonempty_text(claim, 'report claim')
         self.require_tenant_access(
             venture_id, agent_id, "research:write", 1)
+        self._probability(confidence)
+        self._past_time(known_at, 'report known_at')
         if provenance not in PROVENANCE:
             raise ValueError(f"provenance must be one of {PROVENANCE}")
         with self._tx("report_submitted", "report", None, agent_id,
-                      provenance=provenance,
+                      venture_id=venture_id, provenance=provenance,
                       opportunity_id=opportunity_id):
             rid = self._insert_report(venture_id,agent_id,claim,provenance,
                                       confidence,evidence,known_at,task_id,opportunity_id)
@@ -511,16 +677,30 @@ class Operator:
                        task_id=None, opportunity_id=None):
         """Insert inside the caller's audit transaction; never commits alone."""
         if provenance not in PROVENANCE: raise ValueError('invalid provenance')
+        self._nonempty_text(agent_id, 'report author')
+        self._nonempty_text(claim, 'report claim')
+        self._probability(confidence)
+        self._past_time(known_at, 'report known_at')
+        if evidence is None:
+            evidence = []
+        if not isinstance(evidence, (list, tuple)):
+            raise ValueError('evidence must be a list of artifact ids')
+        evidence = list(evidence)
+        for aid in evidence:
+            if isinstance(aid, bool) or not isinstance(aid, int) or aid <= 0:
+                raise ValueError('evidence artifact ids must be positive integers')
+        if len(set(evidence)) != len(evidence):
+            raise ValueError('evidence must not contain duplicate artifact ids')
         if task_id is not None:
             owner=self.db.execute('SELECT venture_id FROM tasks WHERE id=?',(task_id,)).fetchone()
             if owner is None: raise ValueError('unknown report task')
             if owner['venture_id']!=venture_id: raise PermissionDenied('report task belongs to another venture')
-        for aid in (evidence or []):
+        for aid in evidence:
             a=self.db.execute('SELECT venture_id FROM artifacts WHERE id=?',(aid,)).fetchone()
             if a is None or a['venture_id']!=venture_id: raise PermissionDenied('evidence artifact does not exist in this venture — evidence cannot cross ventures')
         return self.db.execute(
             'INSERT INTO reports(venture_id,task_id,agent_id,claim,provenance,confidence,evidence,opportunity_id,content_hash,known_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-            (venture_id,task_id,agent_id,claim,provenance,confidence,json.dumps(evidence or []),opportunity_id,
+            (venture_id,task_id,agent_id,claim,provenance,confidence,self._canonical_json(evidence),opportunity_id,
              self._hash(claim,provenance,evidence,known_at),known_at,time.time())).lastrowid
 
     def verify_report(self, report_id: int, verifier_id: str,
@@ -570,11 +750,14 @@ class Operator:
                 "report_hash,notes,created_at,context_hash) VALUES(?,?,?,?,?,?,?)",
                 (report_id, verifier_id, outcome, r["content_hash"],
                  notes, time.time(), context_hash))
-            self.db.execute(
+            cur = self.db.execute(
                 "UPDATE reports SET status=?,verifier_id=?,verified_at=?"
-                " WHERE id=?",
+                " WHERE id=? AND status!='committed'",
                 ("verified" if ok else "rejected", verifier_id,
                  time.time(), report_id))
+            if cur.rowcount != 1:
+                raise VerificationError(
+                    f"report {report_id} is already committed")
 
     def commit_report(self, report_id: int, by: str = "operator") -> None:
         """Move a report into committed evidence. OBSERVED/REPORTED must
@@ -600,9 +783,13 @@ class Operator:
             except PermissionError as exc:
                 raise VerificationError(str(exc)) from exc
         with self._tx("report_committed", "report", report_id, by):
-            self.db.execute(
-                "UPDATE reports SET status='committed' WHERE id=?",
-                (report_id,))
+            cur = self.db.execute(
+                "UPDATE reports SET status='committed' WHERE id=? "
+                "AND status=?",
+                (report_id, r["status"]))
+            if cur.rowcount != 1:
+                raise VerificationError(
+                    f"report {report_id} changed concurrently")
 
     def read_pool(self, venture_id: int | None = None,
                   status: str | None = None,
@@ -663,9 +850,15 @@ class Operator:
 
     # ---------- episode scoring (HDS6 axes) ----------
 
-    def score_episode(self, venture_id: int) -> dict:
+    def score_episode(self, venture_id: int,
+                      principal_id: str | None = None) -> dict:
         """Process metrics, not outcome metrics — HDS6 axes for how the
-        system worked. Rates are None when the denominator is 0."""
+        system worked. Rates are None when the denominator is 0.
+
+        A tenant-owned venture requires `data:process:read`.  Event
+        kinds are counted through the venture-scoped projection, never
+        across the global audit log."""
+        self.require_tenant_read(venture_id, principal_id, "process")
         tasks = self.db.execute(
             "SELECT id,kind,status,depends_on FROM tasks "
             "WHERE venture_id=?", (venture_id,)).fetchall()
@@ -677,7 +870,7 @@ class Operator:
             "v.report_id=r.id WHERE r.venture_id=?",
             (venture_id,)).fetchall()
         kinds = [e["kind"] for e in
-                 self.db.execute("SELECT kind FROM events")]
+                 self.events_for_venture(venture_id)]
 
         tool_calls = kinds.count("tool_called")
         denials = (kinds.count("permission_denied") +
@@ -727,6 +920,20 @@ class Operator:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError(f'{name} must be finite and nonnegative')
 
+    @staticmethod
+    def _probability(value, name='confidence'):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError(f'{name} must be a finite probability in [0,1]')
+
+    @staticmethod
+    def _past_time(value, name):
+        if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value > time.time()):
+            raise ValueError(f'{name} must be finite and not in the future')
+
     def execute_tool(self, task_id: int, venture_id: int, agent_id: str,
                      tool_name: str, args: dict, fn,
                      est_cost: float = 0.0, *, idempotency_key: str | None = None) -> dict:
@@ -734,9 +941,16 @@ class Operator:
         budget reservation -> execute -> record receipt. A callable
         smuggled in here cannot bypass the permission table."""
         self._nonnegative(est_cost, 'estimated cost')
+        self._nonempty_text(tool_name, 'tool name')
+        self._nonempty_text(agent_id, 'agent id')
+        if not isinstance(args, dict):
+            raise ValueError('tool args must be a JSON object')
+        if not callable(fn):
+            raise ValueError('tool callable required')
         if idempotency_key is not None and (not isinstance(idempotency_key,str) or not idempotency_key.strip()):
             raise ValueError('idempotency key must be nonempty text')
-        request_hash = self._hash(tool_name, agent_id, json.dumps(args,sort_keys=True,allow_nan=False), est_cost)
+        request_hash = self._hash(
+            tool_name, agent_id, self._canonical_json(args), est_cost)
         self.require(venture_id, f'tool:{tool_name}', 1, agent_id)
         # Reserve the estimate atomically across connections before side effects.
         try:
@@ -793,7 +1007,8 @@ class Operator:
             if 'goal_id' in payload:
                 from .goals import GoalEngine
                 goal=object.__new__(GoalEngine); goal.op=self
-                goal.require_execution(payload['goal_id'],venture_id,args)
+                goal.require_execution(payload['goal_id'],venture_id,args,
+                                       principal_id=agent_id)
             if payload.get('memory_ids'):
                 from .memory import MemorySystem
                 # Initialization is forbidden here because executescript commits the reservation.
@@ -803,9 +1018,11 @@ class Operator:
                 memory.principal_id = agent_id
                 memory.require_current(payload['memory_ids'])
             if 'field_trial_id' in payload:
-                self.authorize_manual_trial(payload['field_trial_id'], venture_id)
+                self.authorize_manual_trial(payload['field_trial_id'],
+                                            venture_id, actor=agent_id)
             if 'commercial_offer_id' in payload:
-                self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id)
+                self.authorize_commercial_offer(payload['commercial_offer_id'], venture_id,
+                                                actor=agent_id)
             if 'economic_request_id' in payload:
                 from .safety_kernel import require_reserved
                 require_reserved(self, venture_id, payload['economic_request_id'], est_cost,
@@ -843,13 +1060,17 @@ class Operator:
                 raise ValueError('tool must return a receipt dictionary')
             actual = result.get('cost', est_cost)
             self._nonnegative(actual, 'actual cost')
-            encoded_result = json.dumps(result,allow_nan=False)
+            encoded_result = self._canonical_json(result)
+            if len(encoded_result.encode()) > MAX_TOOL_RESULT_BYTES:
+                raise ValueError('tool receipt exceeds maximum stored size')
         except BaseException as exc:
             with self._tx('tool_failed', 'task', task_id, agent_id, receipt=receipt, error=type(exc).__name__):
                 # Failure does not establish zero incurred cost. Hold the
                 # reservation until an operator reconciles the unknown receipt.
-                self.db.execute("UPDATE tasks SET status='failed',updated_at=? WHERE id=?", (time.time(), task_id))
-                self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=?", (type(exc).__name__, time.time(), receipt))
+                # Conditional writes: a reconciled/interrupted receipt or a
+                # terminal task is never overwritten by a late failure.
+                self.db.execute("UPDATE tasks SET status='failed',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")", (time.time(), task_id))
+                self.db.execute("UPDATE tool_receipts SET status='failed',error=?,completed_at=? WHERE id=? AND status IN ('started','running')", (type(exc).__name__, time.time(), receipt))
             raise
         self.db.execute('BEGIN IMMEDIATE')
         receipt_state = self.db.execute('SELECT status,actual_cost FROM tool_receipts WHERE id=?', (receipt,)).fetchone()
@@ -892,8 +1113,15 @@ class Operator:
         return bind_task_evidence(self, task_id, venture_id, **kwargs)
 
     def reconcile_tool_receipt(self, receipt_id, venture_id, *, actual_cost, source, by='operator'):
-        """Record an uncertain execution's cost; never replay its side effects."""
-        if by != 'operator': raise PermissionDenied('operator reconciliation required')
+        """Record an uncertain execution's cost; never replay its side effects.
+
+        A tenant-owned venture requires `receipt:reconcile` at admin
+        level attributed to `by`; unowned ventures keep the legacy
+        literal-operator requirement."""
+        decision = self.require_tenant_access(
+            venture_id, by, "receipt:reconcile", 2)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionDenied('operator reconciliation required')
         self._nonnegative(actual_cost,'reconciled actual cost')
         if not isinstance(source,str) or not source.strip(): raise ValueError('reconciliation source required')
         self.db.execute('BEGIN IMMEDIATE')
@@ -906,19 +1134,21 @@ class Operator:
             self.db.execute("UPDATE tool_receipts SET actual_cost=?,status='reconciled_failed' WHERE id=?",(actual_cost,receipt_id))
         return {'receipt_id':receipt_id,'actual_cost':actual_cost,'execution_status':'failed; no automatic retry'}
 
-    def authorize_manual_trial(self, trial_id: int, venture_id: int) -> None:
+    def authorize_manual_trial(self, trial_id: int, venture_id: int,
+                               actor: str | None = None) -> None:
         """Independently check a manual protocol; never perform a callback.
 
         The human's scoped permission, current consent, frozen comparison,
         deadline and zero-spending contract all remain mandatory.
         """
         from .field_trial import assert_manual_trial_ready
-        assert_manual_trial_ready(self, trial_id, venture_id)
+        assert_manual_trial_ready(self, trial_id, venture_id, actor)
 
-    def authorize_commercial_offer(self, offer_id: int, venture_id: int) -> None:
+    def authorize_commercial_offer(self, offer_id: int, venture_id: int,
+                                   actor: str | None = None) -> None:
         """Recheck a bounded manual offer; never send, sign, charge or deliver."""
         from .commercial import assert_commercial_offer_ready
-        assert_commercial_offer_ready(self, offer_id, venture_id)
+        assert_commercial_offer_ready(self, offer_id, venture_id, actor)
 
     def reconcile_receipts(self, max_age: float = 900.0,
                            now: float | None = None) -> list[int]:
@@ -940,12 +1170,15 @@ class Operator:
         ids = []
         try:
             for r in rows:
-                self.db.execute(
+                c = self.db.execute(
                     "UPDATE tool_receipts SET status='interrupted',"
                     "error='no completion recorded',completed_at=? "
-                    "WHERE id=?", (now, r["id"]))
+                    "WHERE id=? AND status IN ('started','running')",
+                    (now, r["id"]))
+                if c.rowcount != 1:
+                    continue
                 self.db.execute(
-                    "UPDATE tasks SET status=CASE WHEN status='cancelled' THEN status ELSE 'failed' END,updated_at=? WHERE id=?",
+                    "UPDATE tasks SET status='failed',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
                     (now, r['task_id']))
                 self._append_event('receipt_interrupted','receipt',r['id'],None,
                                    json.dumps({'task_id':r['task_id'],'reservation_retained':True}))
@@ -960,9 +1193,15 @@ class Operator:
 
     def grant(self, venture_id: int, action_class: str, level: int,
               granted_by: str, *, expires_at: float | None = None) -> None:
-        # authority must resolve to a real principal: the human
-        # operator or a registered agent — not a bare label.
-        if granted_by != "operator":
+        self.require_active_venture(venture_id)
+        self._nonempty_text(action_class, 'action class')
+        if isinstance(level, bool) or not isinstance(level, int) or level < 0:
+            raise ValueError('permission level must be a nonnegative integer')
+        decision = self.require_tenant_access(
+            venture_id, granted_by, "permission:grant", 3)
+        # authority must resolve to a real principal: a tenant owner on an
+        # owned venture, or the local operator on a legacy unowned venture.
+        if decision["org_id"] is None and granted_by != "operator":
             raise PermissionDenied(
                 'only the operator can grant authority')
         if expires_at is not None:
@@ -1132,14 +1371,19 @@ class Operator:
         return ventures
 
     def revoke(self, venture_id, action_class, by='operator'):
-        if by != 'operator': raise PermissionDenied('only the operator can revoke authority')
+        decision = self.require_tenant_access(
+            venture_id, by, "permission:revoke", 3)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionDenied('only the operator can revoke authority')
         with self._tx('permission_revoked','venture',venture_id,by,action_class=action_class):
             self.db.execute('DELETE FROM permissions WHERE venture_id=? AND action_class=?', (venture_id,action_class))
 
     def cancel_task(self, task_id, by='operator'):
         if by != 'operator': raise PermissionDenied('only the operator can cancel this task')
         with self._tx('task_cancelled','task',task_id,by):
-            self.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(),task_id))
+            cur = self.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")", (time.time(),task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
 
     def require(self, venture_id: int, action_class: str,
                 needed: int, agent_id: str | None = None) -> None:

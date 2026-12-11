@@ -32,7 +32,7 @@ def main(argv=None):
         with redirect_stdout(io.StringIO()):
             run_interview(lambda k, q: 'yes' if k.endswith('_confirm') or k == 'review' else answers.get(k, 'skip'),
                           op=op, venture='synthetic-demo', session_id='fictional-only', default_currency='KES',
-                          review=True, contact_consent=True)
+                          review=True, contact_consent=True, principal_id='operator')
         vid = op.db.execute("SELECT id FROM ventures WHERE name='synthetic-demo'").fetchone()[0]
         trial = FieldTrial(op, vid)
         tid = trial.create(basis='synthetic')

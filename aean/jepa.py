@@ -75,8 +75,13 @@ class SIGReg(nn.Module):
         p = z @ self.dirs.T                                    # (B,K)
         ph = p.unsqueeze(-1) * self.t                          # (B,K,T)
         cf = torch.exp(1j * ph).mean(0)                        # (K,T)
-        return ((cf - self.cf_n.to(cf.dtype)) ** 2
-                * self.w.to(cf.dtype)).mean().real
+        # |cf - cf_n|^2, NOT (cf - cf_n)^2: the complex square is
+        # x^2 - y^2, which drops the imaginary-part error AND goes
+        # negative on near-Gaussian embeddings (measured -2e-4 on
+        # N(0,1) input) -- the penalty would push embeddings AWAY from
+        # isotropy. The Epps-Pulley statistic penalizes the modulus.
+        return ((cf - self.cf_n.to(cf.dtype)).abs() ** 2
+                * self.w).mean()
 
 
 def state_channel_embedding(model, obs_tokens: torch.Tensor,

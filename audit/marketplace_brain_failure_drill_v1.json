@@ -2,12 +2,12 @@
   "protocol_id": "marketplace-brain-failure-drill-v1",
   "as_of": "2026-11-14",
   "source_hashes": {
-    "ops/brain.py": "0014636da31f3e59d6d18c5bd6412585bea4bd0d72ddbbec4b01f4bc34dda2c7",
-    "ops/org_identity.py": "c8383e417c760c1b71a79c127e7ed44924fb1c1727f0fff703984b52ff25f899",
-    "ops/package_registry.py": "a094b0d9a5d9533e8d9b73b029410fd6615a153e90520167ead8cd5c557ef0d5",
-    "ops/quotes.py": "03092bdfe2903117fe835d3be5287a9b115c533e954a63ea64b5b6154f4baab4",
-    "ops/work_orders.py": "c317e7282c7cb88e6dd5067044eb0f1e81d10705b13d54015efbb9192c0950ec",
-    "ops/settlement.py": "b1cc76da0b8a0d1222fd9b31db6a78e9880e95f363c86c21bbdddea0ba1489b1",
+    "ops/brain.py": "c307bf48d616f0978e19d36b58cdd2964727701dcabf6a522d7099457f4dcf6a",
+    "ops/org_identity.py": "d28afcc3238ef327878b34bd249074ad71b8f08e71ac61588a80dea3321c3527",
+    "ops/package_registry.py": "e7e8d308a9c3153f488cf3133b95f6311834cee90063e9d6d88df4de8e577ea0",
+    "ops/quotes.py": "b84a3a1fd4b873a0285cb6ed98a45f0a06d3b8b151b3ebf97805033d68b2f3b5",
+    "ops/work_orders.py": "8a7bcce87e6d5c99d83c719a1cfbaa829ec10c35eef0f50818adcc4d45858d26",
+    "ops/settlement.py": "fe5c5d894e9aa21ff7b075943041445660edaf3eb81348cdc21c428a14e76d6a",
     "scripts/marketplace_brain_failure_drill.py": "5284ff64e3afeeb5561dbcb2c01cb79982f816905b71aab34f7f641f94a3546a",
     "tests/test_marketplace_brain_failure_drill.py": "95f08e55a7c03ba94c75fe00f31056b56136fbceab0d317b99bc6779bf89fbbb"
   },

@@ -36,10 +36,10 @@ def _report(op, venture_id, source_id="compliance-bundle"):
     return report, source_id
 
 
-def _record(service, venture_id, report_id, source_id, control, *,
-            determination="present", key=None, supersedes=None,
-            reviewed_at=None, expires_at=None, evidence_kind=None,
-            reviewed_by=None):
+def _payload(report_id, source_id, control, *,
+             determination="present", supersedes=None,
+             reviewed_at=None, expires_at=None, evidence_kind=None,
+             reviewed_by=None):
     reviewed_at = reviewed_at if reviewed_at is not None else time.time() - 1
     expires_at = expires_at if expires_at is not None else time.time() + 3600
     evidence_kind = evidence_kind or {
@@ -61,8 +61,15 @@ def _record(service, venture_id, report_id, source_id, control, *,
     }
     if supersedes:
         payload["supersedes"] = supersedes
+    return payload
+
+
+def _record(service, venture_id, report_id, source_id, control, *,
+            key=None, **kwargs):
     return service.record_control(
-        venture_id, payload, idempotency_key=key or "control-" + control)
+        venture_id,
+        _payload(report_id, source_id, control, **kwargs),
+        idempotency_key=key or "control-" + control)
 
 
 def test_missing_records_block_and_never_grant_authority():
@@ -323,3 +330,79 @@ def test_professional_review_binds_registered_verifier_identity():
             "data_role_and_odpc_assessment", reviewed_by="worker-reviewer",
             key="worker-role-review")
     op.db.close()
+
+
+def test_check_control_validates_without_recording():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    payload = _payload(report_id, source_id, "consent_and_withdrawal")
+    result = service.check_control(
+        venture_id, payload, idempotency_key="check-consent")
+    assert result["status"] == "ready_to_record"
+    assert result["recorded"] is False
+    assert result["binding"]["verifier_id"] == "compliance-verifier"
+    for key in ("authority_granted", "payment_authorized",
+                "legal_clearance", "pilot_execution_authorized"):
+        assert result[key] is False
+    count = op.db.execute(
+        "SELECT COUNT(*) AS c FROM commercial_readiness_records"
+    ).fetchone()["c"]
+    assert count == 0
+    op.db.close()
+
+
+def test_check_control_mirrors_replay_and_correction_state():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    reviewed_at = time.time() - 1
+    expires_at = time.time() + 3600
+    first = _record(
+        service, venture_id, report_id, source_id,
+        "consent_and_withdrawal", key="consent-1",
+        reviewed_at=reviewed_at, expires_at=expires_at)
+    payload = _payload(
+        report_id, source_id, "consent_and_withdrawal",
+        reviewed_at=reviewed_at, expires_at=expires_at)
+    replay = service.check_control(
+        venture_id, payload, idempotency_key="consent-1")
+    assert replay["status"] == "would_replay"
+    assert replay["record_id"] == first["record_id"]
+    with pytest.raises(ValueError, match="active control exists"):
+        service.check_control(
+            venture_id, payload, idempotency_key="consent-2")
+    correction = _payload(
+        report_id, source_id, "consent_and_withdrawal",
+        determination="unresolved", supersedes=first["record_id"])
+    checked = service.check_control(
+        venture_id, correction, idempotency_key="consent-correction")
+    assert checked["status"] == "ready_to_record"
+    assert checked["supersedes_record_id"] == first["record_id"]
+    op.db.close()
+
+
+def test_check_control_rejects_unbound_source_and_wrong_verifier():
+    op, service, venture_id = _setup()
+    report_id, source_id = _report(op, venture_id)
+    with pytest.raises(PermissionDenied):
+        service.check_control(
+            venture_id,
+            _payload(report_id, "missing-source", "consent_and_withdrawal"),
+            idempotency_key="bad-source")
+    with pytest.raises(PermissionDenied, match="bound report verifier"):
+        service.check_control(
+            venture_id,
+            _payload(report_id, source_id,
+                     "data_role_and_odpc_assessment",
+                     reviewed_by="operator"),
+            idempotency_key="bad-verifier")
+    op.db.close()
+
+
+def test_cli_exposes_check_fields():
+    args = build_parser().parse_args([
+        "check", "--db", "fixture.sqlite", "--venture", "1",
+        "--record", "control.json", "--idempotency-key", "check-1",
+    ])
+    assert args.command == "check"
+    assert args.record == "control.json"
+    assert args.idempotency_key == "check-1"

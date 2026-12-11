@@ -1,0 +1,2281 @@
+{
+ "manifest_version": 1,
+ "project": "AEAN",
+ "updated_eat": "2026-12-09T20:12:05+03:00",
+ "experiments": [
+  {
+   "protocol": "substrate-upgrade-v5-carve-replication",
+   "status": "MEASURED",
+   "hypothesis": "The Model Carving structural arm's tiny-scale held-out CE advantage replicates on untouched seeds; if it does not, the v4 positive result was seed-panel-specific and carve remains unadopted.",
+   "target_project": "AEAN",
+   "candidate_architecture": "LoopTransformer tiny substrate with carve=True structural gates and bounded dense connections",
+   "baselines": [
+    "bitwise-paired control with carve=False"
+   ],
+   "dataset": "sha256-pinned docs corpus used by substrate-upgrade-v1..v4; train/heldout split unchanged",
+   "evaluation_metrics": [
+    "final heldout main-next-token cross-entropy",
+    "paired control-carve delta per seed",
+    "mean delta",
+    "wall time"
+   ],
+   "failure_criteria": [
+    "any fresh seed has non-positive control-carve delta",
+    "mean delta below 0.02 nats"
+   ],
+   "expected_resource_consumption": "CPU-only approximately 30-45 minutes at one thread; no network; no spend",
+   "smoke_test": "passed plumbing probe in 103.2 seconds; numbers meaningless",
+   "actual_start_eat": "2026-12-07T00:31:00+03:00",
+   "raw_output": "data/substrate_upgrade_v5_carve_replication.json",
+   "run_log": "data/substrate_upgrade_v5_run.log",
+   "authority": "research-only; no deployment, external action, or operating-policy change",
+   "actual_end_eat": "2026-12-07T01:05:00+03:00",
+   "result": {
+    "replication_verdict": "REPLICATED",
+    "deltas_per_seed": {
+     "101": 0.0376434326171875,
+     "103": 0.34935426712036133,
+     "107": 0.2888906002044678
+    },
+    "mean_delta": 0.2252960999806722,
+    "wall_hours": 0.5670265056388921,
+    "raw_output": "data/substrate_upgrade_v5_carve_replication.json"
+   },
+   "operational_incident": "first run hit Windows PermissionError replacing .partial after control seed107; no measurements lost from final artifact because resume reconstructed missing arm-seeds; resilient retry writer added before final completion"
+  },
+  {
+   "protocol": "ranker-arch-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "Under fixed counterfactual pairwise supervision, sequence position and/or continuous observations produce materially better held-out action ordering than a capacity-matched orderless token model.",
+   "target_project": "AEAN",
+   "candidate_architecture": "GRU token sequence versus orderless MLP token pools versus continuous-input GRU, all trained with rank_weight=0.6 pairwise objective",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; identical labels recorded in token and continuous representations; shifted_both held out of training",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio above 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; target under two CPU-hours; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all four arms; numerical smoke output explicitly non-evidential",
+   "actual_start_eat": "2026-12-07T09:55:00+03:00",
+   "raw_output": "data/ranker_arch_ordering.json",
+   "authority": "research-only head-level screen; no canonical promotion, deployment, or external action",
+   "smoke_output": "data/ranker_arch_ordering_smoke.json",
+   "run_log": "data/ranker_arch_ordering_run.log",
+   "actual_end_eat": "2026-12-07T09:55:10+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_HEAD_LEVEL: no challenger cleared the screen",
+    "heldout_ordering_n": 138,
+    "base_mean_sign_acc": 0.7028985507246377,
+    "mlp128_mean_gain": -0.03381642512077291,
+    "mlp704_mean_gain": 0.014492753623188396,
+    "cont128_mean_gain": -0.11594202898550725,
+    "mlp704_reward_mse_ratio_max": 1.2826217206059431,
+    "wall_seconds_estimate": 80,
+    "scope": "head-level pairwise ordering in synthetic economy; not canonical decision evidence"
+   },
+   "interpretation": "No challenger met the predeclared promotion rule. Capacity-matched orderless MLP had a positive mean gain but failed seed consistency and reward-MSE guardrail; continuous input was materially worse. GRU remains the provisional architecture for this head-level task only."
+  },
+  {
+   "protocol": "ranker-carve-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Model Carving structural mechanisms that improved tiny LM held-out CE also improve counterfactual action ordering when a capacity-matched LoopTransformer ranker is compared bitwise against carve=False.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker, identical except carve=False versus carve=True, behind the shared PUCT ranker heads",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with carve=False"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 6404/6505/6606 and eval seed 830001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and versus loop-transformer control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "carve arm does not beat GRU by >=+0.05 sign accuracy on >=2/3 seeds with mean >=+0.05",
+    "carve arm does not beat carve=False control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 15-25 minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T11:03:14+03:00",
+   "raw_output": "data/ranker_carve_ordering.json",
+   "authority": "research-only head-level mechanism screen; no canonical promotion, deployment, or external action",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all three arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_carve_ordering_smoke.json",
+   "run_log": "data/ranker_carve_ordering_run.log",
+   "actual_end_eat": "2026-12-07T11:10:56+03:00",
+   "result": {
+    "verdict": "CARVE_MECHANISM_SUPPORTED_SUBSTRATE_ONLY",
+    "heldout_ordering_n": 227,
+    "looptf_control_mean_gain_vs_gru": -0.12775330396475773,
+    "looptf_carve_mean_gain_vs_gru": -0.0734214390602056,
+    "carve_vs_control_deltas": [
+     0.052863436123347984,
+     0.10132158590308366,
+     0.008810572687224738
+    ],
+    "carve_vs_control_mean_gain": 0.05433186490455213,
+    "carve_vs_control_reward_mse_ratios": [
+     0.8937973457388825,
+     1.0300647761612765,
+     1.1119867876400538
+    ],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 106408,
+     "looptf64_carve": 106408
+    },
+    "raw_output": "data/ranker_carve_ordering.json",
+    "scope": "mechanism-level support inside a non-competitive LoopTF substrate; no canonical or entrepreneurial promotion"
+   },
+   "interpretation": "The carve=True arm improved the bitwise-paired LoopTF control on 2/3 seeds and mean sign accuracy, satisfying the predeclared mechanism attribution rule. It still lost to the GRU on all three seeds and therefore failed the architecture challenge. This is evidence for the carving mechanisms at a decision-relevant head-level endpoint, not evidence that a LoopTF ranker should replace the GRU."
+  },
+  {
+   "protocol": "ranker-carve-isolation-v1",
+   "status": "MEASURED",
+   "hypothesis": "The substrate-scoped ordering gain observed for carve=True is attributable to a separable structural component: gated rms-normalized writes or bounded dense depth connections.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for carve gates only, dense connections only, and both mechanisms",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with all carve paths disabled"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 7407/7508/7609 and eval seed 930001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and LoopTF control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+    "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 20-30 minutes at one thread; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+   "actual_start_eat": "2026-12-07T11:26:59+03:00",
+   "raw_output": "data/ranker_carve_isolation.json",
+   "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+   "run_log": "data/ranker_carve_isolation_run.log",
+   "actual_end_eat": "2026-12-07T11:51:41+03:00",
+   "result": {
+    "verdict": "CARVE_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_connections,looptf64_both",
+    "heldout_ordering_n": 247,
+    "component_mean_gain_vs_control": {
+     "looptf64_gates": 0.11470985155195684,
+     "looptf64_connections": 0.05937921727395412,
+     "looptf64_both": 0.10391363022941974
+    },
+    "mean_gain_vs_gru": {
+     "looptf64_control": -0.07017543859649124,
+     "looptf64_gates": 0.0445344129554656,
+     "looptf64_connections": -0.010796221322537122,
+     "looptf64_both": 0.033738191632928495
+    },
+    "architecture_promising_arms": [],
+    "model_fit_seconds": 756.10027551651,
+    "raw_output": "data/ranker_carve_isolation.json"
+   },
+   "interpretation": "Both structural components independently improve the same LoopTF control on all three fresh seeds. Gated writes carry the larger effect (+0.1147) and are stronger than the combined arm (+0.1039), while dense connections are positive (+0.0594). The gates-only LoopTF narrows but does not clear the GRU challenge (+0.0445 mean, below the +0.05 predeclared floor)."
+  },
+  {
+   "protocol": "ranker-gated-write-v1",
+   "status": "COMPLETED",
+   "hypothesis": "The strongest isolated Model Carving component, rms-normalized gated writes, transfers to the competitive token-sequence GRU substrate and improves held-out counterfactual action ordering.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter GRU ranker with one scalar recurrent gated write; zero-init and donor-init 0.1 variants",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and eval seed 1030001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T11:56:38+03:00",
+   "raw_output": "data/ranker_gated_write_ordering.json",
+   "authority": "research-only head-level mechanism transfer; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:03:00+03:00",
+   "result": {
+    "verdict": "GATED_WRITE_SUPPORTED_HEAD_LEVEL: gru128_gate0,gru128_gate01",
+    "base_sign_acc_mean": 0.623264,
+    "gate0": {
+     "mean_sign_acc_gain": 0.0520833,
+     "seeds_meeting_gain": 2,
+     "reward_mse_ratios": [
+      1.0672,
+      0.7284,
+      0.8882
+     ],
+     "head_level_promising": true
+    },
+    "gate01": {
+     "mean_sign_acc_gain": 0.0659722,
+     "seeds_meeting_gain": 2,
+     "reward_mse_ratios": [
+      0.9683,
+      0.6611,
+      0.8131
+     ],
+     "head_level_promising": true
+    },
+    "interpretation": "head-level mechanism transfer supported; one of three fresh seeds regressed for each gated arm, so paired decision-level replication is required before any architecture promotion"
+   },
+   "measured_resource_consumption": "39.85 CPU-seconds model fitting plus environment collection on one thread",
+   "run_log": "data/ranker_gated_write_ordering_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-replication-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-v1",
+   "hypothesis": "The positive 0.1-init recurrent gated-write ordering result replicates on untouched training and evaluation seeds.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+   "baselines": [
+    "gru128_tokens current head-level ordering baseline"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 9701/9802/9903 and eval seed 1130001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus baseline",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "challenger mean sign-accuracy gain below +0.05",
+    "challenger does not gain >=+0.05 on at least 2/3 fresh seeds",
+    "held-out reward-MSE ratio exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; under five minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T12:14:43+03:00",
+   "raw_output": "data/ranker_gated_write_replication.json",
+   "authority": "independent head-level replication only; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:24:00+03:00",
+   "result": {
+    "verdict": "GATED_WRITE_REPLICATED_HEAD_LEVEL",
+    "challenger": "gru128_gate01",
+    "mean_sign_acc_gain": 0.0546139,
+    "seed_gains": [
+     0.0564972,
+     0.0677966,
+     0.039548
+    ],
+    "seeds_meeting_gain": 2,
+    "reward_mse_ratios": [
+     1.0078,
+     0.7938,
+     0.6522
+    ],
+    "interpretation": "independent head-level replication supports the mechanism candidate; paired closed-loop decision-level evaluation is now the relevant gate"
+   },
+   "measured_resource_consumption": "93.39 CPU-seconds model fitting plus environment collection on one thread",
+   "run_log": "data/ranker_gated_write_replication_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-decision-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-replication-v1",
+   "hypothesis": "The replicated recurrent gated write improves paired closed-loop survival when its ranker drives PUCT decisions, not merely held-out pairwise ordering.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,263-parameter token-sequence GRU ranker with one scalar recurrent gated write initialized at 0.1",
+   "baselines": [
+    "gru128_tokens trained on identical shared labels and initialization",
+    "rules operating floor on identical worlds"
+   ],
+   "dataset": "shared counterfactual labels from base/tom2/citizens64; shifted_both held out of training; fresh train seeds 10401/10502/10603; fresh paired eval seeds 131001/132001/133001",
+   "evaluation_metrics": [
+    "paired survival delta versus matched GRU",
+    "paired survival delta versus rules",
+    "cash-negative probability",
+    "mean minimum cash",
+    "mean decision latency",
+    "per-table Holm-corrected comparisons"
+   ],
+   "failure_criteria": [
+    "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+    "any Holm-significant gated loss versus GRU",
+    "any Holm-significant gated loss versus rules"
+   ],
+   "expected_resource_consumption": "CPU-only; tens of minutes at one thread; no network; no spend",
+   "actual_start_eat": "2026-12-07T12:26:44+03:00",
+   "raw_output": "data/ranker_gated_write_decision.json",
+   "authority": "paired synthetic-economy decision evaluation only; no canonical promotion, deployment, or external action",
+   "actual_complete_eat": "2026-12-07T12:48:00+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_DECISION_LEVEL",
+    "pooled_survival_delta_vs_gru": -0.0787037,
+    "pooled_ci95": [
+     -0.1703,
+     0.0129
+    ],
+    "p_raw": 0.092,
+    "table_deltas_vs_gru": {
+     "in_distribution": -0.037,
+     "shifted_tom": -0.1481,
+     "shifted_citizens": -0.0926,
+     "shifted_both": -0.037
+    },
+    "holm_significant_losses_vs_rules": [
+     "shifted_citizens"
+    ],
+    "interpretation": "head-level ordering gain did not transfer to raw-PUCT closed-loop survival; ordinary GRU retained and gated write rejected for this decision substrate"
+   },
+   "measured_resource_consumption": "865.71 wall-seconds of paired simulator evaluation plus shared-label training on one thread",
+   "run_log": "data/ranker_gated_write_decision_run.log"
+  },
+  {
+   "protocol": "ranker-gated-write-defer-v1",
+   "status": "COMPLETED",
+   "replicates": "ranker-gated-write-decision-v1",
+   "hypothesis": "Under the existing observable-citizen DeferGate, the replicated gated-write ranker either retains a genuine paired-survival advantage over the identical GRU on non-citizen worlds or is merely protected by the rules fallback.",
+   "target_project": "AEAN",
+   "candidate_architecture": "saved 105,263-parameter gru_gate01 ranker checkpoints wrapped by the existing observable-citizen DeferGate -> rules policy",
+   "baselines": [
+    "matched saved gru128_tokens ranker checkpoints under the identical DeferGate",
+    "rules operating floor on identical worlds"
+   ],
+   "dataset": "paired synthetic-economy worlds; shared-label checkpoint pairs from ranker-gated-write-decision-v1 (train seeds 10401/10502/10603); fresh paired eval seeds 141001/142001/143001; shifted_both held out of training",
+   "evaluation_metrics": [
+    "paired gate-minus-GRU survival delta by table and pooled",
+    "paired arm-minus-rules survival delta by table",
+    "cash-negative probability, mean minimum cash, unsupported actions, decision latency",
+    "defer lag, never-defer fraction, false-fire rate, gate-armed check",
+    "95% confidence intervals, two-sided normal p-values, Holm correction across tables"
+   ],
+   "failure_criteria": [
+    "pooled gated-vs-GRU survival gain below +0.05 or p>=0.05",
+    "any Holm-significant gated loss versus GRU",
+    "any defer-gate health violation",
+    "any Holm-significant loss versus rules in either learned arm"
+   ],
+   "expected_resource_consumption": "CPU-only; roughly 15-25 minutes at one thread because all six checkpoints are reused and no training occurs; no network; no spend",
+   "smoke_test": "passed end-to-end plumbing probe; smoke excluded citizen tables so no defer fires were expected",
+   "actual_start_eat": "2026-12-07T13:51:43+03:00",
+   "raw_output": "data/ranker_gated_write_defer.json",
+   "authority": "paired synthetic-economy defer-context evaluation only; a positive result is candidate evidence only and grants no canonical, deployment, or external authority",
+   "run_log": "data/ranker_gated_write_defer_run.log",
+   "actual_end_eat": "2026-12-07T13:56:26+03:00",
+   "result": {
+    "verdict": "GRU_RETAINED_UNDER_DEFER",
+    "pooled_survival_delta_vs_gru": -0.03703703703703704,
+    "pooled_ci95": [
+     -0.1163212144976781,
+     0.04224714042360401
+    ],
+    "p_raw": 0.3598767332681637,
+    "table_deltas_vs_gru": {
+     "in_distribution": -0.09259259259259262,
+     "shifted_tom": -0.055555555555555566,
+     "shifted_citizens": 0.0,
+     "shifted_both": 0.0
+    },
+    "defer_checks": "all arms armed; median lag 0; never-defer fraction 0; false-fire rate 0",
+    "rules_floor": "no Holm-significant loss versus rules for either learned arm; citizen cells exactly tied rules by construction",
+    "interpretation": "defer gating rescued the rules floor but did not rescue gated-write decision utility; the gated mechanism still trailed the matched GRU where it remained active"
+   },
+   "measured_resource_consumption": "205.75 wall-seconds evaluating 72 learned-policy cells plus 12 rules cells on one thread"
+  },
+  {
+   "protocol": "ranker-inkling-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Inkling embedding-RMSNorm and/or short-causal-convolution mechanisms, previously promising only at tiny-substrate endpoints, improve the capacity-matched LoopTF action ranker on the fixed counterfactual ordering objective.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTransformer action ranker with behavioral isolation arms for embedding RMSNorm only, causal short convolutions only, and both mechanisms",
+   "baselines": [
+    "gru128_tokens current head-level ordering architecture",
+    "looptf64_control identical substrate with both Inkling paths disabled"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 17107/17208/17309 and eval seed 171001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU and LoopTF control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat LoopTF control by >=+0.02 sign accuracy on >=2/3 seeds with mean >=+0.02",
+    "candidate reward-MSE ratio versus control exceeds 1.25 on any seed",
+    "candidate does not beat GRU by >=+0.05 under the architecture challenge rule"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism isolation; no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-07T15:16:30+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/all five arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_inkling_ordering_smoke.json",
+   "run_log": "data/ranker_inkling_ordering_run.log",
+   "actual_start_eat": "2026-12-07T15:20:00+03:00",
+   "raw_output": "data/ranker_inkling_ordering.json",
+   "actual_end_eat": "2026-12-07T15:38:31+03:00",
+   "result": {
+    "verdict": "INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm",
+    "heldout_ordering_n": 322,
+    "component_mean_gain_vs_control": {
+     "looptf64_embnorm": 0.047619047619047596,
+     "looptf64_convs": 0.015873015873015855,
+     "looptf64_inkling": 0.06593406593406592
+    },
+    "component_deltas_vs_control": {
+     "looptf64_embnorm": [
+      0.02564102564102566,
+      0.06227106227106227,
+      0.05494505494505486
+     ],
+     "looptf64_convs": [
+      0.02564102564102566,
+      -0.02930402930402931,
+      0.05128205128205121
+     ],
+     "looptf64_inkling": [
+      0.04761904761904767,
+      0.06959706959706957,
+      0.08058608058608052
+     ]
+    },
+    "component_reward_mse_ratios": {
+     "looptf64_embnorm": [
+      1.1664144510857724,
+      0.9270033622227372,
+      0.8802170123634836
+     ],
+     "looptf64_convs": [
+      1.9675921477617788,
+      1.1845591080310167,
+      0.8520209231076976
+     ],
+     "looptf64_inkling": [
+      1.4794317321183201,
+      0.8611483193150014,
+      0.890290407335583
+     ]
+    },
+    "mean_gain_vs_gru": {
+     "looptf64_control": -0.07326007326007326,
+     "looptf64_embnorm": -0.02564102564102566,
+     "looptf64_convs": -0.057387057387057405,
+     "looptf64_inkling": -0.007326007326007337
+    },
+    "architecture_promising_arms": [],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 106408,
+     "looptf64_embnorm": 106408,
+     "looptf64_convs": 106408,
+     "looptf64_inkling": 106408
+    },
+    "model_fit_seconds": 546.9623029232025,
+    "interpretation": "Embedding RMSNorm alone met the frozen mechanism rule against the identical LoopTF control on all three seeds and passed every reward-MSE guard. Short convolutions alone did not meet the rule; the combined arm had larger ordering gain but failed the reward-MSE guard on seed 17107. No arm met the +0.05 architecture challenge versus the GRU."
+   },
+   "measured_resource_consumption": "546.96 CPU-seconds of model fitting plus environment collection for 15 arm-seeds"
+  },
+  {
+   "protocol": "ranker-embnorm-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "The Inkling embedding-RMSNorm mechanism, isolated as the only supported ordering component inside the non-competitive LoopTF ranker, transfers to the competitive token-sequence GRU when applied immediately after token embedding lookup.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,326-parameter token-sequence GRU action ranker with RMSNorm after token embedding",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 19107/19208/19309 and eval seed 191001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out predicted/realized delta Pearson",
+    "held-out reward-MSE ratio versus GRU",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "candidate does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 3-6 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism transfer; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-07T16:05:30+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/two arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_embnorm_ordering_smoke.json",
+   "run_log": "data/ranker_embnorm_ordering_run.log",
+   "actual_start_eat": "2026-12-07T16:08:00+03:00",
+   "raw_output": "data/ranker_embnorm_ordering.json",
+   "actual_end_eat": "2026-12-07T16:09:09+03:00",
+   "result": {
+    "verdict": "EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL",
+    "heldout_ordering_n": 280,
+    "sign_acc_gains_vs_gru": [
+     0.014851485148514865,
+     0.01980198019801971,
+     0.01980198019801982
+    ],
+    "mean_sign_acc_gain": 0.018151815181518132,
+    "reward_mse_ratios": [
+     0.9697695854172372,
+     0.9447249739221608,
+     0.8397815283514664
+    ],
+    "parameters": {
+     "gru128_tokens": 105262,
+     "gru128_embnorm": 105326
+    },
+    "model_fit_seconds": 39.60565996170044,
+    "interpretation": "Embedding RMSNorm improved held-out ordering slightly on all three seeds and improved reward MSE on every seed, but no seed reached the predeclared +0.05 sign-accuracy threshold and the mean gain was +0.0182. The ordinary GRU remains the head-level baseline."
+   },
+   "measured_resource_consumption": "39.61 CPU-seconds of model fitting plus environment collection for 6 arm-seeds"
+  },
+  {
+   "protocol": "ranker-gates-embnorm-ordering-v1",
+   "status": "MEASURED",
+   "hypothesis": "Combining the two substrate-supported ordering mechanisms \u2014 Model-Carving gated rms-normalized writes (+0.1147 vs control; +0.0445 vs GRU) and embedding RMSNorm (+0.0476 vs control) \u2014 on an identical-capacity LoopTF ranker clears the frozen +0.05 head-level challenge bar versus the GRU baseline.",
+   "target_project": "AEAN",
+   "candidate_architecture": "~108k-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture",
+    "looptf64_control identical carve=False LoopTF substrate",
+    "looptf64_gates single-mechanism arm (additivity attribution)"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8401/8502/8603 and fresh eval seed 950001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out reward-MSE ratio versus GRU and versus looptf64_control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "combo does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed",
+    "combo does not beat looptf64_control by >=+0.02 on >=2/3 seeds with mean >=+0.02 (mechanism check)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
+   "authority": "research-only head-level mechanism combination; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T13:44:50+03:00",
+   "smoke_test": "passed end-to-end plumbing probe on one seed/four arms; numerical smoke output explicitly non-evidential",
+   "smoke_output": "data/ranker_gates_embnorm_smoke.json",
+   "run_log": "data/ranker_gates_embnorm_run.log",
+   "raw_output": "data/ranker_gates_embnorm.json",
+   "actual_start_eat": "2026-12-09T13:50:00+03:00",
+   "actual_end_eat": "2026-12-09T14:14:59+03:00",
+   "result": {
+    "verdict": "COMBO_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_gates_embnorm",
+    "heldout_ordering_n": 265,
+    "sign_acc_gains_vs_gru": [
+     0.11698,
+     0.08302,
+     0.05283
+    ],
+    "mean_sign_acc_gain": 0.08428,
+    "seeds_meeting_gain": 3,
+    "reward_mse_ratios_vs_gru": [
+     1.3343,
+     0.9256,
+     0.9188
+    ],
+    "mse_guard_seed_failed": 8401,
+    "parameters": {
+     "gru128_tokens": 105262,
+     "looptf64_control": 105312,
+     "looptf64_gates": 106408,
+     "looptf64_gates_embnorm": 106408
+    },
+    "mechanism_vs_control": {
+     "looptf64_gates": 0.0818,
+     "looptf64_gates_embnorm": 0.0906
+    },
+    "additivity_note": "embed_norm added only ~+0.009 mean over gates alone; seed 8401 combo slightly below gates-only (0.698 vs 0.702) \u2014 mechanisms largely redundant, not cleanly additive",
+    "mse_failure_note": "seed 8401 GRU reward-MSE was anomalously low (0.0639 vs 0.098-0.116 on other seeds); even looptf64_control tripped the 1.25 cap there (1.421). Frozen criterion applies regardless \u2014 no promotion."
+   }
+  },
+  {
+   "protocol": "ranker-gates-embnorm-replication-v1",
+   "status": "MEASURED",
+   "hypothesis": "The combo arm's seed-8401 reward-MSE guard breach in v1 was a baseline-denominator artifact, not a systematic LoopTF reward-calibration penalty: on a second fresh seed batch the combo meets all frozen criteria including reward-MSE <=1.25.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True and embed_norm=True",
+   "baselines": [
+    "gru128_tokens current 105,262-parameter head-level ordering architecture",
+    "looptf64_control identical carve=False LoopTF substrate",
+    "looptf64_gates single-mechanism arm"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 91011/92012/93013 and fresh eval seed 960001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy",
+    "held-out reward-MSE ratio versus GRU and versus looptf64_control",
+    "parameter count",
+    "training wall time"
+   ],
+   "failure_criteria": [
+    "combo does not beat GRU by >=+0.05 sign accuracy on >=2/3 fresh seeds with mean >=+0.05",
+    "held-out reward-MSE ratio versus GRU exceeds 1.25 on any seed",
+    "combo does not beat looptf64_control by >=+0.02 on >=2/3 seeds with mean >=+0.02"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 10-15 minutes at one thread; no network; no spend",
+   "authority": "research-only replication; a positive result requires later paired decision evaluation and grants no canonical promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T14:16:16+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_gates_embnorm_rep_run.log",
+   "raw_output": "data/ranker_gates_embnorm_rep.json",
+   "actual_start_eat": "2026-12-09T14:20:00+03:00",
+   "actual_end_eat": "2026-12-09T14:40:06+03:00",
+   "result": {
+    "verdict": "COMBO_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_gates,looptf64_gates_embnorm",
+    "sign_acc_gains_vs_gru": [
+     0.0323,
+     -0.086,
+     -0.0215
+    ],
+    "mean_sign_acc_gain": -0.0251,
+    "seeds_meeting_gain": 0,
+    "reward_mse_ratios_vs_gru": [
+     1.0854,
+     1.0367,
+     0.9192
+    ],
+    "mechanism_vs_control": {
+     "looptf64_gates": 0.0849,
+     "looptf64_gates_embnorm": 0.1076
+    },
+    "replication_note": "MSE hypothesis CONFIRMED (all ratios <=1.25) but sign-acc leg FAILED on 0/3 seeds \u2014 the v1 batch was seed-favorable. Pooled across both batches (6 seeds) combo mean gain vs GRU ~+0.0295, under the +0.05 bar. Mechanism effect replicates vs control (+0.108 vs +0.091) but does not transfer to beating GRU."
+   }
+  },
+  {
+   "protocol": "ranker-carve-removal-v1",
+   "status": "MEASURED",
+   "hypothesis": "Learned carve_g magnitudes carry dispensability information: zeroing the K=4 lowest-|gate| sublayer writes degrades held-out ordering less than zeroing K=4 seeded-random writes on identical trained weights.",
+   "target_project": "AEAN",
+   "candidate_architecture": "106,408-parameter LoopTF token ranker with carve_gates=True (12 gate-controlled writes across 6 executions)",
+   "baselines": [
+    "seeded-random write ablation on identical trained weights (J=5 draws averaged)"
+   ],
+   "dataset": "mixed synthetic-economy single-step and counterfactual action labels; token representation only; shifted_both held out of training; fresh train seeds 8801/8902/9003 and fresh eval seed 970001",
+   "evaluation_metrics": [
+    "held-out counterfactual pairwise sign accuracy under each ablation",
+    "held-out reward-MSE under each ablation",
+    "learned gate-value distribution"
+   ],
+   "failure_criteria": [
+    "guided-minus-random sign accuracy < +0.02 mean or on fewer than 2/3 seeds",
+    "guided removal itself degrades >=0.05 mean sign accuracy (all writes matter \u2014 no removal information regardless of random comparison)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 5-8 minutes at one thread; no network; no spend",
+   "authority": "research-only removal-information screen; not a FLOP-savings proof; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-09T14:43:59+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_carve_removal_run.log",
+   "raw_output": "data/ranker_carve_removal.json",
+   "actual_start_eat": "2026-12-09T14:48:00+03:00",
+   "actual_end_eat": "2026-12-09T15:31:29+03:00",
+   "result": {
+    "verdict": "REMOVAL_INFORMATION_NOT_SUPPORTED",
+    "guided_minus_random_sign_acc": [
+     0.0189,
+     0.0056,
+     0.0021
+    ],
+    "mean_benefit": 0.0089,
+    "seeds_meeting_0p02": 0,
+    "guided_degradations_k4": [
+     0.028,
+     0.007,
+     0.0035
+    ],
+    "mean_guided_degradation": 0.0128,
+    "gate_spreads": "narrow; trained gates 0.09-0.12 vs 0.1 init \u2014 no pressure schedule so little differentiation",
+    "interpretation": "removal surface is flat, not discriminative: guided AND random removal of 1/3 writes both cost ~0.01 sign-acc. Gates carry no dispensability information without pressure training; most writes are individually redundant at this scale.",
+    "consequence": "closes the carve line: mechanism vs control SUPPORTED (+0.08-0.11 replicated), head-level vs GRU NOT SUPPORTED (pooled ~+0.03), decision transfer REJECTED (-0.079/-0.037), removal information NOT SUPPORTED."
+   }
+  },
+  {
+   "protocol": "action-mix-audit-v1",
+   "status": "MEASURED",
+   "hypothesis": "The promoted PRICE frequency cap (defer_p0gap2, min_gap=2) de-spams the realized executed-action mix: it reduces PRICE share by >=0.30 absolute versus unmitigated defer on tables where defer's share >=0.5, while preserving the shifted_tom survival edge (mean paired delta vs rules >= +0.15).",
+   "target_project": "AEAN",
+   "candidate_architecture": "trt_w06_defer ranker (3 checkpoints) with citizen gate, with and without the PRICE frequency cap",
+   "baselines": [
+    "rules_policy deterministic baseline",
+    "unmitigated trt_w06_defer"
+   ],
+   "dataset": "paired instrumented episodes on the 4 canonical tables, horizon 24, PUCT sims=16 depth=2, fresh eval seeds 990001/991001/992001, 6 episodes per table",
+   "evaluation_metrics": [
+    "realized executed-action histogram per arm/checkpoint/table",
+    "PRICE share",
+    "paired survival delta vs rules on shifted_tom"
+   ],
+   "failure_criteria": [
+    "cap reduces PRICE share by <0.30 absolute on any table where defer share >=0.5",
+    "deferf shifted_tom mean paired survival delta vs rules < +0.15"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 5-10 minutes at one thread; no network; no spend",
+   "authority": "diagnostic measurement on simulated episodes; not a promotion gate; grants no deployment or external action",
+   "registered_before_results_eat": "2026-12-09T15:43:03+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/action_mix_audit_run.log",
+   "raw_output": "data/action_mix_audit.json",
+   "actual_start_eat": "2026-12-09T15:45:00+03:00",
+   "actual_end_eat": "2026-12-09T16:28:39+03:00",
+   "result": {
+    "verdict": "PRICE_CAP_FIX_NOT_SUPPORTED",
+    "price_shares": {
+     "defer_in_dist": 0.66,
+     "defer_tom": 0.66,
+     "deferf_in_dist": 0.33,
+     "deferf_tom": 0.32,
+     "rules_all": 0.0
+    },
+    "shifted_tom_delta_vs_rules": {
+     "defer": 0.111,
+     "deferf": 0.056
+    },
+    "findings": [
+     "cap halves realized PRICE share (0.66 -> 0.33) on both non-citizen tables \u2014 the mix fix itself works",
+     "but shifted_tom survival delta falls from +0.111 to +0.056 \u2014 below the +0.15 bar; the hike behavior is partially load-bearing for the ToM edge",
+     "fresh-seed attenuation note: unmitigated defer edge is +0.111 on this 3-seed batch vs +0.39 on the canonical batch \u2014 the qualified edge is seed-sensitive",
+     "citizen tables: gate fires to rules, identical 0.00 PRICE and identical survival \u2014 gate integrity confirmed by construction"
+    ],
+    "consequence": "the named action-mix defect is NOT resolved by the promoted mitigation under the predeclared rule; root cause is hike-only grid coverage (cuts unreachable) \u2014 the declared-protocol-change grid-variant eval is the remaining alternative"
+   }
+  },
+  {
+   "protocol": "grid-cut-mix-v1",
+   "status": "MEASURED",
+   "hypothesis": "The action-mix failure is grid-coverage-driven: with a reachable cut cell (0,[0.3,0,0,0] -> x0.8), the citizen-gated ranker's realized PRICE share de-spams without losing the shifted_tom survival edge.",
+   "target_project": "AEAN",
+   "candidate_architecture": "trt_w06_defer and trt_w06_defer_p0gap2 (3 checkpoints each) on grid + cut cell",
+   "baselines": [
+    "paired frozen-grid cells from action-mix-audit-v1 on identical seeds/axes/ckpts",
+    "rules_policy"
+   ],
+   "dataset": "paired instrumented episodes, 4 canonical tables, horizon 24, PUCT sims=16 depth=2, eval seeds 990001/991001/992001, 6 episodes per table",
+   "evaluation_metrics": [
+    "executed PRICE share per arm/ckpt/table",
+    "chosen cut-cell share of PRICE picks",
+    "paired shifted_tom survival delta vs rules"
+   ],
+   "failure_criteria": [
+    "cut share <10% of chosen PRICE picks (CUT_IGNORED)",
+    "adopted but shifted_tom delta drops >0.05 vs frozen-grid arm (CUT_ADOPTED_EDGE_LOST)"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 25-35 minutes at one thread; no network; no spend",
+   "authority": "diagnostic grid-variant measurement; declared protocol change, frozen action_grid untouched; not a promotion gate",
+   "registered_before_results_eat": "2026-12-09T16:31:53+03:00",
+   "smoke_test": "passed end-to-end plumbing probe; numerical smoke output explicitly non-evidential",
+   "run_log": "data/grid_cut_mix_eval_run.log",
+   "raw_output": "data/grid_cut_mix_eval.json",
+   "actual_start_eat": "2026-12-09T16:35:00+03:00",
+   "actual_end_eat": "2026-12-09T17:16:46+03:00",
+   "result": {
+    "verdict": "CUT_IGNORED on both arms",
+    "cut_share_of_price_picks": {
+     "defer_gridcut": 0.019,
+     "deferf_gridcut": 0.015
+    },
+    "price_shares": {
+     "defer_gridcut_in_dist": 0.538,
+     "defer_gridcut_tom": 0.474,
+     "deferf_gridcut_in_dist": 0.285,
+     "deferf_gridcut_tom": 0.252
+    },
+    "frozen_paired_shares": {
+     "defer": 0.656,
+     "deferf_tom": 0.321
+    },
+    "shifted_tom_delta_vs_rules": {
+     "defer_gridcut": 0.056,
+     "deferf_gridcut": -0.019,
+     "frozen_defer": 0.111,
+     "frozen_deferf": 0.056
+    },
+    "findings": [
+     "the reachable cut is almost never chosen (1.5-1.9% of PRICE picks) \u2014 the policy does not want cuts at these states",
+     "merely adding the cell dampens hike share (0.66->0.47 tom) via PUCT perturbation without cut adoption",
+     "deferf on the cut grid loses the ToM edge entirely (-0.019 vs rules)",
+     "interpretation: the action-mix failure is objective-level 1-step myopia (hikes score positive at 1-step reward), not grid-coverage-limited \u2014 consistent with price-audit myopia finding"
+    ],
+    "consequence": "root-cause candidate narrows to the training objective: reward head trains on 1-step deltas while the hike harm compounds over months; the alternative is delayed-return/cf-delta reward training (ranker-delayed-reward)"
+   }
+  },
+  {
+   "protocol": "ranker-delayed-reward-v1",
+   "status": "MEASURED",
+   "hypothesis": "The PRICE/action-mix defect is caused by the 1-step reward label: a GRU ranker trained on absolute discounted 6-month branch returns (same collected data) produces a de-spammed realized action mix at decision level while preserving the shifted_tom survival edge.",
+   "target_project": "AEAN",
+   "candidate_architecture": "105,262-parameter token-sequence GRU ranker, identical weights/architecture across arms; only the reward-head training target differs",
+   "baselines": [
+    "gru_1step same-data arm (1-step reward labels, same depth-6 cf deltas)",
+    "rules_policy"
+   ],
+   "dataset": "mixed synthetic-economy paired counterfactual branches at cf_depth=6 under rules follow-on; token representation; 3 configs (base/tom2/citizens64); fresh train seeds 94101/95202/96303; ordering eval seed 980001; decision eval seeds 990001-992001 paired to action-mix-audit-v1",
+   "evaluation_metrics": [
+    "held-out depth-6 pairwise sign accuracy",
+    "realized executed-PRICE share per table",
+    "paired shifted_tom survival delta vs rules"
+   ],
+   "failure_criteria": [
+    "delayed arm's PRICE share not >=0.20 below 1-step arm's on every table where the 1-step share >=0.5",
+    "delayed arm's mean shifted_tom paired delta vs rules < +0.15"
+   ],
+   "expected_resource_consumption": "CPU-only; approximately 45-70 minutes at one thread (depth-6 collection dominates); no network; no spend",
+   "authority": "diagnostic objective-level mechanism test on simulated episodes; not a promotion gate; grants no deployment or external action",
+   "registered_before_results_eat": "2026-12-09T17:20:45+03:00",
+   "smoke_test": "passed end-to-end plumbing probe after fixing a swapped-argument collection bug (episodes<->seed); numerical smoke output explicitly non-evidential",
+   "run_log": "data/ranker_delayed_reward_run.log",
+   "raw_output": "data/ranker_delayed_reward.json",
+   "actual_start_eat": "2026-12-09T17:30:00+03:00",
+   "actual_end_eat": "2026-12-09T18:35:02+03:00",
+   "result": {
+    "verdict": "MYOPIA_FIX_NOT_SUPPORTED",
+    "per_seed": {
+     "94101": {
+      "gru_1step": {
+       "sign": 0.529,
+       "tom_price": 0.0,
+       "tom_delta": 0.0
+      },
+      "gru_delayed": {
+       "sign": 0.519,
+       "tom_price": 0.04,
+       "tom_delta": 0.0
+      }
+     },
+     "95202": {
+      "gru_1step": {
+       "sign": 0.562,
+       "tom_price": 0.23,
+       "tom_delta": 0.25
+      },
+      "gru_delayed": {
+       "sign": 0.545,
+       "tom_price": 0.04,
+       "tom_delta": -0.25
+      }
+     },
+     "96303": {
+      "gru_1step": {
+       "sign": 0.542,
+       "tom_price": 0.62,
+       "tom_delta": 0.083
+      },
+      "gru_delayed": {
+       "sign": 0.582,
+       "tom_price": 0.11,
+       "tom_delta": -0.083
+      }
+     }
+    },
+    "head_level": "delayed sign_acc >= 1-step on 1/3 seeds \u2014 head-level rule failed",
+    "findings": [
+     "delayed-return labels de-spam every seed: realized PRICE share drops to ~0.04-0.11 regardless of the 1-step arm baseline (0.00/0.23/0.62)",
+     "the shifted_tom survival edge drops 1:1 with the de-spamming: +0.250->-0.250, +0.083->-0.083 \u2014 the myopic hikes WERE the edge",
+     "the qualified ToM advantage of trt_w06_defer therefore decomposes to systematic myopic price aggression, not competitor-aware decision intelligence",
+     "fresh-trained rankers at this data scale do not always reproduce the spam (seed 94101: both arms ~0) \u2014 the phenotype is data-regime sensitive"
+    ],
+    "consequence": "the de-myopia fix works mechanistically but destroys the qualified advantage \u2014 the only QUALIFIED neural edge is reducible to a myopia artifact. Qualification scope of trt_w06_defer narrows accordingly; the superior-architecture thesis for this endpoint weakens to the rules/statistical baseline"
+   }
+  },
+  {
+   "protocol": "awi-mech-v4",
+   "status": "MEASURED",
+   "hypothesis": "H-E3 generalization: the detect->validate->compose lifecycle replicates on a third mechanism family (spec.feedback_delay \u2014 action->state lag) that is both identifiable (deterministic spend->quality spike fingerprint) and load-bearing (delayed effects hit fields the base obs lacks history for).",
+   "target_project": "AEAN",
+   "candidate_architecture": "AWI constructor: scan_feedback_lag detector + FeedbackLagRidge feature-compose + EconomyConfig.feedback_delay_months intervention + build_probe_policy",
+   "baselines": [
+    "persist / stale (delay-1 ridge) / retrain_plain / pooled",
+    "flag_oracle (true D upper bound) / price_wrong (mechanism-mismatch control)"
+   ],
+   "dataset": "synthetic economy records under build_probe_policy; base forced delay=1; probe/eval forced delay D in {3,4}; train seeds 30-32; eval 51000-51003; decision 61000-61003",
+   "evaluation_metrics": [
+    "scan lag recovery + decided per cell",
+    "settle/price scan specificity rejects; delay-1 control lag",
+    "held-out bin miss on quality(1)/team_quality(3)/reputation(4)/field_miss",
+    "validate_promote TEST-stage gate (flag_det vs stale)",
+    "headroom decision_eval + spend-safety eval under shifted env"
+   ],
+   "failure_criteria": [
+    "feedback scan does not promote at lag==D in >=2/3 seeds per cell",
+    "settle or price scan fires on feedback data in >=2/3 seeds",
+    "flag_det quality miss not below stale in >=2/3 seeds",
+    "validate_promote rejects flag_det in >=2/3 seeds"
+   ],
+   "expected_resource_consumption": "CPU-only; roughly 20-40 minutes at one thread; no network; no spend",
+   "authority": "mechanism-library generalization test (H-E3); does not change deployed defaults",
+   "result": "FAMILY3_DETECTED_NOT_LOAD_BEARING: 6/6 correct-lag promotes; oracle-lag compose shows no gain over plain refit (impact fails at oracle level); validate_promote correctly rejects 6/6; persist/pooled dominate all probe refits on target fields."
+  },
+  {
+   "protocol": "awi-mech-v5",
+   "status": "MEASURED",
+   "hypothesis": "Explicit mechanism construction's sample-efficiency advantage over implicit sequence learning survives a 10x optimization budget (GRU hid=128, steps=1500 vs v2's hid=64/150) on the same evidence budget.",
+   "target_project": "AEAN",
+   "candidate_architecture": "GRUTransition (recurrent (obs-feat|action|params) -> next-feat predictor) at scaled budget vs AWI constructor arms on family-1 settle-delay cells",
+   "baselines": [
+    "constructed (oracle-level explicit compose)",
+    "pooled ridge",
+    "stale ridge",
+    "oracle"
+   ],
+   "dataset": "awi_mech_v2.py protocol: family-1 settle D=3, probe eps {10,20}; train seeds 40-42, eval 52000-52003, decision 62000-62003",
+   "evaluation_metrics": [
+    "held-out cash/field bin miss per arm",
+    "gru_probe/gru_pooled vs constructed gap",
+    "decision headroom under gate+headroom"
+   ],
+   "failure_criteria": [
+    "gru arm <= constructed cash-miss in >=2/3 seeds on any cell -> IMPLICIT_MATCHES_EXPLICIT"
+   ],
+   "expected_resource_consumption": "CPU-only; roughly 45-80 minutes at one thread (12 GRU fits at 1500 steps dominate); no network; no spend",
+   "authority": "implicit-vs-explicit credit test for H-E3; does not change deployed defaults",
+   "result": "IMPLICIT_BUDGET_FALSIFIED: gru at hid=128/1500 steps worse than persist on cash (0.50-0.71 vs 0.437) on all 6 cells while constructed==oracle (0.19-0.21); explicit-construction advantage is structural. Caveat: gru_pooled nearly ties constructed on headroom decision reward."
+  },
+  {
+   "protocol": "awi-mech-v6",
+   "status": "MEASURED",
+   "hypothesis": "The detect->validate->compose lifecycle (conservation-identity scan + structural equation compose + held-out promotion gate) replicates on a second dynamical-system ontology (warehouse inventory pipeline), not just env/economy.py \u2014 supporting that the constructor is a general method rather than a simulator-specific trick.",
+   "target_project": "AEAN",
+   "candidate_architecture": "env/warehouse.py (new discrete dynamical system, hidden pipeline_delay) + scan_delivery_lag + PipelineTransition compose + delivery probe policy",
+   "baselines": [
+    "persist",
+    "stale (D=1 ridge)",
+    "retrain_plain",
+    "pooled",
+    "pipe_oracle (true D)",
+    "settle_wrong (mismatch)"
+   ],
+   "dataset": "warehouse records under order-probe policy; base D=1 forced; probe/eval D in {3,5}; fresh seeds",
+   "evaluation_metrics": [
+    "scan lag recovery + decided",
+    "held-out next-arrived bin-miss per arm (arrived_{t+1} hidden at decision time; on_hand_{t+1} does not isolate the mechanism since arrived_t is observed)",
+    "validate_warehouse gate",
+    "service-level (stockout rate) decision eval"
+   ],
+   "failure_criteria": [
+    "scan does not recover D in >=2/3 cells",
+    "pipe_det does not beat stale on next-arrived miss in >=2/3",
+    "control cells cross-fire"
+   ],
+   "expected_resource_consumption": "CPU-only; roughly 15-30 minutes; no network; no spend",
+   "authority": "cross-domain replication test (H-E3 / E8 precondition); does not change deployed defaults",
+   "result": "CROSS_DOMAIN_SUPPORTED: 6/6 cells promote at exact true lag (err=0.00); pipe_det=pipe_oracle=0.000 arrived-bin miss vs stale 0.60-0.63; validate promotes 6/6; delay-1 controls clean. Decision eval weakly positive (D=3 wins, D=5 ties naive - shallow in-transit credit).",
+   "artifact": "data/awi_mech_v6.json"
+  },
+  {
+   "protocol": "awi-mech-v7",
+   "status": "MEASURED",
+   "hypothesis": "The detect->validate->compose lifecycle degrades gracefully when the conservation fingerprint is stochastic rather than exact: a jittered inbound delay (arrival at t+D+U{0..j}) is still localized by the flow-residual scan and a jitter-aware composed model still beats a stale ridge.",
+   "target_project": "AEAN",
+   "candidate_architecture": "env/warehouse.py delay_jitter + scan_delivery_lag (unchanged) + PipeLagJitter expected-arrival compose",
+   "baselines": [
+    "persist",
+    "stale (D=1 ridge)",
+    "retrain_plain",
+    "pooled",
+    "pipe_oracle (true D point)",
+    "pipe_jit (oracle D+j law)",
+    "pipe_wrong (lag-1)"
+   ],
+   "dataset": "warehouse records under order-probe policy; base D=1 j=0; cells D=3 x jitter {0,1,2}; fresh seeds",
+   "evaluation_metrics": [
+    "scan lag in support [D,D+j] + decided",
+    "held-out next-arrived bin-miss per arm",
+    "validate_warehouse gate",
+    "miss-vs-jitter degradation curve"
+   ],
+   "failure_criteria": [
+    "scan does not localize in support >=2/3 cells",
+    "pipe_det does not beat stale in >=2/3 jittered cells",
+    "composed miss >= stale under jitter"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10-20 minutes; no network; no spend",
+   "authority": "noise-tolerance test for H-E3 constructor (post-v6); does not change deployed defaults",
+   "result": "NOISE_BRITTLE detection / NOISE_ROBUST compose: scan argmin localizes in jitter support 6/6 but exact-conservation gate rejects all jittered cells; oracle jitter-law compose 0.33-0.36 vs stale ~0.60. Falsifier (a) fires: JITTER_DETECT_FAILED.",
+   "artifact": "data/awi_mech_v7.json"
+  },
+  {
+   "protocol": "awi-mech-v8",
+   "status": "MEASURED",
+   "hypothesis": "A relative-dip promotion gate (argmin err <= 0.5 * mean peer err) plus contiguous-dip-width jitter estimation repairs the detection stage's exact-conservation brittleness without losing specificity on negative controls.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_lag mode='relaxed' (relative-dip gate) + j_hat from dip width + PipeLagJitter at (d_hat, j_hat)",
+   "baselines": [
+    "archived v6/v7 scan-score regression",
+    "shuffled ord_seq negative control",
+    "stale ridge",
+    "pipe_jit at oracle (D,j)"
+   ],
+   "dataset": "offline regression on stored v6/v7 score dicts; fresh cells D=3 x jitter {1,2,4}",
+   "evaluation_metrics": [
+    "regression: reproduce all archived promote/reject decisions",
+    "specificity: reject shuffled-order control",
+    "support localization + j_hat accuracy",
+    "end-to-end pipe_det(d_hat,j_hat) next-arrived miss vs stale"
+   ],
+   "failure_criteria": [
+    "any archived cell flips decision",
+    "shuffled control promotes",
+    "pipe_det(d_hat,j_hat) >= stale in >1/3 jittered cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~15 minutes; mostly offline regression on archived scores",
+   "authority": "detector-gate repair for H-E3 (post-v7); does not change deployed defaults",
+   "result": "DETECTION_PARTIALLY_REPAIRED: regressions+specificity clean; j=1 end-to-end repaired (j_hat exact 3/3, compose at oracle level 2/3 seeds, beats stale 3/3); j>=2 still reject - dip dilutes over support. Boundary moved j=0 -> j=1.",
+   "artifact": "data/awi_mech_v8.json"
+  },
+  {
+   "protocol": "awi-mech-v9",
+   "status": "MEASURED",
+   "hypothesis": "A joint (d,j) window-assignment detector \u2014 score each (d,j) by unmatched order/arrival mass under the invariant 'every order lands once in [m+d, m+d+j]' \u2014 detects jittered conservation at arbitrary support width where the per-lag residual dip dilutes.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_window (greedy interval matching over (d,j) grid) + PipeLagJitter at (d_hat,j_hat)",
+   "baselines": [
+    "archived scan-score regression",
+    "shuffled ord_seq negative control",
+    "stale ridge",
+    "pipe_jit oracle",
+    "v8 relaxed per-lag gate"
+   ],
+   "dataset": "offline regression on archived scores + fresh cells D=3 x jitter {1,2,4,6}",
+   "evaluation_metrics": [
+    "regression: archived decisions preserved",
+    "specificity: shuffled control rejects",
+    "joint (d,j) recovery",
+    "end-to-end pipe_det vs oracle-jit and stale miss"
+   ],
+   "failure_criteria": [
+    "archived regression flips",
+    "shuffled control promotes",
+    "pipe_det > 1.3x oracle miss in >1/3 cells j<=4"
+   ],
+   "expected_resource_consumption": "CPU-only; ~20 minutes",
+   "authority": "detector structural repair for H-E3 (post-v8); does not change deployed defaults",
+   "result": "DETECTION_REPAIRED / JOINT_DETECT_SUPPORTED: regressions clean (12/12 j0 exact, 14/15 jittered promote); exact (d,j) at j<=2, in-support at j=4, compose-adequate at j=6; pipe_det<=1.04x oracle on all fresh cells. Detection no longer the failing stage.",
+   "artifact": "data/awi_mech_v9.json"
+  },
+  {
+   "protocol": "awi-mech-v10",
+   "status": "MEASURED",
+   "hypothesis": "Mechanism knowledge produces decision-level gain on the warehouse reorder task only when the inbound credit covers the new order's full lead time (deep-queue expectation), not just next week.",
+   "target_project": "AEAN",
+   "candidate_architecture": "reorder policy order = target - on_hand - E[arrivals over lead time | ord_seq, (d,j)]; deep_det uses scan_delivery_window estimates",
+   "baselines": [
+    "naive (no inbound credit)",
+    "shallow (next-week arrival)",
+    "deep_oracle (true D,j)",
+    "rules-style reorder-to-target"
+   ],
+   "dataset": "warehouse env decision rollouts; D x jitter in {3x0, 3x1, 5x0, 5x2}; paired env seeds",
+   "evaluation_metrics": [
+    "reward mean/sem per arm",
+    "stockout rate",
+    "deep-vs-shallow delta",
+    "deep_det-vs-naive delta"
+   ],
+   "failure_criteria": [
+    "deep_oracle <= shallow reward in >1/3 cells",
+    "deep_det <= naive reward in >1/3 cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 minutes",
+   "authority": "decision-level mechanism value test for H-E3; does not change deployed defaults",
+   "result": "DEEP_CREDIT_NOT_LOAD_BEARING: deep_queue inbound credit loses at D=5 (stockout 0.46-0.51 vs naive 0.09-0.12) - correct base-stock theory under miscalibrated reorder target. Decision value of mechanism knowledge is convention-dependent.",
+   "artifact": "data/awi_mech_v10.json"
+  },
+  {
+   "protocol": "awi-mech-v11",
+   "status": "MEASURED",
+   "hypothesis": "Under per-arm target calibration the deep-queue mechanism credit's decision value is isolated from convention artifacts: if real, the deep arms' calibrated frontier dominates naive's.",
+   "target_project": "AEAN",
+   "candidate_architecture": "per-arm target sweep on calibration seeds -> held-out eval at argmax target",
+   "baselines": [
+    "naive calibrated",
+    "shallow calibrated",
+    "deep_oracle",
+    "deep_det"
+   ],
+   "dataset": "warehouse decision rollouts; calibration seeds 65000-65003, held-out 66000-66007; cells as v10",
+   "evaluation_metrics": [
+    "calibrated target per arm/cell",
+    "held-out reward+stockout at calibrated target",
+    "frontier gap deep vs naive"
+   ],
+   "failure_criteria": [
+    "deep_oracle calibrated <= naive calibrated in >1/3 cells",
+    "deep_det calibrated < naive in >1/3 cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~20-30 min (target sweep multiplies rollouts x13)",
+   "authority": "calibration-controlled decision-value test; does not change deployed defaults",
+   "result": "MECHANISM_DECISION_VALUE_REAL: deep_oracle beats naive on 4/4 calibrated cells (+19..+70 reward) and stockout 3/4; deep_det == oracle everywhere (detected params exact). v10 negative was a target-convention artifact. Frontier gap grows with depth.",
+   "artifact": "data/awi_mech_v11.json"
+  },
+  {
+   "protocol": "awi-mech-v12",
+   "status": "MEASURED",
+   "hypothesis": "Episodic mechanisms (whale churn events) are detectable via robust-baseline spike counting on the churn feature, and the composed whale-expectation arm is not load-bearing at bin granularity because event timing is unpredictable ex ante.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_whale_churn (median+MAD spike gate, w_hat=median spike excess) + WhaleChurnRidge (churn-bin +round(0.02*w_hat^2*B) expected correction)",
+   "baselines": [
+    "persist",
+    "stale",
+    "retrain_plain",
+    "pooled",
+    "whale_wrong (w=0.6 misread)"
+   ],
+   "dataset": "economy probe+eval records under EconomyConfig.whale_fraction in {0,0.2,0.4}; seeds 30-32 train, eval 52000-52002; no probe policy (mechanism fires under scripted_founder)",
+   "evaluation_metrics": [
+    "spike count + decided per cell",
+    "w_hat vs true w",
+    "next-churn bin miss overall and on event months",
+    "validate_promote on churn field"
+   ],
+   "failure_criteria": [
+    "no promote on >=2/3 cells at w in {0.2,0.4}",
+    "w=0 control promotes (specificity)",
+    "whale_oracle >=20% better than stale on event months (would make compose load-bearing)"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10-15 min",
+   "authority": "fourth-family signature-class test for H-E3; does not change deployed defaults",
+   "artifact": "data/awi_mech_v12.json",
+   "result": "EPISODIC_DETECTED_NOT_LOAD_BEARING: scan promotes 4/6 fired cells (3/3 at w=0.4, rate-limited at w=0.2); w=0 rejects 3/3. All whale arms bit-identical to stale (expected correction <1 bin); all arms miss 1.0 on event months \u2014 mechanism value is unpredictable event timing. Four-family identifiability x impact matrix complete."
+  },
+  {
+   "protocol": "awi-mech-v13",
+   "status": "MEASURED",
+   "hypothesis": "A mid-episode pipeline-delay step (D0->D1) is indistinguishable from stationary jitter covering the same support under whole-probe window scanning, and a segmented scan (probe halves) recovers the step.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_window_segments: split probe by week halves, window-scan each, drift flag iff both halves promote at different lags",
+   "baselines": [
+    "stationary jitter (3,2) control",
+    "stationary D=3 and D=5 anchors",
+    "persist/stale/retrain_plain compose arms"
+   ],
+   "dataset": "warehouse probe+eval records; cells step(3->5@wk10), jitter(3,2), d3j0, d5j0; seeds 30-32",
+   "evaluation_metrics": [
+    "whole-scan (d,j) on step vs jitter cells",
+    "segmented (d,j) per half",
+    "drift flag rate",
+    "composed next_arrived bin miss vs stale"
+   ],
+   "failure_criteria": [
+    "whole-scan (d,j) on step cell differs from jitter control in >1/3 seeds (i.e. it CAN distinguish - unexpected)",
+    "segmented scan fails to recover d=3/d=5 in >1/3 step cells",
+    "w=0-jitter control flags drift (specificity)"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "nonstationarity probe for the joint detector; does not change deployed defaults",
+   "artifact": "data/awi_mech_v13.json",
+   "result": "DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR / AMBIGUITY_LOAD_BEARING: whole scan promotes (3,2) on step identically to jitter control; segmented scan recovers (3,0)/(5,0) exactly, drift 3/3, zero false flags on 9 stationary cells. Jitter compose on step costs 0.36-0.66 vs 0.000 step-aware \u2014 wrong mechanism type is materially harmful; third detection class (regime-change) added."
+  },
+  {
+   "protocol": "awi-mech-v14",
+   "status": "MEASURED",
+   "hypothesis": "A bimodal (order-size-conditioned) delay is indistinguishable from uniform jitter under whole-probe window scanning, and an order-magnitude partition recovers the conditional lags.",
+   "target_project": "AEAN",
+   "candidate_architecture": "order-magnitude split (median order size) + per-partition scan_delivery_window; PipeLagConditional compose (d by order size)",
+   "baselines": [
+    "uniform jitter (2,3) control covering same support",
+    "stationary d=2, d=5 anchors",
+    "PipeLagJitter wrong-type compose"
+   ],
+   "dataset": "warehouse probe+eval records; cells fast2slow5, jit(2,3), d2, d5; seeds 30-32",
+   "evaluation_metrics": [
+    "whole vs partitioned (d,j) per cell",
+    "conditional-lag recovery",
+    "next_arrived bin miss per arm"
+   ],
+   "failure_criteria": [
+    "partitioned scan recovers {2,5} on <2/3 cells",
+    "false conditional flag on >1/3 uniform cells",
+    "conditional compose not better than jitter compose on bimodal cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "conditional-mechanism detection test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v14.json",
+   "result": "CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT: whole-scan reads bimodal {2,5} as uniform jitter; per-order-lane conditional matcher recovers (2,5) exactly 3/3, rejects all uniform cells. cond_det 0.000 vs pipe_win 0.41. Three scans now form a class-identifying diagnostic taxonomy."
+  },
+  {
+   "protocol": "awi-mech-v15",
+   "status": "MEASURED",
+   "hypothesis": "A compound mechanism (delay step + jitter co-active) decomposes under segmented window scanning into (3,1)/(5,1) per half; whole-scan reads it as wide jitter; joint step+jitter compose is exact where either wrong-type compose fails.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_window_segments on step+jitter probe; PipeLagStepJitter (lane-dependent lag supports, modal bin)",
+   "baselines": [
+    "pure jitter (3,3) matched-support control",
+    "stationary step-only and jitter-only anchors",
+    "PipeLagJitter and PipeLagStep wrong-type composes"
+   ],
+   "dataset": "warehouse probe+eval; cells step35j1, jit33, d3j1, d5j1; seeds 30-32",
+   "evaluation_metrics": [
+    "per-segment (d,j) + drift flag",
+    "whole-scan (d,j)",
+    "next_arrived bin miss per compose type"
+   ],
+   "failure_criteria": [
+    "segments fail to recover both (d,j) on >1/3 step cells",
+    "false drift on >1/3 pure-jitter cells",
+    "joint compose not better than best wrong-type on >1/3 step cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "compound-mechanism detection test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v15.json",
+   "result": "COMPOUND_DECOMPOSED: segmented scan recovers (3,1)/(5,1) exactly on step+jitter cells 3/3 with drift=True; zero false flags on jit33/anchors; joint compose beats wrong-type 3/3 (margin floor-limited). Detection decomposes temporally separated superposed mechanisms under concurrent noise."
+  },
+  {
+   "protocol": "awi-mech-v16",
+   "status": "MEASURED",
+   "hypothesis": "A non-separated compound (conditional bimodal delay + per-lane jitter) decomposes under a (d_f, d_s, j) conditional-window grid; joint compose beats wrong-type.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_window_conditional extended to lane windows [m+d_lane, m+d_lane+j]; PipeLagConditionalJitter modal compose",
+   "baselines": [
+    "uniform jitter (2,4) covering same support",
+    "stationary conditional (v14) cells",
+    "PipeLagJitter/PipeLagConditional wrong-type"
+   ],
+   "dataset": "warehouse probe+eval; cells cond_jit, jit24, cond_static; seeds 30-32",
+   "evaluation_metrics": [
+    "(d_f,d_s,j) recovery",
+    "window-scan reading on same cells",
+    "next_arrived bin miss per arm"
+   ],
+   "failure_criteria": [
+    "(d_f,d_s,j) not recovered on >1/3 cells",
+    "false conditional on uniform jitter >1/3",
+    "joint compose not best on >1/3 compound cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~15 min (3x conditional grid)",
+   "authority": "non-separated compound detection test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v16.json",
+   "result": "CONDITIONAL_JITTER_DECOMPOSED: (d_f,d_s,j) grid recovers (2,5,1) exactly 3/3 on the non-separated compound; zero false flags on uniform/static controls; joint compose best 3/3. With v15 both compound forms decompose \u2014 taxonomy closed on all named detection classes."
+  },
+  {
+   "protocol": "awi-mech-v17",
+   "status": "MEASURED",
+   "hypothesis": "A latent per-episode delay lane is detectable by clustering per-episode best-fit lags: internally consistent episodes bimodally split {2,5} where uniform jitter shows a single diffuse mode.",
+   "target_project": "AEAN",
+   "candidate_architecture": "per-episode argmin-lag histogram + bimodality/within-episode consistency gate",
+   "baselines": [
+    "uniform jitter (2,3) control",
+    "stationary d2/d5 anchors",
+    "PipeLagJitter wrong-type compose"
+   ],
+   "dataset": "warehouse probe+eval; cells latent25, jit23, d2, d5; seeds 30-32",
+   "evaluation_metrics": [
+    "per-episode argmin lag distribution",
+    "cluster separation",
+    "next_arrived bin miss per arm"
+   ],
+   "failure_criteria": [
+    "per-episode lags fail to separate lanes on >1/3 cells",
+    "uniform jitter shows false bimodality >1/3",
+    "lane-aware compose not best on >1/3 latent cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "latent-covariate detection test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v17.json",
+   "result": "LATENT_LANE_DECOMPOSED: per-episode argmin-lag clustering recovers lanes {2,5} 3/3 (clean=1.00); uniform jitter rejects 3/3; stationary single-lane defer. Adaptive online lane inference near-oracle (0.04-0.05 vs 0.43-0.63). Detection is marker-agnostic \u2014 consistency, not covariate."
+  },
+  {
+   "protocol": "awi-mech-v18",
+   "status": "MEASURED",
+   "hypothesis": "Latent per-episode lanes {2,5} with per-landing jitter U{0,1} decompose via per-episode (d,j)-argmin clustering: episodes are internally consistent under one (lane,jitter) pair.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_delivery_lanes generalized to per-episode (d,j) grid; adaptive lane+jitter compose",
+   "baselines": [
+    "uniform jitter (2,4) same support",
+    "pure latent (v17) cells",
+    "PipeLagJitter wrong-type"
+   ],
+   "dataset": "warehouse probe+eval; cells latent25_j1, jit24, latent25_j0; seeds 30-32",
+   "evaluation_metrics": [
+    "per-episode (d,j) clusters",
+    "lane detection rate",
+    "bin miss per arm"
+   ],
+   "failure_criteria": [
+    "(d,j) clusters do not separate lanes on >1/3 cells",
+    "false latent verdict on uniform >1/3",
+    "adaptive compose not best on >1/3 latent cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "latent+jitter compound test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v18.json",
+   "result": "LATENT_JITTER_DECOMPOSED: per-episode (d,j) argmin clustering recovers lanes {2,5} + j=1 exactly 3/3; lane-margin gate rejects uniform-jitter flat-landscape slices (jit24 defers 3/3 \u2014 specificity failure caught and repaired pre-results); adaptive compose best 3/3. Taxonomy closed on all named superpositions."
+  },
+  {
+   "protocol": "awi-mech-v19",
+   "status": "MEASURED",
+   "hypothesis": "A linear delay ramp is flagged as drift by segmented scanning but is distinguishable from a step only by a ramp-aware compose (booking-week delay function).",
+   "target_project": "AEAN",
+   "candidate_architecture": "delay_ramp_weeks config; PipeLagRamp compose (delay(m) = D0 + (m-S)//ramp capped)",
+   "baselines": [
+    "step35 (v13) cells",
+    "stationary anchors",
+    "PipeLagStep/PipeLagJitter wrong-type"
+   ],
+   "dataset": "warehouse probe+eval; cells ramp35r4, step35, d3, d5; seeds 30-32",
+   "evaluation_metrics": [
+    "segment drift flag per cell",
+    "segment (d,j) per half",
+    "bin miss per compose"
+   ],
+   "failure_criteria": [
+    "segments miss drift on >1/3 ramp cells",
+    "false drift on stationary >1/3",
+    "ramp compose not best on ramp cells >1/3"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "last nonstationary shape test; does not change deployed defaults",
+   "artifact": "data/awi_mech_v19.json",
+   "result": "RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT: segments flag drift 2/3 with mid-lag signature (3,0)/(4,0) distinguishing ramp from step's endpoint (3,0)/(5,0); PipeLagRamp exact 3/3 (0.000) vs step-compose 0.33-0.68; zero false drift on stationary. Nonstationarity frontier closed."
+  },
+  {
+   "protocol": "awi-mech-v20",
+   "status": "MEASURED",
+   "hypothesis": "Under delivery drops (order lands w.p. 1-p), the window-assignment scan still argmins the true lag but the residual floor tracks p; a leak-aware (d,p) grid recovers both parameters.",
+   "target_project": "AEAN",
+   "candidate_architecture": "WarehouseConfig.drop_prob; scan_delivery_window_leaky ((d,j,p) grid, unmatched-order allowance p); PipeLagJitter compose baseline",
+   "baselines": [
+    "stationary d3/d5 anchors",
+    "jitter-only cell (p=0 equivalent)",
+    "stale ridge"
+   ],
+   "dataset": "warehouse probe+eval; cells drop10 (p=.1,D=3), drop30 (p=.3,D=3), jit1 control, d3/d5; seeds 30-32",
+   "evaluation_metrics": [
+    "(d,j,p) per cell",
+    "bin miss per arm",
+    "false flags on no-drop cells"
+   ],
+   "failure_criteria": [
+    "true lag not argmin on >1/3 drop cells",
+    "leak-aware scan flags drops on no-drop cells >1/3",
+    "compose worse than stale on >1/3"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "closes the last conservation-class question (leakage); does not change deployed defaults",
+   "artifact": "data/awi_mech_v20.json",
+   "result": "LEAKAGE_DECOMPOSED: leak-aware (d,j,p) scan recovers lag exactly 6/6 drop cells, p_hat=0 on all 9 clean cells; halves compose miss at p=0.3 (0.14 vs 0.31). Fit-quality-aware parsimony added after naive min-p preferred borderline no-leak fits. Conservation frontier closed: stationary/jitter/conditional/step/ramp/latent/compounds/broken."
+  },
+  {
+   "protocol": "awi-mech-v21",
+   "status": "MEASURED",
+   "hypothesis": "The scan-disagreement pattern identifies the mechanism class: classify_delivery() returns the correct class label on representative cells.",
+   "target_project": "AEAN",
+   "candidate_architecture": "classify_delivery dispatch: leaky -> conditional -> lanes -> segments -> window ordering; compound flags from multiple promotes",
+   "baselines": [
+    "per-scan results on identical cells (v13-v20 archived)"
+   ],
+   "dataset": "one representative config per class: d3 stationary, jit1, conditional lanes, latent lanes, step35, drop30, step+jitter compound; seeds 30-32",
+   "evaluation_metrics": [
+    "class label correct per cell",
+    "false positive flags",
+    "wall time per classify"
+   ],
+   "failure_criteria": [
+    "wrong class on >2/7 cells any seed",
+    "false compound flags on simple cells"
+   ],
+   "expected_resource_consumption": "CPU-only; ~15 min (segment scan is the cost driver)",
+   "authority": "consolidation only \u2014 no new mechanism claims",
+   "artifact": "data/awi_mech_v21.json",
+   "result": "CLASS_CORRECT: classify_delivery() returns the exact mechanism class on 21/21 cells x 3 seeds; compounds resolve as flag unions (drift+jitter). The v9-v20 taxonomy is now callable machinery."
+  },
+  {
+   "protocol": "awi-mech-v22",
+   "status": "MEASURED",
+   "hypothesis": "Flag-union classification degrades gracefully on a 3-way compound (conditional+jitter+drift): >=2/3 true flags fire with no false flags on controls.",
+   "target_project": "AEAN",
+   "candidate_architecture": "existing env params compose (delay_fast + delay_step + delay_jitter); classify_delivery union",
+   "baselines": [
+    "each 2-way cell from v15-v18 as controls"
+   ],
+   "dataset": "cells cjs (conditional{2,5}+j1+step{5->6}@13), condjit25 (v16 anchor), step35; seeds 30-32",
+   "evaluation_metrics": [
+    "flags fired vs true set per cell",
+    "false flags"
+   ],
+   "failure_criteria": [
+    "<2/3 true flags on >1/3 compound cells",
+    "false flags on controls"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "boundary probe for the classifier \u2014 no deployment change",
+   "artifact": "data/awi_mech_v22.json",
+   "result": "UNION_DEGRADES_GRACEFULLY: 19/21 flag recall, 0 false flags; full conditional+jitter+drift union on 2/3 seeds. Two repairs: lane-aware leaky scan (pooled leaky false-fired on jittered lanes) + lane-aware conditional segments (lane-masked step now detected via half-disagreement)."
+  },
+  {
+   "protocol": "awi-mech-v23",
+   "status": "MEASURED",
+   "hypothesis": "Window-matching transfers to the economy ontology via derived flow-pairs: the true settle lag argmins/promotes despite a derived, partially-missing arrival channel.",
+   "target_project": "AEAN",
+   "candidate_architecture": "economy_flow_pairs adapter (O=rev_seq, A=derived inflow) + scan_delivery_window / classify_delivery",
+   "baselines": [
+    "scan_settle_lag on the same records (exact-identity reference)"
+   ],
+   "dataset": "economy records, cells d2/d3/d5 settle lag + no-lag control; seeds 10-12",
+   "evaluation_metrics": [
+    "argmin lag per cell",
+    "promote/defer decision",
+    "residual vs warehouse-equivalent"
+   ],
+   "failure_criteria": [
+    "true lag not argmin on >1/3 cells",
+    "false promote on control",
+    "any crash on holey A"
+   ],
+   "expected_resource_consumption": "CPU-only; ~10 min",
+   "authority": "tests detector generality claim in H-E3; no deployment change",
+   "artifact": "data/awi_mech_v23.json",
+   "result": "TRANSFER_CHANNEL_LIMITED: window-matching transfers to economy records iff the derived arrival channel is computable. Under a wait-only probe (0-17 holes) the scan promotes at the exact lag on 10/12 cells (d2/d3/d5/nolag); under the scripted founder policy (48-77 holes from RAISE/KILL/gated months) it fails closed (defer/reject) except one phantom-jitter flag (t12 d2 -> (2,3): right lag, fabricated j). scan_settle_lag remains the correct economy detector (11/12 promotes, hole-tolerant by skipping uncomputable months). Detector generality is real but channel-quality-gated, not unconditional."
+  },
+  {
+   "protocol": "awi-mech-v24",
+   "status": "MEASURED",
+   "hypothesis": "Masked window-matching (validity mask on derived arrival channel) repairs cross-ontology transfer under the holey founder policy.",
+   "target_project": "AEAN",
+   "candidate_architecture": "economy_flow_pairs emits M mask; scan_delivery_window_masked scores only fully-verifiable order windows + evidence floor",
+   "baselines": [
+    "unmasked scan_delivery_window (v23)",
+    "scan_settle_lag reference"
+   ],
+   "dataset": "economy records, cells d2/d3/d5/nolag x policies founder/wait, seeds 10-12",
+   "evaluation_metrics": [
+    "masked argmin lag per cell",
+    "promote/defer + verifiable count",
+    "phantom flags"
+   ],
+   "failure_criteria": [
+    "masked promotes wrong lag",
+    "false promote on nolag",
+    "fabricated jitter"
+   ],
+   "expected_resource_consumption": "CPU-only; ~5 min",
+   "authority": "repair probe for v23 boundary; no deployment change",
+   "artifact": "data/awi-mech-v24.json",
+   "result": "MASK_INSUFFICIENT: masking repaired the ESTIMATOR (exact-lag argmin under founder, err 0.000-0.03, phantom-jitter flag eliminated) but the evidence floor binds \u2014 only 0-8 of ~18 orders are fully verifiable at >50% hole rates, so it defers honestly (2 exact promotes, 8 defers, 2 fail-closed rejects). Structural cause: window-matching needs per-order attribution; scan_settle_lag scores a per-month identity and tolerates the same holes. Each ontology keeps its channel-appropriate detector."
+  },
+  {
+   "protocol": "awi-dec-v1",
+   "status": "MEASURED",
+   "hypothesis": "Mechanism-class detection has decision value: a base-stock policy that adapts its lead/safety/batching from classify_delivery output earns more warehouse reward than a mechanism-blind base-stock on bitwise-identical worlds.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic detector-informed ordering policy (classify_delivery v21 stack + relaxed lag scan); no neural component",
+   "baselines": [
+    "mechanism-blind base-stock with nominal lead L=1 + identical probe overlay on identical RNG streams"
+   ],
+   "dataset": "WarehouseEnv (env/warehouse.py) 26-week episodes; 8 mechanism cells; seeds 5101/5202/5303 x 8 episodes per arm; detection on accumulated cross-episode flow records after 2 warm episodes",
+   "evaluation_metrics": [
+    "mean paired episode reward delta (aware-blind) per cell",
+    "first-detection class vs expected flags per cell"
+   ],
+   "failure_criteria": [
+    "pooled mean delta <= 0, or delta > +0.5 on fewer than 5/8 cells",
+    "control_d1 |delta| > 0.75 mean (adaptation costly when prior already correct)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only decision-value screen of the deterministic detector; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T18:25:00+03:00",
+   "run_log": "data/awi_dec_v1_run.log",
+   "raw_output": "data/awi_dec_v1.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T18:27:00+03:00",
+   "actual_end_eat": "2026-12-10T18:35:00+03:00",
+   "result": {
+    "verdict": "DETECTION_DECISION_VALUE_SUPPORTED",
+    "pooled_mean_delta": 67.79,
+    "cells_over_0p5": "7/8 (control_d1 = +0.00 as required by falsifier)",
+    "seed_cells_positive": "24/24",
+    "per_cell_mean_delta": {
+     "control_d1": 0.0,
+     "stationary_d4": 110.2,
+     "jitter_d1j2": 61.2,
+     "conditional_fast": 92.6,
+     "latent_04": 63.2,
+     "step_d1d4": 44.2,
+     "drop30": 97.2,
+     "compound_stepjit": 73.7
+    },
+    "detection": "class hit 15/24; misses still gained via window d+j lead estimate (latent->stationary, compound->undetected/leaky+jitter)",
+    "interpretation": "detection output is decision-useful: correct lead-time + class-conditioned batching/inflation convert measured detection into reward. Value concentrated in lead correction; flags add conditional/leak handling.",
+    "consequence": "first decision-level positive for the mechanism-detection line; supports NEXT_ACTION's 'decision task per mechanism class' as the bridging path between statistical detectors and the suspended neural ranker gate."
+   }
+  },
+  {
+   "protocol": "awi-dec-v2",
+   "status": "MEASURED",
+   "hypothesis": "Settle-lag detection has decision value in the economy ontology: a scripted-founder policy whose spend fractions respect a (D_hat + runway_floor)*burn reserve beats a mechanism-blind (D=0) arm on bitwise-identical worlds.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic detector-informed scripted-founder spend sizing (scan_settle_lag); no neural component",
+   "baselines": [
+    "identical scripted_founder with nominal D=0 reserve on identical env seeds/axes/policy-rng"
+   ],
+   "dataset": "EconomyEnv 24-month episodes; settle D in {0,2,4,6}; seeds 2101/2202/2303 x 10 episodes per arm; detection on accumulated transitions after 3 warm episodes",
+   "evaluation_metrics": [
+    "mean paired episode reward delta (aware-blind) per cell",
+    "gated-proposal rate",
+    "death rate",
+    "first-detection lag vs true D"
+   ],
+   "failure_criteria": [
+    "pooled mean delta (non-control cells) <= 0, or delta > 0 on fewer than 2/3 non-control cells",
+    "control_d0 |delta| > 0.02 mean (reserve sizing costly when prior correct)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only cross-ontology decision-value screen; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T19:05:00+03:00",
+   "run_log": "data/awi_dec_v2_run.log",
+   "raw_output": "data/awi_dec_v2.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T19:08:00+03:00",
+   "actual_end_eat": "2026-12-10T19:12:00+03:00",
+   "result": {
+    "verdict": "CROSS_ONTOLOGY_DECISION_VALUE_SUPPORTED (weak)",
+    "pooled_mean_delta_noncontrol": 0.913,
+    "noncontrol_cells_positive": "3/3",
+    "seed_cells_positive": "8/9 (d4 s2101 = -0.309, reserve oversizing cost growth)",
+    "control_d0_delta": 0.0,
+    "detection": "D_hat exact on 9/9 non-control seeds (2/4/6)",
+    "mechanism": "gate-avoidance + death reduction: d6 blind gate rate 0.14 vs aware 0.05; d6 deaths 17->12 pooled",
+    "interpretation": "decision value transfers cross-ontology but through a different channel (survival-gate margin, not lead-time ordering) and with weaker signal-to-noise than warehouse",
+    "consequence": "detection->decision value replicates in second ontology; the detector stack's outputs are actionable in both measured ontologies"
+   }
+  },
+  {
+   "protocol": "awi-dec-v3",
+   "status": "MEASURED",
+   "hypothesis": "Detection decision value has a measurable history requirement: the warm-1 delta fraction of best-warm delta characterizes whether mechanism detection pays early (HISTORY_CHEAP) or needs accumulation (HISTORY_BOUNDED) in each ontology.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic detector-informed policies (awi_dec_v1/v2 harnesses reused verbatim)",
+   "baselines": [
+    "mechanism-blind arms identical to v1/v2"
+   ],
+   "dataset": "warehouse cells {stationary_d4, drop30, conditional_fast, control_d1} x warm {1,2,4,6} x 8 eps; economy cells {d4,d6,control_d0} x warm {1,3,6} x 10 eps; seeds 4101/4202/4303",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell, warm)",
+    "warm=1 fraction of best-warm delta per cell"
+   ],
+   "failure_criteria": [
+    "verdict band AMBIGUOUS counts as unbounded",
+    "controls deviate >0.05 (wh) / 0.02 (ec) at any warm level"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only history-requirement bound; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T19:30:00+03:00",
+   "run_log": "data/awi_dec_v3_run.log",
+   "raw_output": "data/awi_dec_v3.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T19:35:00+03:00",
+   "actual_end_eat": "2026-12-10T19:55:00+03:00",
+   "result": {
+    "verdict": "wh HISTORY_CHEAP / ec AMBIGUOUS (unbounded)",
+    "warehouse": {
+     "warm1_fractions": "best-warm on all 3 cells (fracs >=1.0)",
+     "deltas_per_ep": {
+      "stationary_d4": [
+       170.4,
+       150.4,
+       105.5,
+       47.8
+      ],
+      "drop30": [
+       91.9,
+       84.2,
+       53.6,
+       29.6
+      ],
+      "conditional_fast": [
+       143.3,
+       126.8,
+       85.5,
+       38.9
+      ]
+     },
+     "control_d1": "exactly 0 at all warms"
+    },
+    "economy": {
+     "d4": [
+      1.031,
+      -0.265,
+      0.183
+     ],
+     "d6": [
+      -0.817,
+      0.881,
+      0.114
+     ],
+     "control_d0": "exactly 0 at all warms",
+     "note": "non-monotone; premature detection harms (d6 warm1 -0.82), late detection starves adapted episodes"
+    },
+    "interpretation": "decision value is history-cheap in the warehouse but fragile in the economy: the settle-lag channel's narrow adapted window and noisy detector make the sign unstable. Cross-ontology transfer is bounded in stability, not just strength.",
+    "consequence": "bounds deployment economics of the detector-informed policy: warehouse-style fast-promoting channels pay immediately; economy-style channels need a detection-confidence gate before the reserve mechanism engages"
+   }
+  },
+  {
+   "protocol": "awi-dec-v4",
+   "status": "MEASURED",
+   "hypothesis": "The economy channel's premature-detection harm is attributable to the engagement rule, not detection error: a promote-gated or graduated reserve rule restores non-negative warm=1 deltas while preserving warm=3 gains.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic engagement-rule variants over scan_settle_lag detection",
+   "baselines": [
+    "v2 mechanism-blind arm; v2 'full' reserve variant as the failure reference"
+   ],
+   "dataset": "EconomyEnv 24-month episodes; cells d4/d6/control_d0; warm_eps {1,3}; seeds 4101/4202/4303 x 10 eps",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell, warm, rule)"
+   ],
+   "failure_criteria": [
+    "RESERVE_REJECTED: no variant reaches >= -0.02/ep at warm=1 on both d4 and d6",
+    "DETECTION_WRONGLY_PROMOTES: promote-gating kills the harm but no rule restores positive value"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only engagement-rule ablation; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T20:10:00+03:00",
+   "run_log": "data/awi_dec_v4_run.log",
+   "raw_output": "data/awi_dec_v4.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T20:12:00+03:00",
+   "actual_end_eat": "2026-12-10T20:20:00+03:00",
+   "result": {
+    "verdict": "DETECTION_WRONGLY_PROMOTES (transform-fragile)",
+    "deltas_per_ep": {
+     "d4": {
+      "w1": {
+       "full": 1.031,
+       "promote": 1.031,
+       "half": 3.117,
+       "cashfrac": -0.004
+      },
+      "w3": {
+       "full": -0.265,
+       "promote": -0.265,
+       "half": 1.652,
+       "cashfrac": -0.004
+      }
+     },
+     "d6": {
+      "w1": {
+       "full": -0.817,
+       "promote": 0.457,
+       "half": -0.125,
+       "cashfrac": 0.0
+      },
+      "w3": {
+       "full": 0.881,
+       "promote": 0.881,
+       "half": 0.427,
+       "cashfrac": 0.0
+      }
+     }
+    },
+    "control_d0": "~0 all variants (cashfrac -0.001)",
+    "interpretation": "harm decomposes into two causes: engagement on non-promoted detections (fixed by promote-gating: d6w1 -0.82->+0.46) and a static reserve that is too conservative at some (D,warm) points (half fixes d4w3 -0.27->+1.65 but weakens d6w3). No static rule dominates.",
+    "consequence": "the economy channel needs joint detection-confidence gating + a horizon-aware graduated reserve; a static (D+floor)*burn transform is not deployable as-is"
+   }
+  },
+  {
+   "protocol": "awi-dec-v5",
+   "status": "MEASURED",
+   "hypothesis": "A joint promote-gated + horizon-clipped reserve rule reaches non-negative warm=1 and positive warm=3 deltas on both non-control cells, fixing the v4 decomposition.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic joint engagement rule over scan_settle_lag detection",
+   "baselines": [
+    "v2 mechanism-blind arm; 'full' and 'promote' rules as references"
+   ],
+   "dataset": "EconomyEnv 24-month episodes; cells d4/d6/control_d0; warm {1,3}; seeds 4101/4202/4303 x 10 eps",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell, warm, rule)"
+   ],
+   "failure_criteria": [
+    "JOINT_REJECTED: joint < -0.02/ep at warm=1 on either cell",
+    "PARTIAL: joint fixes warm=1 but fails dominance or warm=3 positivity"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only joint-rule test; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T20:40:00+03:00",
+   "run_log": "data/awi_dec_v5_run.log",
+   "raw_output": "data/awi_dec_v5.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T20:45:00+03:00",
+   "actual_end_eat": "2026-12-10T20:55:00+03:00",
+   "result": {
+    "verdict": "PARTIAL",
+    "deltas_per_ep": {
+     "d4": {
+      "w1": {
+       "joint": 1.03,
+       "full": 1.031,
+       "promote": 1.031
+      },
+      "w3": {
+       "joint": -0.265,
+       "full": -0.265,
+       "promote": -0.265
+      }
+     },
+     "d6": {
+      "w1": {
+       "joint": 0.499,
+       "full": -0.817,
+       "promote": 0.457
+      },
+      "w3": {
+       "joint": 0.885,
+       "full": 0.881,
+       "promote": 0.881
+      }
+     }
+    },
+    "control_d0": "exactly 0 all variants",
+    "interpretation": "joint rule clears the warm=1 bar everywhere (min +0.499) and never loses to full, but d4w3's -0.265 is unreachable by gating/clip \u2014 only the half-reserve (v4) fixes it, at cost to d6. Detection is exonerated: residual negatives all live in the engagement transform.",
+    "consequence": "economy channel verdict sharpened: detection -> decision value is real but transform-limited; the correct transform is a (D,horizon)-aware graduated+confidence-gated reserve \u2014 design problem, not detector problem"
+   }
+  },
+  {
+   "protocol": "awi-dec-v6",
+   "status": "MEASURED",
+   "hypothesis": "Detection->decision value generalizes to a third ontology: a detection-informed paced-ordering policy beats a reactive mechanism-blind arm on funnel bullwhip cells.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic paced-ordering + classify_delivery detection on FunnelEnv",
+   "baselines": [
+    "reactive mechanism-blind ordering arm on identical env seeds"
+   ],
+   "dataset": "FunnelEnv (env/funnel.py, new) 26-week episodes; 6 cells incl control_d0; seeds 6101/6202/6303 x 8 eps; detection on cross-episode flow records after 2 warm episodes",
+   "evaluation_metrics": [
+    "mean paired episode reward delta per cell",
+    "first-detection class vs expected flags"
+   ],
+   "failure_criteria": [
+    "pooled non-control delta <= 0 or > +2.0 on fewer than 3/5 non-control cells",
+    "control_d0 |delta| > 2.0 (pacing costly when prior right)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only third-ontology decision-value screen; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T21:15:00+03:00",
+   "run_log": "data/awi_dec_v6_run.log",
+   "raw_output": "data/awi_dec_v6.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T21:18:00+03:00",
+   "actual_end_eat": "2026-12-10T21:30:00+03:00",
+   "result": {
+    "verdict": "SUPPORTED (third-ontology decision value)",
+    "pooled_mean_delta_noncontrol": 80.0,
+    "cells_over_2p0": "4/5 (drop20 = -228 pooled)",
+    "seed_cells_positive": "15/18",
+    "control_d0_delta": 0.0,
+    "detection": "18/18 correct expected class",
+    "per_cell": {
+     "stationary_d3": 184.2,
+     "jitter_d2j1": 47.5,
+     "conditional_bulk": 248.8,
+     "drop20": -227.8,
+     "step_d1d3": 147.2
+    },
+    "interpretation": "pacing converts detection into reward across a third ontology; BUT the leaky transform is ontology-dependent: inflating orders to cover drops is correct under stockpiling (warehouse) and harmful under a demand ceiling (funnel) where excess arrivals expire",
+    "consequence": "third channel characterized (bullwhip->pacing); the program-level lesson sharpens: detection transfers across ontologies, the decision transform does NOT \u2014 each ontology needs its own"
+   }
+  },
+  {
+   "protocol": "awi-dec-v7",
+   "status": "MEASURED",
+   "hypothesis": "Transform selection carries measurable decision value: the per-cell oracle over {pace, pace+inflate, pace+batch} exceeds the best single fixed transform by a quantifiable headroom.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic transform variants over shared detection (awi_dec_v6 harness)",
+   "baselines": [
+    "reactive mechanism-blind arm; best-fixed-transform pooled delta"
+   ],
+   "dataset": "FunnelEnv cells {control_d0,stationary_d3,jitter_d2j1,conditional_bulk,drop20,step_d1d3}; 3 variants; seeds 6101/6202/6303 x 8 eps",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell,variant)",
+    "oracle delta per cell",
+    "selection headroom = pooled(oracle - best_fixed)"
+   ],
+   "failure_criteria": [
+    "headroom < 5/ep -> ONE_RULE_SUFFICES (no selector value)",
+    "headroom 5-20/ep -> MARGINAL"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only transform-selection frontier; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T21:50:00+03:00",
+   "run_log": "data/awi_dec_v7_run.log",
+   "raw_output": "data/awi_dec_v7.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T21:55:00+03:00",
+   "actual_end_eat": "2026-12-10T22:15:00+03:00",
+   "result": {
+    "verdict": "ONE_RULE_SUFFICES",
+    "selection_headroom_per_ep": 0.0,
+    "oracle_pooled": 152.5,
+    "best_fixed": "pace_batch (== oracle on every cell)",
+    "per_cell": {
+     "stationary_d3": {
+      "pace": 184.2,
+      "infl": 184.2,
+      "batch": 184.2
+     },
+     "jitter_d2j1": {
+      "pace": 47.5,
+      "infl": 47.5,
+      "batch": 47.5
+     },
+     "conditional_bulk": {
+      "pace": 194.7,
+      "infl": 194.7,
+      "batch": 248.8
+     },
+     "drop20": {
+      "pace": 134.8,
+      "infl": 67.8,
+      "batch": 134.8
+     },
+     "step_d1d3": {
+      "pace": 147.2,
+      "infl": 147.2,
+      "batch": 147.2
+     }
+    },
+    "control_d0": "exactly 0 all variants",
+    "interpretation": "flag-gated exploits can only add value (batch fires only under conditional, inflation only under leaky) -> the full detect+exploit rule is the oracle. Refines v6's drop20 reading: the -228 was cash-exhaustion death during pipeline-fill at x1.33 spend, not expiry alone; mild x1.25 inflation survives but still halves value (+68 vs +135).",
+    "consequence": "transform-selection headroom is zero in the funnel; the transform risk concentrates in spend-rate-vs-survival, a solvency constraint not a selector problem"
+   }
+  },
+  {
+   "protocol": "awi-dec-v8",
+   "status": "MEASURED",
+   "hypothesis": "The triple rule (promote + half + horizon-clip) satisfies ENGAGEMENT_FIXED: >=-0.02/ep at warm=1 and >0 at warm=3 on both non-control cells while dominating all reference rules.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic triple engagement rule over scan_settle_lag detection",
+   "baselines": [
+    "v2 mechanism-blind arm; full/joint/promote/half references"
+   ],
+   "dataset": "EconomyEnv 24-month episodes; cells d4/d6/control_d0; warm {1,3}; seeds 4101/4202/4303 x 10 eps",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell, warm, rule)"
+   ],
+   "failure_criteria": [
+    "TRADE_OFF_REAL: no rule satisfies the warm=1+warm=3 bar on both cells"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only transform ablation; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T22:35:00+03:00",
+   "run_log": "data/awi_dec_v8_run.log",
+   "raw_output": "data/awi_dec_v8.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T22:40:00+03:00",
+   "actual_end_eat": "2026-12-10T22:50:00+03:00",
+   "result": {
+    "verdict": "PARTIAL (fails dominance on d6w3) but uniquely all-positive",
+    "deltas_per_ep": {
+     "d4w1": {
+      "triple": 3.116,
+      "joint": 1.03,
+      "promote": 1.031,
+      "half": 3.117,
+      "full": 1.031
+     },
+     "d4w3": {
+      "triple": 1.652,
+      "joint": -0.265,
+      "promote": -0.265,
+      "half": 1.652,
+      "full": -0.265
+     },
+     "d6w1": {
+      "triple": 0.81,
+      "joint": 0.499,
+      "promote": 0.457,
+      "half": -0.125,
+      "full": -0.817
+     },
+     "d6w3": {
+      "triple": 0.426,
+      "joint": 0.885,
+      "promote": 0.881,
+      "half": 0.427,
+      "full": 0.881
+     }
+    },
+    "control_d0": "exactly 0 all rules",
+    "interpretation": "triple (promote+half+clip) is the only rule non-negative on every (cell,warm) \u2014 a working safe-anywhere transform. It yields to the full reserve only on d6w3: optimal reserve magnitude is (D,horizon)-coupled, not a universal fraction.",
+    "consequence": "closes the economy transform search: a deployable safe rule exists (triple); the residual optimality gap is a (D,horizon)-coupled reserve fraction \u2014 a learned-transform target IF learning is ever warranted"
+   }
+  },
+  {
+   "protocol": "awi-dec-v9",
+   "status": "MEASURED",
+   "hypothesis": "Detection decision value in the funnel has a solvency bound: below a start_cash threshold, pacing dies during the pipeline-fill window and detection value disappears or inverts.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic paced-ordering + classify_delivery (awi_dec_v6 harness)",
+   "baselines": [
+    "reactive mechanism-blind arm on identical seeds/cash"
+   ],
+   "dataset": "FunnelEnv cells {stationary_d3,conditional_bulk,drop20,control_d0} x start_cash {150,250,400,800}; seeds 6101/6202/6303 x 8 eps",
+   "evaluation_metrics": [
+    "mean paired per-episode reward delta per (cell,cash)",
+    "lowest positive-delta cash bound per cell"
+   ],
+   "failure_criteria": [
+    "no cash threshold pattern (CELL_DEPENDENT) or positive at 150 everywhere (SOLVENCY_FREE)"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only solvency bound; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T23:05:00+03:00",
+   "run_log": "data/awi_dec_v9_run.log",
+   "raw_output": "data/awi_dec_v9.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T23:08:00+03:00",
+   "actual_end_eat": "2026-12-10T23:25:00+03:00",
+   "result": {
+    "verdict": "CELL_DEPENDENT",
+    "grid_mean_delta_per_ep": {
+     "stationary_d3": {
+      "40": 18.03,
+      "60": -8.36,
+      "90": 127.36,
+      "150": 184.23
+     },
+     "conditional_bulk": {
+      "40": 18.03,
+      "60": 573.32,
+      "90": 409.96,
+      "150": 248.81
+     },
+     "drop20": {
+      "40": 18.12,
+      "60": -151.01,
+      "90": -374.92,
+      "150": -260.62
+     },
+     "control_d0": "0.00 at all levels"
+    },
+    "interpretation": "solvency bound exists and is regime-specific: stationary needs ~cash90 (cash40 positive is the mutual-death artifact); conditional fast-lane pays at any cash; drop20 under the inflation transform is negative at every viable level \u2014 spend-rate-vs-survival is the funnel's binding constraint",
+    "consequence": "completes the deployment-economics trio for decision value: history bound (v3), solvency bound (v9), and the transform map (v4-v8); the funnel channel pays only with sufficient runway AND a solvency-safe transform"
+   }
+  },
+  {
+   "protocol": "awi-dec-v10",
+   "status": "MEASURED",
+   "hypothesis": "Decision value decomposes: lag-point-estimate bookkeeping vs class-label-conditioned exploits. If lagonly >= 0.8 of aware pooled, class labels are marginal at decision level; if <=0.5, load-bearing.",
+   "target_project": "AEAN",
+   "candidate_architecture": "deterministic lag-argmin-only arm vs full classify_delivery arm (v1 harness)",
+   "baselines": [
+    "v1 mechanism-blind arm; v1 aware arm (classify_delivery)"
+   ],
+   "dataset": "v1's 8 warehouse cells; seeds 4101/4202/4303 x 8 eps, warm=2",
+   "evaluation_metrics": [
+    "mean paired per-episode delta per arm per cell",
+    "lagonly/aware pooled ratio"
+   ],
+   "failure_criteria": [
+    "ratio outside [0.5,0.8] resolves to MARGINAL or LOAD_BEARING; inside -> PARTIAL"
+   ],
+   "expected_resource_consumption": "CPU-only; minutes; no network; no spend",
+   "authority": "research-only ablation; grants no promotion, deployment, or external action",
+   "registered_before_results_eat": "2026-12-10T23:45:00+03:00",
+   "run_log": "data/awi_dec_v10_run.log",
+   "raw_output": "data/awi_dec_v10.json",
+   "smoke_test": "passed end-to-end; numerical smoke output non-evidential",
+   "actual_start_eat": "2026-12-10T23:50:00+03:00",
+   "actual_end_eat": "2026-12-11T00:05:00+03:00",
+   "result": {
+    "verdict": "CLASS_LABELS_LOAD_BEARING",
+    "pooled_aware": 89.63,
+    "pooled_lagonly": 12.61,
+    "ratio": 0.14,
+    "per_cell_mean_delta": {
+     "stationary_d4": {
+      "aware": 150.4,
+      "lagonly": 150.4
+     },
+     "jitter_d1j2": {
+      "aware": 81.3,
+      "lagonly": -82.2
+     },
+     "conditional_fast": {
+      "aware": 126.8,
+      "lagonly": 5.8
+     },
+     "latent_04": {
+      "aware": 58.6,
+      "lagonly": 45.3
+     },
+     "step_d1d4": {
+      "aware": 53.8,
+      "lagonly": 9.8
+     },
+     "drop30": {
+      "aware": 84.2,
+      "lagonly": 0.0
+     },
+     "compound_stepjit": {
+      "aware": 72.9,
+      "lagonly": -40.8
+     }
+    },
+    "interpretation": "the decision value lives in the class machinery, not the lag point-estimate: bookkeeping suffices ONLY on the clean stationary cell; elsewhere argmin estimation is neutral-to-harmful (jitter/compound negative) and only the flag-conditioned exploits (conditional batching, leak inflation) plus the promotion gate carry the gain",
+    "consequence": "the detection program's class identification is load-bearing at the decision endpoint \u2014 the honest strongest form of the arc's claim; also bounds what a learned component must replicate: the flag-conditioned behavior, not just lag regression"
+   }
+  },
+  {
+   "protocol": "awi-mech-v25",
+   "status": "MEASURED",
+   "hypothesis": "Demand-regime threshold on hidden installed base is detectable and axis-attributable: pooled two-segment + paired per-episode vote classifies reputation cliff vs calendar step vs flat.",
+   "target_project": "AEAN",
+   "candidate_architecture": "awi/funnel_scan.scan_demand_break (new detector family: breakpoint attribution)",
+   "baselines": [
+    "flat-demand control (falsifier)",
+    "week-step confound cells (must not promote threshold)"
+   ],
+   "dataset": "FunnelEnv demand_threshold/demand_step_week cells; 3 seeds x 8 eps x 7 cells, horizon 30, per-episode constant spend probe",
+   "evaluation_metrics": [
+    "kind x decided per cell/seed",
+    "break_at accuracy",
+    "paired vote margins"
+   ],
+   "failure_criteria": [
+    "any week_step cell promotes 'threshold' on >=2/3 seeds -> MISATTRIBUTED",
+    "<3/4 threshold cells promote -> NOT_DETECTABLE",
+    "control promotes -> falsifier breached"
+   ],
+   "expected_resource_cost": "tens of minutes CPU",
+   "result": "THRESHOLD_DETECTABLE: 4/4 threshold cells promote on 3/3 seeds; 6/6 week-step cells classify time_step; 0 control false promotes; weak +50% jump detectable"
+  },
+  {
+   "protocol": "awi-dec-v11",
+   "status": "MEASURED",
+   "hypothesis": "Threshold detection carries decision value via anticipation (overbook arrivals at predicted crossing week); axis misattribution (customers-axis-only naive) harms on calendar-step cells.",
+   "target_project": "AEAN",
+   "candidate_architecture": "kind-conditioned transform on FunnelEnv threshold/step cells; blind = EWMA-paced + spike-adopt baseline",
+   "baselines": [
+    "blind EWMA+spike-adopt",
+    "naive single-axis break (no vote)"
+   ],
+   "dataset": "7 cells x 3 seeds x 8 eps x 30 weeks, warm=2 eps",
+   "evaluation_metrics": [
+    "paired aware-blind delta/ep per cell",
+    "paired naive-aware delta/ep on step cells"
+   ],
+   "failure_criteria": [
+    "SUPPORTED iff pooled ab>0 AND >+2.0 on >=3/4 threshold cells AND |control|<=2.0",
+    "AXIS_ATTRIBUTION_MATTERS iff naive-aware < -2.0 on >=1/2 step cells"
+   ],
+   "expected_resource_cost": "minutes CPU",
+   "result": "SUPPORTED (+48.6 pooled, 4/4 cells, control 0); AXIS_ATTRIBUTION_FREE \u2014 naive never harmed (0/2 step cells), misattribution free under paced-regime collinearity"
+  },
+  {
+   "protocol": "awi-dec-v12",
+   "status": "MEASURED",
+   "hypothesis": "Exposure-threshold detection carries decision value via crossing anticipation/acceleration; a customers-axis-only naive detector is harmed on exposure cells (mistimed crossings) \u2014 axis attribution binds where the axis is policy-controlled.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_demand_break3 (3-axis range-normalized dispersion) + kind-conditioned transforms; blind = EWMA+spike-adopt",
+   "baselines": [
+    "blind EWMA+spike-adopt",
+    "naive customers-axis-only"
+   ],
+   "dataset": "7 cells x 3 seeds x 8 eps x 30 weeks, warm=2",
+   "evaluation_metrics": [
+    "aware-blind delta/ep",
+    "naive-aware delta/ep on exposure cells"
+   ],
+   "failure_criteria": [
+    "SUPPORTED: pooled>0, >+2.0 on >=3/4 scored cells, |ctrl|<=2.0",
+    "AXIS_MATTERS: naive-aware < -2.0 on >=2/3 exposure cells"
+   ],
+   "expected_resource_cost": "minutes CPU",
+   "result": "SUPPORTED +51.0 pooled, 4/4 cells, ctrl 0; AXIS_ATTRIBUTION_FREE \u2014 harm binds on DIFFUSE break position (-7..-33 on k40/step), not wrong axis; naive wins where aware abstains"
+  },
+  {
+   "protocol": "awi-dec-v13",
+   "status": "MEASURED",
+   "hypothesis": "Under a reversible ad-stock regime, the maintenance transform (hold A>=K at r*=K(1-d); entry push to land A at K) beats blind's regime-chasing; on unsustainable K the aware arm must not die more than blind.",
+   "target_project": "AEAN",
+   "candidate_architecture": "scan_adstock_threshold (decay grid x A-break vs week confound) + maintenance transform",
+   "baselines": [
+    "blind EWMA-paced + spike-adopt"
+   ],
+   "dataset": "6 cells x 3 seeds x 8 eps x 30 weeks, warm=2; per-episode spend multiplier {0.6,1.0,1.6,2.2} identical seeded stream both arms",
+   "evaluation_metrics": [
+    "paired aware-blind delta/ep",
+    "deaths per arm on decay90_k600"
+   ],
+   "failure_criteria": [
+    "SUPPORTED: pooled>0, >+2.0 on >=2/3 scored cells (k60/k200/k85), |ctrl|<=2.0",
+    "prudence: unprofitable cell mean_ab >= -2.0, step >= -2.0, aware deaths <= blind"
+   ],
+   "expected_resource_cost": "minutes CPU",
+   "result": "SUPPORTED +138.8 pooled; 3/3 scored; gate declines unprofitable cell (+0.0); confound+control clean; 0 deaths"
+  },
+  {
+   "protocol": "awi-dec-v14",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "band-aware maintenance (entry at k_up, sustain at k_dn) beats single-K v13 transform under hysteresis; single-K may band-trap",
+   "cells": [
+    "control_flat",
+    "noband_k100",
+    "hyst_k140_b40",
+    "hyst_k140_b80",
+    "hyst_k100_b40_d85",
+    "hyst_k400_b150",
+    "hyst_k140_b10_hi16",
+    "week_step_10"
+   ],
+   "verdict_rule": "BAND_VALUE_SUPPORTED iff pooled band-awareK on 4 band cells >0 AND >=3/4 positive AND noband >= -150 (amortized probe bound); SINGLE_K_FRAGILE suffix if awareK-blind negative on majority; prudence on unprofitable/step",
+   "calibration_note": "k60 cells replaced pre-full-run: at d=0.9 even 0.6x spend sustains A_ss=72>K_up=60 \u2014 band never binds, no exits, band_hat=0 (smoke-measured). K_dn must exceed 6*mu_hi for lapses to occur inside the multiplier sweep. Second amendment: added hyst_k400_b150 (expensive-sustain geometry K_dn(1-d)>mu_hi) \u2014 smoke-measured that the cheap-hold edge cannot bind when serving spend > sustain rate (order=mu_hi keeps A>>K_dn for free); band saving only exists where the arm must overspend above serving.",
+   "result": "BAND_VALUE_NOT_SUPPORTED -124.9 pooled; cheap-hold edge can't bind when serving>=sustain; bindable geometry undetectable; band edge costs a lapse to observe"
+  },
+  {
+   "protocol": "awi-mech-v26",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "periodic demand is detectable via pooled quadrature sinusoid fit beating flat+week-break; aperiodic confounds (step, threshold) must not promote",
+   "cells": [
+    "control_flat",
+    "season_p8_a05",
+    "season_p8_a02",
+    "season_p12_a04",
+    "season_p16_a04",
+    "week_step_10",
+    "week_step_16",
+    "threshold_k40"
+   ],
+   "verdict_rule": "SEASON_DETECTABLE iff >=3/4 season cells promote on >=2/3 seeds AND control clean AND confounds not promoted; MISATTRIBUTED if confound promotes",
+   "result": "SEASON_DETECTABLE: 4/4 cells x3/3 seeds, exact P recovery, amp ~2%, confounds reject, 0 false promotes"
+  },
+  {
+   "protocol": "awi-dec-v15",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "forecast-ahead ordering on the detected sinusoid beats EWMA pacing (phase-anticipation transform)",
+   "cells": [
+    "control_flat",
+    "season_p8_a05",
+    "season_p8_a02",
+    "season_p12_a04",
+    "season_p16_a04",
+    "week_step_10"
+   ],
+   "verdict_rule": "SUPPORTED iff pooled>0 AND >=3/4 season cells >+2.0 AND |control|<=2.0; prudence on week_step>=-2.0 and deaths",
+   "result": "SUPPORTED +292.4 pooled; 4/4 cells >0 (+181..+545, amplitude-scaled); control/step 0.0; 0 deaths"
+  },
+  {
+   "protocol": "awi-dec-v16",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "a single arm dispatching season>adstock>threshold>lag transforms by detected class captures decision value across cells without cross-family misattribution harm",
+   "cells": [
+    "control_flat",
+    "lag_d5",
+    "threshold_k40",
+    "decay90_k200",
+    "season_p8_a05",
+    "week_step_10"
+   ],
+   "verdict_rule": "COMPOSED_SUPPORTED iff pooled>0 AND 3/3 scored mech cells {threshold_k40,decay90_k200,season_p8_a05} positive AND |control|<=2.0 (amended: lag_d5 structurally 0 under paced baseline -> no-harm coverage; decay90_k60 -> k200 where entry binds); MISATTRIBUTION_HARM suffix on wrong-family dispatch with harm; prudence week_step & lag_d5 >= -2.0",
+   "verdict": "COMPOSED_SUPPORTED",
+   "pooled_aware_blind": 237.25,
+   "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-mech-v27",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "the season/threshold detector families transfer to the warehouse ontology via a field-rename adapter (channel-quality-gated, per the v23/v24 lag finding)",
+   "cells": [
+    "control_flat",
+    "season_p8_a04",
+    "season_p8_a02",
+    "season_p12_a04",
+    "thr_sales_k120",
+    "thr_sales_k150",
+    "thr_orders_k200",
+    "week_step_12",
+    "delay_step_w10"
+   ],
+   "verdict_rule": "TRANSFER_DETECTABLE iff >=2/3 season cells promote season AND >=2/3 threshold cells promote threshold on >=2/3 seeds, control clean, no confound misattribution; SCHEMA_GATED if all reject",
+   "verdict": "TRANSFER_DETECTABLE",
+   "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-dec-v17",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "the composed dispatcher transfers to warehouse: detector outputs re-parameterize an ontology-native base-stock transform (transforms themselves are ontology-specific per v1-v8 \u2014 the dispatch pattern is what ports)",
+   "cells": [
+    "control_flat",
+    "season_p8_a04",
+    "thr_sales_k120",
+    "thr_orders_k200",
+    "delay_d4",
+    "week_step_12"
+   ],
+   "verdict_rule": "COMPOSED_TRANSFER_SUPPORTED iff pooled>0 AND >=3/4 mech cells positive AND |control|<=2.0; prudence step>=-2.0 and no excess stockouts",
+   "verdict": "COMPOSED_TRANSFER_SUPPORTED",
+   "pooled_aware_blind": 48.41,
+   "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-mech-v28",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "economy transfer is confounded-channel-gated: exogenous mechanisms may survive the revenue proxy, but endogenous price breaks may promote as environmental mechanisms (cause unattributable from the channel)",
+   "cells": [
+    "control_flat",
+    "season_p6_a05",
+    "regime_step_12",
+    "price_step_m12",
+    "price_probe_every3"
+   ],
+   "verdict_rule": "CONFOUNDED_DETECTABLE iff season promotes on >=2/3 seeds and control clean >=2/3; ENDOGENOUS_MISATTRIBUTION if a price confound cell promotes >=2/3",
+   "verdict": "ENDOGENOUS_MISATTRIBUTION",
+   "measured": "2026-12-11"
+  },
+  {
+   "protocol": "awi-mech-v29",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "self-knowledge de-confounds the channel: Delta(customers) flow + action-week masking rejects endogenous promotes while preserving exogenous detection",
+   "cells": [
+    "control_flat",
+    "season_p6_a05",
+    "regime_step_12",
+    "price_step_m12",
+    "price_probe_every3"
+   ],
+   "verdict_rule": "DECONFOUNDED iff masked adapter detects >=1 exogenous cell >=2/3 seeds AND all endogenous cells clean >=2/3; PARTIAL one side; NOT_REPAIRED otherwise",
+   "measured": "2026-12-11",
+   "verdict": "PARTIAL_DECONFOUNDED",
+   "result": "masked adapter: endogenous clean on control_flat+price_probe (2/3 each) but price_step persists 2/3 (permanent share shift unmaskable); regime_step detected 3/3 (family label shifts to threshold/adstock); season 0/3 on third proxy; residual false promotes on exposure axis"
+  },
+  {
+   "protocol": "awi-dec-v18",
+   "status": "MEASURED",
+   "predeclared": "2026-12-11",
+   "hypothesis": "masked-adapter detections tilt the founder policy profitably on exogenous breaks without endogenous-cell harm",
+   "cells": [
+    "regime_step_12",
+    "season_p6_a05",
+    "price_step_m12",
+    "control_flat"
+   ],
+   "verdict_rule": "DECISION_TRANSFER_SUPPORTED iff pooled>0 AND regime_step_12 + on >=2/3 seeds AND prudence cells >= -tol; DETECTION_WITHOUT_VALUE / MISATTRIBUTION_HARM otherwise",
+   "measured": "2026-12-11",
+   "verdict": "MISATTRIBUTION_HARM",
+   "result": "aware arm loses to detection-free null tilt (-0.55 on control_flat s41); attribution margin +0.07 on regime_step_12 is real but smaller than the false-dispatch tax; mechanism-aware < detection-free on the confounded channel"
+  }
+ ]
+}

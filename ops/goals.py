@@ -76,13 +76,16 @@ class GoalEngine:
         op.db.commit()
 
     def lock_contract(self, gid, venture_id, *, guardrails, non_goals, abandonment,
-                      deadline, budget=0, review_capacity_minutes=30, followup_at=None):
-        """Immutable execution contract. Goal approval alone never substitutes for it."""
+                      deadline, budget=0, review_capacity_minutes=30, followup_at=None,
+                      actor=None):
+        """Immutable execution contract. Goal approval alone never substitutes for it.
+        A tenant-owned venture requires `goal:contract` at member level."""
         goal = self._get(gid)
         if goal['status'] not in ('proposed','evaluated','approved') or not goal['success_metric']:
             raise PermissionError('a live goal with an explicit outcome metric is required')
         if not self.op.db.execute('SELECT 1 FROM ventures WHERE id=?',(venture_id,)).fetchone():
             raise PermissionError('unknown venture')
+        self.op.require_tenant_access(venture_id, actor, "goal:contract", 1)
         if self.op.db.execute('SELECT 1 FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone():
             raise PermissionError('goal contract is frozen')
         if not isinstance(guardrails,dict) or not guardrails or not non_goals or not abandonment:
@@ -102,9 +105,12 @@ class GoalEngine:
                 (gid,venture_id,payload,hashlib.sha256(payload.encode()).hexdigest()))
 
     def review_contract(self, gid, *, reviewer, seconds, source, by='operator'):
-        if by!='operator': raise PermissionError('operator must record the review')
         row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=?',(gid,)).fetchone()
         if not row: raise PermissionError('freeze a goal contract first')
+        decision = self.op.require_tenant_access(
+            row['venture_id'], by, "goal:review", 2)
+        if decision["org_id"] is None and by != 'operator':
+            raise PermissionError('operator must record the review')
         if not reviewer or not source or isinstance(seconds,bool) or not isinstance(seconds,(int,float)) or not math.isfinite(seconds) or seconds<=0:
             raise ValueError('actual reviewer, source and positive measured review seconds required')
         if seconds>json.loads(row['payload'])['review_capacity_minutes']*60:
@@ -113,7 +119,9 @@ class GoalEngine:
             self.op.db.execute('UPDATE goal_contracts SET reviewer=?,review_seconds=?,review_source=?,reviewed_at=? WHERE goal_id=?',
                               (reviewer,seconds,source,time.time(),gid))
 
-    def require_execution(self, gid, venture_id, values):
+    def require_execution(self, gid, venture_id, values,
+                          principal_id=None):
+        self.op.require_tenant_read(venture_id, principal_id, "goal")
         row=self.op.db.execute('SELECT * FROM goal_contracts WHERE goal_id=? AND venture_id=?',(gid,venture_id)).fetchone()
         if not row or not row['reviewer']: raise PermissionError('owned reviewed goal contract required')
         if hashlib.sha256(row['payload'].encode()).hexdigest()!=row['digest']:
@@ -221,8 +229,13 @@ class GoalEngine:
         if status not in TRANSITIONS.get(g["status"], set()):
             raise PermissionError(
                 f"{g['status']} -> {status} not allowed")
-        self.op.db.execute(
-            "UPDATE goals SET status=? WHERE id=?", (status, gid))
+        changed = self.op.db.execute(
+            "UPDATE goals SET status=? WHERE id=? AND status=?",
+            (status, gid, g["status"]))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"goal {gid} moved concurrently (was {g['status']})")
         if status in TERMINAL:
             self.op.db.execute(
                 "UPDATE goals SET closed_at=? WHERE id=?",
@@ -378,19 +391,22 @@ class GoalEngine:
                 if abandon else "still worth pursuing"}
 
     def abandon(self, gid: int, reason: str) -> dict:
+        out = self._set_status(gid, "abandoned")
         self.op.db.execute(
-            "UPDATE goals SET abandon_reason=? WHERE id=?",
-            (reason, gid))
-        return self._set_status(gid, "abandoned")
+            "UPDATE goals SET abandon_reason=? WHERE id=? "
+            "AND status='abandoned'", (reason, gid))
+        self.op.db.commit()
+        return out
 
     # ---------------- outcome & learning ----------------
     def complete(self, gid: int, realized_value: float) -> dict:
         """'Did success create value?' realized vs predicted is the
         goal-level error that trains the goal prior."""
-        self.op.db.execute(
-            "UPDATE goals SET realized_value=? WHERE id=?",
-            (realized_value, gid))
         self._set_status(gid, "completed")
+        self.op.db.execute(
+            "UPDATE goals SET realized_value=? WHERE id=? "
+            "AND status='completed'", (realized_value, gid))
+        self.op.db.commit()
         g = self._get(gid)
         err = realized_value - (g["predicted_value"] or 0)
         return {"goal": gid, "error": round(err, 3),
@@ -435,6 +451,11 @@ class GoalEngine:
           - unresolved contradictions (MemorySystem audit)
         Every candidate carries its provenance."""
         cands = []
+        # Absent subsystem (ImportError) = honest skip; a subsystem
+        # that exists but errors must surface as its own objective —
+        # silently skipping would hide exactly the signal the goal
+        # exists to report (e.g. a broken integrity audit hiding
+        # contradictions).
         try:
             from .selfmodel import SelfModel
             for t in SelfModel(self.op).improvement_targets()[:3]:
@@ -444,8 +465,12 @@ class GoalEngine:
                                   t["capability"],
                                   "source": "capability_gap",
                                   "expected_value": 0.4})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "capability-gap scan unreadable",
+                          "source": "capability_gap",
+                          "expected_value": 0.5})
         try:
             from .discovery import DiscoveryEngine
             debt = DiscoveryEngine(self.op).research_debt()
@@ -454,8 +479,12 @@ class GoalEngine:
                               + d.get("hypothesis", "?"),
                               "source": "research_debt",
                               "expected_value": 0.3})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "research-debt scan unreadable",
+                          "source": "research_debt",
+                          "expected_value": 0.4})
         try:
             from .memory import MemorySystem
             aud = MemorySystem(self.op).integrity_audit()
@@ -464,8 +493,13 @@ class GoalEngine:
                               "contradictions",
                               "source": "contradiction",
                               "expected_value": 0.5})
-        except Exception:
+        except ImportError:
             pass
+        except Exception:
+            cands.append({"objective": "memory integrity audit "
+                          "unreadable",
+                          "source": "contradiction",
+                          "expected_value": 0.6})
         return cands
 
     # ---------------- evolution ----------------

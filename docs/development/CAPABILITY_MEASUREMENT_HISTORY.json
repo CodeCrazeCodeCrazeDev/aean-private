@@ -1,0 +1,41 @@
+{
+ "generated_at": "2026-12-01T20:08:21",
+ "measurements": [
+  {
+   "capability": "UCR lifecycle replay/failure control",
+   "evidence": "audit/ucr_lifecycle_qualification_results_v1.json",
+   "level": "synthetic-local control plane",
+   "measured_effect": "20/20 scenarios; replay and trace acceptance true",
+   "status": "QUALIFIED-SCOPED"
+  },
+  {
+   "capability": "validated evidence adjustment",
+   "evidence": "audit/ucr_evidence_adjustment_results_v1.json",
+   "level": "decision input filtering",
+   "measured_effect": "13/13 scenarios; invalid provenance zero adjustment",
+   "status": "QUALIFIED-SCOPED"
+  },
+  {
+   "capability": "operator-confirmed outcome changes later decision",
+   "evidence": "audit/ucr_outcome_decision_results_v1.json",
+   "level": "L3 synthetic decision change",
+   "measured_effect": "4/4 scenarios; confirmed decline flips decision; unconfirmed does not",
+   "status": "QUALIFIED-SCOPED"
+  },
+  {
+   "capability": "learning transfer",
+   "evidence": "audit/ucr_learning_transfer_results_v1.json",
+   "level": "transfer-channel boundary only",
+   "measured_effect": "4/4 scenarios; pooled conservative cross-family demotion, per-metric leak isolation; no positive transfer claim",
+   "status": "PARTIAL"
+  },
+  {
+   "capability": "real-world entrepreneurial usefulness",
+   "evidence": null,
+   "level": "economic outcome",
+   "measured_effect": "no authorized mature real customer outcome",
+   "status": "NOT_QUALIFIED"
+  }
+ ],
+ "schema": "capability-measurement-history-v1"
+}

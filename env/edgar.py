@@ -17,11 +17,13 @@ Usage:
 """
 
 import json
+import math
 import os
+import re
 import time
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 
 UA = {"User-Agent": "AEAN research aean-research@local.dev",
       "Accept-Encoding": "identity"}
@@ -36,52 +38,119 @@ CONCEPTS = {
                 "Revenues", "SalesRevenueNet"],
     "net_income": ["NetIncomeLoss", "ProfitLoss"],
 }
+_CIK_RE = re.compile(r"[0-9]{1,10}\Z")
+_CONCEPT_RE = re.compile(r"[A-Za-z0-9_]{1,128}\Z")
+_TICKER_RE = re.compile(r"[A-Za-z0-9.-]{1,16}\Z")
+
+
+def _iso_date(value, field: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be an ISO date")
+    try:
+        date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be an ISO date") from exc
+    return value
+
+
+def _finite_num(value, field: str) -> float:
+    if (isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise ValueError(f"{field} must be finite")
+    return float(value)
+
+
+def _bounded_identifier(value, pattern: re.Pattern, field: str) -> str:
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"{field} is not a bounded identifier")
+    return value
+
+
+_MAX_RESPONSE = 64 * 1024 * 1024
 
 
 def _get(url: str) -> dict:
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read())
+        data = r.read(_MAX_RESPONSE + 1)
+    if len(data) > _MAX_RESPONSE:
+        raise ValueError("EDGAR response exceeds the size bound")
+    payload = json.loads(data)
+    if not isinstance(payload, dict):
+        raise ValueError("EDGAR response must be a JSON object")
+    return payload
 
 
 def ticker_to_cik(ticker: str) -> str | None:
+    ticker = _bounded_identifier(ticker, _TICKER_RE, "ticker")
     d = _get("https://www.sec.gov/files/company_tickers.json")
     for v in d.values():
-        if v["ticker"].upper() == ticker.upper():
-            return str(v["cik_str"]).zfill(10)
+        if not isinstance(v, dict):
+            continue
+        symbol = v.get("ticker")
+        if isinstance(symbol, str) and symbol.upper() == ticker.upper():
+            cik = v.get("cik_str")
+            valid = ((isinstance(cik, int) and not isinstance(cik, bool)
+                      and cik >= 0)
+                     or (isinstance(cik, str) and cik.isdigit()))
+            if not valid:
+                raise ValueError("matched EDGAR ticker has malformed CIK")
+            return str(cik).zfill(10)
     return None
 
 
 def _quarterly(cik: str, concept: str, as_of: str | None = None,
                kind: str = "duration") -> list:
     """Select quarterly USD facts available at as_of, by period end."""
+    cik = _bounded_identifier(cik, _CIK_RE, "cik")
+    concept = _bounded_identifier(concept, _CONCEPT_RE, "concept")
+    if kind not in ("instant", "duration", "annual"):
+        raise ValueError(f"unsupported fact kind: {kind}")
+    if as_of is not None:
+        as_of = _iso_date(as_of, "as_of")
     try:
         d = _get(f"{BASE}/companyconcept/CIK{cik}/us-gaap/{concept}.json")
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return []
         raise
-    seen = {}
-    for u in d.get("units", {}).get("USD", []):
-        filed, end = u.get("filed"), u.get("end")
-        if not filed or not end or (as_of and filed > as_of):
+    units = d.get("units", {})
+    if not isinstance(units, dict):
+        raise ValueError("EDGAR units must be a JSON object")
+    raw = units.get("USD", [])
+    if not isinstance(raw, list):
+        raise ValueError("EDGAR USD facts must be a list")
+    seen, seen_rank = {}, {}
+    for i, u in enumerate(raw):
+        if not isinstance(u, dict):
+            raise ValueError(f"EDGAR fact {i} must be a JSON object")
+        filed = _iso_date(u.get("filed"), f"fact {i} filed")
+        end = _iso_date(u.get("end"), f"fact {i} end")
+        if as_of and filed > as_of:
             continue
-        if u.get("form") not in ("10-Q", "10-Q/A", "10-K", "10-K/A"):
+        form = u.get("form")
+        if form not in ("10-Q", "10-Q/A", "10-K", "10-K/A"):
             continue
+        _finite_num(u.get("val"), f"fact {i} val")
         if kind == "instant":
-            if "start" in u:
+            if u.get("start") is not None:
                 continue
         elif kind in ("duration", "annual"):
-            if "start" not in u:
+            if u.get("start") is None:
                 continue
-            days = (date.fromisoformat(end) - date.fromisoformat(u["start"])).days
+            start = _iso_date(u["start"], f"fact {i} start")
+            days = (date.fromisoformat(end) - date.fromisoformat(start)).days
             lo, hi = (70, 105) if kind == "duration" else (340, 380)
             if not lo <= days <= hi:
                 continue
         else:
             raise ValueError(f"unsupported fact kind: {kind}")
-        if end not in seen or filed > seen[end]["filed"]:
-            seen[end] = u
+        rank = (filed, 1 if form.endswith("/A") else 0,
+                str(u.get("accn") or ""), str(u.get("fp") or ""),
+                str(u.get("frame") or ""))
+        if end not in seen or rank > seen_rank[end]:
+            seen[end], seen_rank[end] = u, rank
     return sorted(seen.values(), key=lambda u: u["end"])
 
 
@@ -91,14 +160,23 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
     Cash is in $100M units; quarterly revenue is divided into months.
     Accepts 'TICKER' or 'CIK:0000886158' -- dead/delisted companies drop
     out of the live ticker file but their filings persist by CIK."""
+    if not isinstance(ticker, str):
+        raise ValueError("ticker must be a string")
     if ticker.upper().startswith("CIK:"):
-        cik = ticker.split(":", 1)[1].zfill(10)
+        cik_text = ticker.split(":", 1)[1]
+        cik = _bounded_identifier(cik_text, _CIK_RE, "cik").zfill(10)
         name = ticker
     else:
+        ticker = _bounded_identifier(ticker, _TICKER_RE, "ticker")
         cik = ticker_to_cik(ticker)
         name = ticker.lower()
     if cik is None:
         return None
+    sleep = _finite_num(sleep, "sleep")
+    if not 0 <= sleep <= 5:
+        raise ValueError("sleep must be in [0,5]")
+    if as_of is not None:
+        as_of = _iso_date(as_of, "as_of")
     time.sleep(sleep)
     series, annuals = {}, {}
     for field, names in CONCEPTS.items():
@@ -108,7 +186,9 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
             time.sleep(sleep)
             if len(q) >= 4:
                 series[field] = {u["end"]: {"concept": concept,
-                    "unit": "USD", "value": u["val"], "start": u.get("start"),
+                    "unit": "USD", "value": u["val"],
+                    "period_kind": kind,
+                    "start": u.get("start"),
                     "end": u["end"], "filed_at": u["filed"],
                     "accn": u.get("accn"), "form": u.get("form")}
                     for u in q}
@@ -121,6 +201,7 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
                 if a:
                     annuals[field] = {u["end"]: {"concept": concept,
                         "unit": "USD", "value": u["val"],
+                        "period_kind": "annual",
                         "start": u.get("start"), "end": u["end"],
                         "filed_at": u["filed"], "accn": u.get("accn"),
                         "form": u.get("form")} for u in a}
@@ -146,8 +227,22 @@ def fetch_trajectory(ticker: str, sleep: float = 0.3,
                   and date.fromisoformat(v["end"])
                   <= date.fromisoformat(end)]
             if len(qs) == 3:
-                vals[end] = {**a, "value": a["value"]
-                             - sum(q["value"] for q in qs),
+                value = a["value"] - sum(q["value"] for q in qs)
+                if not math.isfinite(value):
+                    continue
+                derived_start = max(
+                    date.fromisoformat(q["end"]) for q in qs
+                ) + timedelta(days=1)
+                if derived_start > date.fromisoformat(end):
+                    continue
+                vals[end] = {**a, "value": value,
+                             "period_kind": "duration",
+                             "start": derived_start.isoformat(),
+                             "filed_at": max(
+                                 [a["filed_at"]]
+                                 + [q["filed_at"] for q in qs]),
+                             "source_accns": [a.get("accn")]
+                                 + [q.get("accn") for q in qs],
                              "derived": True,
                              "basis": "annual_minus_q1_q3"}
     # month index from real spacing between consecutive period ends —
@@ -186,23 +281,34 @@ def build_corpus(tickers: list, out_path: str,
     never silently skipped. `as_of` (YYYY-MM-DD) limits facts to what
     was filed by that date — required for leakage-free replay."""
     from .history import record_to_episode, validate_episode
+    if (not isinstance(tickers, (list, tuple)) or not tickers
+            or not all(isinstance(t, str) and t for t in tickers)):
+        raise ValueError("tickers must be a nonempty list of strings")
+    if not isinstance(out_path, str) or not out_path:
+        raise ValueError("out_path must be a nonempty string")
+    if as_of is not None:
+        as_of = _iso_date(as_of, "as_of")
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     ok, failed = [], []
     with open(out_path, "x", encoding="utf-8") as f:
         for t in tickers:
-            rec = fetch_trajectory(t, as_of=as_of)
-            if rec is None or len(rec["months"]) < 6:
-                failed.append(t)
-                continue
-            ep = record_to_episode(rec)
-            errs = validate_episode(ep)
-            if errs:
-                failed.append(f"{t}: {errs[:1]}")
-                continue
-            ep["meta"]["source"] = "sec-edgar"
-            ep["meta"]["approx"] = False
-            f.write(json.dumps(ep) + "\n")
-            ok.append(t)
+            try:
+                rec = fetch_trajectory(t, as_of=as_of)
+                if rec is None or len(rec["months"]) < 6:
+                    failed.append(t)
+                    continue
+                ep = record_to_episode(rec)
+                errs = validate_episode(ep)
+                if errs:
+                    failed.append(f"{t}: {errs[:1]}")
+                    continue
+                ep["meta"]["source"] = "sec-edgar"
+                ep["meta"]["approx"] = False
+                f.write(json.dumps(ep) + "\n")
+                ok.append(t)
+            except (OSError, ValueError, TypeError, KeyError,
+                    OverflowError) as exc:
+                failed.append(f"{t}: {type(exc).__name__}")
     return {"fetched": ok, "failed": failed, "path": out_path}
 
 

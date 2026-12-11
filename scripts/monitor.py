@@ -23,11 +23,15 @@ def main(argv=None):
     ap.add_argument('--run-id', default='monitor')
     ap.add_argument('--max-claim-age', type=float, default=86400.0)
     a = ap.parse_args(argv)
-    aos = AgentOS(Operator(a.db), a.venture)
-    rep = aos.monitor_tick(a.run_id,
-                           max_claim_age=a.max_claim_age)
-    print(json.dumps(rep, indent=2, default=str))
-    return 1 if rep['alerts'] else 0
+    op = Operator(a.db)
+    try:
+        aos = AgentOS(op, a.venture)
+        rep = aos.monitor_tick(a.run_id,
+                               max_claim_age=a.max_claim_age)
+        print(json.dumps(rep, indent=2, default=str))
+        return 1 if rep['alerts'] else 0
+    finally:
+        op.db.close()
 
 
 if __name__ == '__main__':

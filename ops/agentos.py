@@ -35,9 +35,11 @@ class AgentOS:
     be called.
     """
 
-    def __init__(self, op: Operator, venture_id: int | None = None):
+    def __init__(self, op: Operator, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.vid = venture_id
+        self.principal_id = principal_id
         op.db.executescript("""
         CREATE TABLE IF NOT EXISTS checkpoints(
           id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, name TEXT,
@@ -50,18 +52,28 @@ class AgentOS:
 
     # ---------- checkpoints ----------
 
+    def _vscope(self) -> tuple[str, tuple]:
+        """venture-bound runs scope to their venture; an unbound run
+        (vid=None) is the global supervisor and sees everything."""
+        return ((" AND venture_id IS ?", (self.vid,))
+                if self.vid is not None else ("", ()))
+
     def _snapshot(self, run_id: str) -> dict:
         """The resumable state of a run: tasks, open reports, spend."""
+        if self.vid is not None:
+            self.op.require_tenant_read(
+                self.vid, self.principal_id, "process")
+        scope, args = self._vscope()
         tasks = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,status,budget_cap,cost_incurred,"
-            "budget_reserved FROM tasks WHERE venture_id IS ?",
-            (self.vid,)).fetchall()]
+            "budget_reserved FROM tasks WHERE 1=1" + scope,
+            args).fetchall()]
         reports = [dict(r) for r in self.op.db.execute(
             "SELECT id,status,provenance FROM reports "
-            "WHERE venture_id IS ?", (self.vid,)).fetchall()]
+            "WHERE 1=1" + scope, args).fetchall()]
         spend = self.op.db.execute(
             "SELECT COALESCE(SUM(actual_cost),0) s FROM tool_receipts "
-            "WHERE venture_id IS ?", (self.vid,)).fetchone()["s"]
+            "WHERE 1=1" + scope, args).fetchone()["s"]
         return {"run_id": run_id, "venture_id": self.vid,
                 "tasks": tasks, "reports": reports,
                 "total_spend": spend, "ts": time.time()}
@@ -131,13 +143,18 @@ class AgentOS:
         """One scheduled pass over the surface-only watchers. Returns
         what needs attention; the orchestrator (or operator) decides
         what to do — this reports, it does not act."""
+        if self.vid is not None:
+            self.op.require_tenant_read(
+                self.vid, self.principal_id, "process")
         report = {"run_id": run_id, "ts": time.time(), "alerts": []}
+
+        vscope, vargs = self._vscope()
 
         # 1. stalled kernel tasks (claimed, never completed)
         stale = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,assignee FROM tasks WHERE status='claimed'"
-            " AND updated_at<?",
-            (time.time() - max_claim_age,)).fetchall()]
+            " AND updated_at<?" + vscope,
+            (time.time() - max_claim_age,) + vargs).fetchall()]
         if stale:
             report["alerts"].append(
                 {"kind": "stalled_tasks", "tasks": stale})
@@ -146,8 +163,8 @@ class AgentOS:
         over = [dict(r) for r in self.op.db.execute(
             "SELECT id,kind,budget_cap,cost_incurred FROM tasks "
             "WHERE budget_cap IS NOT NULL AND cost_incurred>=budget_cap"
-            " AND status NOT IN ('done','failed','resolved')"
-            " AND venture_id IS ?", (self.vid,)).fetchall()]
+            " AND status NOT IN ('done','failed','resolved')" + vscope,
+            vargs).fetchall()]
         if over:
             report["alerts"].append(
                 {"kind": "budget_saturated", "tasks": over})
@@ -155,21 +172,36 @@ class AgentOS:
         # 3. unverified report backlog aging
         backlog = self.op.db.execute(
             "SELECT COUNT(*) c FROM reports WHERE status='open' AND "
-            "created_at<?",
-            (time.time() - 2 * max_claim_age,)).fetchone()["c"]
+            "created_at<?" + vscope,
+            (time.time() - 2 * max_claim_age,) + vargs).fetchone()["c"]
         if backlog:
             report["alerts"].append(
                 {"kind": "verify_backlog", "count": backlog})
 
-        # 4. subsystem watchers that exist and can run against this db
+        # 4. subsystem watchers that exist and can run against this db.
+        # A subsystem that is not deployed (missing module/table) is an
+        # honest skip; one that IS deployed but errors must surface as
+        # unreadable — a silently missing alert fabricates a clean
+        # report.
+        def _watcher_error(name, e):
+            msg = str(e)[:160]
+            if "no such table" in msg.lower():
+                return
+            report["alerts"].append(
+                {"kind": "watcher_error", "watcher": name,
+                 "error": msg})
+
         try:
             from .hive import Hive
-            blocked = Hive(self.op, self.vid).blocked_tasks()
+            blocked = Hive(self.op, self.vid,
+                           principal_id=self.principal_id).blocked_tasks()
             if blocked:
                 report["alerts"].append(
                     {"kind": "hive_blocked", "count": len(blocked)})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("hive_blocked", e)
         try:
             from .web_research import stale_sources
             stale_src = stale_sources(self.op, source_age)
@@ -177,8 +209,10 @@ class AgentOS:
                 report["alerts"].append(
                     {"kind": "stale_sources",
                      "count": len(stale_src)})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("stale_sources", e)
         try:
             debt = self.op.db.execute(
                 "SELECT COUNT(*) c FROM improvement_candidates WHERE "
@@ -188,8 +222,10 @@ class AgentOS:
             if debt >= SelfImproveLoop.MAX_PENDING:
                 report["alerts"].append(
                     {"kind": "improvement_debt", "count": debt})
-        except Exception:
+        except ImportError:
             pass
+        except Exception as e:
+            _watcher_error("improvement_debt", e)
 
         if run_id:
             self.trace(run_id, len(self.get_trace(run_id)),

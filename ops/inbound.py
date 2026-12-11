@@ -21,13 +21,17 @@ import os
 import re
 import time
 
+from aean.memory import file_lock, file_snapshot, fsync_dir
+from .ledger_read import VID_RE
+
 STOP_RE = re.compile(
     r"\b(stop|unsubscribe|opt[\s-]*out|remove me|do not contact|"
     r"don't contact|take me off)\b", re.I)
 AUTO_HEADERS = ("auto-submitted", "x-autoreply", "x-autorespond",
                 "precedence", "x-auto-response-suppress")
 AUTO_VALUES = re.compile(
-    r"auto[- ]?(replied|generated|notified)|bulk|list|junk", re.I)
+    r"auto[-_ ]?(repl(?:y|ied)|generated|notified)|bulk|list|junk|"
+    r"^\s*(yes|on|true|1)\s*$", re.I)
 
 
 def parse(raw: bytes):
@@ -85,6 +89,8 @@ def _store(private_dir: str, venture: str, sub: str,
     sha = hashlib.sha256(
         data if isinstance(data, bytes)
         else data.encode()).hexdigest()
+    if not VID_RE.match(venture or ""):
+        raise ValueError(f"invalid venture id: {venture!r}")
     d = os.path.join(private_dir, sub, venture)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{int(time.time())}-{sha[:12]}{ext}")
@@ -92,7 +98,58 @@ def _store(private_dir: str, venture: str, sub: str,
     with open(path, mode, **({} if mode == "wb"
                              else {"encoding": "utf-8"})) as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    fsync_dir(d)
     return path
+
+
+PERMANENT_FAIL = re.compile(
+    r"(failed permanently|does not exist|no such user|user unknown|"
+    r"mailbox (not found|unavailable)|address rejected|"
+    r"recipient address rejected|5\.1\.[0-9]|\b550\b)", re.I)
+RECIPIENT_FIELD = re.compile(
+    r"(?:Final-Recipient:\s*rfc822;\s*|failed permanently:?\s*\n?\s*)"
+    r"([^\s<>()]+@[^\s<>()]+)", re.I)
+
+
+def _failed_recipients(msg, text: str) -> list:
+    """Bounced recipients whose failure is permanent (5.x / 'does not
+    exist' class). DSN parts are authoritative; plain mailer-daemon
+    text falls back to explicit recipient fields near a permanent
+    marker. Transient (4.x / 'try again') never lands here — a soft
+    bounce must not suppress a live address."""
+    out = []
+    for part in msg.walk():
+        if part.get_content_type() != "message/delivery-status":
+            continue
+        blocks = part.get_payload()
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks[1:]:  # blocks[0] is per-message fields
+            action = str(block.get("Action", "")).lower()
+            status = str(block.get("Status", ""))
+            fr = str(block.get("Final-Recipient", ""))
+            addr = fr.split(";")[-1].strip()
+            permanent = status.startswith("5.") or (
+                "failed" in action and not status.startswith("4."))
+            if addr and "@" in addr and permanent:
+                out.append({"email": addr.lower(), "permanent": True})
+    if not out and PERMANENT_FAIL.search(text):
+        for addr in RECIPIENT_FIELD.findall(text):
+            out.append({"email": addr.lower().rstrip(".,;"),
+                        "permanent": True})
+    return out
+
+
+def _already_recorded(ws, source) -> bool:
+    """A reprocessed message (re-dropped .eml, or an IMAP refetch after
+    a crash between evidence append and watermark save) must not append
+    a second reply/opt-out event for the same source — the evidence is
+    idempotent on its mailbox source_id."""
+    src = f"mailbox:{source}"
+    return any(e.get("kind") == "evidence" and e.get("source_id") == src
+               for e in ws.events)
 
 
 def process(raw: bytes, ctx: dict) -> dict:
@@ -102,6 +159,9 @@ def process(raw: bytes, ctx: dict) -> dict:
     book, ws = ctx["contact_book"], ctx["ws"]
     private_dir = ctx["private_dir"]
     venture = ctx["venture"]
+    if not VID_RE.match(venture or ""):
+        return {"action": "invalid_venture",
+                "reason": f"invalid venture id: {venture!r}"}
     controls = ctx.get("controls")
     msg = parse(raw)
     text = extract_text(msg)
@@ -114,7 +174,32 @@ def process(raw: bytes, ctx: dict) -> dict:
            "raw": raw_path}
 
     if kind in ("bounce", "auto"):
-        out["action"] = "none"
+        suppressed = []
+        if kind == "bounce":
+            for r in _failed_recipients(msg, text):
+                addr = r["email"]
+                sender = book.eligibility(addr)
+                book.suppress(addr, "bounce",
+                              detail=f"inbound {source}")
+                suppressed.append(addr)
+                if sender.get("ok") and ws is not None and \
+                        not _already_recorded(ws, source):
+                    ws.add_evidence(
+                        f"Hard bounce: send to {sender['alias']} "
+                        "undeliverable — address suppressed",
+                        f"mailbox:{source}", today(), today(),
+                        basis="observed",
+                        fields={"reply_class": {
+                            "value": "bounce", "basis": "observed",
+                            "known_at": today(),
+                            "source_id": f"mailbox:{source}"},
+                            "to_alias": {
+                            "value": sender["alias"], "basis": "observed",
+                            "known_at": today(),
+                            "source_id": f"mailbox:{source}"}})
+        out["action"] = "suppressed" if suppressed else "none"
+        if suppressed:
+            out["suppressed"] = suppressed
         return out
 
     sender = book.eligibility(frm) if frm else {"ok": False}
@@ -123,14 +208,18 @@ def process(raw: bytes, ctx: dict) -> dict:
             book.suppress(frm, "opt_out",
                           detail=f"inbound {source}")
         if sender.get("ok") and ws is not None:
-            ws.add_evidence(
-                f"Opt-out received from {sender['alias']} — "
-                "address suppressed",
-                f"mailbox:{source}", today(), today(),
-                basis="observed",
-                fields={"reply_class": {
-                    "value": "opt_out", "basis": "observed",
-                    "known_at": today(), "source_id": f"mailbox:{source}"}})
+            if _already_recorded(ws, source):
+                out["duplicate"] = True
+            else:
+                ws.add_evidence(
+                    f"Opt-out received from {sender['alias']} — "
+                    "address suppressed",
+                    f"mailbox:{source}", today(), today(),
+                    basis="observed",
+                    fields={"reply_class": {
+                        "value": "opt_out", "basis": "observed",
+                        "known_at": today(),
+                        "source_id": f"mailbox:{source}"}})
         out["action"] = "suppressed"
         return out
 
@@ -153,16 +242,31 @@ def process(raw: bytes, ctx: dict) -> dict:
 
     excerpt = re.sub(r"\s+", " ", text).strip()[:280]
     _store(private_dir, venture, "inbound-text", text, ".txt")
+    # the ledger is committed — the excerpt gets the same contact-aware
+    # + pattern scrub the model-call path uses so a signature or quoted
+    # header can't carry an address/phone into git. The verbatim text
+    # stays under data/private/ untouched.
+    from .redact import Redactor
+    excerpt, _ = Redactor(book).scrub(excerpt)
     if ws is not None:
-        ws.add_evidence(
-            f"Reply from {sender['alias']}: {excerpt}",
-            f"mailbox:{source}", today(), today(),
-            basis="reported_by_source",
-            fields={"reply_class": {
-                "value": "human", "basis": "observed",
-                "known_at": today(),
-                "source_id": f"mailbox:{source}"}})
-    out["action"] = "evidence"
+        if _already_recorded(ws, source):
+            out["action"] = "duplicate"
+        else:
+            ws.add_evidence(
+                f"Reply from {sender['alias']}: {excerpt}",
+                f"mailbox:{source}", today(), today(),
+                basis="reported_by_source",
+                fields={"reply_class": {
+                    "value": "human", "basis": "observed",
+                    "known_at": today(),
+                    "source_id": f"mailbox:{source}"},
+                    "to_alias": {
+                    "value": sender["alias"], "basis": "observed",
+                    "known_at": today(),
+                    "source_id": f"mailbox:{source}"}})
+            out["action"] = "evidence"
+    else:
+        out["action"] = "evidence"
     out["alias"] = sender["alias"]
     out["excerpt"] = excerpt
     return out
@@ -176,6 +280,9 @@ def poll_dropdir(ctx: dict) -> list[dict]:
     """Zero-config inbound: operator drops .eml files into
     <private_dir>/inbox/<venture>/. Processed files move to
     inbox-processed/."""
+    if not VID_RE.match(ctx["venture"] or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx['venture']!r}"}]
     d = os.path.join(ctx["private_dir"], "inbox", ctx["venture"])
     if not os.path.isdir(d):
         return []
@@ -186,9 +293,25 @@ def poll_dropdir(ctx: dict) -> list[dict]:
     for name in sorted(os.listdir(d)):
         if not name.endswith(".eml"):
             continue
-        raw = open(os.path.join(d, name), "rb").read()
-        out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
-        os.replace(os.path.join(d, name), os.path.join(done, name))
+        src = os.path.join(d, name)
+        raw = None
+        try:
+            raw = open(src, "rb").read()
+            out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
+        except Exception as exc:
+            # One poison file must not wedge the drop-dir: record the
+            # failure, quarantine the bytes, keep moving.
+            rec = {"kind": "error", "action": "quarantined",
+                   "reason": f"processing error: {type(exc).__name__}",
+                   "source": f"drop:{name}"}
+            if raw is not None:
+                rec["path"] = _store(ctx["private_dir"], ctx["venture"],
+                                     "quarantine", raw, ".eml")
+            out.append(rec)
+        try:
+            os.replace(src, os.path.join(done, name))
+        except OSError:
+            pass  # file vanished mid-poll — nothing left to move
     return out
 
 
@@ -196,6 +319,9 @@ def poll_imap(ctx: dict) -> list[dict]:
     """Read-only IMAP poll. Requires ctx['op'] to hold a current
     mail_poll grant (kind 'mail_poll' approval) — checked here, not
     assumed. ctx adds: op, vid, imap (config), state_path."""
+    if not VID_RE.match(ctx.get("venture") or ""):
+        return [{"kind": "error", "action": "invalid_venture",
+                 "reason": f"invalid venture id: {ctx.get('venture')!r}"}]
     op, vid = ctx["op"], ctx["vid"]
     op.require(vid, "mail_poll", 1, "inbound")
     cfg = ctx.get("imap")
@@ -203,13 +329,28 @@ def poll_imap(ctx: dict) -> list[dict]:
         return []
     from .providers.mailbox_imap import fetch_new
     state_path = ctx["state_path"]
+    snap = file_snapshot(state_path)
     state = _load_state(state_path)
     msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
     out = []
     for uid, raw in msgs:
-        out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+        try:
+            out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+        except Exception as exc:
+            # A crashy message must not wedge the watermark — an
+            # unprocessed poison uid re-fetches the whole batch next
+            # poll and re-appends every earlier message's evidence.
+            rec = {"kind": "error", "action": "quarantined",
+                   "reason": f"processing error: {type(exc).__name__}",
+                   "source": f"imap:{uid}"}
+            try:
+                rec["path"] = _store(ctx["private_dir"], ctx["venture"],
+                                     "quarantine", raw, ".eml")
+            except Exception:
+                pass  # outcome record still lands; raw stays unretryable
+            out.append(rec)
     state["watermark"] = watermark
-    _save_state(state_path, state)
+    _save_state(state_path, state, expected=snap)
     return out
 
 
@@ -222,11 +363,20 @@ def _load_state(path: str) -> dict:
         return {}
 
 
-def _save_state(path: str, state: dict):
+def _save_state(path: str, state: dict,
+                expected: bytes | None = "__sentinel__"):
     import json
     os.makedirs(os.path.dirname(os.path.abspath(path)),
                 exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(state, f)
-    os.replace(tmp, path)
+    with file_lock(path):
+        if expected != "__sentinel__" and \
+                file_snapshot(path) != expected:
+            raise RuntimeError(
+                "imap state changed on disk since read — retry poll")
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        fsync_dir(os.path.dirname(os.path.abspath(path)))

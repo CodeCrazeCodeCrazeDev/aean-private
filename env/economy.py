@@ -14,6 +14,7 @@ policy improves (self-play).
 
 import copy
 import math
+import numbers
 import random
 from dataclasses import dataclass, field
 
@@ -61,6 +62,20 @@ def with_action(obs: torch.Tensor, action_idx: int,
     Continuous-input variant (float obs, e.g. RankerCont): the action is
     appended as a normalized scalar plus the raw params -- the same
     conditioning information, in the feature dtype the model consumes."""
+    if not isinstance(action_idx, int) or isinstance(action_idx, bool)             or not 0 <= action_idx < 16:
+        raise ValueError(
+            f"action_idx {action_idx!r} outside the reserved action-token "
+            "range [0,16) -- out-of-range indices silently alias into "
+            "the state-field or param-token ranges")
+    if params is not None:
+        if not isinstance(params, (list, tuple)) or len(params) > 4:
+            raise ValueError("params must be a list of at most four values")
+        for value in params:
+            if (isinstance(value, bool)
+                    or not isinstance(value, numbers.Real)
+                    or not math.isfinite(float(value))
+                    or not 0 <= float(value) <= 1):
+                raise ValueError("params must be finite values in [0,1]")
     p = (list(params or []) + [0.0] * 4)[:4]
     if obs.dtype != torch.long:
         app = torch.tensor([[action_idx / 10.0] + p] * obs.shape[0],
@@ -106,6 +121,23 @@ class EconomyConfig:
                                        # effect L months late; market responds
                                        # to effective price. Hidden — second
                                        # mechanism family, no cash identity.
+    feedback_delay_months: int | None = None
+                                       # not None: force spec.feedback_delay
+                                       # (BUILD/BUY/HIRE/PARTNER effects land
+                                       # D months after the action). None =
+                                       # natural 1+int(4*cycle_time). Third
+                                       # mechanism family: action->state lag.
+    whale_fraction_override: float | None = None
+                                       # not None: force every segment's
+                                       # whale_fraction (episodic mass-churn
+                                       # mechanism). None = rng-drawn
+                                       # [0, 0.4] * capital_intensity scale.
+                                       # Fourth mechanism family: episodic.
+    demand_season_period: float | None = None  # periodic demand_shock:
+    demand_season_amp: float = 0.0             #   shock *=
+    demand_season_phase: float = 0.0           #   (1+amp*sin(2pi(m+phi)/P))
+    regime_step_month: int | None = None       # deterministic regime
+    regime_step_to: int | None = None          #   override at month
 
 
 @dataclass
@@ -150,6 +182,8 @@ class EconomyEnv:
             sampler = self.cfg.adversarial_sampler
             axes = (sampler.sample(self.rng) if sampler else sample_axes(self.rng))
         self.spec = spec_from_axes(axes, self.rng)
+        if self.cfg.feedback_delay_months is not None:
+            self.spec.feedback_delay = self.cfg.feedback_delay_months
         self.state = CompanyState(cash=self.cfg.starting_cash *
                                   (1 + self.spec.axes.capital_intensity))
         self.regime = self.rng.choice([0, 1, 1, 2])
@@ -177,8 +211,10 @@ class EconomyEnv:
                 size=self.spec.market_size * w,
                 price_sensitivity=self.spec.price_sensitivity *
                 self.rng.uniform(0.7, 1.4),
-                whale_fraction=self.rng.uniform(0.0, 0.4) *
-                (0.5 + self.spec.axes.capital_intensity * 0.5),
+                whale_fraction=(self.cfg.whale_fraction_override
+                              if self.cfg.whale_fraction_override is not None
+                              else self.rng.uniform(0.0, 0.4) *
+                              (0.5 + self.spec.axes.capital_intensity * 0.5)),
                 churn_base=0.02 + 0.04 * self.rng.random()))
         return segs
 
@@ -213,9 +249,24 @@ class EconomyEnv:
         the runway floor are rejected, not penalized. Death-by-suicide is a
         constraint violation, not a bad strategy."""
         s = self.state
+        p = (list(params) + [0.0] * 4)[:4]
+        if (isinstance(action, bool)
+                or not isinstance(action, numbers.Real)
+                or not float(action).is_integer()
+                or not 0 <= action <= 10
+                or any(isinstance(v, bool)
+                       or not isinstance(v, numbers.Real)
+                       or not math.isfinite(v) or v < 0 for v in p)):
+            # A corrupted action is a constraint violation too: a NaN
+            # param poisons cash permanently (post_cash comparison
+            # fails open), a negative spend fraction mints money
+            # (cash -= cash * -x), an out-of-range action silently
+            # advances the world as a no-op. Same semantics as the
+            # survival gate — forced WAIT, never applied.
+            return True
         if action in (1, 2, 3, 6):                        # BUILD/BUY/HIRE/SPEND
-            post_cash = s.cash - (s.cash * params[0] if action in (1, 2, 6)
-                                  else s.team * params[0] * self.cfg.salary_per_head * 6)
+            post_cash = s.cash - (s.cash * p[0] if action in (1, 2, 6)
+                                  else s.team * p[0] * self.cfg.salary_per_head * 6)
             burn = self._burn()
             return post_cash < burn * self.cfg.runway_floor_months
         return False
@@ -308,6 +359,8 @@ class EconomyEnv:
             self.pending.append((s.month + delay, "reputation", 0.15 * p[0]))
         elif a == 8:                                      # PIVOT
             self.spec = spec_from_axes(self.spec.axes, self.rng)
+            if self.cfg.feedback_delay_months is not None:
+                self.spec.feedback_delay = self.cfg.feedback_delay_months
             old = [c * 0.2 for c in self.customers]
             self.segments = self._build_segments()
             self.customers = (old + [0.0] * len(self.segments))[:len(self.segments)]
@@ -334,6 +387,10 @@ class EconomyEnv:
     def _step_macro(self):
         row = REGIME_T[self.regime]
         self.regime = self.rng.choices([0, 1, 2], weights=row)[0]
+        if (self.cfg.regime_step_month is not None
+                and self.state.month >= self.cfg.regime_step_month
+                and self.cfg.regime_step_to is not None):
+            self.regime = self.cfg.regime_step_to
         if self.rng.random() < self.spec.reg_shock_prob:
             # regulatory shock: compliance fine + reputation hit; fatal if weak
             self.state.cash *= (1 - 0.4 * self.spec.axes.regulatory_load)
@@ -378,6 +435,14 @@ class EconomyEnv:
         s = self.state
         self._apply_price_queue()
         growth = self.spec.base_growth + REGIME_GROWTH[self.regime]
+        season = 1.0
+        if self.cfg.demand_season_period:
+            season = (1.0 + self.cfg.demand_season_amp
+                      * math.sin(2.0 * math.pi
+                                 * (s.month
+                                    + self.cfg.demand_season_phase)
+                                 / self.cfg.demand_season_period))
+        shock = (1.0 + growth) * season
         installed = sum(self.customers)
         net_bonus = (1 + installed) ** self.spec.network_gamma
         channel = 1.0 + self.marketing
@@ -385,7 +450,7 @@ class EconomyEnv:
 
         if self.population is not None:
             for seg in self.segments:
-                seg.demand_shock = 1 + growth
+                seg.demand_shock = shock
             offers = [{"price": c["firm"].price, "quality": c["firm"].quality,
                        "spend": c["firm"].spend} for c in self.competitors]
             res = self.population.step(s, self.segments, offers,
@@ -417,7 +482,7 @@ class EconomyEnv:
         total_rev = 0.0
         whale_loss = False
         for i, seg in enumerate(self.segments):
-            seg.demand_shock = 1 + growth
+            seg.demand_shock = shock
             # founder's attractiveness
             f_score = (math.exp(-seg.price_sensitivity * (s.eff_price - 1))
                        * (0.3 + 0.7 * s.product_quality * s.team_quality)
@@ -590,6 +655,7 @@ class EconomyEnv:
             "marketing": self.marketing,
             "rng": self.rng.getstate(),
             "trajectory": copy.deepcopy(self.trajectory),
+            "trace": copy.deepcopy(self.trace),
             "population": copy.deepcopy(self.population),
             "citizen_events": copy.deepcopy(self._citizen_events),
         }
@@ -607,10 +673,22 @@ class EconomyEnv:
         self.marketing = snap["marketing"]
         self.rng.setstate(snap["rng"])
         self.trajectory = copy.deepcopy(snap["trajectory"])
+        self.trace = copy.deepcopy(snap.get("trace", []))
         self.population = copy.deepcopy(snap.get("population"))
         self._citizen_events = copy.deepcopy(snap.get("citizen_events", []))
         self._shocked = False
         self._whale_loss = False
+        self._competitor_pull = False
+        # deepcopy gave every agent/population its own frozen copy of the
+        # shared rng stream. Before the snapshot they all referenced THIS
+        # rng object; rebind so counterfactual branches replay the same
+        # coupled randomness the uninterrupted timeline would have used.
+        for c in self.competitors:
+            agent = c.get("agent")
+            if agent is not None and hasattr(agent, "rng"):
+                agent.rng = self.rng
+        if self.population is not None and hasattr(self.population, "rng"):
+            self.population.rng = self.rng
 
     def _trace_record(self, action, params, reward, info) -> dict:
         s = self.state

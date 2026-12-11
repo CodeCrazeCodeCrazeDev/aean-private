@@ -46,17 +46,23 @@ _REQUIRED_DEFAULTS = {"draft_write": {"text": "draft"}}
 
 
 def _extract_arg(arg: str, context: str):
-    """Re-derive one arg value verbatim from context, or None."""
+    """Re-derive one arg value verbatim from context, or None.
+
+    Always the LAST match: context accumulates prior turns, so the
+    first hit is a stale earlier instruction -- the 'text' rule below
+    already takes results[-1] for the same reason."""
     if arg == "expr":
-        m = _EXPR_RE.search(context)
-        return m.group(0).strip() if m else None
+        ms = list(_EXPR_RE.finditer(context))
+        return ms[-1].group(0).strip() if ms else None
     if arg == "path":
-        m = _FILENAME_RE.search(context)
-        return m.group(0) if m else None
+        ms = list(_FILENAME_RE.finditer(context))
+        return ms[-1].group(0) if ms else None
     if arg == "code":
-        m = _PRINT_CALL_RE.search(context) or _PRINT_BARE_RE.search(
-            context)
-        return f"print({m.group(1).strip()})" if m else None
+        ms = list(_PRINT_CALL_RE.finditer(context))
+        if ms:
+            return f"print({ms[-1].group(1).strip()})"
+        ms = list(_PRINT_BARE_RE.finditer(context))
+        return f"print({ms[-1].group(1).strip()})" if ms else None
     if arg == "text":
         results = _TOOL_RESULT_RE.findall(context)
         if results:
@@ -71,8 +77,8 @@ def _extract_arg(arg: str, context: str):
             except (ValueError, SyntaxError):
                 pass
             return "result: " + last[:200]
-        m = _QUOTED_RE.search(context)
-        return m.group(1) if m else None
+        ms = list(_QUOTED_RE.finditer(context))
+        return ms[-1].group(1) if ms else None
     return None
 
 
@@ -155,6 +161,13 @@ def _word_ngrams(words, n=3):
             range(len(words) - n + 1)}
 
 
+def _num_present(n: str, text: str) -> bool:
+    """Digit-boundary membership: '5' must not match inside '25' or
+    '5.5' -- substring containment let claims pass on unrelated numbers."""
+    return re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d.])",
+                     text) is not None
+
+
 def answer_supported(draft: str, docs: dict) -> tuple:
     """Does the draft's claim appear in the source documents?
 
@@ -180,7 +193,7 @@ def answer_supported(draft: str, docs: dict) -> tuple:
         low = text.lower()
         if ngrams and not any(g in low for g in ngrams):
             continue
-        if nums and not all(n in low for n in nums):
+        if nums and not all(_num_present(n, low) for n in nums):
             continue
         return True, f"supported_by:{did}"
     return False, "no verbatim span+number support in any source doc"

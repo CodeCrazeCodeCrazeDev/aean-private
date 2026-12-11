@@ -204,3 +204,63 @@ def test_main_smoke(tmp_path, capsys):
     assert rep["protocol"] == "outcome-loop-v1"
     assert rep["recommendation"] == "no_action"
     assert rep["review"]["proposals"][0]["band"] == "confirmed"
+
+
+def test_db_path_closes_kernel_handles(tmp_path):
+    path = str(tmp_path / "w.jsonl")
+    _ws(str(tmp_path))
+    kernel = tmp_path / "kernel.sqlite"
+
+    class A:
+        jsonl = path; db = str(kernel); confirm_tol = 0.10
+        miss_tol = 0.25; apply = False; out = None
+
+    rep = loop_run(A())
+    assert "import" in rep["reconcile"]
+    assert "check" in rep["reconcile"]
+    # On Windows an open SQLite handle makes this unlink fail.
+    kernel.unlink()
+
+
+def _args(path, **kw):
+    import argparse
+    d = dict(jsonl=path, db=None, confirm_tol=0.10, miss_tol=0.25,
+             apply=False, out=None)
+    d.update(kw)
+    return argparse.Namespace(**d)
+
+
+def test_untrusted_ledger_returns_bounded_report(tmp_path):
+    path = str(tmp_path / "w.jsonl")
+    _ws(str(tmp_path))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    rep = loop_run(_args(path, apply=True))
+    assert rep["ledger"]["ok"] is False
+    assert rep["ledger"]["chain_ok"] is False
+    assert rep["review"] is None
+    assert rep["reopens_applied"] == []
+    assert rep["recommendation"] == "operator_review"
+    assert "untrusted" in rep["reasons"][0]
+
+
+def test_lifecycle_invalid_ledger_is_bounded(tmp_path):
+    path = str(tmp_path / "w.jsonl")
+    ws = _ws(str(tmp_path))
+    ws._append("review", proposal_id="ghost", reviewer="op",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    rep = loop_run(_args(path))
+    assert rep["ledger"]["ok"] is False
+    assert rep["ledger"]["chain_ok"] is True
+    assert rep["ledger"]["semantic_ok"] is False
+    assert rep["recommendation"] == "operator_review"
+
+
+def test_trusted_ledger_reports_ledger_block(tmp_path):
+    path = str(tmp_path / "w.jsonl")
+    _ws(str(tmp_path))
+    rep = loop_run(_args(path))
+    assert rep["ledger"]["ok"] is True
+    assert rep["ledger"]["venture"] == "v"
+    assert rep["ledger"]["chain_ok"] is True

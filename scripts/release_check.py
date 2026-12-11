@@ -35,9 +35,13 @@ def check_ledgers(ventures_dir: str) -> dict:
     from ops.ledger_read import list_ventures, load_venture
     out = {}
     for vid in list_ventures(ventures_dir):
-        view = load_venture(ventures_dir, vid)
-        out[vid] = {"ok": view.ok, "checked": view.chain["checked"],
-                    "warnings": view.warnings}
+        try:
+            view = load_venture(ventures_dir, vid)
+            out[vid] = {"ok": view.ok, "checked": view.chain["checked"],
+                        "warnings": view.warnings}
+        except Exception as exc:
+            out[vid] = {"ok": False, "checked": 0,
+                        "warnings": [f"load error: {exc}"]}
     return out
 
 
@@ -48,9 +52,14 @@ def check_orphans(db_paths: list[str]) -> dict:
     for p in db_paths:
         if not os.path.exists(p):
             continue
-        op = Operator(p)
-        out[p] = Approvals(op).orphan_receipts()
-        op.db.close()
+        try:
+            op = Operator(p)
+            try:
+                out[p] = Approvals(op).orphan_receipts()
+            finally:
+                op.db.close()
+        except Exception as exc:
+            out[p] = {"error": str(exc)}
     return out
 
 

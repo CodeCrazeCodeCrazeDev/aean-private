@@ -446,6 +446,16 @@ def test_adapter_draft_write(tmp_path):
     assert res["bytes"] == 5 and (tmp_path / "d.txt").exists()
 
 
+def test_adapter_draft_write_bounds_text_before_writing(tmp_path):
+    from ops import make_draft_write
+    dw = make_draft_write(str(tmp_path))
+    with pytest.raises(ValueError):
+        dw({"path": "huge.txt", "text": "x" * 20_001})
+    assert not (tmp_path / "huge.txt").exists()
+    with pytest.raises(ValueError):
+        dw({"path": "typed.txt", "text": 123})
+
+
 def test_founder_loop_step(tmp_path):
     from ops import (Operator, Venture, FounderLoop, make_file_read,
                      make_check_fn)
@@ -522,6 +532,24 @@ def test_escalation_drain(op):
     # immediate_stop (self-verify) sorts before same_day (permission)
     assert q[0]["severity"] == "immediate_stop"
     assert v.drain_escalations() == 0              # idempotent
+
+
+def test_escalation_drain_is_venture_scoped(op):
+    """Denial events are global (event_log has no venture filter);
+    a per-venture drain must not absorb another venture's denials."""
+    from ops import Venture
+    a_vid, b_vid = op.vid, op.create_venture("other-venture")
+    va, vb = Venture(op, a_vid), Venture(op, b_vid)
+    # venture B earns a permission denial and a self-verify denial
+    with pytest.raises(PermissionDenied):
+        op.require(b_vid, "send_message", 1, "rogue-b")
+    rid_b = op.submit_report(b_vid, "r1", "x", "observed")
+    with pytest.raises(VerificationError):
+        op.verify_report(rid_b, "r1", "supported")
+    # draining A must not queue B's denials; draining B gets both
+    assert va.drain_escalations() == 0
+    assert vb.drain_escalations() == 2
+    assert va.escalation_queue() == []
 
 
 def test_opportunity_threads_to_outcome_report(op):
@@ -625,6 +653,47 @@ def test_safe_calc_via_gateway(op):
     # code injection denied by the AST whitelist
     with pytest.raises(ValueError):
         safe_calc({"expr": "__import__('os').system('x')"})
+
+
+def test_kernel_multipart_hash_is_canonical_and_unambiguous(op):
+    assert op._hash("a|b", "c") != op._hash("a", "b|c")
+    assert len(op._hash("x")) == 64
+
+
+def test_kernel_rejects_nonfinite_confidence_and_future_evidence_times(op):
+    future = 4_000_000_000.0
+    for kwargs in ({"confidence": float("nan")}, {"confidence": 1.5},
+                   {"known_at": float("nan")}, {"known_at": future}):
+        with pytest.raises(ValueError):
+            op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                             **kwargs)
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "source", observed_at=float("nan"),
+                          agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "source", observed_at=future,
+                          agent_id="analyst-1")
+
+
+def test_kernel_writes_require_existing_active_venture(op):
+    missing = 999
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.spawn_task(missing, "research")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.store_artifact(missing, "source", content="x",
+                          agent_id="analyst-1")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.submit_report(missing, "analyst-1", "claim", "observed")
+    with pytest.raises(ValueError, match="unknown venture"):
+        op.grant(missing, "research:write", 1, "operator")
+
+
+def test_safe_calc_rejects_nonfinite_complex_and_oversized_results():
+    from ops import safe_calc
+    for expr in ("1e308*1e308", "(-1)**0.5",
+                 "999999**200*999999**200"):
+        with pytest.raises(ValueError):
+            safe_calc({"expr": expr})
 
 
 # ---------- research OS extensions ----------
@@ -760,6 +829,21 @@ def test_sensor_poll_diffs_files(tmp_path, op):
     assert len(s.pending()) == 2
 
 
+def test_sensor_resolve_scoped_to_venture(tmp_path, op):
+    """A Sensor must not triage another venture's signal rows."""
+    from ops import Sensor
+    other = op.create_venture("other-signals")
+    sa = Sensor(op, op.vid, str(tmp_path))
+    (tmp_path / "x.txt").write_text("v")
+    sa.poll()
+    foreign_id = sa.pending()[0]["id"]
+    sb = Sensor(op, other, str(tmp_path))
+    with pytest.raises(PermissionError):
+        sb.resolve_signal(foreign_id, "noise")
+    with pytest.raises(ValueError):
+        sa.resolve_signal(999999, "noise")
+
+
 def test_voi_status_defaults_and_override(op):
     from ops import ResearchEngine
     re = ResearchEngine(op, op.vid)
@@ -838,16 +922,53 @@ def test_progressive_ladder_no_skips(op):
     al = _loop(op)
     aid = al.begin_action("draft outreach", "act", "analyst-1")
     assert al.stage_of(aid) == "intent"
-    assert al.advance(aid, "analyst-1") == "plan"
-    assert al.advance(aid, "analyst-1") == "simulate"
-    # can't jump past observe to expand — one stage per advance
-    for _ in range(4):
-        al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "observe"
-    al.advance(aid, "analyst-1")
-    assert al.stage_of(aid) == "expand"
+    assert al.advance(aid, "analyst-1", expected_stage="intent",
+                      result="draft planned") == "plan"
+    assert al.advance(aid, "analyst-1", expected_stage="plan",
+                      result="simulation prepared") == "simulate"
+    # the prior stage must be stated exactly; no implicit skip or replay
     with pytest.raises(RuntimeError):
-        al.advance(aid, "analyst-1")        # top of ladder
+        al.advance(aid, "analyst-1", expected_stage="plan",
+                   result="replay")
+    assert al.advance(aid, "analyst-1", expected_stage="simulate",
+                      result="verification complete") == "verify"
+    assert al.advance(aid, "analyst-1", expected_stage="verify",
+                      result="dry run complete") == "dry_run"
+    # execution entry is evidence-gated, not merely administrative
+    with pytest.raises(PermissionError):
+        al.advance(aid, "analyst-1", expected_stage="dry_run",
+                   result="execute", approval_id=None)
+    assert al.stage_of(aid) == "dry_run"
+    # the terminal administrative stage still cannot advance
+    op.db.execute("UPDATE action_stages SET stage='expand' WHERE id=?",
+                  (aid,))
+    op.db.commit()
+    with pytest.raises(RuntimeError):
+        al.advance(aid, "analyst-1", expected_stage="expand",
+                   result="beyond final stage")
+
+
+def test_agent_loop_venture_scoping(op):
+    from ops import AgentLoop
+    vid_b = op.create_venture("other-venture")
+    al_a = AgentLoop(op, op.vid)
+    al_b = AgentLoop(op, vid_b)
+    aid_b = al_b.begin_action("b action", "act", "analyst-1")
+    pid_b = al_b.predict("ops", "b pred", 0.5, "a")
+    # loop A cannot advance, read, or resolve venture B's rows
+    with pytest.raises(LookupError):
+        al_a.advance(aid_b, "analyst-1", expected_stage="intent",
+                     result="foreign transition")
+    with pytest.raises(LookupError):
+        al_a.stage_of(aid_b)
+    assert al_a.observe_result(pid_b, "y") == {"error": None,
+                                             "resolved": False}
+    # foreign rows untouched; owner loop unaffected
+    assert al_b.stage_of(aid_b) == "intent"
+    row = op.db.execute(
+        "SELECT realized FROM predictions WHERE id=?",
+        (pid_b,)).fetchone()
+    assert row["realized"] is None
 
 
 def test_self_model_and_meta_control(op):
@@ -1129,7 +1250,7 @@ def test_next_question_prefers_discrimination(op):
 
 def _ec(op):
     from ops.executive import ExecutiveCore
-    return ExecutiveCore(op)
+    return ExecutiveCore(op, op.vid)
 
 
 def test_goal_compiler_requires_metrics(op):
@@ -1195,6 +1316,20 @@ def test_outcome_attribution(op):
     r2 = ec.attribute(2, predicted=0.5, observed=1.5,
                       predicted_unc=0.1)
     assert r2["cause"] == "model_error"     # beyond bands
+
+
+def test_executive_tick_kind_keyed_and_negative_action(op):
+    ec = _ec(op)
+    ec.compile_goal("test", metrics=["m"])
+    # canonical kind-keyed candidates drive the verdict
+    out = ec.tick({"candidates": [
+        {"kind": "investigate", "info_gain": 0.9, "cost": 0.1}]})
+    assert out["verdict"] == "investigate"
+    # action-keyed candidates must not crash choose's ask/wait
+    # exemption when every value is non-positive
+    out = ec.tick({"candidates": [
+        {"action": "delegate", "goal_progress": 0.0, "cost": 1.0}]})
+    assert out["verdict"] == "abstain"
 
 
 def test_executive_tick_routes(op):
@@ -2774,14 +2909,41 @@ def test_controls_spend_refund_validation(op):
     c = Controls(op)
     with pytest.raises(ValueError):
         c.set_cap('s', -1, 100)
+    with pytest.raises(ValueError):
+        c.set_cap('s2', float('nan'), 100)     # NaN cap uncaps forever
+    with pytest.raises(ValueError):
+        c.set_cap('s2', 100, float('inf'))
     c.set_cap('s', 100, 500)
     with pytest.raises(ValueError):
         c.spend('s', -50, '2026-10')          # negative spend = laundering
+    with pytest.raises(ValueError):
+        c.spend('s', float('nan'), '2026-10')  # NaN poisons SUM forever
+    with pytest.raises(ValueError):
+        c.refund('s', float('inf'), '2026-10')
     c.spend('s', 100, '2026-10')
     r = c.refund('s', 40, '2026-10')
     assert r['month_total'] == 60
     with pytest.raises(ValueError):
         c.refund('s', -1, '2026-10')
+
+
+def test_controls_spend_denies_on_unreadable_ledger(op):
+    """A corrupted ledger row must fail closed: NaN cap values and a
+    NaN SUM make the cap unverifiable, so every spend denies."""
+    from ops.controls import Controls
+    c = Controls(op)
+    op.db.execute("INSERT INTO spend_caps(scope,per_event,per_month) "
+                  "VALUES('bad',?,?)", (float('nan'), 500))
+    op.db.commit()
+    d = c.spend('bad', 10, '2026-10')
+    assert d['allowed'] is False
+    c.set_cap('s', 100, 500)
+    op.db.execute("INSERT INTO spend_ledger(scope,amount,month,"
+                  "description,denied,created_at) VALUES('s',?,"
+                  "'2026-10','legacy-corrupt',0,0)", (float('nan'),))
+    op.db.commit()
+    d = c.spend('s', 10, '2026-10')
+    assert d['allowed'] is False
 
 
 def test_attacks_schema_composes_both_orders(op):
@@ -3397,6 +3559,23 @@ def test_agentos_monitor_tick_surfaces_conditions(op):
                aos.get_trace('run-1'))
 
 
+def test_agentos_monitor_tick_venture_scoped(op):
+    """A venture-bound monitor reports only its venture's stalls; the
+    unbound (vid=None) supervisor still sees everything."""
+    from ops.agentos import AgentOS
+    import time as _t
+    other = op.create_venture("foreign")
+    tid_b = op.spawn_task(other, 'y')
+    op.claim_task(tid_b, 'w')
+    op.db.execute("UPDATE tasks SET updated_at=? WHERE id=?",
+                  (_t.time() - 90000, tid_b))
+    op.db.commit()
+    rep_a = AgentOS(op, op.vid).monitor_tick('r')
+    assert 'stalled_tasks' not in {a['kind'] for a in rep_a['alerts']}
+    rep_g = AgentOS(op, None).monitor_tick('r')
+    assert 'stalled_tasks' in {a['kind'] for a in rep_g['alerts']}
+
+
 def test_agentos_heavy_duty_step(op):
     """Heavy-duty mode: checkpoint before, receipt during, monitor
     after — a step leaves a resumable, audited trace at any point."""
@@ -3666,9 +3845,12 @@ def test_perturbed_registry_and_delayed_reopen(op):
         "w", ["f"], consent_ref="o")
     ws.review_experiment(p["id"], "op", approve=True,
                          approved_budget=0)
+    from datetime import date as _date
+    today = _date.today().isoformat()
     out = delayed_outcome_env(op, days=4, workspace=ws, events=[
         {"day": 3, "kind": "refund", "proposal_id": p["id"],
-         "count": 2, "source": "log"}])
+         "count": 2, "source": "log",
+         "observed_at": today, "known_at": today}])
     assert out["applied"] and out["applied"][0]["metrics"]["refund"] == 2
     assert ws.is_reopened(p["id"]) is True
     # reload the ledger from disk — reopened must persist
@@ -3997,3 +4179,402 @@ def test_citizen_step0_gate_routes_once(op):
     cit = [0.5] * 15 + [0.0, 0.0, 0.8]
     assert citizens_live(cit) is True
     assert gated_policy(cit, lambda o: 7, lambda o: 9) == 9
+
+
+def test_research_workflow_calculate_uses_bounded_ast_not_eval(op):
+    """A hostile expression must be rejected by the same safe_calc
+    whitelist as tool execution — eval with empty builtins still exposes
+    object-graph traversal and unbounded arithmetic."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, 1)
+    cid = r.open_contract('q', 'd')
+    hostile = "().__class__.__base__.__subclasses__()"
+    out = find_compare_calculate_verify(
+        r, cid, numbers={'attack': hostile, 'overflow': '999999**1000'})
+    calc = out['stages']['calculate']['computed']
+    assert 'subclasses' not in str(calc['attack'])
+    assert str(calc['attack']).startswith('error:')
+    assert str(calc['overflow']).startswith('error:') or calc['overflow'] == '?'
+
+
+def test_research_workflow_scopes_web_compare_and_verify_to_contract(op):
+    """The workflow must read the real web_runs/web_sources schema and
+    keep one contract's evidence separate from another contract's."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    from ops.web_research import ensure_schema
+    ensure_schema(op)
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    other = r.open_contract('other question', 'other decision')
+
+    own_h = r.add_hypothesis(cid, 'own hypothesis')
+    other_h = r.add_hypothesis(other, 'foreign hypothesis')
+    own_report = op.submit_report(op.vid, 'analyst-1', 'own evidence',
+                                  'reported_by_source')
+    foreign_report = op.submit_report(op.vid, 'retriever-1',
+                                      'foreign evidence',
+                                      'reported_by_source')
+    r.link_evidence(own_h, own_report, 'supports')
+    r.link_evidence(other_h, foreign_report, 'opposes')
+
+    now = 1700000000.0
+    run_id = op.db.execute(
+        "INSERT INTO web_runs(venture_id,contract_id,status,started_at)"
+        " VALUES(?,?,?,?)", (op.vid, cid, 'completed', now)).lastrowid
+    op.db.execute(
+        "INSERT INTO web_sources(run_id,venture_id,report_id,"
+        "requested_url,status,retrieved_at) VALUES(?,?,?,?,?,?)",
+        (run_id, op.vid, own_report, 'https://example.test/a',
+         'retrieved', now))
+    foreign_run = op.db.execute(
+        "INSERT INTO web_runs(venture_id,contract_id,status,started_at)"
+        " VALUES(?,?,?,?)", (op.vid, other, 'completed', now)).lastrowid
+    op.db.execute(
+        "INSERT INTO web_sources(run_id,venture_id,report_id,"
+        "requested_url,status,retrieved_at) VALUES(?,?,?,?,?,?)",
+        (foreign_run, op.vid, foreign_report, 'https://example.test/b',
+         'retrieved', now))
+    op.db.commit()
+    op.verify_report(own_report, 'verifier-1', 'supported')
+    op.verify_report(foreign_report, 'verifier-1', 'supported')
+
+    out = find_compare_calculate_verify(r, cid)
+    assert out['stages']['find'] == {'sources': 1, 'retrieved': 1}
+    assert out['stages']['compare']['links'] == {'supports': 1}
+    assert out['stages']['verify']['outcomes'] == {'supported': 1}
+
+
+def test_research_workflow_verify_uses_contract_claim_links_without_web(op):
+    """Verification belongs to evidence linked into the contract. It must
+    not depend on the optional web-retrieval tables or leak in another
+    contract's verified reports."""
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    other = r.open_contract('other question', 'other decision')
+    own_h = r.add_hypothesis(cid, 'own hypothesis')
+    other_h = r.add_hypothesis(other, 'foreign hypothesis')
+    own_report = op.submit_report(op.vid, 'analyst-1', 'own evidence',
+                                  'reported_by_source')
+    draft_report = op.submit_report(op.vid, 'analyst-1', 'draft evidence',
+                                    'reported_by_source')
+    foreign_report = op.submit_report(op.vid, 'retriever-1',
+                                      'foreign evidence',
+                                      'reported_by_source')
+    r.link_evidence(own_h, own_report, 'supports')
+    r.link_evidence(own_h, draft_report, 'opposes')
+    r.link_evidence(other_h, foreign_report, 'supports')
+    op.verify_report(own_report, 'verifier-1', 'supported')
+    op.verify_report(foreign_report, 'verifier-1', 'supported')
+
+    out = find_compare_calculate_verify(r, cid)
+    assert out['stages']['find']['note'] == 'no retrieval performed'
+    assert out['stages']['verify']['outcomes'] == {'supported': 1}
+    assert out['stages']['verify']['unverified_drafts'] == 1
+
+
+def test_research_workflow_marks_partial_web_schema_as_error(op):
+    from ops.research import ResearchEngine
+    from ops.research_workflow import find_compare_calculate_verify
+    r = ResearchEngine(op, op.vid)
+    cid = r.open_contract('contract question', 'decision')
+    op.db.execute(
+        "CREATE TABLE web_runs(id INTEGER PRIMARY KEY, contract_id INTEGER)")
+    op.db.commit()
+    out = find_compare_calculate_verify(r, cid)
+    assert 'error' in out['stages']['find']
+    assert out['stages']['find'].get('note') != 'no retrieval performed'
+    assert out['verdict'] == 'workflow_error'
+
+
+def test_claim_link_edges_are_idempotent(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'X helps')
+    rid = op.submit_report(op.vid, 'analyst-1', 'evidence', 'observed')
+    first = re.link_evidence(h, rid, 'supports')
+    second = re.link_evidence(h, rid, 'supports')
+    assert second == first
+    count = op.db.execute(
+        "SELECT COUNT(*) c FROM claim_links WHERE hypothesis_id=? "
+        "AND report_id=? AND direction='supports'", (h, rid)).fetchone()['c']
+    assert count == 1
+
+
+def test_contradiction_child_contract_is_idempotent(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract('q', 'd')
+    h = re.add_hypothesis(cid, 'X helps')
+    r1 = op.submit_report(op.vid, 'analyst-1', 'yes', 'observed')
+    r2 = op.submit_report(op.vid, 'retriever-1', 'no', 'observed')
+    re.link_evidence(h, r1, 'supports')
+    re.link_evidence(h, r2, 'opposes')
+    op.verify_report(r1, 'verifier-1', 'supported')
+    op.verify_report(r2, 'verifier-1', 'supported')
+    first = re.spawn_contradiction_questions(cid)
+    second = re.spawn_contradiction_questions(cid)
+    assert len(first) == len(second) == 1
+    assert first[0]['child_contract'] == second[0]['child_contract']
+    rows = op.db.execute(
+        "SELECT COUNT(*) c FROM research_contracts WHERE parent_id=?",
+        (cid,)).fetchone()['c']
+    assert rows == 1
+
+
+def test_kernel_rejects_malformed_identity_and_task_inputs(op):
+    with pytest.raises(ValueError):
+        op.create_venture("")
+    with pytest.raises(ValueError):
+        op.register_agent("", "worker")
+    with pytest.raises(ValueError):
+        op.register_agent("agent", "")
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "")
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", payload=[])
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", payload={"x": float("nan")})
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", depends_on=[True])
+    with pytest.raises(ValueError):
+        op.spawn_task(op.vid, "research", depends_on=[1, 1])
+    with pytest.raises(ValueError):
+        op.grant(op.vid, "", 1, "operator")
+    with pytest.raises(ValueError):
+        op.grant(op.vid, "tool:x", -1, "operator")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "", content="x", agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.store_artifact(op.vid, "src", content=3, agent_id="analyst-1")
+
+
+def test_kernel_rejects_malformed_report_inputs(op):
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "", "claim", "observed")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "", "observed")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence={"1": "not a list"})
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence=[True])
+    aid = op.store_artifact(op.vid, "src", content="x",
+                            agent_id="analyst-1")
+    with pytest.raises(ValueError):
+        op.submit_report(op.vid, "analyst-1", "claim", "observed",
+                         evidence=[aid, aid])
+
+
+def test_execute_tool_rejects_oversized_receipt(op):
+    vid = op.create_venture("receipt-limit")
+    op.grant(vid, "tool:blob", 1, "operator")
+    tid = op.spawn_task(vid, "blob", budget_cap=1)
+    with pytest.raises(ValueError, match="receipt"):
+        op.execute_tool(tid, vid, "analyst-1", "blob", {},
+                        lambda args: {"cost": 0.0, "blob": "x" * 1100000},
+                        est_cost=0.0)
+    receipt = op.db.execute(
+        "SELECT status,actual_cost,result_json FROM tool_receipts "
+        "WHERE task_id=?", (tid,)).fetchone()
+    assert receipt["status"] == "failed"
+    assert receipt["actual_cost"] is None
+    assert receipt["result_json"] is None
+
+
+def test_safe_calc_rejects_container_results():
+    from ops import safe_calc
+    with pytest.raises(ValueError):
+        safe_calc({"expr": "[1, 2]"})
+    with pytest.raises(ValueError):
+        safe_calc({"expr": "(1, 2)"})
+
+
+def test_file_read_rejects_invalid_confidence(tmp_path):
+    from ops.adapters import make_file_read
+    path = tmp_path / "x.txt"
+    path.write_text("x", encoding="utf-8")
+    reader = make_file_read(str(tmp_path))
+    for confidence in (float("nan"), -0.1, 1.1, True, "0.5"):
+        with pytest.raises(ValueError):
+            reader({"path": "x.txt", "confidence": confidence})
+
+
+def test_run_python_rejects_oversized_or_nontext_code(tmp_path):
+    from ops.adapters import make_run_python
+    runner = make_run_python(str(tmp_path), timeout=0.5)
+    with pytest.raises(ValueError):
+        runner({"code": ""})
+    with pytest.raises(ValueError):
+        runner({"code": 123})
+    with pytest.raises(ValueError):
+        runner({"code": "x=1\n" * 1001})
+
+
+def test_research_input_validation_and_attack_idempotence(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    with pytest.raises(ValueError):
+        re.open_contract("", "d")
+    with pytest.raises(ValueError):
+        re.open_contract("q", "")
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "h")
+    first = re.generate_attacks(h)
+    second = re.generate_attacks(h)
+    assert first == second
+    count = op.db.execute(
+        "SELECT COUNT(*) c FROM attacks WHERE hypothesis_id=?",
+        (h,)).fetchone()["c"]
+    assert count == len(re.ATTACK_TYPES)
+    with pytest.raises(ValueError):
+        re.record_replication(h, True, "replicated")
+    with pytest.raises(ValueError):
+        re.priority(float("nan"), 0.5, 1.0)
+    with pytest.raises(ValueError):
+        re.priority(0.5, 0.5, -1.0)
+    with pytest.raises(ValueError):
+        re.uncertainty_map(cid, {h: float("nan")})
+    with pytest.raises(ValueError):
+        re.uncertainty_map(cid, {h: 1.5})
+
+
+def test_one_report_cannot_link_both_directions_to_same_hypothesis(op):
+    from ops import ResearchEngine
+    re = ResearchEngine(op, op.vid)
+    cid = re.open_contract("q", "d")
+    h = re.add_hypothesis(cid, "h")
+    rid = op.submit_report(op.vid, "analyst-1", "mixed", "observed")
+    re.link_evidence(h, rid, "supports")
+    with pytest.raises(ValueError):
+        re.link_evidence(h, rid, "opposes")
+
+
+def test_evidence_hash_helpers_accept_canonical_and_legacy_rows(op):
+    from ops.evidence_guard import (artifact_content_hashes,
+                                    report_content_hashes)
+    assert op._hash("artifact") in artifact_content_hashes(op, "artifact")
+    assert op._legacy_hash("artifact") in artifact_content_hashes(
+        op, "artifact")
+    hashes = report_content_hashes(op, "claim", "observed", [], None)
+    assert op._hash("claim", "observed", [], None) in hashes
+    assert op._hash("claim", "observed", None, None) in hashes
+    assert op._legacy_hash("claim", "observed", None, None) in hashes
+
+
+def test_execute_tool_rejects_malformed_boundary_before_reservation(op):
+    vid = op.create_venture("boundary")
+    op.grant(vid, "tool:x", 1, "operator")
+    tid = op.spawn_task(vid, "x", budget_cap=1)
+    for kwargs in (
+            {"tool_name": ""},
+            {"agent_id": ""},
+            {"args": []},
+            {"fn": None}):
+        call = {"task_id": tid, "venture_id": vid, "agent_id": "analyst-1",
+                "tool_name": "x", "args": {},
+                "fn": lambda args: {"cost": 0.0}}
+        call.update(kwargs)
+        with pytest.raises(ValueError):
+            op.execute_tool(**call)
+    row = op.db.execute(
+        "SELECT budget_reserved,cost_incurred FROM tasks WHERE id=?",
+        (tid,)).fetchone()
+    assert row["budget_reserved"] == row["cost_incurred"] == 0
+
+
+def test_agentos_watcher_error_disclosed_not_silent(op):
+    """A deployed-but-broken watcher must surface as watcher_error —
+    a silently missing alert fabricates a clean monitor report."""
+    from ops.agentos import AgentOS
+    import ops.hive as hv
+    aos = AgentOS(op, op.vid)
+    orig = hv.Hive.blocked_tasks
+    hv.Hive.blocked_tasks = lambda self: 1 / 0
+    try:
+        rep = aos.monitor_tick('we')
+    finally:
+        hv.Hive.blocked_tasks = orig
+    errs = [a for a in rep['alerts'] if a['kind'] == 'watcher_error']
+    assert errs and errs[0]['watcher'] == 'hive_blocked'
+
+
+def test_agentos_undeployed_subsystem_skips_without_noise(op):
+    """Missing subsystems (no table) are an honest skip — no
+    watcher_error noise on a fresh kernel db."""
+    from ops.agentos import AgentOS
+    rep = AgentOS(op, op.vid).monitor_tick('clean')
+    assert 'watcher_error' not in {a['kind'] for a in rep['alerts']}
+
+
+def test_goals_broken_scanner_proposes_repair_objective(op):
+    """A scanner that exists but errors becomes its own objective —
+    silently skipping would hide the failure it exists to report."""
+    from ops.goals import GoalEngine
+    import ops.selfmodel as sm
+    orig = sm.SelfModel.improvement_targets
+    sm.SelfModel.improvement_targets = lambda self: 1 / 0
+    try:
+        cands = GoalEngine(op).generate_candidates()
+    finally:
+        sm.SelfModel.improvement_targets = orig
+    assert any(c['objective'] == 'capability-gap scan unreadable'
+               for c in cands)
+
+
+def test_research_debt_missing_table_zero_but_broken_raises(op):
+    """Absent table = honest 0; a present-but-malformed table must
+    propagate — a fabricated 0 would hide real debt."""
+    import pytest as _pt
+    from ops.self_improve import SelfImproveLoop
+    loop = SelfImproveLoop(op, op.vid)
+    out = loop.research_debt()
+    assert out['unresolved_attacks'] == 0  # attacks absent -> honest 0
+    op.db.execute("CREATE TABLE attacks(wrong TEXT)")
+    op.db.commit()
+    with _pt.raises(Exception):
+        loop.research_debt()
+
+
+def test_burn_check_null_amount_is_unreadable_not_low_burn(op):
+    """SUM skips NULL amounts — a NULL ledger row under-counts spend
+    and must force review, not fabricate a low burn fraction."""
+    from ops.entrepreneur import EntrepreneurEngine
+    eng = EntrepreneurEngine(op)
+    assert eng.burn_check('v1', capital=100.0)['verdict'] == 'ok'
+    op.db.execute("""CREATE TABLE IF NOT EXISTS spend_ledger(
+        id INTEGER PRIMARY KEY, scope TEXT, amount REAL)""")
+    op.db.execute(
+        "INSERT INTO spend_ledger(scope,amount) VALUES('v1', 40.0)")
+    op.db.execute(
+        "INSERT INTO spend_ledger(scope,amount) VALUES('v1', NULL)")
+    op.db.commit()
+    r = eng.burn_check('v1', capital=100.0)
+    assert r['verdict'] == 'review_required'
+    assert r['burn_fraction'] is None
+    assert 'unreadable' in r['reason']
+    op.db.execute("DELETE FROM spend_ledger WHERE amount IS NULL")
+    op.db.commit()
+    r = eng.burn_check('v1', capital=100.0)
+    assert r['verdict'] == 'ok' and r['burn_fraction'] == 0.4
+
+
+def test_verifier_rejects_corrupted_known_at_and_confidence(op):
+    """A NaN/string/bool known_at or confidence must not verify —
+    corrupted metadata is insufficient_evidence, never supported."""
+    from ops.agents import VerifierAgent
+    va = VerifierAgent(op)
+    art = [{"content_hash": "h"}]
+    base = {"provenance": "observed", "content_hash": "h",
+            "known_at": 100.0, "confidence": 0.9}
+    assert va._default_check(base, art) == "supported"
+    for ka, cf in [(float('nan'), .9), ("2026-01-01", .9), (True, .9),
+                   (100.0, float('nan')), (100.0, True),
+                   (100.0, "high")]:
+        row = dict(base, known_at=ka, confidence=cf)
+        assert va._default_check(row, art) == "insufficient_evidence"

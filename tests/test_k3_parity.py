@@ -67,6 +67,20 @@ def test_incremental_cache_matches_full_forward(cfg):
             - full['logits'][:, -1]).abs().max().item() < 1e-4
 
 
+def test_incremental_cache_matches_full_forward_batch2():
+    m = model()
+    ids = torch.tensor([[1, 2, 3, 4, 5, 6],
+                        [6, 5, 4, 3, 2, 1]])
+    nxt = torch.tensor([[9], [8]])
+    cache = m.new_cache(2, ids.device)
+    with torch.no_grad():
+        m(ids, cache=cache, use_cache=True)
+        step = m(nxt, cache=cache, use_cache=True)
+        full = m(torch.cat([ids, nxt], 1))
+    assert (step['logits'][:, -1]
+            - full['logits'][:, -1]).abs().max().item() < 1e-4
+
+
 def test_generate_appends_tokens_and_respects_eos():
     m = model()
     ids = torch.tensor([[3, 1, 4]])
@@ -147,6 +161,11 @@ def test_run_python_jail_and_timeout(tmp_path):
         rp({'code': 'pass', 'cwd': '..'})
     r = rp({'code': 'import os;print(os.getcwd())'})
     assert str(tmp_path) in r['stdout']
+    # a timed-out run must SAY so — returncode None + empty stdout is
+    # indistinguishable from a clean empty run without the flag
+    rp_t = make_run_python(str(tmp_path), timeout=0.5)
+    t = rp_t({'code': 'import time;time.sleep(5)'})
+    assert t.get('timed_out') is True and t['returncode'] is None
 
 
 def test_checkpoint_roundtrip(tmp_path):
@@ -198,6 +217,32 @@ def test_external_provider_refuses_without_endpoint():
     assert not p.available()
     with pytest.raises(RuntimeError, match='endpoint'):
         p.generate('hello')
+
+
+def test_external_provider_rejects_oversized_response():
+    """A K3 endpoint returning more than the size bound fails closed
+    instead of being buffered into memory."""
+    import aean.weights as w
+    from unittest.mock import patch
+
+    class _Resp:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
+
+    p = ExternalK3Provider(endpoint="http://127.0.0.1:1")
+    with patch("aean.weights._MAX_RESPONSE", 16),             patch("aean.weights.urllib.request.urlopen",
+                  return_value=_Resp(b" " * 64)):
+        with pytest.raises(ValueError, match="size bound"):
+            p.generate("hello")
 
 
 @pytest.mark.parametrize('change', [

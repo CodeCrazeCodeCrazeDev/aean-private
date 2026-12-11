@@ -30,9 +30,16 @@ class _GRU(nn.Module):
         self.rnn = nn.GRU(_IN, hid, batch_first=True)
         self.head = nn.Linear(hid, F)
 
-    def forward(self, x):
-        h, _ = self.rnn(x)
-        return self.head(h[:, -1])
+    def forward(self, x, lengths=None):
+        if lengths is None:
+            h, _ = self.rnn(x)
+            return self.head(h[:, -1])
+        packed = nn.utils.rnn.pack_padded_sequence(
+            x, lengths.cpu(), batch_first=True, enforce_sorted=False)
+        h, _ = self.rnn(packed)
+        out, _ = nn.utils.rnn.pad_packed_sequence(h, batch_first=True)
+        idx = (lengths - 1).view(-1, 1, 1).expand(-1, 1, out.size(-1))
+        return self.head(out.gather(1, idx).squeeze(1))
 
 
 def _xs(feat_seq, act_seq):
@@ -76,12 +83,15 @@ class GRUTransition:
         for _ in range(steps):
             idx = rng.integers(0, len(xs_list), size=min(batch,
                                                        len(xs_list)))
-            loss = 0.0
-            for j in idx:
-                x = torch.from_numpy(xs_list[j]).unsqueeze(0)
-                loss = loss + ((net(x) - Y[j]) ** 2).mean()
+            # batched variable-length forward (right-zero-pad + pack);
+            # same mean-MSE objective as a per-sample loop, ~30x faster
+            lens = torch.tensor([len(xs_list[j]) for j in idx])
+            x = torch.zeros(len(idx), int(lens.max()), _IN)
+            for k, j in enumerate(idx):
+                x[k, :lens[k]] = torch.from_numpy(xs_list[j])
+            loss = ((net(x, lens) - Y[torch.from_numpy(idx)]) ** 2).mean()
             opt.zero_grad()
-            (loss / len(idx)).backward()
+            loss.backward()
             opt.step()
         return cls(net)
 

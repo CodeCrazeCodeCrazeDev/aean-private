@@ -25,6 +25,11 @@ performs deterministic stages:
                     known_at <= --as-of only, provenance preserved
   5. candidate   -- OPTIONAL (--candidate): at most one eval_track
                     candidate arm; frozen arms untouched
+  5b. self_dev   -- self-development-v1: read-only scan composing
+                    venture viability, decision corpus, self-
+                    improvement debt and capability coverage into a
+                    ranked agenda for what the system should build
+                    next (recommendations only)
   6. prune+report-- volatile-state recommendations only. Nothing is
                     deleted: the ledger and raw evidence are not the
                     transient tier.
@@ -42,6 +47,7 @@ channel.
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -71,13 +77,64 @@ def stage_reconcile(op: Operator, jsonl_path: str | None,
                     venture_name: str | None) -> dict:
     if not jsonl_path:
         return {"skipped": "no --jsonl workspace log given"}
-    imp = import_venture_workspace(op, jsonl_path, venture_name)
+    try:
+        imp = import_venture_workspace(op, jsonl_path, venture_name)
+    except (OSError, TypeError, ValueError) as exc:
+        # A failed import must not kill the cycle: reconcile() still
+        # produces its bounded check report and the operator sees why.
+        imp = {"ok": False, "error": f"import failed: {exc}"}
     rec = reconcile(op, jsonl_path)
-    return {"import": imp, "check": rec, "ok": rec["ok"]}
+    return {"import": imp, "check": rec,
+            "ok": rec["ok"] and imp.get("ok", True) is not False}
+
+
+def _open_workspace(jsonl_path: str | None):
+    """Open --jsonl through the canonical LedgerView only.
+
+    Returns (workspace, workspace_report, ledger_diag). A missing,
+    unreadable, chain-broken, lifecycle-invalid or genesis-less ledger
+    yields (None, None, diag) -- the cycle still reports every other
+    stage and flags the ledger for operator review instead of crashing.
+    """
+    if not jsonl_path:
+        return None, None, None
+    from ops import ledger_read
+    try:
+        view = ledger_read.load(jsonl_path)
+    except (OSError, UnicodeError) as exc:
+        return None, None, {"path": jsonl_path, "ok": False,
+                            "venture": None, "chain_ok": False,
+                            "semantic_ok": False,
+                            "verification_error":
+                                f"ledger unreadable: {exc}"}
+    diag = {"path": jsonl_path, "ok": view.ok,
+            "venture": view.venture_id,
+            "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error,
+            "events": len(view.events),
+            "warnings": view.warnings}
+    if not view.ok or view.venture_id is None:
+        diag["ok"] = False
+        if view.ok:
+            diag["verification_error"] = "ledger has no signed genesis"
+        return None, None, diag
+    try:
+        from aean.memory import VentureWorkspace
+        ws = VentureWorkspace(jsonl_path, venture_id=view.venture_id)
+        return ws, ws.report(), diag
+    except (OSError, ValueError) as exc:
+        diag["ok"] = False
+        diag["verification_error"] = (
+            f"trusted ledger could not reopen: {exc}")
+        return None, None, diag
 
 
 def stage_attribute(op: Operator, vid: int | None,
-                    ws_report: dict | None) -> dict:
+                    ws_report: dict | None,
+                    principal_id: str | None = None) -> dict:
+    if vid is not None:
+        op.require_tenant_read(vid, principal_id, "research")
     sc, args = (" WHERE venture_id=?", [vid]) if vid is not None else ("", [])
     by_prov, by_status = {}, {}
     for r in op.db.execute(
@@ -115,10 +172,45 @@ def stage_beliefs(ws, today: date | None) -> dict:
     a hint for the operator, not a gate."""
     if ws is None:
         return {"skipped": "no --jsonl workspace log given"}
-    table = summarize(metric_stream(ws.events), today=today)
+    # Real ledgers legitimately carry non-numeric payload fields —
+    # author refs, coded reply classes, 'unclear' codings, supersedes
+    # ids. The strict metric_stream default raises on all of them; an
+    # empty declared set skips payload while keeping every numeric obs.
+    # Skipped names stay visible so corrupted numerics can't hide.
+    def fields(e):
+        value = e.get("fields")
+        return value if isinstance(value, dict) else {}
+
+    malformed_field_events = [
+        e.get("id") for e in ws.events
+        if e.get("kind") == "evidence"
+        and e.get("fields") is not None
+        and not isinstance(e.get("fields"), dict)]
+    stream_events = [
+        e for e in ws.events
+        if e.get("kind") != "evidence"
+        or e.get("fields") is None
+        or isinstance(e.get("fields"), dict)]
+    payload = sorted({
+        name
+        for e in stream_events if e.get("kind") == "evidence"
+        for name, entry in fields(e).items()
+        if not isinstance(entry, dict)
+        or not isinstance(entry.get("value"), (int, float))
+        or isinstance(entry.get("value"), bool)
+        or not math.isfinite(entry.get("value"))})
+    try:
+        table = summarize(metric_stream(stream_events, set()), today=today)
+    except ValueError as exc:
+        return {"fields": {}, "shifted": [], "stale": [],
+                "non_numeric_fields_skipped": payload,
+                "malformed_field_events": malformed_field_events,
+                "error": f"metric stream failed: {exc}"}
     return {"fields": {name: asdict(s) for name, s in table.items()},
             "shifted": sorted(n for n, s in table.items() if s.shifted),
-            "stale": sorted(n for n, s in table.items() if s.stale)}
+            "stale": sorted(n for n, s in table.items() if s.stale),
+            "non_numeric_fields_skipped": payload,
+            "malformed_field_events": malformed_field_events}
 
 
 def stage_marketplace(mdir: str) -> dict:
@@ -207,13 +299,16 @@ def _auto_claim(cluster: list[dict], shared: set) -> str:
 
 
 def stage_consolidate(op: Operator, vid: int | None,
-                      max_clusters: int = 4) -> dict:
+                      max_clusters: int = 4,
+                      principal_id: str | None = None) -> dict:
     """Cluster unconsolidated episodic memories by shared significant
     tokens and consolidate clusters of >=2. Claims are mechanically
     generated from the shared terms -- the semantic memory states what
     the cluster literally shares; epistemic floor propagation keeps a
     counterfactual/proxy source from upgrading the result."""
-    mem = MemorySystem(op, vid)
+    if vid is not None:
+        op.require_tenant_access(vid, principal_id, "research:write", 1)
+    mem = MemorySystem(op, vid, principal_id=principal_id)
     done = set()
     for c in op.db.execute("SELECT episode_ids FROM consolidations"):
         done.update(json.loads(c["episode_ids"]))
@@ -254,9 +349,12 @@ def stage_consolidate(op: Operator, vid: int | None,
 
 
 def stage_rebuild(op: Operator, vid: int | None, as_of: float | None,
-                  dataset_dir: str) -> dict:
+                  dataset_dir: str,
+                  principal_id: str | None = None) -> dict:
     """Time-safe dataset: only reports knowable at --as-of. Provenance
     and status ride along; nothing is re-labeled."""
+    if vid is not None:
+        op.require_tenant_read(vid, principal_id, "research")
     cutoff = as_of if as_of is not None else time.time()
     sc, args = (" AND venture_id=?", [vid]) if vid is not None else ("", [])
     rows = [dict(r) for r in op.db.execute(
@@ -294,6 +392,18 @@ def stage_candidate(candidate_kind: str | None, smoke: bool) -> dict:
                     "promotion remains a recommendation, never applied"}
 
 
+def stage_self_development(ventures_dir: str, kernel_db: str,
+                           marketplace_dir: str | None = None) -> dict:
+    """self-development-v1: the machine's own read-only agenda —
+    venture viability ladder, decision-corpus gate progress,
+    self-improvement debt, capability coverage and marketplace
+    review-queue hygiene composed into ranked p0/p1/p2 work items.
+    Recommends only; mutates nothing."""
+    from ops.self_development import scan
+    return scan(ventures_dir, kernel_db=kernel_db,
+                marketplace_dir=marketplace_dir)
+
+
 def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
     """Volatile-tier report ONLY. The sleep paper prunes parameters;
     AEAN's transient tier is scratch/context -- the ledger and raw
@@ -307,90 +417,105 @@ def stage_prune(mem: MemorySystem, bottom_n: int = 5) -> dict:
 
 def run(args) -> dict:
     op = Operator(args.db)
-    ws, ws_report = None, None
-    if args.jsonl:
-        from aean.memory import VentureWorkspace
-        ws = VentureWorkspace(args.jsonl,
-                              venture_id=json.loads(open(
-                                  args.jsonl, encoding="utf-8")
-                                  .readline())["venture_id"])
-        ws_report = ws.report()
-    rec = stage_reconcile(op, args.jsonl, args.venture)
-    vid = _venture_id(op, args.venture, args.venture_id)
-    if vid is None and rec.get("import"):
-        vid = rec["import"]["venture_id"]
-    as_of = (datetime.fromisoformat(args.as_of).timestamp()
-             if args.as_of else None)
-    beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
-                     else date.today())
-    report = {
-        "protocol": PROTOCOL, "venture": args.venture,
-        "venture_id": vid,
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "stages": {
-            "reconcile": rec,
-            "attribute": stage_attribute(op, vid, ws_report),
-            "outcome": stage_outcome(ws),
-            "beliefs": stage_beliefs(ws, beliefs_today),
-            "marketplace": stage_marketplace(
-                getattr(args, "marketplace", "data/marketplace")),
-            "consolidate": stage_consolidate(op, vid,
-                                             args.max_clusters),
-            "rebuild": stage_rebuild(op, vid, as_of,
-                                     args.dataset_dir),
-            "candidate": stage_candidate(args.candidate, args.smoke),
-            "prune": stage_prune(MemorySystem(op, vid)),
-        },
-        "external_actions": 0,
-    }
-    reasons = []
-    if rec.get("ok") is False:
-        reasons.append("reconcile check failed")
-    oc = report["stages"]["outcome"]
-    if oc.get("reopen_recommendations"):
-        reasons.append("reopen recommended: " + ", ".join(
-            r["proposal_id"] for r in oc["reopen_recommendations"]))
-    if oc.get("awaiting_outcome"):
-        reasons.append("approved proposals awaiting outcome: "
-                       + ", ".join(p["proposal_id"]
-                                   for p in oc["awaiting_outcome"]))
-    bel = report["stages"]["beliefs"]
-    if bel.get("shifted"):
-        reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
-    if bel.get("stale"):
-        reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
-    mkt = report["stages"]["marketplace"]
-    if mkt.get("claims_invalidating"):
-        reasons.append(f"marketplace: {mkt['claims_invalidating']} "
-                       "invalidating claims")
-    if mkt.get("listed_with_stale_deps"):
-        reasons.append("marketplace: listed packages with stale "
-                       "evidence deps: " + ", ".join(
-                           p["package"]
-                           for p in mkt["listed_with_stale_deps"]))
-    if mkt.get("errors"):
-        reasons.append("marketplace catalog errors")
-    cons = report["stages"]["consolidate"]
-    if not cons["fidelity_ok"]:
-        reasons.append("consolidation fidelity failure")
-    integ = report["stages"]["prune"]["integrity"]
-    if integ["contradicted_open"]:
-        reasons.append("open contradictions: "
-                       + str(integ["contradicted_open"]))
-    cand = report["stages"]["candidate"]
-    if cand.get("returncode", 0) != 0:
-        reasons.append("candidate run failed")
-    if reasons:
-        report["recommendation"] = "operator_review"
-        report["reasons"] = reasons
-    elif args.candidate:
-        report["recommendation"] = ("operator_review: candidate arm "
-                                    "completed; see eval_track report")
-        report["reasons"] = []
-    else:
-        report["recommendation"] = "no_action"
-        report["reasons"] = []
-    return report
+    try:
+        ws, ws_report, ledger_diag = _open_workspace(args.jsonl)
+        rec = stage_reconcile(op, args.jsonl, args.venture)
+        vid = _venture_id(op, args.venture, args.venture_id)
+        if vid is None and rec.get("import"):
+            vid = rec["import"].get("venture_id")
+        as_of = (datetime.fromisoformat(args.as_of).timestamp()
+                 if args.as_of else None)
+        beliefs_today = (date.fromisoformat(args.as_of) if args.as_of
+                         else date.today())
+        report = {
+            "protocol": PROTOCOL, "venture": args.venture,
+            "venture_id": vid,
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "ledger": ledger_diag,
+            "stages": {
+                "reconcile": rec,
+                "attribute": stage_attribute(op, vid, ws_report,
+                                             getattr(args, "principal",
+                                                   None)),
+                "outcome": stage_outcome(ws),
+                "beliefs": stage_beliefs(ws, beliefs_today),
+                "marketplace": stage_marketplace(
+                    getattr(args, "marketplace", "data/marketplace")),
+                "consolidate": stage_consolidate(
+                    op, vid, args.max_clusters,
+                    getattr(args, "principal", None)),
+                "rebuild": stage_rebuild(op, vid, as_of,
+                                         args.dataset_dir,
+                                         getattr(args, "principal",
+                                               None)),
+                "candidate": stage_candidate(args.candidate, args.smoke),
+                "self_development": stage_self_development(
+                    getattr(args, "ventures_dir", "data/ventures"),
+                    args.db,
+                    getattr(args, "marketplace", "data/marketplace")),
+                "prune": stage_prune(MemorySystem(
+                    op, vid,
+                    principal_id=getattr(args, "principal", None))),
+            },
+            "external_actions": 0,
+        }
+        reasons = []
+        if ledger_diag is not None and not ledger_diag["ok"]:
+            reasons.append("venture ledger untrusted: "
+                           + str(ledger_diag["verification_error"]))
+        if rec.get("ok") is False:
+            reasons.append("reconcile check failed")
+        oc = report["stages"]["outcome"]
+        if oc.get("reopen_recommendations"):
+            reasons.append("reopen recommended: " + ", ".join(
+                r["proposal_id"] for r in oc["reopen_recommendations"]))
+        if oc.get("awaiting_outcome"):
+            reasons.append("approved proposals awaiting outcome: "
+                           + ", ".join(p["proposal_id"]
+                                       for p in oc["awaiting_outcome"]))
+        bel = report["stages"]["beliefs"]
+        if bel.get("shifted"):
+            reasons.append("shifted metric(s): " + ", ".join(bel["shifted"]))
+        if bel.get("stale"):
+            reasons.append("stale metric(s): " + ", ".join(bel["stale"]))
+        mkt = report["stages"]["marketplace"]
+        if mkt.get("claims_invalidating"):
+            reasons.append(f"marketplace: {mkt['claims_invalidating']} "
+                           "invalidating claims")
+        if mkt.get("listed_with_stale_deps"):
+            reasons.append("marketplace: listed packages with stale "
+                           "evidence deps: " + ", ".join(
+                               p["package"]
+                               for p in mkt["listed_with_stale_deps"]))
+        if mkt.get("errors"):
+            reasons.append("marketplace catalog errors")
+        cons = report["stages"]["consolidate"]
+        if not cons["fidelity_ok"]:
+            reasons.append("consolidation fidelity failure")
+        integ = report["stages"]["prune"]["integrity"]
+        if integ["contradicted_open"]:
+            reasons.append("open contradictions: "
+                           + str(integ["contradicted_open"]))
+        cand = report["stages"]["candidate"]
+        if cand.get("returncode", 0) != 0:
+            reasons.append("candidate run failed")
+        sd = report["stages"]["self_development"]
+        for item in sd.get("agenda", []):
+            if item.get("priority") == "p0":
+                reasons.append("self-development p0: " + item["id"])
+        if reasons:
+            report["recommendation"] = "operator_review"
+            report["reasons"] = reasons
+        elif args.candidate:
+            report["recommendation"] = ("operator_review: candidate arm "
+                                        "completed; see eval_track report")
+            report["reasons"] = []
+        else:
+            report["recommendation"] = "no_action"
+            report["reasons"] = []
+        return report
+    finally:
+        op.db.close()
 
 
 def main(argv=None) -> int:
@@ -399,6 +524,9 @@ def main(argv=None) -> int:
     ap.add_argument("--venture", default=None,
                     help="venture name (created if missing)")
     ap.add_argument("--venture-id", type=int, default=None)
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     ap.add_argument("--jsonl", default=None,
                     help="venture workspace JSONL to reconcile first")
     ap.add_argument("--as-of", default=None,
@@ -408,6 +536,9 @@ def main(argv=None) -> int:
     ap.add_argument("--marketplace", default="data/marketplace",
                     help="catalog dir for the marketplace health "
                          "stage (absent dir = skipped)")
+    ap.add_argument("--ventures-dir", default="data/ventures",
+                    help="venture ledger dir for the "
+                         "self-development stage")
     ap.add_argument("--max-clusters", type=int, default=4,
                     help="cap on new auto-consolidations per cycle")
     ap.add_argument("--candidate", default=None,
@@ -418,6 +549,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None,
                     help="report path (default: print only)")
     args = ap.parse_args(argv)
+    if args.as_of:
+        try:
+            date.fromisoformat(args.as_of)
+        except ValueError:
+            ap.error(f"invalid --as-of: {args.as_of!r} "
+                     "(expected YYYY-MM-DD)")
     report = run(args)
     text = json.dumps(report, indent=2, default=str)
     if args.out:

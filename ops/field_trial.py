@@ -114,7 +114,7 @@ def aean_recommendation(snapshot):
                 policy='bounded-callback-v1; fixed rules, not a pretrained entrepreneur')
 
 
-def assert_manual_trial_ready(op, trial_id, venture_id):
+def assert_manual_trial_ready(op, trial_id, venture_id, actor=None):
     """Read-only preflight called by the kernel, not by a model's assertion."""
     owners = op.db.execute('SELECT id FROM ventures').fetchall()
     if len(owners) != 1 or owners[0]['id'] != venture_id:
@@ -154,7 +154,8 @@ def assert_manual_trial_ready(op, trial_id, venture_id):
         raise PermissionError('both independent recommendations must use the frozen evidence')
     if trial['ends_at'] is None or time.time() >= trial['ends_at']:
         raise PermissionError('trial deadline reached')
-    op.require(venture_id, f'manual_trial:{trial_id}', 1, 'operator')
+    op.require(venture_id, f'manual_trial:{trial_id}', 1,
+               actor or 'operator')
 
 
 def delete_session_trials(op, session_id):
@@ -171,19 +172,29 @@ def delete_session_trials(op, session_id):
                 op.db.execute(f'DELETE FROM {table} WHERE trial_id=?', (row['id'],))
         op.db.execute("UPDATE field_trials SET state='deleted',protocol='{}',consent=NULL,snapshot=NULL,snapshot_hash=NULL,chosen_action=NULL WHERE id=?", (row['id'],))
         if row['task_id']:
-            op.db.execute("UPDATE tasks SET status='cancelled',payload='{}',updated_at=? WHERE id=?", (time.time(), row['task_id']))
+            op.db.execute("UPDATE tasks SET status='cancelled',payload='{}',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), row['task_id']))
 
 
 class FieldTrial:
-    def __init__(self, op, venture_id):
+    def __init__(self, op, venture_id, principal_id=None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         if not op.db.execute('SELECT 1 FROM ventures WHERE id=?', (venture_id,)).fetchone():
             raise ValueError('unknown venture')
         self._isolate()
-        self.engine = EntrepreneurEngine(op)
+        self.engine = EntrepreneurEngine(op, principal_id=principal_id)
         from .controls import Controls
         Controls(op)
         op.db.executescript(SCHEMA)
+
+    def _gate(self, action, needed=1, actor=None):
+        self.op.require_tenant_access(
+            self.vid, actor if actor is not None else self.principal_id,
+            action, needed)
+
+    def _read_gate(self):
+        self.op.require_tenant_read(
+            self.vid, self.principal_id, "field_trial")
 
     def _isolate(self):
         owners = self.op.db.execute('SELECT id FROM ventures').fetchall()
@@ -202,10 +213,12 @@ class FieldTrial:
 
     def _event(self, kind, trial_id, **data):
         # Audit metadata only: private evidence/rationales remain deletable.
-        return self.op._tx(kind, 'field_trial', trial_id, 'operator', **data)
+        return self.op._tx(kind, 'field_trial', trial_id,
+                           self.principal_id or 'operator', **data)
 
     def create(self, *, basis='field', currency='KES', effort_cap_minutes=60,
                duration_days=7, target_delta=.1, min_calls=5):
+        self._gate('field_trial:create')
         if basis not in ('field', 'synthetic') or currency not in ('KES', 'USD', 'EUR', 'GBP'):
             raise ValueError('explicit field/synthetic basis and supported currency required')
         _number(effort_cap_minutes, 'effort cap')
@@ -229,6 +242,7 @@ class FieldTrial:
         return trial_id
 
     def consent(self, trial_id, *, session_id, owner_alias, source, agreed_at, scopes):
+        self._gate('field_trial:consent')
         trial = self._trial(trial_id)
         if trial['state'] != 'awaiting_consent':
             raise PermissionError('consent is already recorded; create a new trial for a new scope')
@@ -265,6 +279,7 @@ class FieldTrial:
     def constraints(self, trial_id, **values):
         """Record current owner constraints before freezing either comparison arm."""
         from .operating_constraints import validate_constraints
+        self._gate('field_trial:configure')
         trial = self._trial(trial_id)
         self._live_consent(trial)
         if trial['state'] != 'baseline':
@@ -278,6 +293,7 @@ class FieldTrial:
 
     def record(self, trial_id, *, phase, observed_at, source, missed_calls, callbacks,
                bookings, effort_minutes, new_spending=0, currency):
+        self._gate('field_trial:record')
         trial = self._trial(trial_id)
         if phase not in ('baseline', 'experiment'):
             raise ValueError('phase must be baseline or experiment')
@@ -301,7 +317,8 @@ class FieldTrial:
         if phase == 'experiment' and not trial['started_at'] <= observed <= trial['ends_at']:
             raise ValueError('observation lies outside the preregistered experiment window')
         if phase == 'experiment':
-            self.op.require(self.vid, f'manual_trial:{trial_id}', 1, 'operator')
+            self.op.require(self.vid, f'manual_trial:{trial_id}', 1,
+                            self.principal_id or 'operator')
         rows = self.op.db.execute('SELECT * FROM field_observations WHERE trial_id=? AND phase=?', (trial_id, phase)).fetchall()
         # Require chronological batches. Never overwrite a past result.
         if rows and observed <= max(r['observed_at'] for r in rows):
@@ -316,11 +333,12 @@ class FieldTrial:
             self.op.db.execute('INSERT INTO field_observations(trial_id,phase,observed_at,source,source_hash,missed_calls,callbacks,bookings,effort_minutes,new_spending,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                                (trial_id, phase, observed, source, _hash(source), missed_calls, callbacks, bookings, effort_minutes, new_spending, time.time()))
             if breach:
-                self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=?", (trial_id,))
-                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(), trial['task_id']))
+                self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=? AND state NOT IN ('deleted','closed')", (trial_id,))
+                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
         return dict(recorded=True, stopped=breach, basis=trial['basis'], verification='operator_reported')
 
     def freeze(self, trial_id):
+        self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         if trial['state'] != 'baseline':
             raise PermissionError('baseline is not editable')
@@ -345,6 +363,7 @@ class FieldTrial:
         return dict(snapshot_hash=digest, evidence=snapshot)
 
     def evidence(self, trial_id):
+        self._read_gate()
         trial = self._trial(trial_id)
         if trial['snapshot'] is None:
             raise PermissionError('evidence is not frozen')
@@ -370,6 +389,7 @@ class FieldTrial:
         _json(answer)
 
     def recommend(self, trial_id, *, arm, collect=None):
+        self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         if arm not in ('human', 'aean') or trial['state'] != 'comparison':
             raise PermissionError('recommendations are collected before execution only')
@@ -402,6 +422,7 @@ class FieldTrial:
                                  'local collection wall time; human thinking versus deterministic rules are different workloads')
 
     def start(self, trial_id, *, chosen_action):
+        self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         if trial['state'] != 'comparison' or chosen_action not in ('manual_callbacks', 'keep_current_process'):
             raise PermissionError('choose one bounded action after independent recommendations')
@@ -410,29 +431,36 @@ class FieldTrial:
         arms = {r['arm'] for r in self.op.db.execute('SELECT arm FROM field_recommendations WHERE trial_id=?', (trial_id,))}
         if arms != {'aean', 'human'}:
             raise PermissionError('both recommendations required')
-        self.op.require(self.vid, f'manual_trial:{trial_id}', 1, 'operator')
+        self.op.require(self.vid, f'manual_trial:{trial_id}', 1,
+                        self.principal_id or 'operator')
         protocol = json.loads(trial['protocol'])
         now = time.time()
         if now - json.loads(trial['snapshot'])['frozen_at'] > 7 * 86400:
             raise PermissionError('evidence is stale; prepare a fresh trial')
         # Permission is explicit; this grants no messaging or spending permission.
-        task = self.op.spawn_task(self.vid, 'manual_callback_trial', {'field_trial_id': trial_id}, budget_cap=0)
+        task = self.op.spawn_task(self.vid, 'manual_callback_trial', {'field_trial_id': trial_id},
+                                  budget_cap=0, actor=self.principal_id)
         with self._event('field_trial_ready', trial_id):
             self.op.db.execute("UPDATE field_trials SET state='ready',chosen_action=?,task_id=?,started_at=?,ends_at=? WHERE id=?",
                                (chosen_action, task, now, now + protocol['duration_days'] * 86400, trial_id))
-        self.op.authorize_manual_trial(trial_id, self.vid)
+        self.op.authorize_manual_trial(trial_id, self.vid,
+                                       actor=self.principal_id)
         with self._event('field_trial_started', trial_id, task_id=task):
             self.op.db.execute("UPDATE field_trials SET state='active' WHERE id=?", (trial_id,))
         return dict(task_id=task, state='active', execution='owner manually performs the protocol; no calls sent by AEAN')
 
     def stop(self, trial_id):
+        self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         with self._event('field_trial_stopped', trial_id):
-            self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=?", (trial_id,))
+            stopped = self.op.db.execute("UPDATE field_trials SET state='stopped' WHERE id=? AND state NOT IN ('deleted','closed')", (trial_id,))
+            if stopped.rowcount != 1:
+                raise PermissionError('trial cannot be stopped from its current state')
             if trial['task_id']:
-                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=?", (time.time(), trial['task_id']))
+                self.op.db.execute("UPDATE tasks SET status='cancelled',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
 
     def review(self, trial_id, *, reviewer, collect):
+        self._gate('field_trial:review', actor=reviewer)
         trial = self._trial(trial_id)
         if trial['state'] not in ('active', 'stopped', 'closed'):
             raise PermissionError('review follows the frozen recommendation and manual experiment')
@@ -465,6 +493,7 @@ class FieldTrial:
         """Who the evidence is ABOUT vs who it CAME FROM. Volunteers
         and inbound respondents concentrate pain — a selection flag,
         not a verdict. Recorded, never inferred away."""
+        self._gate('field_trial:configure')
         self._trial(trial_id)
         _text(target_population,'target_population');_text(frame,'frame');_text(recruitment,'recruitment')
         if n is not None: _number(n,'n')
@@ -491,6 +520,7 @@ class FieldTrial:
         return {'level':'unclear','reason':f"recruitment method '{r['recruitment']}' not classified"}
 
     def report(self, trial_id):
+        self._read_gate()
         trial = self._trial(trial_id)
         rows = self.op.db.execute('SELECT * FROM field_observations WHERE trial_id=?', (trial_id,)).fetchall()
         baseline = _totals([r for r in rows if r['phase'] == 'baseline'])
@@ -547,6 +577,7 @@ class FieldTrial:
         This extends an existing aggregate-record consent; it grants no authority
         to contact a customer. The owner must consent to delayed_followup too.
         """
+        self._gate('field_trial:record')
         trial=self._trial(trial_id)
         if trial['state'] not in ('active','stopped','closed') or not trial['started_at']:
             raise PermissionError('follow-up requires a started trial')
@@ -578,6 +609,7 @@ class FieldTrial:
         return dict(recorded=True,window_complete=window_complete,expansion_authorized=False)
 
     def close(self, trial_id):
+        self._gate('field_trial:decide')
         trial = self._trial(trial_id)
         if trial['state'] not in ('active', 'stopped'):
             raise PermissionError('trial has not started or is already closed')
@@ -595,6 +627,8 @@ class FieldTrial:
             for answer in self.op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND memory_id IS NOT NULL', (trial['session_id'],)).fetchall():
                 self.op.db.execute("INSERT INTO memory_links(src,dst,rel,created_at) VALUES(?,?,'depends_on',?)",
                                    (mid, answer['memory_id'], time.time()))
-            self.op.db.execute("UPDATE field_trials SET state='closed' WHERE id=?", (trial_id,))
-            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id=? AND status!='cancelled'", (time.time(), trial['task_id']))
+            closed = self.op.db.execute("UPDATE field_trials SET state='closed' WHERE id=? AND state=?", (trial_id, trial['state']))
+            if closed.rowcount != 1:
+                raise PermissionError('trial changed concurrently')
+            self.op.db.execute("UPDATE tasks SET status='done',updated_at=? WHERE id=? AND status NOT IN ('done','failed','cancelled','resolved','partial')", (time.time(), trial['task_id']))
         return self.report(trial_id)

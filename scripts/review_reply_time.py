@@ -15,6 +15,7 @@ for human effort.
 """
 import argparse
 import csv
+import math
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -38,8 +39,10 @@ def _operator_log(path):
     out = {f: data.get(f) for f in OPERATOR_FIELDS}
     for k in ('preparation_seconds', 'review_seconds',
               'correction_seconds'):
-        if out[k] is not None and not isinstance(out[k], (int, float)):
-            raise ValueError(f'operator log {k} must be a number or null')
+        if out[k] is not None and (not isinstance(out[k], (int, float))
+                or not math.isfinite(out[k])):
+            raise ValueError(f'operator log {k} must be a finite '
+                             'number or null')
     if (out['corrections_made'] is not None
             and not isinstance(out['corrections_made'], int)):
         raise ValueError('operator log corrections_made must be an int or null')

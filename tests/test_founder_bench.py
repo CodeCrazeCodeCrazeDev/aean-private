@@ -72,3 +72,21 @@ def test_full_run_shape():
     report = run(["rules", "scripted"], ROOT)
     assert report["caseset"] == "founder-bench-v1"
     assert set(report["arms"]) == {"rules", "scripted"}
+
+
+def test_bench_brain_logs_outside_live_kernel(tmp_path):
+    """economic-evidence-v1 finding: benchmark evals opened the LIVE
+    kernel-beta.sqlite, polluting the venture economics store with 408
+    unattributed bench llm rows. The bench factory must take its own db
+    and the default must not be the live kernel."""
+    import scripts.founder_bench as fb
+    assert "kernel-beta" not in fb.DEFAULT_BENCH_DB
+    brain, op = fb.open_bench_brain(
+        str(tmp_path / "bench.sqlite"),
+        scripts={"draft": "scripted"})
+    brain.complete("draft", "write something", backend="scripted")
+    row = op.db.execute("SELECT COUNT(*) FROM llm_calls").fetchone()
+    assert row[0] == 1
+    op.db.close()
+    # and nothing landed in any live-kernel-shaped file
+    assert not (tmp_path / "kernel-beta.sqlite").exists()

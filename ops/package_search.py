@@ -11,6 +11,7 @@ operator review and the approval-gated proposal path only.
 """
 from __future__ import annotations
 
+import math
 import re
 import time
 from typing import Any, Mapping
@@ -21,7 +22,8 @@ _CONTEXT_WEIGHT = 0.5
 _METRIC_WEIGHT = 0.3
 _OUTCOME_WEIGHT = 0.2
 # verified_observed outcomes needed for the outcome component to
-# saturate at 1.0 — a declared constant, not a learned scale.
+# saturate at 1.0 and to count at all — a declared constant, not a
+# learned scale; below it the component is low_volume and scores 0.
 _VERIFIED_OUTCOME_SATURATION = 3
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
@@ -83,8 +85,10 @@ def validate_query(query: Mapping[str, Any]) -> dict:
     max_price = query.get("max_price")
     if max_price is not None:
         if not isinstance(max_price, (int, float)) \
-                or isinstance(max_price, bool) or max_price < 0:
-            raise ValueError("max_price must be a nonnegative number")
+                or isinstance(max_price, bool) \
+                or not math.isfinite(max_price) or max_price < 0:
+            raise ValueError("max_price must be a nonnegative "
+                             "finite number")
         currency = query.get("currency")
         if not isinstance(currency, str) \
                 or not _CURRENCY_RE.fullmatch(currency):
@@ -200,7 +204,8 @@ def search(packages, query: Mapping[str, Any], *,
         if "max_price" in q:
             price = pkg.get("price")
             if not isinstance(price, (int, float)) \
-                    or isinstance(price, bool):
+                    or isinstance(price, bool) \
+                    or not math.isfinite(price):
                 reasons.append("price_unavailable")
             elif q["currency"] != pkg.get("currency"):
                 reasons.append("currency_mismatch")
@@ -235,11 +240,17 @@ def search(packages, query: Mapping[str, Any], *,
 
         if counts_provided:
             n = int(outcome_counts.get(pid, 0))
-            outcome_ev = min(1.0, n / _VERIFIED_OUTCOME_SATURATION)
             outcomes_field: Any = n
+            if n >= _VERIFIED_OUTCOME_SATURATION:
+                outcome_ev = min(1.0, n / _VERIFIED_OUTCOME_SATURATION)
+                outcome_volume = "sufficient"
+            else:
+                outcome_ev = 0.0
+                outcome_volume = "low_volume" if n else "none"
         else:
             outcome_ev = None
             outcomes_field = "unmeasured"
+            outcome_volume = "unmeasured"
 
         components = {"context_match": context,
                       "metric_match": metric_match,
@@ -259,6 +270,7 @@ def search(packages, query: Mapping[str, Any], *,
             "permission_status": perm_status,
             "evidence_freshness": freshness,
             "verified_observed_outcomes": outcomes_field,
+            "verified_outcome_volume": outcome_volume,
             "score": _score(components),
             "components": components,
             "exclusion_reasons": [],

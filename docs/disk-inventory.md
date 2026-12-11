@@ -85,3 +85,15 @@ Every `data/*.pt` on disk was grepped against live code + docs:
 ## Operator dispositions
 
 For each `needs approval` row: reply keep / delete. Approved deletions land in a separate commit — the agent never bulk-deletes.
+
+**2026-11-19 disposition: keep all — delete nothing.** Free space
+measured 0.22 GB (was 9.07 GB on 2026-11-11). Largest reclaimable
+item if disk-full errors appear:
+`data/qwen3_5_2b/model.safetensors-00001-of-00001.safetensors`
+(4,548 MB, untracked, sha256 `aa33250c…d680b1` recorded in
+`docs/PLAN_STATUS.md`, re-downloadable from HF, locally unusable —
+RAM < bf16 requirement; all real-weight work runs on Colab). The Qwen
+snapshot named above was later removed with the retired Qwen program on
+2026-11-26; this note remains only as the historical 2026-11-19 disposition.
+The `scratch` list below is already gone from disk (`.tmp/k3_index.json`
+et al. removed before this disposition).

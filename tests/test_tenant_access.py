@@ -38,6 +38,28 @@ def world():
     access.set_policy(
         "acme", "tenant:read", 0, data_class="internal",
         idempotency_key="policy-read")
+    access.set_policy(
+        "acme", "permission:grant", 3, data_class="control",
+        idempotency_key="policy-permission-grant")
+    access.set_policy(
+        "acme", "data:organization:read", 0,
+        data_class="organization",
+        idempotency_key="policy-organization-read")
+    access.set_policy(
+        "acme", "tenant:venture:bind", 3,
+        data_class="tenant_ownership",
+        idempotency_key="policy-venture-bind")
+    access.set_policy(
+        "acme", "tenant:venture:release", 3,
+        data_class="tenant_ownership",
+        idempotency_key="policy-venture-release")
+    access.set_policy(
+        "acme", "task:spawn", 1, data_class="operational",
+        idempotency_key="policy-task-spawn")
+    access.set_policy(
+        "other", "tenant:venture:bind", 3,
+        data_class="tenant_ownership",
+        idempotency_key="other-policy-venture-bind")
     access.bind_venture("acme", venture, idempotency_key="bind-owned")
     for action in ("tool:demo", "finance:journal:post", "tenant:read"):
         op.grant(venture, action, 3, "operator")
@@ -85,7 +107,9 @@ def test_released_binding_never_falls_back_to_unowned_legacy_access():
     with pytest.raises(PermissionDenied, match="ownership_released"):
         op.require(venture, "tool:demo", 1, "operator")
     with pytest.raises(PermissionDenied, match="already bound"):
-        access.bind_venture("other", venture, idempotency_key="hijack")
+        access.bind_venture(
+            "other", venture, idempotency_key="hijack",
+            by="other-owner")
 
 
 def test_strict_mode_denies_unowned_venture_while_legacy_mode_is_explicit():
@@ -125,7 +149,8 @@ def test_idempotency_last_owner_and_scoped_organization_view():
 
 def test_tool_gateway_rechecks_tenant_and_flags_completion_after_revocation():
     op, access, venture, _, _ = world()
-    task = op.spawn_task(venture, "demo", {}, budget_cap=0)
+    task = op.spawn_task(venture, "demo", {}, budget_cap=0,
+                         actor="alice")
     op.register_agent("alice", "worker")
     op.claim_task(task, "alice")
 

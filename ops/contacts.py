@@ -75,8 +75,12 @@ class ContactBook:
                     exist_ok=True)
         self.path = path
         self.db = sqlite3.connect(path)
-        self.db.row_factory = sqlite3.Row
-        self.db.executescript(SCHEMA)
+        try:
+            self.db.row_factory = sqlite3.Row
+            self.db.executescript(SCHEMA)
+        except Exception:
+            self.db.close()
+            raise
 
     def close(self):
         self.db.close()
@@ -102,6 +106,9 @@ class ContactBook:
                 "the operator attests to the relationship")
         if basis == "public_invite" and not proof_ref:
             raise ValueError("public_invite basis needs a proof_ref URL")
+        if name is not None:
+            name = (name.strip() or None) if isinstance(name, str) \
+                else None
         if self.is_suppressed(email):
             raise PermissionError(
                 "address is suppressed — suppression wins; remove the "
@@ -202,19 +209,24 @@ class ContactBook:
                    "invite": "public_invite"}
         added, skipped = 0, []
         with open(path, encoding="utf-8-sig", newline="") as f:
-            for i, row in enumerate(csv.DictReader(f), start=2):
-                email = (row.get("email") or "").strip()
-                basis = aliases.get(
-                    (row.get("basis") or "warm").strip().lower(),
-                    (row.get("basis") or "warm_operator").strip())
-                try:
-                    self.add(venture, email, basis,
-                             name=row.get("name") or None,
-                             proof_ref=row.get("proof_ref") or None,
-                             operator_assertion=operator_assertion,
-                             notes=row.get("note") or None)
-                    added += 1
-                except (ValueError, PermissionError) as e:
-                    skipped.append({"line": i, "email": mask_email(email),
-                                    "error": str(e)})
+            i = 1
+            try:
+                for i, row in enumerate(csv.DictReader(f), start=2):
+                    email = (row.get("email") or "").strip()
+                    basis = aliases.get(
+                        (row.get("basis") or "warm").strip().lower(),
+                        (row.get("basis") or "warm_operator").strip())
+                    try:
+                        self.add(venture, email, basis,
+                                 name=row.get("name") or None,
+                                 proof_ref=row.get("proof_ref") or None,
+                                 operator_assertion=operator_assertion,
+                                 notes=row.get("note") or None)
+                        added += 1
+                    except (ValueError, PermissionError) as e:
+                        skipped.append({"line": i,
+                                        "email": mask_email(email),
+                                        "error": str(e)})
+            except (csv.Error, UnicodeDecodeError) as e:
+                raise ValueError(f"malformed csv near line {i}: {e}")
         return {"added": added, "skipped": skipped}

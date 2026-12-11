@@ -5,8 +5,11 @@ backends:
 
   scripted — deterministic replies from a dict; tests and the demo
       replay use it. No model loads.
-  local    — lazy-loaded Qwen2.5-0.5B-Instruct (cached), CPU,
-      threads=1, bounded tokens; refuses when <1.5 GB RAM is free.
+  local    — RETIRED pending AEAN model v1 (the Qwen backbone
+      program was removed by operator decision, 2026-11-26). The
+      seam stays: set AEAN_BRAIN_LOCAL_MODEL to a configured local
+      checkpoint when the own model ships; until then every local
+      call refuses.
   remote   — OpenAI-compatible POST; REFUSES unless AEAN_REMOTE_LLM=1
       + endpoint + key + the model has a price in
       ``data/llm_prices.yaml`` + monthly llm_calls spend <
@@ -40,7 +43,11 @@ CREATE TABLE IF NOT EXISTS llm_calls(
   detail TEXT, created_at REAL NOT NULL);
 """
 
-LOCAL_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+# The local-model slot is EMPTY: the Qwen program (3.5-2B backbone,
+# 2.5-0.5B assist) was retired by operator decision — the pending
+# occupant is AEAN model v1. Point AEAN_BRAIN_LOCAL_MODEL at a local
+# checkpoint only when it exists; None means every local call refuses.
+LOCAL_MODEL = os.environ.get("AEAN_BRAIN_LOCAL_MODEL") or None
 LOCAL_MIN_FREE_GB = 1.5
 DEFAULT_BUDGET_USD = 25.0
 REMOTE_TIMEOUT = 30.0
@@ -126,7 +133,17 @@ class BrainClient:
     def complete(self, purpose: str, prompt: str,
                  backend: str | None = None,
                  venture_id: int | None = None,
-                 max_new_tokens: int = 200) -> BrainResult:
+                 max_new_tokens: int = 200,
+                 actor: str | None = None) -> BrainResult:
+        if self.op is not None and self.op.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+                "name='tenant_venture_ownership'").fetchone():
+            from .kernel import PermissionDenied
+            if venture_id is None:
+                raise PermissionDenied(
+                    "venture_attribution_required")
+            self.op.require_tenant_access(
+                venture_id, actor, "brain:call", 1)
         backend = (backend or os.environ.get("AEAN_BRAIN_BACKEND")
                    or "local")
         started = time.time()
@@ -173,6 +190,12 @@ class BrainClient:
                            f"(need {LOCAL_MIN_FREE_GB})")
         except ImportError:
             pass
+        if not self.local_model:
+            return BrainResult(
+                status="refused", backend="local",
+                detail="no local model configured — Qwen route "
+                       "retired; AEAN model v1 pending "
+                       "(AEAN_BRAIN_LOCAL_MODEL unset)")
         try:
             if self._local is None:
                 import torch

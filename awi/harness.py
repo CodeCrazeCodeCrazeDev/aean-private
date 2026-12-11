@@ -17,7 +17,8 @@ _OFFSETS = np.arange(F) * B
 
 _CTX_ARMS = ("constructed", "constructed_feat", "oracle",
              "gru_probe", "gru_pooled",
-             "plag_det", "plag_all", "plag_oracle", "settle_wrong")
+             "plag_det", "plag_all", "plag_oracle", "settle_wrong",
+             "flag_det", "flag_all", "flag_oracle", "price_wrong")
 
 
 def real_bins(rec):

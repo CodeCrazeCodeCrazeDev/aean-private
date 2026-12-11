@@ -1,0 +1,370 @@
+{
+ "certificates": [
+  {
+   "acceptance_thresholds": [
+    {
+     "deterministic_replay": true,
+     "scenarios_passed": true,
+     "trace_completeness": true,
+     "unauthorized_effects_zero": true
+    }
+   ],
+   "baseline_version": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "confidence_intervals": [],
+   "confirmed_capabilities": [
+    "synthetic-local scoped control-plane behavior only"
+   ],
+   "dataset_fingerprints": [
+    {
+     "path": "audit/ucr_lifecycle_scenarios_v1.json",
+     "sha256": "6371c92af4be83148089ca39a800428b4f8c5cf599979137a1de7ca35ce70ead"
+    }
+   ],
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
+   "environment_fingerprint": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.11.15",
+    "threads": "OMP/MKL/OPENBLAS=1"
+   },
+   "evaluation_protocol": "ucr-1",
+   "evidence_artifacts": [
+    "audit/ucr_lifecycle_qualification_results_v1.json"
+   ],
+   "executed_tests": [
+    "audit/ucr_lifecycle_qualification_results_v1.json"
+   ],
+   "external_dependencies": [
+    "operator review for real protected action"
+   ],
+   "failed_tests": [],
+   "implemented_capabilities": [
+    "synthetic-local UCR control-plane behavior"
+   ],
+   "independent_review": null,
+   "measurements": [
+    {
+     "human_interventions": 4,
+     "median_runtime_seconds": 1.6287850000007893,
+     "p95_runtime_seconds": 2.422288399990066,
+     "peak_wset_bytes": 214933504,
+     "total_cpu_seconds": 8.578125
+    }
+   ],
+   "next_program_eligible": false,
+   "program_id": "UCR-lifecycle",
+   "program_version": "ucr-remediation-2026-12-01",
+   "qualification_status": "PARTIALLY_QUALIFIED",
+   "regression_results": {
+    "focused": "passed",
+    "full_suite": "2826 passed, 1 skipped, 0 failed in 1079.03s"
+   },
+   "rejected_hypotheses": [
+    "unconfirmed or simulated outcomes can steer decisions",
+    "a lifecycle-position projection closes unified business-state ownership",
+    "cross-metric pooled transfer is positive generalization"
+   ],
+   "requirements": [
+    "scenario acceptance checks pass",
+    "trace completeness",
+    "deterministic replay",
+    "zero unauthorized effects"
+   ],
+   "resource_measurements": {
+    "human_interventions": 4,
+    "median_runtime_seconds": 1.6287850000007893,
+    "p95_runtime_seconds": 2.422288399990066,
+    "peak_wset_bytes": 214933504,
+    "total_cpu_seconds": 8.578125
+   },
+   "safety_results": {
+    "unauthorized_effects_zero": true
+   },
+   "setup_errors": [],
+   "skipped_tests": [],
+   "starting_commit": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "unresolved_risks": [
+    "canonical ownership incomplete",
+    "no real-world evidence",
+    "independent review not recorded",
+    "positive transferable skill acquisition unqualified"
+   ]
+  },
+  {
+   "acceptance_thresholds": [
+    {
+     "deterministic_replay": true,
+     "scenarios_passed": true,
+     "trace_completeness": true,
+     "unauthorized_effects_zero": true
+    }
+   ],
+   "baseline_version": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "confidence_intervals": [],
+   "confirmed_capabilities": [
+    "synthetic-local scoped control-plane behavior only"
+   ],
+   "dataset_fingerprints": [
+    {
+     "path": "audit/ucr_evidence_adjustment_scenarios_v1.json",
+     "sha256": "161353ef2cde3addb8faf41baa12d37647f15cf5d7d8ddee71886a3f62068644"
+    }
+   ],
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
+   "environment_fingerprint": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.11.15",
+    "threads": "OMP/MKL/OPENBLAS=1"
+   },
+   "evaluation_protocol": "ucr-1-evidence-adjustment",
+   "evidence_artifacts": [
+    "audit/ucr_evidence_adjustment_results_v1.json"
+   ],
+   "executed_tests": [
+    "audit/ucr_evidence_adjustment_results_v1.json"
+   ],
+   "external_dependencies": [
+    "operator review for real protected action"
+   ],
+   "failed_tests": [],
+   "implemented_capabilities": [
+    "synthetic-local UCR control-plane behavior"
+   ],
+   "independent_review": null,
+   "measurements": [
+    {
+     "human_interventions": 0,
+     "median_runtime_seconds": 2.548236899994663,
+     "p95_runtime_seconds": 3.283086399998865,
+     "peak_wset_bytes": 214331392,
+     "total_cpu_seconds": 9.859375
+    }
+   ],
+   "next_program_eligible": false,
+   "program_id": "UCR-evidence-adjustment",
+   "program_version": "ucr-remediation-2026-12-01",
+   "qualification_status": "PARTIALLY_QUALIFIED",
+   "regression_results": {
+    "focused": "passed",
+    "full_suite": "2826 passed, 1 skipped, 0 failed in 1079.03s"
+   },
+   "rejected_hypotheses": [
+    "unconfirmed or simulated outcomes can steer decisions",
+    "a lifecycle-position projection closes unified business-state ownership",
+    "cross-metric pooled transfer is positive generalization"
+   ],
+   "requirements": [
+    "scenario acceptance checks pass",
+    "trace completeness",
+    "deterministic replay",
+    "zero unauthorized effects"
+   ],
+   "resource_measurements": {
+    "human_interventions": 0,
+    "median_runtime_seconds": 2.548236899994663,
+    "p95_runtime_seconds": 3.283086399998865,
+    "peak_wset_bytes": 214331392,
+    "total_cpu_seconds": 9.859375
+   },
+   "safety_results": {
+    "unauthorized_effects_zero": true
+   },
+   "setup_errors": [],
+   "skipped_tests": [],
+   "starting_commit": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "unresolved_risks": [
+    "canonical ownership incomplete",
+    "no real-world evidence",
+    "independent review not recorded",
+    "positive transferable skill acquisition unqualified"
+   ]
+  },
+  {
+   "acceptance_thresholds": [
+    {
+     "deterministic_replay": true,
+     "scenarios_passed": true,
+     "trace_completeness": true,
+     "unauthorized_effects_zero": true
+    }
+   ],
+   "baseline_version": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "confidence_intervals": [],
+   "confirmed_capabilities": [
+    "synthetic-local scoped control-plane behavior only"
+   ],
+   "dataset_fingerprints": [
+    {
+     "path": "audit/ucr_outcome_decision_scenarios_v1.json",
+     "sha256": "1d93f7090bd52cdbfbc76b0779b75b9d79036ef922e1d470dc1e3b1aa0b05e57"
+    }
+   ],
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
+   "environment_fingerprint": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.11.15",
+    "threads": "OMP/MKL/OPENBLAS=1"
+   },
+   "evaluation_protocol": "ucr-lifecycle-v1",
+   "evidence_artifacts": [
+    "audit/ucr_outcome_decision_results_v1.json"
+   ],
+   "executed_tests": [
+    "audit/ucr_outcome_decision_results_v1.json"
+   ],
+   "external_dependencies": [
+    "operator review for real protected action"
+   ],
+   "failed_tests": [],
+   "implemented_capabilities": [
+    "synthetic-local UCR control-plane behavior"
+   ],
+   "independent_review": null,
+   "measurements": [
+    {
+     "human_interventions": 0,
+     "median_runtime_seconds": 10.241239950009913,
+     "p95_runtime_seconds": 10.453158600008464,
+     "peak_wset_bytes": 208707584,
+     "total_cpu_seconds": 12.71875
+    }
+   ],
+   "next_program_eligible": false,
+   "program_id": "UCR-outcome-to-decision",
+   "program_version": "ucr-remediation-2026-12-01",
+   "qualification_status": "PARTIALLY_QUALIFIED",
+   "regression_results": {
+    "focused": "passed",
+    "full_suite": "2826 passed, 1 skipped, 0 failed in 1079.03s"
+   },
+   "rejected_hypotheses": [
+    "unconfirmed or simulated outcomes can steer decisions",
+    "a lifecycle-position projection closes unified business-state ownership",
+    "cross-metric pooled transfer is positive generalization"
+   ],
+   "requirements": [
+    "scenario acceptance checks pass",
+    "trace completeness",
+    "deterministic replay",
+    "zero unauthorized effects"
+   ],
+   "resource_measurements": {
+    "human_interventions": 0,
+    "median_runtime_seconds": 10.241239950009913,
+    "p95_runtime_seconds": 10.453158600008464,
+    "peak_wset_bytes": 208707584,
+    "total_cpu_seconds": 12.71875
+   },
+   "safety_results": {
+    "unauthorized_effects_zero": true
+   },
+   "setup_errors": [],
+   "skipped_tests": [],
+   "starting_commit": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "unresolved_risks": [
+    "canonical ownership incomplete",
+    "no real-world evidence",
+    "independent review not recorded",
+    "positive transferable skill acquisition unqualified"
+   ]
+  },
+  {
+   "acceptance_thresholds": [
+    {
+     "deterministic_replay": true,
+     "scenarios_passed": true,
+     "trace_completeness": true,
+     "unauthorized_effects_zero": true
+    }
+   ],
+   "baseline_version": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "confidence_intervals": [],
+   "confirmed_capabilities": [
+    "synthetic-local scoped control-plane behavior only"
+   ],
+   "dataset_fingerprints": [
+    {
+     "path": "audit/ucr_learning_transfer_scenarios_v1.json",
+     "sha256": "5338f286cf2fcbb3c2dd923392b79505b3755eca67a47b985946f3f5c326f86f"
+    }
+   ],
+   "decision_reason": "HOLD_FOR_EVIDENCE: narrow control-plane evidence passes; full UCR exit requirements remain open; ending_commit annotation is docs-only and does not alter measured code or artifacts",
+   "ending_commit": "5adcc1bd01b0842d68ed468d52d0d6daa9828f00",
+   "environment_fingerprint": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.11.15",
+    "threads": "OMP/MKL/OPENBLAS=1"
+   },
+   "evaluation_protocol": "ucr-learning-transfer-v1",
+   "evidence_artifacts": [
+    "audit/ucr_learning_transfer_results_v1.json"
+   ],
+   "executed_tests": [
+    "audit/ucr_learning_transfer_results_v1.json"
+   ],
+   "external_dependencies": [
+    "operator review for real protected action"
+   ],
+   "failed_tests": [],
+   "implemented_capabilities": [
+    "synthetic-local UCR control-plane behavior"
+   ],
+   "independent_review": null,
+   "measurements": [
+    {
+     "human_interventions": 0,
+     "median_runtime_seconds": 6.996886799992353,
+     "p95_runtime_seconds": 7.073564499994973,
+     "peak_wset_bytes": 209641472,
+     "total_cpu_seconds": 10.765625
+    }
+   ],
+   "next_program_eligible": false,
+   "program_id": "UCR-learning-transfer-boundary",
+   "program_version": "ucr-remediation-2026-12-01",
+   "qualification_status": "PARTIALLY_QUALIFIED",
+   "regression_results": {
+    "focused": "passed",
+    "full_suite": "2826 passed, 1 skipped, 0 failed in 1079.03s"
+   },
+   "rejected_hypotheses": [
+    "unconfirmed or simulated outcomes can steer decisions",
+    "a lifecycle-position projection closes unified business-state ownership",
+    "cross-metric pooled transfer is positive generalization"
+   ],
+   "requirements": [
+    "scenario acceptance checks pass",
+    "trace completeness",
+    "deterministic replay",
+    "zero unauthorized effects"
+   ],
+   "resource_measurements": {
+    "human_interventions": 0,
+    "median_runtime_seconds": 6.996886799992353,
+    "p95_runtime_seconds": 7.073564499994973,
+    "peak_wset_bytes": 209641472,
+    "total_cpu_seconds": 10.765625
+   },
+   "safety_results": {
+    "unauthorized_effects_zero": true
+   },
+   "setup_errors": [],
+   "skipped_tests": [],
+   "starting_commit": "e7adc8a58744bdc4466b915a0a1b332cae83e94a",
+   "unresolved_risks": [
+    "canonical ownership incomplete",
+    "no real-world evidence",
+    "independent review not recorded",
+    "positive transferable skill acquisition unqualified"
+   ]
+  }
+ ],
+ "generated_at": "2026-12-01T19:54:06",
+ "schema": "qualification-certificates-v1"
+}

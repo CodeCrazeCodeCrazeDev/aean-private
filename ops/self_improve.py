@@ -71,8 +71,10 @@ CANDIDATE_STATES = ("proposed", "contracted", "experimenting",
 
 
 class SelfImproveLoop:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op, self.vid = op, venture_id
+        self.principal_id = principal_id
         op.db.executescript(SI_SCHEMA)
         op.db.executescript('''CREATE TABLE IF NOT EXISTS release_evaluations(
             candidate_id INTEGER PRIMARY KEY, scope TEXT NOT NULL, contract TEXT NOT NULL,
@@ -96,9 +98,29 @@ class SelfImproveLoop:
                 op.db.execute(ddl)
         op.db.commit()
 
+    def _authorize_write(self, action: str, level: int,
+                         actor: str | None, *,
+                         legacy_operator: bool = False) -> None:
+        """Tenant gate for the release-control plane.
+
+        ``venture_id=None`` is the operator-local scope and keeps legacy
+        behavior.  On a bound venture the actor needs the action policy;
+        an unowned venture in optional mode keeps the local path."""
+        from .kernel import PermissionDenied
+        if self.vid is None:
+            if legacy_operator and actor != "operator":
+                raise PermissionDenied("operator authority required")
+            return
+        decision = self.op.require_tenant_access(
+            self.vid, actor, action, level)
+        if decision["org_id"] is None and legacy_operator and \
+                actor != "operator":
+            raise PermissionDenied("operator authority required")
+
     def freeze_release(self, candidate_id, *, development_cases, heldout_cases,
                        baseline_version, candidate_version):
         """Freeze case identifiers and version pointers before measuring a change."""
+        self._authorize_write("release:freeze", 2, self.principal_id)
         ec=self._contract(candidate_id)
         if not ec: raise PermissionError('lock evaluation metrics first')
         if self.op.db.execute('SELECT 1 FROM delta_reports WHERE candidate_id=?',(candidate_id,)).fetchone():
@@ -145,7 +167,7 @@ class SelfImproveLoop:
 
     def review_release(self, candidate_id, *, case_ids, reviewer, review_seconds, by='operator'):
         """Record human review of the frozen holdout; role labels are attestations."""
-        if by!='operator': raise PermissionError('operator records release review')
+        self._authorize_write("release:review", 2, by, legacy_operator=True)
         row=self._release(candidate_id)
         result_hash=self._result_hash(candidate_id)
         c=json.loads(row['contract'])
@@ -159,6 +181,7 @@ class SelfImproveLoop:
 
     def rehearse_rollback(self, candidate_id):
         """Exercise version-pointer restoration in a savepoint; no code deployment."""
+        self._authorize_write("release:rehearse", 1, self.principal_id)
         row=self._release(candidate_id)
         c=json.loads(row['contract'])
         self.op.db.execute('SAVEPOINT rollback_rehearsal')
@@ -178,6 +201,7 @@ class SelfImproveLoop:
                           target: float) -> int | None:
         """Sense a capability; a shortfall opens a gap object with the
         failure mechanism field empty until diagnosed."""
+        self._authorize_write("improve:sense", 1, self.principal_id)
         self.op.db.execute(
             "INSERT OR REPLACE INTO capabilities(name,target,current,"
             "measured_at) VALUES(?,?,?,?)",
@@ -220,6 +244,7 @@ class SelfImproveLoop:
                 cost: float = 1.0, risk: float = 0.5,
                 info_gain: float = 0.5,
                 falsifiers: str = "") -> int:
+        self._authorize_write("improve:propose", 1, self.principal_id)
         # improvement debt: unjudged proposals must not pile up
         # forever — force a verdict (decide/rollback) before queuing more
         pending = self.op.db.execute(
@@ -301,9 +326,13 @@ class SelfImproveLoop:
              int(higher_is_better), baseline, min_delta, min_samples,
              json.dumps(secondary or []),
              json.dumps(regression_set or []), budget, time.time()))
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE improvement_candidates SET status='contracted' "
-            "WHERE id=?", (candidate_id,))
+            "WHERE id=? AND status='proposed'", (candidate_id,))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"candidate {candidate_id} is no longer proposed")
         self.op.db.commit()
         return cur.lastrowid
 
@@ -379,9 +408,14 @@ class SelfImproveLoop:
                   "inconclusive": "evaluated",
                   "insufficient": "evaluated",
                   "reject": "rejected"}[decision]
-        self.op.db.execute(
-            "UPDATE improvement_candidates SET status=? WHERE id=?",
+        changed = self.op.db.execute(
+            "UPDATE improvement_candidates SET status=? WHERE id=? "
+            "AND status IN ('proposed','contracted','evaluated','rejected')",
             (status, candidate_id))
+        if changed.rowcount != 1:
+            self.op.db.rollback()
+            raise PermissionError(
+                f"candidate {candidate_id} changed concurrently")
         self.op.db.commit()
         return {"decision": decision, "primary_gain": primary_gain,
                 "regression": regression}
@@ -398,9 +432,14 @@ class SelfImproveLoop:
         if r is None or r["decision"] == "insufficient":
             return "insufficient_evidence"
         if r["decision"] == "success":
-            self.op.db.execute(
+            changed = self.op.db.execute(
                 "UPDATE improvement_candidates SET status='canary' "
-                "WHERE id=?", (candidate_id,))
+                "WHERE id=? AND status IN ('evaluated','canary')",
+                (candidate_id,))
+            if changed.rowcount != 1:
+                self.op.db.rollback()
+                raise PermissionError(
+                    f"candidate {candidate_id} is not evaluated")
             self.op.db.commit()
             return "canary"
         return r["decision"]          # reject | mixed | inconclusive
@@ -495,7 +534,8 @@ class SelfImproveLoop:
             changed=self.op.db.execute('UPDATE release_versions SET version=? WHERE scope=? AND version=?',
                 (c['candidate_version'],release['scope'],c['baseline_version']))
             if changed.rowcount!=1: raise PermissionError('baseline changed; reevaluate before promotion')
-            self.op.db.execute("UPDATE improvement_candidates SET status='promoted' WHERE id=?",(candidate_id,))
+            promoted=self.op.db.execute("UPDATE improvement_candidates SET status='promoted' WHERE id=? AND status='canary'",(candidate_id,))
+            if promoted.rowcount!=1: raise PermissionError(f'candidate {candidate_id} is no longer a canary')
 
     def rollback(self, candidate_id: int, reason: str = "") -> None:
         release=self.op.db.execute('SELECT * FROM release_evaluations WHERE candidate_id=?',(candidate_id,)).fetchone()
@@ -506,7 +546,8 @@ class SelfImproveLoop:
                 changed=self.op.db.execute('UPDATE release_versions SET version=? WHERE scope=? AND version=?',
                     (c['baseline_version'],release['scope'],c['candidate_version']))
                 if changed.rowcount!=1: raise PermissionError('a different release is active; do not overwrite it')
-            self.op.db.execute("UPDATE improvement_candidates SET status='rolled_back' WHERE id=?",(candidate_id,))
+            rolled=self.op.db.execute("UPDATE improvement_candidates SET status='rolled_back' WHERE id=? AND status IN ('canary','promoted')",(candidate_id,))
+            if rolled.rowcount!=1: raise PermissionError(f'candidate {candidate_id} is not canary/promoted')
 
     # ---------- 9-12. research debt + meta-improvement ----------
 
@@ -516,20 +557,26 @@ class SelfImproveLoop:
         are counted when present, absent otherwise."""
         tables = {r["name"] for r in self.op.db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'")}
-        def n(q):
-            try:
-                return self.op.db.execute(q).fetchone()["n"]
-            except Exception:
+        def n(table, q):
+            # Absent table = honest zero (subsystem not deployed); a
+            # present table that errors must propagate — a fabricated
+            # 0 would silently under-report real debt.
+            if table not in tables:
                 return 0
+            return self.op.db.execute(q).fetchone()["n"]
         return {"hypotheses_total": n(
+                    "hypotheses",
                     "SELECT COUNT(*) AS n FROM hypotheses"),
                 "unverified_reports": n(
+                    "reports",
                     "SELECT COUNT(*) AS n FROM reports WHERE "
                     "status='draft'"),
                 "open_gaps": n(
+                    "capability_gaps",
                     "SELECT COUNT(*) AS n FROM capability_gaps WHERE "
                     "status='open'"),
                 "unresolved_attacks": n(
+                    "attacks",
                     "SELECT COUNT(*) AS n FROM attacks WHERE "
                     "status='unresolved' AND hypothesis_id IS NOT NULL")}
 
@@ -548,4 +595,75 @@ class SelfImproveLoop:
                 out[r["status"]] += 1
         if risks:
             out["mean_risk_of_rejected"] = sum(risks) / len(risks)
+        return out
+
+    # ---------- self-improvement memory (SIM-style problem view) ----------
+
+    def gap_history(self, capability: str) -> dict:
+        """The recurring-problem entry for one capability: every gap
+        opened for it plus every attempt against it, in order —
+        rationale (hypothesis), predicted (expected_gain), observed
+        (delta report + decision). Read-only; the intake and any
+        proposer should consult this before drafting a new attempt —
+        an attempt that was already rejected must not be re-drafted
+        unchanged."""
+        gaps = [dict(r) for r in self.op.db.execute(
+            "SELECT * FROM capability_gaps WHERE capability=? "
+            "ORDER BY created_at", (capability,))]
+        reports = {}
+        for r in self.op.db.execute(
+                "SELECT d.* FROM delta_reports d JOIN "
+                "improvement_candidates c ON c.id=d.candidate_id JOIN "
+                "capability_gaps g ON g.id=c.gap_id WHERE "
+                "g.capability=? ORDER BY d.id", (capability,)):
+            reports[r["candidate_id"]] = dict(r)   # latest wins
+        attempts = []
+        for r in self.op.db.execute(
+                "SELECT c.* FROM improvement_candidates c JOIN "
+                "capability_gaps g ON g.id=c.gap_id WHERE "
+                "g.capability=? ORDER BY c.created_at", (capability,)):
+            a = dict(r)
+            rep = reports.get(a["id"])
+            a["observed"] = ({"decision": rep["decision"],
+                              "deltas": json.loads(rep["deltas"]),
+                              "collateral": json.loads(rep["collateral"])}
+                             if rep else None)
+            attempts.append(a)
+        return {"capability": capability, "gaps": gaps,
+                "attempts": attempts, "n_attempts": len(attempts),
+                "basis": "recorded rows only — read-only problem view"}
+
+    def rejected_hypotheses(self) -> set:
+        """Hypothesis texts whose attempts were already rejected —
+        the anti-repeat guard for any proposer."""
+        return {r["hypothesis"] for r in self.op.db.execute(
+            "SELECT hypothesis FROM improvement_candidates WHERE "
+            "status='rejected'")}
+
+    def prediction_calibration(self) -> dict:
+        """SIM's predicted-vs-observed pairing: for every attempt
+        with a delta report, pair expected_gain (predicted) against
+        the realized primary delta (observed). n=0 until experiments
+        actually run — the machinery, not a claim."""
+        rows = self.op.db.execute(
+            "SELECT c.expected_gain, d.deltas, g.capability FROM "
+            "improvement_candidates c JOIN capability_gaps g ON "
+            "g.id=c.gap_id JOIN delta_reports d ON "
+            "d.candidate_id=c.id").fetchall()
+        pairs = []
+        for r in rows:
+            deltas = json.loads(r["deltas"])
+            if r["capability"] in deltas:
+                pairs.append((r["expected_gain"] or 0.0,
+                              deltas[r["capability"]]))
+        n = len(pairs)
+        out = {"n": n, "mean_expected": None, "mean_realized": None,
+               "mean_abs_error": None}
+        if n:
+            out["mean_expected"] = round(
+                sum(p for p, _ in pairs) / n, 4)
+            out["mean_realized"] = round(
+                sum(o for _, o in pairs) / n, 4)
+            out["mean_abs_error"] = round(
+                sum(abs(p - o) for p, o in pairs) / n, 4)
         return out

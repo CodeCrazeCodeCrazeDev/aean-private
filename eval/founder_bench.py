@@ -6,10 +6,14 @@ Arms:
              quarantine). This is the floor every learned arm must
              beat to earn a job.
   scripted — canned replies for harness plumbing/tests.
-  qwen_raw — ops.brain local backend (Qwen2.5-0.5B, CPU) with no
-             verification.
+  qwen_raw — ops.brain local backend with no verification.
+             RETIRED: the local backend currently refuses pending
+             AEAN model v1 (calls log status=refused -> not_measured,
+             never a silent 0.0).
   hybrid   — qwen_raw draft -> verify_out gate -> rules fallback on
              failure. This is the shipping candidate, not qwen_raw.
+             Same retired status — rebinds to the own-model backend
+             when it ships.
 
 Scoring is per skill (S1..S5); the script compares each arm's numbers
 to thresholds declared in scripts/founder_bench.py BEFORE any arm

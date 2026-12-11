@@ -96,6 +96,9 @@ def record_outcome(op, venture_id: int, case_id: str, *, result_id: str,
             "payment_executed": False, "purchase_authorized": False}
 
 
+FOLLOWUP_DAYS = (14, 30)
+
+
 def _outcome_events(op, venture_id: int, case_id: str) -> list[dict]:
     rows = op.db.execute(
         "SELECT data FROM events WHERE kind='selection_pilot_outcome' "
@@ -112,12 +115,87 @@ def _outcome_events(op, venture_id: int, case_id: str) -> list[dict]:
     return out
 
 
-def closeout_report(op, venture_id: int, case_id: str) -> dict:
+def _outcome_times(op, venture_id: int, case_id: str) -> list[float]:
+    rows = op.db.execute(
+        "SELECT ts, data FROM events WHERE kind='selection_pilot_outcome' "
+        "ORDER BY id").fetchall()
+    out = []
+    for row in rows:
+        try:
+            data = json.loads(row["data"])
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict) and data.get("case_id") == case_id and \
+                data.get("venture_id") == venture_id:
+            out.append(float(row["ts"]))
+    return out
+
+
+def followups_due(op, venture_id: int, *, today: float | None = None,
+                  days=FOLLOWUP_DAYS,
+                  principal_id: str | None = None) -> list[dict]:
+    """Pilot cases whose follow-up checkpoint passed without an outcome.
+
+    Anchor is the approving review's ``created_at`` — the moment the
+    recommendation was delivered to the customer (labeled
+    ``anchor='review_approved_at'``; there is no separate delivery
+    record). A checkpoint ``d`` days out is satisfied only by an outcome
+    event recorded at or after that checkpoint became due, so a day-14
+    recording never silently covers the day-30 window. Read-only.
+    """
+    op.require_tenant_read(venture_id, principal_id, "selection")
+    now = time.time() if today is None else float(today)
+    horizon = sorted(int(d) for d in days)
+    tables = {r["name"] for r in op.db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    if "software_selection_cases" not in tables:
+        return []
+    cases = op.db.execute(
+        "SELECT * FROM software_selection_cases WHERE venture_id=? "
+        "AND status='reviewed'", (venture_id,)).fetchall()
+    due = []
+    for case in cases:
+        case_id = case["case_id"]
+        result = op.db.execute(
+            "SELECT * FROM software_selection_results WHERE case_id=? "
+            "AND venture_id=? AND status='reviewed' "
+            "ORDER BY created_at DESC LIMIT 1",
+            (case_id, venture_id)).fetchone()
+        if result is None:
+            continue
+        review = op.db.execute(
+            "SELECT created_at FROM software_selection_reviews "
+            "WHERE result_id=? ORDER BY created_at DESC LIMIT 1",
+            (result["result_id"],)).fetchone()
+        if review is None:
+            continue
+        delivered_at = float(review["created_at"])
+        outcome_ts = _outcome_times(op, venture_id, case_id)
+        checkpoints = []
+        for d in horizon:
+            at = delivered_at + d * 86400.0
+            if at <= now and not any(ts >= at for ts in outcome_ts):
+                checkpoints.append({"day": d, "due_at": at})
+        if checkpoints:
+            due.append({
+                "case_id": case_id,
+                "customer_alias": case["customer_alias"],
+                "delivered_at": delivered_at,
+                "anchor": "review_approved_at",
+                "due_checkpoints": checkpoints,
+                "next_due_day": checkpoints[0]["day"],
+            })
+    return due
+
+
+def closeout_report(op, venture_id: int, case_id: str, *,
+                    principal_id: str | None = None) -> dict:
     """Directive-14 evaluation for one selection case.
 
     Read-only. Emits a conservative recommendation; never claims
     commercial viability — one pilot cannot establish it.
     """
+    op.require_tenant_read(venture_id, principal_id, "selection")
     case = _case(op, venture_id, case_id)
     result = op.db.execute(
         "SELECT * FROM software_selection_results WHERE case_id=? "

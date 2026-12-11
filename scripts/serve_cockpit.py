@@ -25,6 +25,9 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--ventures", default="data/ventures")
     ap.add_argument("--private", default="data/private")
+    ap.add_argument("--principal", default="operator",
+                    help="session principal id — must be a tenant "
+                         "member when the kernel has owned ventures")
     a = ap.parse_args()
     if a.host not in ("127.0.0.1", "localhost", "::1"):
         ap.error("refusing to bind a public interface — the cockpit "
@@ -32,7 +35,8 @@ def main() -> int:
     import uvicorn
     from cockpit import CockpitSettings, create_app
     app = create_app(CockpitSettings(ventures_dir=a.ventures,
-                                     private_dir=a.private))
+                                     private_dir=a.private,
+                                     principal_id=a.principal))
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
     return 0
 

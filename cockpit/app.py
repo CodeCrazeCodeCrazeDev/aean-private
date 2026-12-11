@@ -30,7 +30,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
+from aean.memory import file_lock
 from ops import venture_lifecycle as vl
+from ops.kernel import PermissionDenied
 from ops.ledger_read import (load_venture, list_ventures,
                              workspace_for, VID_RE)
 
@@ -46,6 +48,8 @@ class CockpitSettings:
     kernel_db: str = "data/kernel-beta.sqlite"
     marketplace_dir: str = "data/marketplace"
     cookie_secure: bool = False          # 127.0.0.1 only -> no https
+    principal_id: str = "operator"       # session identity — set a real
+                                         # tenant member on owned ventures
 
     @property
     def console_file(self) -> str:
@@ -68,6 +72,24 @@ def _save_console_state(settings: CockpitSettings, state: dict):
     os.replace(tmp, settings.console_file)
 
 
+def _mutate_console_state(settings: CockpitSettings, mutator):
+    """Read-check-write on console.json under an advisory lock.
+
+    Every request handler shares this file — a lazy session-secret
+    mint, a first-run passphrase set, or a rotation racing another
+    request would otherwise lose updates. In the worst case a
+    rotation's session-revoking secret change could be overwritten by
+    a stale read, silently un-revoking every prior session. The
+    mutator returns ``(result, changed)``; the state is only
+    rewritten when it reports a change."""
+    with file_lock(settings.console_file):
+        state = _console_state(settings)
+        result, changed = mutator(state)
+        if changed:
+            _save_console_state(settings, state)
+        return result
+
+
 def _hash_passphrase(passphrase: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac(
         "sha256", passphrase.encode(), bytes.fromhex(salt),
@@ -86,40 +108,42 @@ def rotate_console_passphrase(
         raise ValueError("passphrase must be at least 8 characters")
 
     os.makedirs(settings.private_dir, exist_ok=True)
-    backup_path = None
-    if os.path.isfile(settings.console_file):
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        base = f"{settings.console_file}.backup-{stamp}"
-        candidate = base
-        suffix = 1
-        while True:
-            try:
-                with open(settings.console_file, "rb") as source, open(
-                        candidate, "xb") as backup:
-                    backup.write(source.read())
-                backup_path = candidate
-                break
-            except FileExistsError:
-                candidate = f"{base}-{suffix}"
-                suffix += 1
 
-    state = _console_state(settings)
-    salt = secrets.token_hex(16)
-    state["passphrase_pbkdf2"] = (
-        f"{salt}${_hash_passphrase(new_passphrase, salt)}")
-    # Rotation must revoke every already-issued signed browser session.
-    state["session_secret"] = secrets.token_hex(32)
-    _save_console_state(settings, state)
-    return backup_path
+    def rotate(state):
+        backup_path = None
+        if os.path.isfile(settings.console_file):
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            base = f"{settings.console_file}.backup-{stamp}"
+            candidate = base
+            suffix = 1
+            while True:
+                try:
+                    with open(settings.console_file, "rb") as source, open(
+                            candidate, "xb") as backup:
+                        backup.write(source.read())
+                    backup_path = candidate
+                    break
+                except FileExistsError:
+                    candidate = f"{base}-{suffix}"
+                    suffix += 1
+        salt = secrets.token_hex(16)
+        state["passphrase_pbkdf2"] = (
+            f"{salt}${_hash_passphrase(new_passphrase, salt)}")
+        # Rotation must revoke every already-issued signed session.
+        state["session_secret"] = secrets.token_hex(32)
+        return backup_path, True
+
+    return _mutate_console_state(settings, rotate)
 
 
 def _serializer(settings: CockpitSettings) -> URLSafeTimedSerializer:
-    state = _console_state(settings)
-    secret = state.get("session_secret")
-    if not secret:
-        secret = secrets.token_hex(32)
-        state["session_secret"] = secret
-        _save_console_state(settings, state)
+    def ensure(state):
+        if state.get("session_secret"):
+            return state["session_secret"], False
+        state["session_secret"] = secrets.token_hex(32)
+        return state["session_secret"], True
+
+    secret = _mutate_console_state(settings, ensure)
     return URLSafeTimedSerializer(secret, salt="aean-cockpit-v1")
 
 
@@ -170,27 +194,32 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
     def login(request: Request,
               passphrase: str = Form(...),
               passphrase2: str = Form(default="")):
-        state = _console_state(settings)
-        if "passphrase_pbkdf2" not in state:
-            # first-run setup: require confirm + minimal length
-            if len(passphrase) < 8 or passphrase != passphrase2:
-                return templates.TemplateResponse(request, "login.html", ctx(
-                    request, setup=True,
-                    error="passphrases must match and be ≥8 chars"),
-                    status_code=400)
-            salt = secrets.token_hex(16)
-            state["passphrase_pbkdf2"] = (
-                f"{salt}${_hash_passphrase(passphrase, salt)}")
-            _save_console_state(settings, state)
-        else:
+        def attempt(state):
+            if "passphrase_pbkdf2" not in state:
+                # first-run setup: require confirm + minimal length
+                if len(passphrase) < 8 or passphrase != passphrase2:
+                    return "bad-setup", False
+                salt = secrets.token_hex(16)
+                state["passphrase_pbkdf2"] = (
+                    f"{salt}${_hash_passphrase(passphrase, salt)}")
+                return "set", True
             salt, want = state["passphrase_pbkdf2"].split("$", 1)
-            if not hmac.compare_digest(
-                    _hash_passphrase(passphrase, salt), want):
-                return templates.TemplateResponse(request, "login.html", ctx(
-                    request, setup=False, error="wrong passphrase"),
-                    status_code=403)
+            ok = hmac.compare_digest(
+                _hash_passphrase(passphrase, salt), want)
+            return ("ok" if ok else "deny"), False
+
+        outcome = _mutate_console_state(settings, attempt)
+        if outcome == "bad-setup":
+            return templates.TemplateResponse(request, "login.html", ctx(
+                request, setup=True,
+                error="passphrases must match and be ≥8 chars"),
+                status_code=400)
+        if outcome == "deny":
+            return templates.TemplateResponse(request, "login.html", ctx(
+                request, setup=False, error="wrong passphrase"),
+                status_code=403)
         token = _serializer(settings).dumps(
-            {"u": "operator", "csrf": secrets.token_hex(16)})
+            {"u": settings.principal_id, "csrf": secrets.token_hex(16)})
         resp = RedirectResponse("/", status_code=303)
         resp.set_cookie(SESSION_COOKIE, token, max_age=SESSION_MAX_AGE,
                         httponly=True, samesite="lax",
@@ -265,6 +294,27 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
         return response
 
+    @app.get("/program", response_class=HTMLResponse)
+    def program(request: Request):
+        """Read-only program status — current stage + next operator
+        action (program-status-v1)."""
+        sess = require(request)
+        if not isinstance(sess, dict):
+            return sess
+        from scripts.program_status import build_status
+        doc = build_status(
+            ventures_dir=settings.ventures_dir,
+            private_dir=settings.private_dir,
+            kernel_db=settings.kernel_db,
+            repo_root=os.path.abspath(
+                os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "..")))
+        return templates.TemplateResponse(
+            request, "program.html", ctx(
+                request, doc=doc,
+                breadcrumbs=[("/", "ventures"),
+                             ("/program", "program status")]))
+
     @app.get("/gate-a/status", response_class=HTMLResponse)
     def gate_a_status(request: Request):
         """Read-only Gate-A readiness matrix — the binding constraint."""
@@ -306,7 +356,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         view = _load_or_404(vid)
         if view is None or view.venture is None:
             return HTMLResponse("unknown venture", status_code=404)
-        evidence_by_id = {e["id"]: e for e in view.evidence()}
+        evidence_by_id = {e.get("id"): e for e in view.evidence()}
         cards = []
         for p in view.proposals():
             premise = [evidence_by_id[eid] for eid in
@@ -331,7 +381,7 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
         trails = []
         for p in view.proposals():
             trails.append({
-                "proposal_id": p.event["id"],
+                "proposal_id": p.event.get("id"),
                 "evidence_ids": p.event.get("evidence_ids", []),
                 "review": p.review, "result": p.result,
                 "state": p.state})
@@ -380,9 +430,15 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             return templates.TemplateResponse(
                 request, "approvals.html", ctx(
                     request, no_db=True, pending=[], history=[]))
-        pending = appr.pending(principal_id=sess["u"])
-        history = appr.history(limit=50, principal_id=sess["u"])
-        appr.op.db.close()
+        try:
+            pending = appr.pending(principal_id=sess["u"])
+            history = appr.history(limit=50, principal_id=sess["u"])
+        except (PermissionDenied, PermissionError):
+            return HTMLResponse(
+                "session principal is not authorized for this venture",
+                status_code=403)
+        finally:
+            appr.op.db.close()
         for row in pending:
             row["payload"] = json.loads(row["payload_json"])
         return templates.TemplateResponse(
@@ -407,6 +463,10 @@ def create_app(settings: CockpitSettings | None = None) -> FastAPI:
             appr.decide(item_id, approve == "approve",
                         decided_by=sess["u"],
                         seconds=seconds or None)
+        except (PermissionDenied, PermissionError):
+            return HTMLResponse(
+                "session principal is not authorized to decide",
+                status_code=403)
         finally:
             appr.op.db.close()
         return RedirectResponse("/approvals", status_code=303)

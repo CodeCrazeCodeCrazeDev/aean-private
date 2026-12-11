@@ -58,8 +58,9 @@ BUSINESS_MODELS = ["saas", "marketplace", "api", "service",
 
 
 class EntrepreneurEngine:
-    def __init__(self, op):
+    def __init__(self, op, principal_id: str | None = None):
         self.op = op
+        self.principal_id = principal_id
         self._last = 0.0
         ensure_domain_schema(op)
         op.db.executescript(SCHEMA)
@@ -75,6 +76,21 @@ class EntrepreneurEngine:
         self._last = t
         return t
 
+    def _vid_label(self, name: str) -> int | None:
+        """A free-text venture label is tenant-bearing only when it
+        resolves to exactly one existing venture — never auto-create
+        one here (unlike ``venture_id()``), and ambiguous labels stay
+        local rather than guessing an owner."""
+        rows = self.op.db.execute(
+            "SELECT id FROM ventures WHERE name=?", (name,)).fetchall()
+        return rows[0]["id"] if len(rows) == 1 else None
+
+    def _gate(self, name: str, action: str, needed: int = 1) -> None:
+        vid = self._vid_label(name)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, self.principal_id, action, needed)
+
     # ---------------- pain gate ----------------
     def record_pain(self, venture: str, who: str, frequency: float,
                     cost: float, current_solution: str,
@@ -86,6 +102,7 @@ class EntrepreneurEngine:
         """Pain evidence. `answered` lists which fields were
         ACTUALLY answered — an explicit 'I will not pay' is a
         real zero, not missing data."""
+        self._gate(venture, "entrepreneur:pain")
         for name, v in (("who", who), ("current_solution",
                                        current_solution),
                         ("inadequacy", inadequacy)):
@@ -115,7 +132,7 @@ class EntrepreneurEngine:
                                      "willingness_to_pay"]),
              self._now(), json.dumps(structured or {})))
         if session_id is not None:
-            self.op.db.execute('UPDATE interview_sessions SET pain_id=? WHERE id=?',(cur.lastrowid,session_id))
+            self.op.db.execute("UPDATE interview_sessions SET pain_id=? WHERE id=? AND status!='deleted'",(cur.lastrowid,session_id))
         self.op.db.commit()
         return cur.lastrowid
 
@@ -128,6 +145,10 @@ class EntrepreneurEngine:
     def pain_gate(self, venture: str, record_id: int | None = None) -> dict:
         """Refuse to build something merely because it sounds clever.
         All five questions must be answered with real values."""
+        vid = self._vid_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(vid, self.principal_id,
+                                        "venture")
         if record_id is not None:
             r=self.op.db.execute('SELECT * FROM pain_records WHERE venture=? AND id=?',(venture,record_id)).fetchone()
         else:
@@ -177,6 +198,7 @@ class EntrepreneurEngine:
         """Score AND confidence are separate rows. A clever idea
         with thin evidence scores lower than a boring idea with
         real pain data."""
+        self._gate(venture, "entrepreneur:score")
         for name, value in dict(market_size=market_size, pain_intensity=pain_intensity,
                                 wtp=wtp, competition=competition, feasibility=feasibility,
                                 capital_req=capital_req, time_to_revenue=time_to_revenue,
@@ -201,7 +223,7 @@ class EntrepreneurEngine:
              time_to_revenue, optionality, score, conf,
              evidence_quality, json.dumps(unknowns), self._now()))
         if session_id is not None:
-            self.op.db.execute('UPDATE interview_sessions SET opportunity_id=? WHERE id=?',(cur.lastrowid,session_id))
+            self.op.db.execute("UPDATE interview_sessions SET opportunity_id=? WHERE id=? AND status!='deleted'",(cur.lastrowid,session_id))
         self.op.db.commit()
         # score * confidence: a high-score guess < lower-score fact
         return {"id": cur.lastrowid, "score": round(score, 3),
@@ -252,6 +274,7 @@ class EntrepreneurEngine:
         """Hard gate: healthy base case AND surviving stress.
         Rejects invalid financials AND unknown ventures — schema
         unification, not vibes."""
+        self._gate(venture, "entrepreneur:economics")
         for name, v in {"cac": cac, "ltv": ltv, "margin": margin,
                         "payback_months": payback_months,
                         "churn": churn}.items():
@@ -318,6 +341,7 @@ class EntrepreneurEngine:
         continuously, churn shrinks the paying base. A 'dies' verdict
         overrides an 'ltv>cac' headline — the question is cash before
         collection, not the ratio."""
+        self._gate(venture, "entrepreneur:cashflow")
         vals = dict(cash_on_hand=cash_on_hand,
                     monthly_fixed_cost=monthly_fixed_cost, price=price,
                     new_customers_per_month=new_customers_per_month,
@@ -386,14 +410,31 @@ class EntrepreneurEngine:
         crossing the threshold forces an explicit kill/pivot REVIEW
         instead of silently riding to zero. Returns a verdict the
         caller must act on, not a suggestion."""
+        vid = self._vid_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(vid, self.principal_id,
+                                        "venture")
         if capital <= 0:
             raise ValueError("capital must be positive")
         try:
-            spent = self.op.db.execute(
-                "SELECT COALESCE(SUM(amount),0) s FROM spend_ledger "
-                "WHERE scope=?", (venture,)).fetchone()["s"]
-        except Exception:
-            spent = 0.0  # no spend ledger yet -> nothing burned
+            row = self.op.db.execute(
+                "SELECT COALESCE(SUM(amount),0) s, COUNT(amount) n,"
+                " COUNT(*) total FROM spend_ledger WHERE scope=?",
+                (venture,)).fetchone()
+            # SUM skips NULL amounts — a NULL row under-counts spend,
+            # which must not read as low burn.
+            unreadable = row["n"] != row["total"]
+            spent = row["s"]
+        except Exception as e:
+            if "no such table" in str(e).lower():
+                unreadable, spent = False, 0.0  # nothing burned yet
+            else:
+                unreadable, spent = True, None
+        if unreadable:
+            return {"venture": venture, "spent": spent,
+                    "capital": capital, "burn_fraction": None,
+                    "verdict": "review_required",
+                    "reason": "spend ledger unreadable"}
         frac = spent / capital
         if frac >= 1.0:
             verdict = "kill_review_required"
@@ -417,10 +458,12 @@ class EntrepreneurEngine:
     def kill(self, vid: int, reason: str) -> dict:
         """KILL != FAIL. A venture dies when death criteria fire —
         sunk cost is not a reason."""
-        self.op.db.execute(
+        killed = self.op.db.execute(
             "UPDATE venture_graph SET status='killed',kill_reason=?"
-            " WHERE id=?", (reason, vid))
+            " WHERE id=? AND status!='killed'", (reason, vid))
         self.op.db.commit()
+        if killed.rowcount != 1:
+            raise PermissionError(f"venture {vid} is already killed")
         return {"killed": vid, "reason": reason,
                 "note": "killed is a decision, not an accident"}
 
@@ -490,10 +533,18 @@ class EntrepreneurEngine:
     # ---------------- the master tick ----------------
     def assess_business(self, venture: str, *, session_id=None, economics=None) -> dict:
         from .business_gates import assess_business
+        vid = self._vid_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(vid, self.principal_id,
+                                        "venture")
         return assess_business(self, venture, session_id=session_id, economics=economics)
 
     def tick(self, venture: str, *, session_id=None, economics=None) -> dict:
         """Same gates as ResearchSystem; a tick never grants build authority."""
+        vid = self._vid_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(vid, self.principal_id,
+                                        "venture")
         return self.assess_business(venture, session_id=session_id, economics=economics)
 
     def commercial_cycle(self, venture: str):
@@ -502,4 +553,7 @@ class EntrepreneurEngine:
         rows = self.op.db.execute('SELECT id FROM ventures WHERE name=?', (venture,)).fetchall()
         if len(rows) != 1:
             raise PermissionError('one existing, unambiguous venture required')
-        return CommercialCycle(self.op, rows[0]['id'])
+        vid = rows[0]['id']
+        self.op.require_tenant_read(vid, self.principal_id, "venture")
+        return CommercialCycle(self.op, vid,
+                               principal_id=self.principal_id)

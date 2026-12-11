@@ -21,6 +21,7 @@ import os
 import re
 import time
 
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .audit_emit import emit
 
 CONTRACT = "manual-outcome-v1"
@@ -44,6 +45,7 @@ class ManualOutcomeStore:
     def __init__(self, path: str | None = None,
                  work_orders=None, op=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.work_orders = work_orders
         self.op = op
         self._records: dict[str, dict] = {}
@@ -161,6 +163,8 @@ class ManualOutcomeStore:
                              "of references")
         if complaints < 0:
             raise ValueError("complaints must be nonnegative")
+        if owner_minutes is not None and not _nonneg(owner_minutes):
+            raise ValueError("owner_minutes must be nonnegative")
         outcome = {"package_id": wo["package_id"],
                    "metric": metric, "baseline": baseline,
                    "realized": realized, "observed_at": observed_at,
@@ -208,14 +212,26 @@ class ManualOutcomeStore:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
-        doc = {"contract": CONTRACT, "records": self._records}
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True, indent=1)
-        os.replace(tmp, self.path)
+        with file_lock(self.path):
+            self._check_fresh()
+            doc = {"contract": CONTRACT, "records": self._records}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(doc, f, sort_keys=True, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.path)
+            fsync_dir(os.path.dirname(self.path))
+            self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -226,8 +242,11 @@ class ManualOutcomeStore:
     def load(cls, path: str, work_orders=None, op=None
              ) -> "ManualOutcomeStore":
         store = cls(path, work_orders=work_orders, op=op)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        store._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"store contract {doc.get('contract')!r} != "

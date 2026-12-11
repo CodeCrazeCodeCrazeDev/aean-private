@@ -23,6 +23,7 @@ the boundary around it.
     records; public claims need review before they're made.
 """
 import json
+import math
 import re
 import time
 
@@ -86,6 +87,17 @@ class Controls:
         self._last = t
         return t
 
+    def _venture_label(self, venture: str) -> int | None:
+        """Resolve a monitor/customer-event label to a Kernel venture.
+
+        A label matching exactly one venture row is tenant-scoped;
+        anything else is a local non-venture label (e.g. a free-form
+        monitor target) and keeps legacy behavior. Never auto-creates.
+        """
+        rows = self.op.db.execute(
+            "SELECT id FROM ventures WHERE name=?", (venture,)).fetchall()
+        return rows[0]["id"] if len(rows) == 1 else None
+
     # ---------------- entity ----------------
     def set_entity(self, legal_name: str, entity_type: str,
                    jurisdiction: str, signatory: str) -> int:
@@ -134,8 +146,14 @@ class Controls:
     # ---------------- real-dollar caps ----------------
     def set_cap(self, scope: str, per_event: float,
                 per_month: float) -> None:
-        if per_event < 0 or per_month < 0:
-            raise ValueError("caps must be >= 0 — zero means zero")
+        for name, v in (("per_event", per_event),
+                        ("per_month", per_month)):
+            if (isinstance(v, bool) or not isinstance(v, (int, float))
+                    or not math.isfinite(v) or v < 0):
+                raise ValueError(f"{name} must be a finite number "
+                                 ">= 0 — a NaN cap compares False "
+                                 "against every spend and silently "
+                                 "uncaps the scope")
         with self.op._tx("spend_cap_set", "spend_cap", scope, None,
                          per_event=per_event, per_month=per_month):
             self.op.db.execute(
@@ -149,19 +167,33 @@ class Controls:
         """Hard check against $ caps — no units, real dollars.
         A non-positive amount is not a spend: it would SUBTRACT from
         the month total, laundering money through the ledger."""
-        if not isinstance(amount, (int, float)) or isinstance(
-                amount, bool) or amount <= 0:
-            raise ValueError("spend amount must be a positive number; "
-                             "refunds use refund(), not negative spend")
+        if (not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or not math.isfinite(amount)
+                or amount <= 0):
+            raise ValueError("spend amount must be a positive finite "
+                             "number; refunds use refund(), not "
+                             "negative spend")
         cap = self.op.db.execute(
             "SELECT * FROM spend_caps WHERE scope=?",
             (scope,)).fetchone()
         if not cap:
             raise PermissionError(f"no cap set for '{scope}'")
-        month_total_check = self.op.db.execute(
-            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+        totals = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t, COUNT(amount) c, "
+            "COUNT(*) n FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
-            (scope, month)).fetchone()["t"]
+            (scope, month)).fetchone()
+        month_total_check = totals["t"]
+        if totals["c"] != totals["n"] or not math.isfinite(
+                month_total_check):
+            return self._deny(scope, amount, month, description,
+                              "ledger contains an unreadable row — "
+                              "cannot verify the month cap")
+        if any(v is None or not math.isfinite(v)
+               for v in (cap["per_event"], cap["per_month"])):
+            return self._deny(scope, amount, month, description,
+                              "cap values unreadable — cannot "
+                              "verify limits")
         if amount > cap["per_event"]:
             return self._deny(scope, amount, month, description,
                               f"${amount} > per-event cap "
@@ -188,13 +220,21 @@ class Controls:
         the scope's net spend for the month — otherwise the ledger
         goes negative and manufactures budget headroom out of
         nothing."""
-        if not isinstance(amount, (int, float)) or isinstance(
-                amount, bool) or amount <= 0:
-            raise ValueError("refund amount must be a positive number")
-        net = self.op.db.execute(
-            "SELECT COALESCE(SUM(amount),0) t FROM spend_ledger "
+        if (not isinstance(amount, (int, float)) or isinstance(
+                amount, bool) or not math.isfinite(amount)
+                or amount <= 0):
+            raise ValueError("refund amount must be a positive "
+                             "finite number")
+        net_row = self.op.db.execute(
+            "SELECT COALESCE(SUM(amount),0) t, COUNT(amount) c, "
+            "COUNT(*) n FROM spend_ledger "
             "WHERE scope=? AND month=? AND denied=0",
-            (scope, month)).fetchone()["t"]
+            (scope, month)).fetchone()
+        if net_row["c"] != net_row["n"] or not math.isfinite(
+                net_row["t"]):
+            raise ValueError("ledger contains an unreadable row — "
+                             "cannot verify net spend")
+        net = net_row["t"]
         if amount > net:
             raise ValueError(
                 f"refund ${amount} exceeds net spend ${net} for "
@@ -289,10 +329,15 @@ class Controls:
 
     # ---------------- failure auto-pause ----------------
     def monitor(self, venture: str, rule: str, threshold: float,
-                consecutive: int) -> dict:
+                consecutive: int,
+                actor: str | None = None) -> dict:
         """Auto-pause: 'kill-switch' as a mechanism. A rule like
         'loss_streak' with threshold 3 pauses after 3 straight
         bad outcomes — no human required to notice."""
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, actor, "controls:monitor", 1)
         n = self.op.db.execute(
             "SELECT COUNT(*) c FROM failure_monitors WHERE "
             "venture=? AND rule=? AND paused=0",
@@ -313,7 +358,12 @@ class Controls:
         return {"venture": venture, "rule": rule,
                 "consecutive": consecutive, "action": "monitoring"}
 
-    def is_paused(self, venture: str) -> bool:
+    def is_paused(self, venture: str,
+                  principal_id: str | None = None) -> bool:
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_read(
+                vid, principal_id, "control")
         return self.op.db.execute(
             "SELECT 1 FROM failure_monitors WHERE venture=? AND "
             "paused=1", (venture,)).fetchone() is not None
@@ -327,7 +377,8 @@ class Controls:
     def require(self, action_class: str, target: str,
                 approved: bool = False,
                 receipt_id: int | None = None,
-                venture_id: int | None = None) -> dict:
+                venture_id: int | None = None,
+                principal_id: str | None = None) -> dict:
         """Enforce the tier. 'hard'/'lockout' actions refuse to
         proceed without an approval record.
 
@@ -338,6 +389,9 @@ class Controls:
         authorization receipt verified against AuthorizationLedger —
         because a bare self-asserted flag must never unlock a
         lockout-class action."""
+        if venture_id is not None:
+            self.op.require_tenant_access(
+                venture_id, principal_id, "controls:intervene", 1)
         t = self.tier_for(action_class)
         if receipt_id is not None:
             from ops.authorization import AuthorizationLedger
@@ -388,9 +442,14 @@ class Controls:
 
     # ---------------- customer ops ----------------
     def customer_event(self, venture: str, kind: str, detail: str,
-                       requires_review: bool = False) -> int:
+                       requires_review: bool = False,
+                       actor: str | None = None) -> int:
         """Support/refund/reputation events are records, not
         inboxes. 'publish_claim' always requires review."""
+        vid = self._venture_label(venture)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, actor, "controls:event", 1)
         req = requires_review or kind in ("refund", "public_claim",
                                          "legal_threat")
         with self.op._tx("customer_event_recorded",

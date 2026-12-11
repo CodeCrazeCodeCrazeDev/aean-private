@@ -15,6 +15,7 @@ import math
 import os
 import time
 
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .audit_emit import emit
 
 CONTRACT = "quote-v1"
@@ -42,6 +43,7 @@ class QuoteRegistry:
     def __init__(self, path: str | None = None, packages=None,
                  work_orders=None, op=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.packages = packages
         self.work_orders = work_orders
         self.op = op
@@ -173,9 +175,20 @@ class QuoteRegistry:
         q = self._quotes.get(quote_id)
         if q is None:
             raise KeyError(f"unknown quote {quote_id!r}")
-        # force expiry check even if caller goes straight to accept
-        self._transition(quote_id, "accepted", by=by,
-                         note="accepted")
+        if q["status"] != "issued" or \
+                q["valid_until"] <= time.time():
+            # terminal or expired: _transition raises the correct
+            # error (marking expired for the issued+expired case)
+            # BEFORE any work order exists — no orphan order
+            self._transition(quote_id, "accepted", by=by,
+                             note="accepted")
+        # Create the pinned work order BEFORE the terminal transition:
+        # quote() re-validates purchasability (stale claims raise) and
+        # is idempotent on wo-from-<quote_id>, so a failure leaves the
+        # quote "issued" and retryable. The previous order (transition
+        # first) stranded the quote 'accepted' with no order when
+        # staleness rejected creation — unrecoverable, since
+        # TRANSITIONS['accepted'] is empty.
         res = self.work_orders.quote(
             q["package_id"], customer=q["customer"], goal=q["goal"],
             acceptance_criteria=q["acceptance_criteria"],
@@ -183,6 +196,8 @@ class QuoteRegistry:
             idempotency_key=f"wo-from-{quote_id}",
             version=q["package_version"], tenant=q["tenant"],
             venture_id=q["venture_id"], by=by)
+        self._transition(quote_id, "accepted", by=by,
+                         note="accepted")
         q["work_order_id"] = res["work_order"]["work_order_id"]
         q["history"][-1]["data"] = {"work_order_id": q["work_order_id"]}
         self._persist()
@@ -213,15 +228,27 @@ class QuoteRegistry:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
-        doc = {"contract": CONTRACT, "quotes": self._quotes,
-               "idempotency": self._idem}
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True, indent=1)
-        os.replace(tmp, self.path)
+        with file_lock(self.path):
+            self._check_fresh()
+            doc = {"contract": CONTRACT, "quotes": self._quotes,
+                   "idempotency": self._idem}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(doc, f, sort_keys=True, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.path)
+            fsync_dir(os.path.dirname(self.path))
+            self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -233,8 +260,11 @@ class QuoteRegistry:
              op=None) -> "QuoteRegistry":
         reg = cls(path, packages=packages, work_orders=work_orders,
                   op=op)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        reg._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"catalog contract {doc.get('contract')!r} != "

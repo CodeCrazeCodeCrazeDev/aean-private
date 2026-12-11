@@ -47,18 +47,18 @@ def _world():
     return pkgs, wos, mo, disp
 
 
-def _accepted_wo(wos):
+def _accepted_wo(wos, *, key="k1", customer="cust-alias-1"):
     """Drive one work order to 'accepted' via the legal chain."""
-    o = wos.quote("pkg-a", customer="cust-alias-1", goal="g",
+    o = wos.quote("pkg-a", customer=customer, goal="g",
                   acceptance_criteria="a", approved_budget=0,
-                  deadline="d", idempotency_key="k1")["work_order"]
+                  deadline="d", idempotency_key=key)["work_order"]
     wid = o["work_order_id"]
     wos.transition(wid, "awaiting_consent")
     wos.transition(wid, "authorized", consent_ref="consent-rec-1")
     wos.transition(wid, "executing", kernel_receipt_id=1)
     wos.transition(wid, "review")
     wos.transition(wid, "accepted",
-                   acceptance={"by": "cust-alias-1"})
+                   acceptance={"by": customer})
     return wid
 
 
@@ -88,16 +88,55 @@ def test_reputation_aggregates_receipts():
     assert p["reopens_total"] == 1
     assert p["disputes_resolved"] == 1 and p["disputes_open"] == 0
     assert p["dispute_resolutions"] == {"reject_claim": 1}
+    assert p["distinct_customers"] == 1
+    assert p["distinct_outcome_evidence_ids"] == 1
     assert p["receipts_seen"] is True
     # draft package: catalog context only, honest zeros (bound stores)
     b = rep["packages"]["pkg-b"]
     assert b["catalog_state"] == "draft" and b["listed"] is False
     assert b["work_orders_total"] == 0 and b["outcomes_total"] == 0
+    assert b["distinct_customers"] == 0
+    assert b["distinct_outcome_evidence_ids"] == 0
     assert b["receipts_seen"] is False
     # honesty labels — a counter, never a score
     assert rep["calibrated"] is False and rep["is_score"] is False
     assert rep["basis"] == "operator_recorded_receipts"
     assert rep["unmapped_records"] == {"disputes": 0, "reopens": 0}
+
+
+def test_reputation_exposes_single_source_concentration():
+    pkgs, wos, mo, disp = _world()
+    for i in range(3):
+        wid = _accepted_wo(wos, key=f"k{i + 1}",
+                           customer="cust-alias-1")
+        mo.record_outcome(
+            wid, metric="m", baseline="b", realized="r",
+            observed_at="2026-11-01", evidence_ids=["ev-shared"],
+            verification_status="verified_observed")
+    rep = reputation(packages=pkgs, work_orders=wos, outcomes=mo,
+                     disputes=disp)
+    p = rep["packages"]["pkg-a"]
+    assert p["outcomes_total"] == 3
+    assert p["verified_observed_outcomes"] == 3
+    assert p["distinct_customers"] == 1
+    assert p["distinct_outcome_evidence_ids"] == 1
+
+
+def test_reputation_exposes_shared_evidence_across_customers():
+    pkgs, wos, mo, disp = _world()
+    for i, customer in enumerate(("cust-alias-1", "cust-alias-2")):
+        wid = _accepted_wo(wos, key=f"shared-{i}", customer=customer)
+        mo.record_outcome(
+            wid, metric="m", baseline="b", realized="r",
+            observed_at="2026-11-01", evidence_ids=["ev-shared"],
+            verification_status="verified_observed")
+    rep = reputation(packages=pkgs, work_orders=wos, outcomes=mo,
+                     disputes=disp)
+    p = rep["packages"]["pkg-a"]
+    assert p["outcomes_total"] == 2
+    assert p["verified_observed_outcomes"] == 2
+    assert p["distinct_customers"] == 2
+    assert p["distinct_outcome_evidence_ids"] == 1
 
 
 def test_reputation_unbound_stores_report_null():
@@ -108,6 +147,8 @@ def test_reputation_unbound_stores_report_null():
     assert p["work_orders_total"] is None      # unmeasured, not zero
     assert p["outcomes_total"] is None
     assert p["verified_observed_outcomes"] is None
+    assert p["distinct_customers"] is None
+    assert p["distinct_outcome_evidence_ids"] is None
     assert p["disputes_open"] is None
 
 
@@ -121,6 +162,8 @@ def test_reputation_bound_stores_zero_fill():
     assert p["work_order_states"] == {}
     assert p["outcomes_total"] == 0
     assert p["verified_observed_outcomes"] == 0
+    assert p["distinct_customers"] == 0
+    assert p["distinct_outcome_evidence_ids"] == 0
     assert p["disputes_open"] == 0
     assert p["receipts_seen"] is False
 

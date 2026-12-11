@@ -1,43 +1,67 @@
 [
-  {
-    "id": "reply_rate",
-    "proposal_id": "7fa02021953d7d40",
-    "numerator": {"field": "reply_class", "value": "human"},
-    "denominator": {"field": "send_completed", "value": "sent"},
-    "support_above": 0.30,
-    "weaken_below": 0.05,
-    "min_n": 10,
-    "stop_after": "2026-12-15"
-  },
-  {
-    "id": "problem_confirm_rate",
-    "proposal_id": "5c4543800bee009b",
-    "numerator": {"field": "problem_confirmed", "value": true},
-    "denominator": {"field": "reply_class", "value": "human"},
-    "support_above": 0.50,
-    "weaken_below": 0.15,
-    "min_n": 5,
-    "stop_after": "2026-12-22"
-  },
-  {
-    "id": "pilot_optin_rate",
-    "proposal_id": "f9380ae70a02a198",
-    "numerator": {"field": "pilot_optin", "value": true},
-    "denominator": {"field": "reply_class", "value": "human"},
-    "support_above": 0.20,
-    "weaken_below": 0.05,
-    "min_n": 5,
-    "stop_after": "2026-12-22"
-  },
-  {
-    "id": "signup_rate",
-    "proposal_id": "3f07b6fe47d405d5",
-    "numerator": {"field": "waitlist_signup", "value": true},
-    "denominator": null,
-    "support_above": 0.15,
-    "weaken_below": 0.02,
-    "min_n": 10,
-    "stop_after": "2026-12-31",
-    "denominator_caveat": "Netlify free tier has no visit analytics; report signup count, not a rate, unless a denominator is instrumented."
-  }
+    {
+        "id": "reply_rate",
+        "proposal_id": "7fa02021953d7d40",
+        "numerator": {
+            "field": "reply_class",
+            "value": "human"
+        },
+        "denominator": {
+            "field": "send_completed",
+            "value": "sent"
+        },
+        "support_above": 0.3,
+        "weaken_below": 0.05,
+        "min_n": 10,
+        "stop_after": "2026-12-15",
+        "join_on": "to_alias"
+    },
+    {
+        "id": "problem_confirm_rate",
+        "proposal_id": "5c4543800bee009b",
+        "numerator": {
+            "field": "problem_confirmed",
+            "value": true
+        },
+        "denominator": {
+            "field": "reply_class",
+            "value": "human"
+        },
+        "support_above": 0.5,
+        "weaken_below": 0.15,
+        "min_n": 5,
+        "stop_after": "2026-12-22",
+        "join_on": "to_alias"
+    },
+    {
+        "id": "pilot_optin_rate",
+        "proposal_id": "f9380ae70a02a198",
+        "numerator": {
+            "field": "pilot_optin",
+            "value": true
+        },
+        "denominator": {
+            "field": "reply_class",
+            "value": "human"
+        },
+        "support_above": 0.2,
+        "weaken_below": 0.05,
+        "min_n": 5,
+        "stop_after": "2026-12-22",
+        "join_on": "to_alias"
+    },
+    {
+        "id": "signup_rate",
+        "proposal_id": "3f07b6fe47d405d5",
+        "numerator": {
+            "field": "waitlist_signup",
+            "value": true
+        },
+        "denominator": null,
+        "support_above": 0.15,
+        "weaken_below": 0.02,
+        "min_n": 10,
+        "stop_after": "2026-12-31",
+        "denominator_caveat": "Netlify free tier has no visit analytics; report signup count, not a rate, unless a denominator is instrumented."
+    }
 ]

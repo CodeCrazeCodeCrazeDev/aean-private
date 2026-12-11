@@ -15,7 +15,6 @@ from importlib import import_module
 # arch -> (config module, factory name, backbone module)
 ROUTES = {
     "nanbeige4_1": ("aean.config", "nanbeige4_1", "aean.nanbeige"),
-    "qwen3_5_2b": ("aean.config", "qwen3_5_2b", "aean.qwen"),
 }
 
 

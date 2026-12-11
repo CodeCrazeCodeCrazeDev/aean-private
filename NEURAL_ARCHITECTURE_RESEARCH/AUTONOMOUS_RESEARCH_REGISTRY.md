@@ -1,0 +1,573 @@
+# AEAN Autonomous Neural-Architecture Research Registry
+
+Initialized 2026-12-07 EAT. Evidence labels: `[MEASURED]` local reproducible measurement, `[REPO]` code/artifact inspection, `[EXTERNAL]` externally verified literature/vendor claim, `[NOT RUN]` planned only.
+
+## Program qualification state
+
+**Current state: `NO_QUALIFIED_ARCHITECTURE` for entrepreneurial intelligence.**
+
+No neural architecture is qualified for AEAN's operating policy. The operating baseline remains deterministic rules plus targeted evidence/statistical controls. A learned ranker arm has a bounded synthetic-environment promotion, not real entrepreneurial authority.
+
+## Research branches
+
+| Branch | State | Evidence and scope | Next action |
+|---|---|---|---|
+| Deterministic rules + statistical forecast/controller | `QUALIFIED_WITH_SCOPE` as current baseline | Rules remain safest general baseline in tested economy; neural forecast loses to persistence on most fields `[MEASURED]` | Preserve as control in every experiment |
+| `trt_w06_defer` ordering-trained ranker + citizen gate | `QUALIFIED_WITH_SCOPE` narrowed — advantage is artifact-mediated | First arm to clear frozen promotion rule; replicated ToM survival wins. Three defect probes measured: cap halves mix but loses edge (action-mix-audit-v1); reachable cut ignored (grid-cut-mix-v1); delayed-return labels de-spam but destroy the edge 1:1 (ranker-delayed-reward-v1) — the advantage decomposes to myopic price aggression `[MEASURED]` | Do not deploy; the ToM edge is a myopia artifact, not decision intelligence; rules/statistical baseline is the honest default for this endpoint |
+| Counterfactual ordering representation | `RESEARCH_CANDIDATE_IDENTIFIED`; ordinary token-sequence GRU retained | Head-level gated-write transfer replicated (+0.0546), but paired raw-PUCT and defer-context tests failed: pooled gated-vs-GRU survival -0.079 and -0.037 respectively `[MEASURED]` | Keep GRU head-level baseline; close this gated-write decision branch without a new mechanism hypothesis |
+| Looped-deliberation GRU (`gru2`) | `REJECTED` | No table cleared +0.15 paired survival; DELETE-L3 verdict `[MEASURED]` | Do not revive without new mechanism hypothesis |
+| Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
+| Model Carving structural mechanisms | `TERMINAL` — all four questions measured | Mechanism vs identical control SUPPORTED (+0.08-0.11, replicated); head-level vs GRU NOT SUPPORTED (pooled 6-seed ~+0.03 < +0.05); decision transfer REJECTED (-0.079/-0.037 pooled survival); removal information NOT SUPPORTED (ranker-carve-removal-v1: gates carry no dispensability signal without pressure training) `[MEASURED]` | Close the line; a future revisit requires implementing the donor pressure-training schedule, which is a different mechanism |
+| Inkling short convolutions | `RESEARCH_CANDIDATE_IDENTIFIED` | Tiny byte-LM CE gain was positive, but the ranker-ordering factorial failed the mechanism rule: +0.0159 mean vs identical LoopTF control and reward-MSE guard breach `[MEASURED]` | Deprioritize unless a new bottleneck hypothesis appears |
+| Embedding RMSNorm | `RESEARCH_CANDIDATE_IDENTIFIED` | v1 BORROW-SUPPORTED mean +0.076 nats; +0.0476 vs identical LoopTF ranker control, but competitive-GRU transfer gained only +0.0182 mean and missed the +0.05 rule `[MEASURED]` | Retain as substrate-scoped evidence; no decision test justified |
+| Inkling normalization + short conv combination | `RESEARCH_CANDIDATE_IDENTIFIED` | Ordering gain was +0.0659 vs control but failed the frozen reward-MSE guard on one seed `[MEASURED]` | Do not treat as supported under the fixed rule |
+| DeepCrossAttention/DCA depth composition | `REJECTED` at tiny tested scale | v3/v4 BORROW-NEUTRAL; input-dependent variants did not help `[MEASURED]` | Deprioritize |
+| Kimi-K3-style compact backbone | `SUSPENDED` | Useful reference implementation; resemblance is not capability; no qualified decision advantage `[REPO]` | Use only as controlled experimental substrate |
+| Mechanism-detection decision value (deterministic) | `MEASURED_POSITIVE_BOUNDED` — 8 protocols, 3 ontologies | Warehouse: +67.8/ep pooled, 24/24 positive, HISTORY_CHEAP `[MEASURED]`. Economy settle-lag: +0.913 pooled weak; premature detection harms (d6 w1 -0.82) — fixed by the triple rule (promote+half+horizon-clip), the only all-positive transform `[MEASURED]`. Funnel (env/funnel.py, new): pacing beats reactive bullwhip, +80 pooled; drop20 -228 traced to cash-exhaustion death at inflated spend, not expiry; transform-sweep oracle == flag-gated detect+exploit rule (headroom 0) `[MEASURED]` | Detection transfers across ontologies; the decision transform does NOT — each ontology has its own correct transform, and the floor for any neural arm is now fully specified at decision level: beat the detector AND the flag-gated exploit rules AND solvency-aware pacing |
+| Nanbeige4.1-3B HF route | `BLOCKED_EXTERNAL_RESOURCE` | Registered route/config verified; weights absent because disk/memory constraints; no capability measured `[REPO]` | Operator decision on disk/weights only |
+| Shared AlphaAlgo/AEAN foundation core | `REJECTED` as current direction | Domains share evaluation controls, not state distribution or decision semantics; negative-transfer/security coupling risk | Use Architecture C: shared methodology, independent cores |
+
+## Shared versus independent intelligence
+
+Decision: **Architecture C — shared research methodology and evaluation controls, independent domain cores.**
+
+- Architecture A (fully separate) is safest but wasteful.
+- Architecture B (shared neural backbone) is unsupported: AEAN's evidence/venture state is typed, sparse, causal, and intervention-driven, unlike AlphaAlgo's dense high-frequency market state. Shared weights create negative-transfer and failure-coupling risk without evidence.
+- Architecture C shares falsification discipline, provenance, immutable evaluation, baseline comparisons, and mechanism analysis while training no shared production core. This is the current cross-project decision `[REPO]`.
+
+## Operating decision
+
+AEAN architecture research must not bypass the entrepreneur workflow gates. Neural substrate gains are only candidate substrate gains until they improve frozen decision/evidence outcomes over rules, statistical controls, tool-using hybrids, and human baselines.
+
+## Search-space bound + candidate coverage synthesis (2026-12-11)
+
+Coverage audit of `audit/ai_research_strategy_v1.json`
+`candidate_architectures` against measured artifacts. Dispositions
+are `[MEASURED]` where a frozen protocol ran and `[DECLINED]` where
+the bound below removes the falsifiable hypothesis; two status
+fields in the audit were stale or unverifiable and are corrected
+there.
+
+| Candidate class | Disposition | Basis |
+|---|---|---|
+| transformer (local LM backbone) | `MEASURED` — substrate v1–v5; carve CE replication +0.2253 nats mean | tiny byte-LM only; no decision endpoint |
+| recurrent_transformer (LoopTF ranker) | `MEASURED` — mechanism gains vs control replicate (+0.10 pooled carve/gates) but GRU challenge never cleared on replication (pooled ~+0.03 < +0.05; sign-acc clear did not replicate) | head-level terminal |
+| selective_state_space_model | `UNVERIFIED CLAIM` — audit asserts a compact-SSM negative; no artifact, manifest entry, or registry branch exists | carried over from D09 text; not reproducible evidence |
+| gru_lstm | `MEASURED` — GRU is the retained head-level baseline; all challengers rejected | provisional, unqualified at decision level |
+| recurrent_state_space_model | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound, see below |
+| jepa_predictive_representation | `MEASURED as machinery` — `aean/jepa.py` (JEPAPredictor, SIGReg, channel_consistency; arXiv:2610.39302) implemented and measured as input-integrity gating (align_experiment, channel_gate_probe, temporal_gate_probe, `data/jepa_*experiment.json`) | audit status "not implemented" was stale; ordering-screen declined under bound |
+| hybrid_statistical_neural | `MEASURED` — deterministic grounding + mechanism-composition hybrids carry functions the model didn't learn | retained as architecture pattern |
+| neuro_symbolic | `MEASURED (partial)` — typed deterministic boundaries deployed; learned symbolic control never promoted | operating boundary |
+| model_predictive_control | `MEASURED` — PUCT advantage is regime-conditional (adaptive competitors only) | simulator-scoped |
+| reinforcement_learning | `DECLINED` — governance boundary (not authorized for scale), not a measured negative | operator-held |
+| hierarchical_planning | `DECLINED` — no falsifiable hypothesis survives the endpoint bound | objective bound |
+| causal_probabilistic_model | `MEASURED` — H-E3 mechanism-composition arc is this class's screen: detection generalizes, composition only when load-bearing + temporally positioned | architecture-by-construction retained |
+
+**The endpoint bound.** On the measured triple (synthetic economy
+env x 1-step counterfactual sign labels x closed-loop survival
+utility), the achievable set for ANY learned arm is bounded by the
+objective, not by capacity:
+
+1. `ranker-delayed-reward-v1` — delayed-return labels destroy the
+   only qualified neural edge exactly 1:1 on every seed; the
+   trt_w06_defer ToM advantage *is* myopic price aggression, whole.
+2. `ranker-gated-write-decision/defer-v1` — the strongest
+   replicated head-level mechanism (+0.0546 ordering) transfers
+   -0.079/-0.037 pooled survival: head-level ordering gains do not
+   bind to closed-loop utility.
+3. Persistence/ridge beats the neural world model on 17–18/19
+   forecast fields — representation learning is not the bottleneck.
+4. Every LoopTF arm is terminal at head level (MSE-calibration
+   guard + failed clear replication).
+
+Therefore: on this endpoint, any architecture trained on myopic
+labels can only re-learn the artifact; trained on delayed labels it
+learns nothing; and representation/substrate novelty does not
+address either horn. The architecture search space on the measured
+endpoint is *saturated*, not exhausted — screening further classes
+(SSM variants, recurrent transformers, hierarchical planners) on
+the same endpoint would re-measure the label bound, not test a new
+hypothesis.
+
+**Re-open conditions** (what would unbind the bound):
+
+1. a new endpoint — labels derived from real decision outcomes
+   (the >=500-real-decision gate, operator-held);
+2. a mechanism attacking a bottleneck OTHER than ordering —
+   input-integrity gating (JEPA channel machinery: exists,
+   measured), mechanism detection (deterministic, measured),
+   evidence grounding (hybrid, retained);
+3. a falsifiable hypothesis that predicts decision-level gain on
+   the measured endpoint WITHOUT relying on the myopic edge — none
+   currently exists, and the myopia bound makes one unlikely by
+   construction.
+
+Until a re-open condition is met, the program's correct state is
+`NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
+operating baseline — not continued architecture screening.
+
+
+### Experiment result - ranker-gated-write-v1 `[MEASURED]`
+
+Predeclared and completed the GRU-compatible mechanism-transfer screen on fresh train seeds 8401/8502/8603 and held-out eval seed 1030001. Each gated arm added one scalar parameter (105,263 versus GRU 105,262). Held-out pairwise sign-accuracy gains versus GRU were:
+
+- zero-init gate: +0.0990/+0.1146/-0.0573, mean +0.0521; reward-MSE ratios <=1.067;
+- 0.1-init gate: +0.1198/+0.1510/-0.0729, mean +0.0660; reward-MSE ratios <=0.968.
+
+Both arms met the frozen head-level rule (>=+0.05 mean and >=+0.05 on 2/3 seeds), but both regressed on seed 8603. Verdict: `GATED_WRITE_SUPPORTED_HEAD_LEVEL` for mechanism transfer, not architecture qualification. The result supports a fresh independent replication and then a paired decision-level evaluation before the GRU baseline can be replaced.
+
+
+### Experiment result - ranker-gated-write-replication-v1 `[MEASURED]`
+
+Predeclared and completed independent replication on untouched train seeds 9701/9802/9903 and held-out eval seed 1130001. The 0.1-init recurrent gated-write GRU gained +0.0565/+0.0678/+0.0395 held-out sign accuracy versus the ordinary GRU, mean +0.0546, satisfying the frozen rule (>=+0.05 mean, >=+0.05 on 2/3 seeds, reward-MSE ratios <=1.008). Verdict: `GATED_WRITE_REPLICATED_HEAD_LEVEL`.
+
+This moves the gated-write arm from a one-screen promising result to a replicated head-level candidate. It is still not an operating architecture or entrepreneurial evidence: paired closed-loop decision utility is the next required gate.
+
+
+### Experiment result - ranker-gated-write-decision-v1 `[MEASURED]`
+
+Predeclared and completed the paired closed-loop decision test on fresh train seeds 10401/10502/10603 and fresh paired eval seeds 131001/132001/133001 across all four canonical tables. Both ranker arms started from identical shared weights and trained on the same labels with rank weight 0.6.
+
+The gated arm failed the architecture rule:
+
+- pooled gated-vs-GRU survival delta: **-0.079** (95% CI -0.170..+0.013, p=0.092);
+- per-table deltas vs GRU: -0.037 in-distribution, -0.148 ToM, -0.093 citizens, -0.037 both;
+- no Holm-significant table loss versus GRU, but the direction was consistently negative;
+- `gru128_gate01` had a Holm-significant survival loss versus rules under `shifted_citizens` (-0.315, Holm p=0.0009).
+
+Verdict: `GRU_RETAINED_DECISION_LEVEL`. The replicated head-level ordering gain did not transfer into raw-PUCT closed-loop utility. This rejects the tested deployment direction while leaving the narrower head-level mechanism result intact.
+
+
+### Experiment result - ranker-gated-write-defer-v1 `[MEASURED]`
+
+Predeclared and completed the remaining policy-context falsification. The six already-trained `gru`/`gru_gate01` checkpoint pairs from `ranker-gated-write-decision-v1` were evaluated under the same observable-citizen `DeferGate -> rules` wrapper on fresh paired eval seeds 141001/142001/143001. The gate worked as designed: it armed on every citizen cell, deferred at lag 0, never missed a citizen episode, and produced zero false fires on non-citizen tables.
+
+That safety repair did not rescue the mechanism. Pooled gated-vs-GRU survival was **-0.037** (95% CI -0.116..+0.042, p=0.360), with non-citizen table deltas -0.093 in-distribution and -0.056 ToM; citizen tables were exact ties by construction. Neither learned arm had a Holm-significant loss versus rules, so the defer context restored the operating floor but supplied no gated-write advantage.
+
+Verdict: `GRU_RETAINED_UNDER_DEFER`. The ordinary GRU remains the learned head-level baseline, and the tested gated-write mechanism has no defensible decision-authority claim in either tested PUCT context.
+
+
+### Experiment result - ranker-inkling-ordering-v1 `[MEASURED]`
+
+Predeclared and completed the factorial Inkling transfer screen on fresh train seeds 17107/17208/17309 and held-out eval seed 171001. All four LoopTF arms had identical 106,408-parameter contracts; the GRU baseline had 105,262 parameters.
+
+Against the identical LoopTF control, embedding RMSNorm gained +0.0256/+0.0623/+0.0549 held-out sign accuracy (mean +0.0476) and passed every reward-MSE guard. Short convolutions alone gained +0.0256/-0.0293/+0.0513 (mean +0.0159) and breached the reward-MSE guard on seed 17107. The combined arm gained +0.0476/+0.0696/+0.0806 (mean +0.0659) but also breached the reward-MSE guard on seed 17107.
+
+Against the GRU, no LoopTF arm was architecture-promising: control -0.0733, embedding RMSNorm -0.0256, short convolutions -0.0574, and combined -0.0073 mean sign accuracy. Verdict: `INKLING_COMPONENT_SUPPORTED_SUBSTRATE_ONLY: looptf64_embnorm`. This isolates embedding RMSNorm as a transferable mechanism candidate, not a qualified ranker or decision architecture.
+
+
+### Experiment result - ranker-embnorm-ordering-v1 `[MEASURED]`
+
+Predeclared and completed the minimal GRU transfer on fresh train seeds 19107/19208/19309 and held-out eval seed 191001. `gru128_embnorm` adds 64 embedding-normalization parameters (105,326 versus the 105,262-parameter GRU) and normalizes each token embedding immediately after lookup.
+
+Held-out sign-accuracy gains versus GRU were +0.0149/+0.0198/+0.0198, mean +0.0182; reward-MSE ratios were 0.970/0.945/0.840. Although all three ordering deltas and all reward-MSE deltas were favorable, no seed reached the frozen +0.05 threshold. Verdict: `EMBEDDING_RMSNORM_NOT_SUPPORTED_HEAD_LEVEL`. The ordinary GRU remains the learned ordering baseline and no paired decision-level test is justified.
+
+
+### Experiment result - awi-mech-v12 `[MEASURED]`
+
+Predeclared episodic-mechanism family (whale churn): `scan_whale_churn` (median+max(4*MAD,0.08) spike gate on churn field 8, w_hat = median spike excess) + `WhaleChurnRidge` (churn-bin +round(0.02*w_hat^2*B) expected correction). Cells w in {0,0.2,0.4} x seeds 30-32, no probe policy (events fire under scripted_founder). Result: `EPISODIC_DETECTED_NOT_LOAD_BEARING` —
+
+- Detection: promote 4/6 fired cells — all 3 w=0.4 cells (n=10-26 spikes), w=0.2 only 1/3 (fire rate 0.4%/segment-month under probe budget). w=0 controls reject 3/3 — specificity clean. w_hat = event magnitude proxy (0.08-0.14 vs true w) — spike-excess measures churn-fraction size, not whale_fraction; count is the w-scaling statistic.
+- Compose: every whale arm is BIT-IDENTICAL to stale on all cells — the expected correction rounds to <1 bin even at oracle w; on realized event months every arm misses 1.0 (timing unpredictable ex ante); on non-event months all arms tie at ~0.012. The mechanism's only load-bearing content is event timing, which cannot be predicted.
+- validate_promote promotes whale_det 6/6 (never regresses — it is the same model).
+
+Four-family signature matrix complete: settle lag (identifiable+load-bearing -> compose), price latency (neither -> decline), feedback delay (identifiable, not load-bearing -> detect only), whale churn (detectable rate-limited, not load-bearing — event timing is the value). Raw artifact: `data/awi_mech_v12.json`.
+
+
+### Experiment result - awi-mech-v13 `[MEASURED]`
+
+Predeclared nonstationary-mechanism test: warehouse pipeline delay steps D0=3->D1=5 at week 13 vs matched-support stationary jitter (3,2). New machinery: `delay_step_week/delay_step_to` config, `scan_delivery_window_segments` (early half truncated; late half keeps full order history with arrivals scored past burn-in split+max_lag), `PipeLagStep` compose. Result: `DRIFT_CONFUSED_AS_JITTER / SEGMENTED_REPAIR / AMBIGUITY_LOAD_BEARING` —
+
+- Whole-probe window scan CANNOT distinguish step from jitter: promotes (3,2) on step cells 2/3 + defer 1, identical to the (3,2) promotes on true jitter 3/3.
+- Segmented scan disambiguates: recovers early (3,0) / late (5,0) exactly on all 3 step seeds with drift=True; 0 false-drift flags on 3 jitter + 6 stationary cells (specificity clean).
+- The ambiguity IS decision-relevant (contrary to predeclared expected-adequate compose): jitter-window compose on a step costs 0.36-0.66 next_arrived bin-miss vs 0.000 for segment-detected step compose on every seed — wrong mechanism TYPE is materially harmful even when the window "covers" the truth. Misapplied step compose on real jitter costs 0.44-0.46 vs 0.36-0.39 — symmetric harm, both directions matter.
+
+Extends the matrix: detection classes now lag / episodic / regime-change; compose requires the right mechanism TYPE, not just parameters. Raw artifact: `data/awi_mech_v13.json`.
+
+
+### Experiment result - awi-mech-v14 `[MEASURED]`
+
+Predeclared conditional-mechanism test: order-size-conditioned delay (orders >=18u book fast lane d=2, else d=5 — bimodal {2,5} sharing support with uniform jitter (2,3)). New machinery: `delay_fast/delay_fast_min` config, `scan_delivery_window_conditional` (per-order width-0 windows by size lane — arrivals stay attributable under the true pair), `PipeLagConditional` compose. Result: `CONDITIONAL_CONFUSED_AS_JITTER / LANE_SCAN_EXACT / WRONG_TYPE_HARMFUL` —
+
+- Whole-scan: (2,x) jitter promotes/defers on all 3 bimodal cells — containment signature identical to uniform jitter; cannot detect conditioning.
+- Conditional scan: recovers (2,5) exactly on 3/3 bimodal cells; REJECTS on all 6 uniform cells (jit23 3/3 reject, d2/d5 same-lag defer) — zero false flags.
+- Compose: cond_det 0.000 on all bimodal seeds vs pipe_win 0.41-0.42 vs stale ~0.64 — wrong-type harm again load-bearing; cond arms exact on anchors.
+- Synthesis: the three scans now form a diagnostic taxonomy — jitter: window promotes + conditional rejects; bimodal: conditional promotes exact pair; step: segments flag drift. Detection is now class-identifying, not just lag-finding.
+
+Raw artifact: `data/awi_mech_v14.json`.
+
+
+### Experiment result - awi-mech-v15 `[MEASURED]`
+
+Predeclared compound co-active mechanisms: delay step (3->5 @wk13) AND jitter U{0,1} firing together. New machinery: `PipeLagStepJitter` (lane-dependent lag supports, modal bin). Result: `COMPOUND_DECOMPOSED` —
+
+- Whole-scan reads the compound as (3,2) jitter 3/3 — class confusion persists even superposed.
+- Segmented scan decomposes it: (3,1)/(5,1) EXACT with drift=True on all 3 compound cells — recovers BOTH mechanism parameters simultaneously. Zero false drift flags on pure-jitter jit33 (3/3) and 6 anchor cells.
+- Joint compose wins consistently: sj_det 0.32-0.36 vs pipe_win 0.35-0.38 vs stale ~0.63 — margin compressed by the irreducible j=1 stochastic floor (~0.34) but positive on 3/3 seeds. sj_det == anchors' arm-class performance.
+- Anchor cells d3j1/d5j1: exact (3,1)/(5,1) promote 6/6 — the (d,j) detector now handles stationary jitter as a first-class cell.
+
+Detection decomposes superposed mechanisms when they separate temporally; concurrent noise does not prevent regime identification. Raw artifact: `data/awi_mech_v15.json`.
+
+
+### Experiment result - awi-mech-v16 `[MEASURED]`
+
+Predeclared non-separated compound: order-size-conditional bimodal delay AND per-lane jitter co-active (big orders m+2+U{0,1}, small m+5+U{0,1}). Extended the conditional matcher to width-j lane windows ((d_f,d_s,j) grid, parsimony j-selection) + `PipeLagConditionalJitter` modal compose. Result: `CONDITIONAL_JITTER_DECOMPOSED` —
+
+- Conditional scan recovers the full triple (2,5,j=1) with promote on all 3 compound cells; uniform wide-jitter jit24 defers 3/3 (no false bimodal flag); static v14 cell recovers (2,5)+j0 3/3 (backward compatible).
+- Whole-scan confounded on compound (defer/defer/(2,3)promote).
+- Joint compose best on 3/3 compound cells (0.35-0.37 vs wrong-type 0.36-0.39, stale ~0.64); exact 0.000 on static cells.
+- Combined with v15: superposed mechanisms decompose whether separated temporally (step) or by covariate (lane); the detector taxonomy is now closed on every named class — stationary lag, jitter, bimodal-conditional, regime step, and both compound forms.
+
+Raw artifact: `data/awi_mech_v16.json`.
+
+
+### Experiment result - awi-mech-v17 `[MEASURED]`
+
+Predeclared latent-covariate compound: each episode draws a hidden delay lane from {2,5} with NO observable marker. New machinery: `delay_lane_options` config + `arr_seq` records + `scan_delivery_lanes` (per-episode argmin width-0 lag clustering) + `PipeLagLaneAdaptive` (online lane inference from realized flow pairs — deployable, no oracle) + `PipeLagLaneOracle`. Result: `LATENT_LANE_DECOMPOSED` —
+
+- Detection without any covariate marker: per-episode internal consistency is the signature. Lanes [2,5] promote 3/3 with frac_clean=1.00; uniform jitter (2,3) rejects 3/3 (every episode shows the full spread, clean=0.00); stationary anchors give single-lane defer (correct: not a mixture).
+- Whole-scan defers 3/3 on the latent cell — the strongest confusion margin yet: the jitter reading not only mislabels but fails to stabilize.
+- Adaptive compose near-oracle: lane_det 0.037-0.053 vs pipe_win 0.43-0.63 vs stale ~0.63 — the episode's lane is identified after ~2 observed landings, no oracle needed.
+- This is the realistic hidden-regime case (supplier/market lanes drawn per episode). Detection is now marker-agnostic: consistency clustering, not covariate correlation.
+
+Raw artifact: `data/awi_mech_v17.json`.
+
+
+### Experiment result - awi-mech-v18 `[MEASURED]`
+
+Predeclared latent+jitter compound: hidden per-episode lanes {2,5} AND per-landing jitter U{0,1}. Extended scan_delivery_lanes to per-episode (d,j) argmin + PipeLagLaneJitterAdaptive. Result: `LATENT_JITTER_DECOMPOSED` —
+
+- Per-episode (d,j) argmins cluster exactly: [2,5]+j1 promote 3/3 (clean=1.00) — full lane+jitter decomposition without any marker.
+- En-route specificity failure caught by the jit24 control and repaired pre-results: under wide uniform jitter every episode argmins onto a narrow slice of one shared support (clean=0.83-1.00 with fake lane clusters). The distinguishing statistic is the lane MARGIN — a true-lane episode's winner beats other lanes at the same width by ~0.5; a flat-landscape slice wins by ~0. Margin gate turns the false-positive into a correct defer on all 3 jit24 seeds.
+- Adaptive lane+jitter compose best on 3/3 latent cells (0.35-0.37 vs wrong-type 0.39-0.62, floor-limited); backward compatible on static cells ([2,5]+j0).
+- The detection taxonomy is now closed through every named superposition: stationary/jitter/episodic/conditional/step/latent and their pairwise compounds.
+
+Raw artifact: `data/awi_mech_v18.json`.
+
+
+### Experiment result - awi-mech-v19 `[MEASURED]`
+
+Predeclared ramp-drift probe: pipeline delay ramps linearly D0=3 ->
+D1=5 over ~8 weeks (delay(m) = 3 + (m-13)//4 capped at 5) — a
+staircase of micro-regimes, the last untested nonstationary shape.
+Result: `RAMP_DETECTED_AS_DRIFT / RAMP_COMPOSE_EXACT` —
+
+- Whole-probe scan reads the ramp as narrow jitter (3,1) on 3/3 —
+  same containment blindness as v13.
+- Segmented scan flags drift on 2/3 ramp cells and reports the
+  DISTINCTIVE mid-lag signature (3,0)/(4,0) — vs a step's endpoint
+  (3,0)/(5,0). The taxonomy distinguishes ramp from step by whether
+  the late half's argmin lands mid-support. One ramp cell
+  defer-reads on a confused late half (honest boundary, not false-
+  stationary). Zero false drift on 9 stationary cells.
+- Ramp-aware compose (PipeLagRamp, delay as a function of booking
+  week) is exact on all ramp cells (0.000) while step-compose costs
+  0.33-0.68 — shape is load-bearing; a covering window is not the
+  mechanism, again.
+- Wrong-shape compose is symmetric: ramp-on-step 0.24, ramp-on-
+  stationary 0.14-0.58.
+
+The nonstationarity frontier is now closed: step (v13) and ramp
+(v19) both confuse with jitter at whole-scan, both resolve under
+segmented/lag-function detection, and each requires its own compose
+shape.
+
+Raw artifact: `data/awi_mech_v19.json`.
+
+
+### Experiment result - awi-mech-v20 `[MEASURED]`
+
+Predeclared broken-conservation probe: each booked order lands w.p.
+1-p else never arrives — the first family where the conserved
+quantity itself LEAKS. Result: `LEAKAGE_DECOMPOSED` —
+
+- Whole-probe window scan promotes through small leaks (p=0.1) but
+  reads p=0.3 as wide jitter (3,3)/(3,5) — same containment
+  blindness as v13/v14/v19.
+- scan_delivery_window_leaky (d,j,p grid; order-side allowance p,
+  arrival mass never free) recovers the exact lag on 6/6 drop cells
+  and invokes ZERO leakage on all 9 no-drop cells (p_hat=0 on
+  jit1/d3/d5). p_hat is an upper bound on true p (the allowance
+  covers drops plus greedy mis-claims) — flagged as such.
+- Leak-aware detection halves composed miss at p=0.3 (0.14 vs 0.31
+  for the jitter interpretation, ~0.62 stale).
+- En-route repair recorded: naive min-p parsimony preferred
+  borderline no-leak fits over near-perfect leaky ones; the fix is
+  fit-quality-aware parsimony (parsimony restricted to cells within
+  2x of the global best residual) — same class as v18's lane-margin
+  gate: parsimony calibrated by fit quality.
+
+The conservation frontier is now closed across every regime:
+stationary, jittered, conditional, step, ramp, latent, all pairwise
+compounds, and broken.
+
+Raw artifact: `data/awi_mech_v20.json`.
+
+
+### Experiment result - awi-mech-v21 `[MEASURED]`
+
+Predeclared consolidation: classify_delivery() runs all five scans
+and returns the mechanism class from their disagreement pattern —
+the taxonomy described at v14 made executable. Result:
+`CLASS_CORRECT` — 21/21 cells classified correctly across 3 seeds:
+stationary, jitter, conditional, latent, drift, leaky, and the
+step+jitter compound all resolve exactly, compounds as flag unions.
+The key dispatch rule: specific scans fire flags, the whole-window
+baseline is suppressed whenever a specific scan explained the data
+(its promote on conditional/latent data is the containment
+artifact, not jitter evidence). The detector output is now a
+mechanism CLASS label + flag set + per-scan detail — directly
+deployable as the detection stage of any future compose pipeline.
+
+Raw artifact: `data/awi_mech_v21.json`.
+
+
+### Experiment result - awi-mech-v22 `[MEASURED]`
+
+Predeclared three-way compound: conditional lanes {2,5} + jitter
+U{0,1} + a drift step on the SLOW lane only (5->6 @ wk13) — two
+non-separated dimensions plus noise. Result:
+`UNION_DEGRADES_GRACEFULLY` — 19/21 flag recall, 0 false flags on
+12 control cells; the full union conditional+jitter+drift fires on
+2/3 seeds (one seed's conditional scan can't promote on sparse
+lanes -> jitter only).
+
+Two en-route specificity failures caught and repaired:
+
+- Pooled leaky scan false-fired on jittered conditional lanes
+  (unmatched lane mass reads as drops). Repair:
+  scan_delivery_conditional_leaky — the (d_f,d_s,j,p) lane-aware
+  grid; on condjit25 it needs p=0 -> no false flag.
+- Lane-masked drift: a step on one lane is invisible to pooled
+  segment scans (the other lane's shared support pins the argmin).
+  Repair: scan_delivery_conditional_segments — conditional matching
+  per half; pairs (2,5)->(2,6) disagree -> drift fires. The drift
+  rule also relaxed: halves need only not-REJECT when they
+  disagree — the disagreement itself is the evidence (a real step
+  on a sparse lane leaves a moved argmin with a thin margin, i.e.
+  defer-level).
+
+The classifier now routes drift/leak checks through lane-aware
+matchers whenever a covariate explains the bimodal delay —
+scans compose dimensionally, not just flag-union.
+
+Raw artifact: `data/awi_mech_v22.json`.
+
+### Experiment result - awi-mech-v23 `[MEASURED]`
+
+Predeclared cross-ontology transfer: adapt economy records to (O,A)
+flow-pairs (O = rev_seq billed revenue, A = derived inflow
+cash_next-cash_t+burn+spend) and run the warehouse window-matcher on
+settle-lag cells vs scan_settle_lag reference. Result:
+`TRANSFER_CHANNEL_LIMITED` — the matcher transfers iff the derived
+arrival channel is computable.
+
+- wait-only probe (near-complete channel, 0-17 holes): promote at
+  the EXACT lag on 10/12 cells — (2,0), (3,0), (5,0), (1,0);
+  residuals 0.012-0.030.
+- scripted founder policy (48-77 holes from RAISE/KILL/gated
+  months): fails closed — defer/reject on 11/12, plus one phantom
+  flag (t12 d2 -> (2,3): correct lag, FABRICATED j=3 jitter from
+  hole mass).
+- scan_settle_lag reference: 11/12 promotes under founder (hole-
+  tolerant by construction — skips uncomputable months); d5 defers
+  are its known horizon boundary, not a failure.
+
+The arrival identity A[t] ~ rev[t-D] is exact wherever A is
+computable (diff = 0.0 at every non-hole t) — the mechanism is the
+same order->arrival flow; what breaks transfer is channel
+completeness, not the mechanism class. Detector generality is real
+but channel-quality-gated: each ontology needs an arrival channel
+complete enough for window matching, or a hole-tolerant detector
+like scan_settle_lag. Raw artifact: `data/awi_mech_v23.json`.
+
+### Experiment result - awi-mech-v24 `[MEASURED]`
+
+Repair probe on the v23 boundary: economy_flow_pairs now emits a
+per-t validity mask M (hole months = unverifiable, not A=0), and
+scan_delivery_window_masked scores an order only when its WHOLE
+claim window is verifiable, excludes masked weeks from arrival-mass
+accounting, and defers below a min_scored evidence floor. Result:
+`MASK_INSUFFICIENT`.
+
+- The mask REPAIRED THE ESTIMATOR: under the founder policy the
+  masked argmin lands at the exact lag on every scored cell
+  (err 0.000-0.03), and the v23 phantom-jitter flag is gone
+  (t12 d2: unmasked (2,3)/promote -> masked reject).
+- The EVIDENCE FLOOR is what binds: at >50% hole rates only 0-8 of
+  ~18 billed orders have fully-verifiable windows -> honest defer
+  (2 exact promotes, 8 defers, 2 fail-closed rejects).
+- Structural cause: window-matching requires PER-ORDER attribution;
+  scan_settle_lag scores a PER-MONTH residual identity and
+  tolerates the same holes. At this hole rate the finer-grained
+  detector runs out of evidence first.
+- Two degenerate near-empty-scoring cells inflated residuals to
+  ~1e6 via the 1e-9 denom floor — fail-closed direction (reject),
+  benign but noted.
+
+Boundary sharpened: the channel constraint is not just
+completeness but attribution granularity — hole-tolerant detectors
+exist (per-month identities) precisely because they need less
+per-unit evidence than window matching.
+
+### Experiment result - awi-mech-v25 `[MEASURED]`
+
+First probe of a second fingerprint class after the lag family
+closed: REGIME THRESHOLD (demand capacity flips mu_lo -> mu_hi
+when hidden installed base crosses K; reputation cliff). New
+detector family `awi/funnel_scan.scan_demand_break` — pooled
+two-segment existence test + paired per-episode vote between
+customers-axis and week-axis candidate breaks. Result:
+`THRESHOLD_DETECTABLE`.
+
+- 4/4 threshold cells promote kind=threshold on 3/3 seeds
+  (break_at 44-48 for K=40: correctly at the customers value of
+  the first hi-demand week — regime applies post-crossing;
+  weak +50% jump still promotes at 8v0).
+- 6/6 week-step confound seed-cells classify time_step — the
+  paired vote rejects customers-axis attribution (4-8 votes vs
+  0-4). Control flat: 0 false promotes.
+- Detector-design lesson [MEASURED]: per-episode FREE-FIT break
+  dispersion cannot attribute the axis (single-episode
+  two-segment overfits; breaks 44-68 around true ~45);
+  paired voting on POOLED candidates can — the same
+  cross-episode structure the segment scans use for lag drift.
+- Identifiability bound: the probe must vary spend rate ACROSS
+  episodes (constant rate per episode). Under demand clipping
+  customers ~ demand*week makes the axes collinear by
+  construction; only crossing-week dispersion separates them.
+
+Opens awi-dec-v11: threshold-detection decision value +
+acting-on-misclassified-break harm (axis attribution at the
+decision endpoint).
+
+### Experiment result - awi-dec-v11 `[MEASURED]`
+
+Decision value of the v25 threshold fingerprint: `SUPPORTED` —
+pooled aware-blind +48.55/ep, 4/4 threshold cells positive,
+control exactly 0. Anticipation (overbooking arrivals for the
+predicted crossing week) is the paying channel; a spike-adopting
+blind baseline isolates it from mere reaction speed.
+
+The falsifier that failed is the finding: naive-aware >= 0 on
+all 6 step-cell seeds -> `AXIS_ATTRIBUTION_FREE` under the paced
+regime. Paced ordering saturates the demand cap, pinning
+customers ~ mu_lo*week: the decision-optimal policy re-couples
+the axes v25's probe decorrelated. Two consequences:
+
+- The paired vote loses its evidence — aware itself
+  misclassified 'threshold' on 6/6 step seed-cells.
+- A customers-axis K_hat is then a correct WEEK proxy, so
+  misattribution times the overbook correctly for free (naive
+  even beat aware on 3/6 step seeds, +9 to +29).
+
+Detection quality is POLICY-DEPENDENT: a detector validated on
+probe-diverse records degenerates under the deployed policy's
+own trajectories. Open follow-up: a leads-axis threshold
+(exposure-driven awareness) is decorrelatable by spend policy
+and would re-test attribution where it can actually bind.
+
+### Experiment result - awi-dec-v12 `[MEASURED]`
+
+Exposure-threshold decision probe + the second axis-attribution
+harm test: `SUPPORTED` (+51.0/ep pooled, 4/4 scored cells,
+control 0) and `AXIS_ATTRIBUTION_FREE` again — with the harm
+pattern INVERTED vs hypothesis.
+
+- naive (customers-axis-only) LOSES on threshold_k40 (-14 to
+  -33) and week_step_10 (-7 to -19), not on exposure cells
+  (0/3 negative; +3 to +80 — naive even beat aware where the
+  vote abstained).
+- Cause: paced spend re-couples ALL axes — spend ~ const =>
+  exposure ~ rate*week ~ customers. Every monotone state
+  variable is a week proxy under stationary spend; the
+  exposure axis's policy-controlled decorrelation never
+  materializes under the decision policy.
+- What actually harms naive: DIFFUSE break position — a
+  customers-proxy crossing scatters with growth noise,
+  mistiming the overbook. Aware's (misattributed) time_step
+  anticipation keys on the modal crossing week — a tighter
+  clock. Wrong axis, right time > right axis, wrong time.
+- Detector-side: scan_demand_break3 upgraded to
+  range-normalized per-episode break dispersion — the earlier
+  failures were (a) unnormalized IQR across different-unit
+  axes and (b) dict-order tie-breaking on collinear free-fits.
+  Under probe records it attributes all 3 axes correctly;
+  under paced decision trajectories it still degenerates to
+  'some break exists' — the policy-dependence bound stands.
+
+Combined v11+v12 verdict for the threshold class: break
+EXISTENCE + TIMING carries the decision value; axis
+attribution is forgiven when state variables tick together —
+structural, not detector failure.
+
+### Experiment result - awi-dec-v13 `[MEASURED]`
+
+REVERSIBLE regime — decayed ad-stock threshold (A_t = decay*A +
+leads; regime hi while A >= K, hysteresis band supported; hidden
+decay). Detector `scan_adstock_threshold`: decay-grid x A-axis
+two-segment vs week confound + regime-level estimates returned.
+Result: `SUPPORTED` + prudence clean.
+
+| cell | aware-blind |
+|---|---|
+| decay90_k60 | +110.3 |
+| decay90_k200 | +530.0 |
+| decay85_k40 | +53.8 |
+| decay90_k200_hi16 (unprofitable) | +0.00 — gate declines |
+| week_step_10 (confound) | +0.00 |
+| control_flat | +0.00 |
+
+Pooled +138.8/ep, 0 deaths. The maintenance transform decomposed
+during iteration — three measured steps:
+- unbounded entry push (order K - dA) bled ~400 cash week 1 and
+  DIED — the solvency recurrence;
+- pure sustain rate lost easy regimes (early crossing was the
+  value there);
+- final: max(est, 1.2*r*) + cash-fraction-bounded push +
+  DETECTOR-LEVEL profitability gate (scan's own segment means
+  decide WHETHER to sustain) — the first transform with internal
+  economics, not just timing.
+
+The v11/v12 bound made concrete: paced records are collinear so
+the axis test degenerates (all cells deferred); BOTH arms draw a
+shared seeded per-episode spend multiplier — spend diversity is
+the exploration rent the detector charges, and it stays a fair
+pair.
+
+### Experiment result - awi-dec-v14 `[MEASURED]`
+
+HYSTERESIS band (enter A>=K_up, exit A<K_dn) — does band-aware
+maintenance beat single-K? Result: `BAND_VALUE_NOT_SUPPORTED`,
+pooled band-awareK -124.9, 0/4 band cells positive, noband -102.3
+(one amortized lapse probe), controls/confound exactly 0, 0 deaths.
+
+A STRUCTURAL negative, decomposed:
+- The cheap-hold edge cannot bind when serving spend >= sustain
+  rate: order=mu_hi keeps A>>K_dn for free; the saving only exists
+  where sustain > serve (K_dn*(1-d)>mu_hi).
+- That geometry (hyst_k400_b150) is UNDETECTABLE: the regime is
+  never entered under probe trajectories -> flat 3/3 seeds.
+- The band edge is observable ONLY by lapsing: monotone-ramp spend
+  produces zero exits (measured entries=2, exits=0); a deliberate
+  descent costs ~(descent+refill lag)*uplift, scaling with band
+  DEPTH (b80 -235 vs b40 -139).
+- Pooled break lands ~K_up (band traversed too fast) — the
+  predicted single-K band-trap did NOT materialize.
+- Median entry/exit levels can INVERT under wrong d_hat (guard:
+  fall back to break_at when k_dn>=k_up).
+
+Threshold class now FULLY closed (permanent v11/v12, reversible
+v13, hysteresis v14 — all mapped detect->decide, honest negatives
+included).
+
+### Experiment result - awi-mech-v26 + awi-dec-v15 `[MEASURED]`
+
+THIRD fingerprint class: periodic/seasonal demand. Detection
+`SEASON_DETECTABLE` (quadrature sinusoid fit; 4/4 x 3/3; exact
+period + ~2% amp recovery; aperiodic confounds reject; NO spend
+diversity needed — demand is exogenous). Decision `SUPPORTED`
+pooled +292.4/ep — forecast-ahead ordering (order for demand at
+arrival week t+D), amplitude-scaled (+181 weak to +545 strong),
+controls exactly 0. Largest single-protocol delta in the program.
+The phase-anticipation channel is the third distinct transform.

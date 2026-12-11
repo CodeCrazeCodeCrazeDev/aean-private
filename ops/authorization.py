@@ -113,7 +113,14 @@ class AuthorizationLedger:
                              f"{r['status']}")
         self.op.db.execute(
             "UPDATE authorization_receipts SET status='revoked',"
-            "revoked_at=? WHERE id=?", (time.time(), receipt_id))
+            "revoked_at=? WHERE id=? AND status='active'",
+            (time.time(), receipt_id))
+        if self.op.db.execute("SELECT changes()").fetchone()[0] != 1:
+            self.op.db.rollback()
+            current = self._get_unchecked(receipt_id)
+            raise ValueError(
+                f"authorization {receipt_id} already "
+                f"{current['status'] if current else 'missing'}")
         self.op._log_only("authorization_revoked", "authorization",
                           receipt_id, by, note=note)
         self.op.db.commit()

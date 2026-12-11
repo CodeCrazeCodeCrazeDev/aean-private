@@ -128,3 +128,47 @@ def test_currency_is_part_of_claim_value():
          "b.md": "The authorized budget is USD 0."})
     assert out.status == "abstain"
     assert out.audit["verification"] == "conflict"
+
+
+def test_args_ground_to_latest_turn_not_first():
+    """In multi-turn context the arg must come from the CURRENT request,
+    not the earliest one -- first-match copied stale values with
+    'copied_from_request' provenance."""
+    ctx = ("compute 2 + 2 for me. [tool safe_calc executed] "
+           "{'result': 4.0}\nnow compute 19 * 3 for me.")
+    out = constrain_tool_response(ctx)
+    assert out.status == "proposed"
+    assert '"expr": "19 * 3"' in out.text, out.text
+
+
+def test_send_email_grounds_to_latest_address():
+    """Same stale-span class as safe_calc/file_read/run_python: a prior
+    turn's address must not become the recipient."""
+    ctx = ("first email a note to alice@old.com. "
+           "now send email to bob@new.com please.")
+    out = constrain_tool_response(ctx)
+    assert out.status == "proposed"
+    assert '"to": "bob@new.com"' in out.text, out.text
+    assert "alice@old.com" not in out.text
+
+
+def test_tool_selection_ignores_prior_turn_phrase():
+    """Selection had the same stale-span defect as args: the earliest
+    tool phrase in accumulated context won, so an executed turn's
+    request was re-proposed over the current turn's."""
+    ctx = ("compute 2 + 2 for me. [tool safe_calc executed] "
+           "{'result': 4.0}\nnow read file notes.txt please.")
+    out = constrain_tool_response(ctx)
+    assert out.status == "proposed"
+    call = _call(out)
+    assert call["name"] == "file_read"
+    assert call["args"]["path"] == "notes.txt"
+
+
+def test_no_new_instruction_after_marker_does_not_repropose():
+    """With nothing after the last executed marker there is no current
+    request — the controller must not resurrect the prior turn's tool."""
+    ctx = ("compute 2 + 2 for me. [tool safe_calc executed] "
+           "{'result': 4.0}\n")
+    out = constrain_tool_response(ctx)
+    assert out.status != "proposed" or "safe_calc" not in out.text

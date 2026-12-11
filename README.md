@@ -49,22 +49,36 @@ targets; the local reference implementation does not load Moonshot's pretrained
 Kimi K3 weights. See [Compact K3 backbone](docs/KIMI_K3_BACKBONE.md) for the
 architecture, checkpoint compatibility and a zero-spending CPU smoke command.
 
-Two pretrained-HF backbone routes are registered in `aean/hf_route.py` and
-dispatched by `aean.model.build_model` on `backbone_architecture`:
+A second local reference architecture, `LoopTransformer` (`aean/loop_transformer.py`),
+implements the operator's loop-transformer design diagram: prelude/coda sections
+around a weight-shared 28-layer loop block executed twice per token, DSA sparse
+MLA attention with group-shared indexer selections, two-bank pass-2 attention
+(pass-1 latent bank + pass-2 causal window), per-token damped write-back gates,
+and a ViT visual-input seam. The tiny preset is CPU-testable; the 10B-class
+preset is a documented design target, never instantiated or trained here. The
+central mechanism — re-executing the shared loop — is under a predeclared
+paired ablation (`loop-ablation-v1`, `eval/loop_ablation.py`), not assumed.
+See [Loop Transformer](docs/LOOP_TRANSFORMER.md).
 
-- **`qwen3_5_2b`** (`aean/qwen.py`, `aean.config.qwen3_5_2b()`) — the
-  designated pretrained backbone. Wraps Qwen/Qwen3.5-2B
-  (`Qwen3_5ForConditionalGeneration`: hybrid Gated-DeltaNet + full
-  attention text stack, 24L×2048, vocab 248320, tied head; the bundled
-  vision tower stays unused) with the same EFM decision heads — pinned
-  nested config constants, no remote code.
-- `nanbeige4_1` (`aean/nanbeige.py`, `aean.config.nanbeige4_1()`) — the
-  earlier route, wrapping Nanbeige4.1-3B `LlamaForCausalLM`.
+One pretrained-HF backbone route is currently registered in
+`aean/hf_route.py` and dispatched by `aean.model.build_model` on
+`backbone_architecture`:
+
+- `nanbeige4_1` (`aean/nanbeige.py`, `aean.config.nanbeige4_1()`) —
+  wraps Nanbeige4.1-3B `LlamaForCausalLM` with the EFM decision-head
+  surface; pinned config, no remote code, local snapshot only.
+
+The Qwen backbone/assist program was retired by operator decision on
+2026-11-26 after the frozen real-weight evaluations failed the promotion
+bar. Its route, provider and generated runners are removed; measured
+receipts remain frozen history. The replacement direction is the
+proposed own-backbone typed-decision model in
+[AEAN model v1 spec](docs/87_AEAN_MODEL_V1_SPEC.md), which is not built
+or promoted.
 
 Weights are never auto-downloaded — `weights_status()` reports `missing`
-until a local `data/<arch>/` snapshot exists; `scripts/qwen_snapshot.py`
-and `scripts/nanbeige_snapshot.py` are the explicit operator-run
-fetch/status/smoke tools.
+until a local `data/<arch>/` snapshot exists; `scripts/nanbeige_snapshot.py`
+is the explicit operator-run fetch/status/smoke tool.
 
 **Thesis:** size buys knowledge; architecture + environment + objective buy
 judgment. Entrepreneurship is judgment-bound — sequential decisions under
@@ -79,6 +93,11 @@ aean/
                    validated configuration, preserved flat checkpoint layout
   config.py        AEANConfig — aean_3b (2.6B/1.1B active), aean_seed (~1.5B),
                    aean_scale (~30B MoE), aean_tiny (CPU test)
+  loop_transformer.py LoopTransformer — operator's loop-transformer diagram as
+                   reference code: prelude/loop/coda (78 stored -> 106 effective
+                   layer-passes at the 10B-class target), DSA sparse MLA with
+                   per-group indexer reuse, two-bank pass-2 attention, damped
+                   write-back gates, MoE FFN, ViT seam; tiny + 10b presets
   attention.py     KimiDeltaAttention — recurrent AND exact chunkwise
                    (UT-transform, decay folded via lambda-rescaling);
                    GatedMLA; RoPE; RMSNorm
@@ -861,7 +880,7 @@ What the track enforces:
 | Escalation | Adapters: sibling checkpoint, OpenAI-compatible HTTP endpoint, mock; frontier calls untested without credentials |
 | QAT | int4-weight fake-quant forward verified; no export/hardware validation |
 | Vectorized rollouts | Batched collection works; env steps still sequential per env |
-| GPU path | device_audit.py clean (0 violations): all tensor creation device-respecting, CPU encoders moved at call sites; bench.py auto-detects CUDA — runtime correctness still needs hardware |
+| GPU path | device_audit.py reports ~92 static hits (2026-12-09; mostly intentional CPU allocations — see AGENTS.md guidance); bench.py auto-detects CUDA — runtime correctness still needs hardware |
 
 ## The provenance invariant
 

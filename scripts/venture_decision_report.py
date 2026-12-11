@@ -17,71 +17,73 @@ Usage:
 """
 
 import argparse
-import hashlib
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from ops.ledger_read import VID_RE  # noqa: E402
+from ops.ledger_read import load as ledger_view_load  # noqa: E402
+
 LEDGER = "data/ventures/{vid}.jsonl"
 
 
-def _sha(rec):
-    body = {k: v for k, v in rec.items() if k != "hash"}
-    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
-
-
 def load_ledger(path):
-    recs = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
-    prev, chain_ok = None, True
-    for r in recs:
-        if r.get("previous_hash") != prev or _sha(r) != r.get("hash"):
-            chain_ok = False
-            break
-        prev = r["hash"]
-    return recs, chain_ok
+    view = ledger_view_load(path)
+    return view.events, view.ok
 
 
-def _pending_marketplace(db_path: str, venture: str) -> list:
-    """Pending approval items for the venture — read-only."""
+def _pending_marketplace(db_path: str, venture: str, *,
+                         principal_id: str | None = None) -> list:
+    """Pending approval items for the venture — read-only. A missing
+    db or unknown venture is an honest empty list; a store that
+    exists but errors must propagate — pending approvals may never
+    render as absent just because the queue is unreadable."""
     import os
     if not db_path or not os.path.exists(db_path):
         return []
+    from ops.kernel import Operator
+    op = Operator(db_path)
     try:
-        from ops.kernel import Operator
-        op = Operator(db_path)
-        try:
-            row = op.db.execute(
-                "SELECT id FROM ventures WHERE name=?",
-                (venture,)).fetchone()
-            if row is None:
-                return []
-            return [dict(r) for r in op.db.execute(
-                "SELECT id,kind,requested_by FROM pending_items "
-                "WHERE venture_id=? AND status='pending' "
-                "ORDER BY id", (row["id"],))]
-        finally:
-            op.db.close()
-    except Exception:
-        return []
+        row = op.db.execute(
+            "SELECT id FROM ventures WHERE name=?",
+            (venture,)).fetchone()
+        if row is None:
+            return []
+        op.require_tenant_read(row["id"], principal_id, "process")
+        return [dict(r) for r in op.db.execute(
+            "SELECT id,kind,requested_by FROM pending_items "
+            "WHERE venture_id=? AND status='pending' "
+            "ORDER BY id", (row["id"],))]
+    finally:
+        op.db.close()
 
 
 def marketplace_lines(mdir: str, db_path: str,
-                      venture: str) -> list:
+                      venture: str, *,
+                      principal_id: str | None = None) -> list:
     """Optional 'Marketplace & approvals' section — read-only over the
     catalog dir and kernel queue. Returns [] when there's nothing to
     show, so ventures without a marketplace see no change."""
     import os
     health = None
+    health_error = None
     try:
         if os.path.isdir(mdir):
             from scripts.sleep_cycle import stage_marketplace
             health = stage_marketplace(mdir)
-    except Exception:
+    except Exception as e:
         health = None
-    pending = _pending_marketplace(db_path, venture)
-    if (health is None or not health.get("present")) and not pending:
+        health_error = str(e)[:160]
+    pending_error = None
+    try:
+        pending = _pending_marketplace(db_path, venture,
+                                       principal_id=principal_id)
+    except Exception as e:
+        pending = None
+        pending_error = str(e)[:160]
+    if (health is None or not health.get("present")) and not pending \
+            and pending_error is None and health_error is None:
         return []
     L = ["", "## Marketplace & approvals", ""]
     if health and health.get("present"):
@@ -108,6 +110,10 @@ def marketplace_lines(mdir: str, db_path: str,
     if pending:
         L.append("- pending approvals: " + ", ".join(
             f"#{i['id']} {i['kind']}" for i in pending))
+    if pending_error is not None:
+        L.append(f"- pending approvals unreadable: {pending_error}")
+    if health_error is not None:
+        L.append(f"- catalog scan unreadable: {health_error}")
     return L
 
 
@@ -201,11 +207,16 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--marketplace", default="data/marketplace")
     ap.add_argument("--db", default="data/kernel-beta.sqlite")
+    ap.add_argument("--principal", default=None,
+                    help="executing principal id — required on "
+                         "tenant-owned ventures")
     args = ap.parse_args()
+    if not VID_RE.match(args.venture or ""):
+        ap.error(f"invalid venture id: {args.venture!r}")
     path = LEDGER.format(vid=args.venture)
     recs, ok = load_ledger(path)
     extra = marketplace_lines(args.marketplace, args.db,
-                              args.venture)
+                              args.venture, principal_id=args.principal)
     md = report(recs, ok, args.venture, extra_lines=extra)
     out = args.out or f"data/ventures/{args.venture}-decision-report.md"
     with open(out, "w", encoding="utf-8") as f:

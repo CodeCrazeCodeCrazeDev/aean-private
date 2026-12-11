@@ -30,14 +30,43 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from aean.memory import VentureWorkspace
+from ops import ledger_read
 
 PROTOCOL = "outcome-loop-v1"
 
 
+def _ledger_diag(view) -> dict:
+    return {"path": view.path, "venture": view.venture_id,
+            "ok": view.ok, "chain_ok": view.chain["ok"],
+            "semantic_ok": view.semantic_verified,
+            "verification_error": view.verification_error,
+            "events": len(view.events), "warnings": view.warnings}
+
+
+def _untrusted_report(args, view=None, error: str | None = None) -> dict:
+    diag = (_ledger_diag(view) if view is not None else
+            {"path": args.jsonl, "venture": None, "ok": False,
+             "chain_ok": False, "semantic_ok": False,
+             "verification_error": error,
+             "events": 0, "warnings": []})
+    if error and view is not None:
+        diag["verification_error"] = error
+        diag["ok"] = False
+    return {"protocol": PROTOCOL, "jsonl": args.jsonl,
+            "ledger": diag,
+            "review": None, "reopens_applied": [],
+            "recommendation": "operator_review",
+            "reasons": ["venture ledger untrusted: "
+                        + str(diag["verification_error"])]}
+
+
 def load_workspace(jsonl_path: str) -> VentureWorkspace:
-    with open(jsonl_path, encoding="utf-8") as f:
-        first = json.loads(f.readline())
-    return VentureWorkspace(jsonl_path, venture_id=first["venture_id"])
+    view = ledger_read.load(jsonl_path)
+    if not view.ok or view.venture_id is None:
+        raise ValueError(
+            "venture ledger untrusted: "
+            + str(view.verification_error or "no signed genesis"))
+    return VentureWorkspace(jsonl_path, venture_id=view.venture_id)
 
 
 def linked_kernel_reports(db_path: str, jsonl_path: str,
@@ -47,23 +76,38 @@ def linked_kernel_reports(db_path: str, jsonl_path: str,
     Read-only: locators are `path#hash` prefixes on artifacts."""
     from ops import Operator
     op = Operator(db_path)
-    loc = os.path.abspath(jsonl_path) + "#%"
-    out = []
-    for pid in proposal_ids:
-        rows = op.db.execute(
-            "SELECT DISTINCT r.id, r.claim, r.provenance, r.status "
-            "FROM reports r JOIN artifacts a ON a.id IN "
-            "(SELECT value FROM json_each(r.evidence)) "
-            "WHERE a.locator LIKE ? AND a.excerpt LIKE ?",
-            (loc, f"%{pid}%")).fetchall()
-        out += [{"report_id": r["id"], "proposal_id": pid,
-                 "claim": r["claim"], "provenance": r["provenance"],
-                 "status": r["status"]} for r in rows]
-    return out
+    try:
+        loc = os.path.abspath(jsonl_path) + "#%"
+        out = []
+        for pid in proposal_ids:
+            rows = op.db.execute(
+                "SELECT DISTINCT r.id, r.claim, r.provenance, r.status "
+                "FROM reports r JOIN artifacts a ON a.id IN "
+                "(SELECT value FROM json_each(r.evidence)) "
+                "WHERE a.locator LIKE ? AND a.excerpt LIKE ?",
+                (loc, f"%{pid}%")).fetchall()
+            out += [{"report_id": r["id"], "proposal_id": pid,
+                     "claim": r["claim"], "provenance": r["provenance"],
+                     "status": r["status"]} for r in rows]
+        return out
+    finally:
+        op.db.close()
 
 
 def run(args) -> dict:
-    ws = load_workspace(args.jsonl)
+    try:
+        view = ledger_read.load(args.jsonl)
+    except (OSError, UnicodeError) as exc:
+        return _untrusted_report(args, error=f"ledger unreadable: {exc}")
+    if not view.ok or view.venture_id is None:
+        return _untrusted_report(
+            args, view,
+            error=view.verification_error or "ledger has no signed genesis")
+    try:
+        ws = VentureWorkspace(args.jsonl, venture_id=view.venture_id)
+    except (OSError, ValueError) as exc:
+        return _untrusted_report(
+            args, view, error=f"trusted ledger could not reopen: {exc}")
     review = ws.outcome_review(confirm_tol=args.confirm_tol,
                                miss_tol=args.miss_tol)
     applied = []
@@ -83,14 +127,18 @@ def run(args) -> dict:
                  if p.get("band") == "miss"
                  or (p.get("falsifier_check") or {}).get("crossed")]
     out = {"protocol": PROTOCOL, "jsonl": args.jsonl,
+           "ledger": _ledger_diag(view),
            "review": review, "reopens_applied": applied}
     if args.db:
         from ops.jsonl_bridge import import_venture_workspace, reconcile
         from ops import Operator
         op = Operator(args.db)
-        out["reconcile"] = {
-            "import": import_venture_workspace(op, args.jsonl),
-            "check": reconcile(op, args.jsonl)}
+        try:
+            out["reconcile"] = {
+                "import": import_venture_workspace(op, args.jsonl),
+                "check": reconcile(op, args.jsonl)}
+        finally:
+            op.db.close()
         out["revalidate_reports"] = linked_kernel_reports(
             args.db, args.jsonl, falsified)
     n_recs = len(review["reopen_recommendations"])

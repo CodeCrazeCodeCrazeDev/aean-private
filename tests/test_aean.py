@@ -3,6 +3,7 @@ or PYTHONPATH=. python tests/test_aean.py
 """
 
 import copy
+import math
 import os
 import random
 
@@ -52,6 +53,48 @@ def test_snapshot_restore():
     env.restore(copy.deepcopy(snap))
     _, r2, _, _ = env.step(1, [0.1, 0, 0, 0])
     assert abs(r1 - r2) < 1e-9
+
+
+def test_snapshot_restore_keeps_shared_rng_coupled():
+    """Competitor agents and the citizen population share the env's rng
+    object by construction. deepcopy in snapshot/restore used to hand
+    each of them a private FROZEN copy -- counterfactual branches then
+    drew from a decoupled stream and diverged from the real timeline.
+    After restore every rng holder must reference env.rng again."""
+    env = EconomyEnv(EconomyConfig(seed=11))
+    env.reset()
+    for _ in range(3):
+        env.step(0, [0.5, 0, 0, 0])
+    snap = env.snapshot()
+    env.step(6, [0.1, 0, 0, 0])
+    env.restore(copy.deepcopy(snap))
+    for c in env.competitors:
+        agent = c.get("agent")
+        if agent is not None and hasattr(agent, "rng"):
+            assert agent.rng is env.rng
+    # citizen-population envs rebind the same way
+    env_c = EconomyEnv(EconomyConfig(seed=11, citizen_population=20))
+    env_c.reset()
+    snap_c = env_c.snapshot()
+    env_c.step(0, [0.5, 0, 0, 0])
+    env_c.restore(copy.deepcopy(snap_c))
+    assert env_c.population.rng is env_c.rng
+
+
+def test_snapshot_restore_resets_transient_death_flags():
+    """_competitor_pull/_whale_loss/_shocked are per-step transient flags;
+    restore must clear all of them like it already did for two of three."""
+    env = EconomyEnv(EconomyConfig(seed=12, citizen_population=20))
+    env.reset()
+    env.step(0, [0.9, 0, 0, 0])
+    snap = env.snapshot()
+    env._competitor_pull = True
+    env._whale_loss = True
+    env._shocked = True
+    env.restore(copy.deepcopy(snap))
+    assert env._competitor_pull is False
+    assert env._whale_loss is False
+    assert env._shocked is False
 
 
 def test_router_balance():
@@ -401,7 +444,7 @@ def test_tier3_ledger(tmp_path=None):
                                "baseline_valuation": 0.5}, 0.7, {}, False)
     with patch("eval.tier3.time.time", return_value=now):
         assert led.record_outcome(did, 6, {"valuation": 1.1, "died": False,
-            "as_of": "2023-07-01", "known_at": "2023-07-15",
+            "as_of": "2023-07-01", "known_at": "2023-07-01",
             "source": "operator", "confirmed": True, "basis": "observed"})
         assert led.score_due()["newly_scored"] == [did]
         assert led.score_due()["newly_scored"] == []
@@ -426,7 +469,7 @@ def test_tier3_rejects_leakage_and_proxies():
         did = led.log_decision({"company": "x"}, {"action": "raise",
                                "baseline_valuation": 0.5}, 0.7, {}, False)
     metrics = {"valuation": 1.1, "died": False, "as_of": "2023-07-01",
-               "known_at": "2023-07-15", "source": "operator",
+               "known_at": "2023-07-01", "source": "operator",
                "confirmed": True, "basis": "observed"}
     with patch("eval.tier3.time.time", return_value=before_due):
         assert not led.record_outcome(did, 6, metrics)
@@ -471,7 +514,7 @@ def test_tier3_rejects_post_horizon_observation():
             "as_of": "2023-05-10", "known_at": "2023-05-20", **metrics})
         # at-or-before the horizon within the bound: honest evidence
         assert led.record_outcome(did, 6, {
-            "as_of": "2023-06-20", "known_at": "2023-07-05", **metrics})
+            "as_of": "2023-06-20", "known_at": "2023-07-01", **metrics})
         assert led.score_due()["newly_scored"] == [did]
     score = next(r for r in DecisionLedger(p).records
                  if r.get("type") == "score")
@@ -487,7 +530,7 @@ def test_tier3_edgar_only_records_proxy():
     p = os.path.join(tempfile.mkdtemp(), "l.jsonl")
     start = datetime(2023, 1, 1, tzinfo=timezone.utc).timestamp()
     now = datetime(2024, 1, 1, tzinfo=timezone.utc).timestamp()
-    rec = {"months": [{"date": "2023-07-01", "known_at": "2023-07-15",
+    rec = {"months": [{"date": "2023-07-01", "known_at": "2023-07-01",
                         "cash": 2.0, "revenue": 0.5}]}
     with patch("eval.tier3.time.time", return_value=start):
         ledger = DecisionLedger(p)
@@ -706,6 +749,34 @@ def test_escalation_http_live():
     assert "raise now" in res["response"]
 
 
+def test_escalation_http_oversized_response_fails_closed():
+    """An endpoint returning more than the size bound is rejected with a
+    bounded endpoint error rather than buffered into memory."""
+    import aean.escalation as esc
+    from unittest.mock import patch
+
+    class _Resp:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
+
+    body = b'{"choices": []}' + b" " * 64
+    ad = esc.HTTPEndpointAdapter("http://127.0.0.1:1", model="m")
+    with patch("aean.escalation._MAX_RESPONSE", 16),             patch("aean.escalation.urllib.request.urlopen",
+                  return_value=_Resp(body)):
+        res = ad("cash low", "uncertainty")
+    assert not res["handled"]
+    assert "size bound" in res["note"]
+
+
 def test_qat_agreement():
     """Quantized model must agree with fp32 on most actions -- the real
     QAT quality gate, not just 'forward doesn't NaN'."""
@@ -811,7 +882,10 @@ def test_error_engine():
     assert rep["error_types"]["competitor_price"] == "agent_model_error"
     w = engine.priority_weights()
     assert abs(sum(w.values()) - 1.0) < 1e-6
-    assert rep["ground_truth"] is True
+    # the engine cannot verify realized_tokens are real-world truth --
+    # synthetic env output is not ground truth; callers tag substrate
+    assert rep["ground_truth"] is False
+    assert rep["substrate"] == "caller_supplied"
 
 
 def test_adaptive_budget():
@@ -1112,6 +1186,99 @@ def test_edgar_quarterly_asof_and_unknown_outcome():
     assert rec["months"][0]["burn"] is None
     assert rec["months"][0]["known_at"] == "2022-04-15"
     assert rec["months"][0]["facts"]["cash"]["accn"] is None
+
+
+def test_edgar_instant_kind_excludes_duration_facts():
+    """Balance-sheet (instant) facts must not mix with duration facts —
+    a 'start'-bearing fact is a flow, not a stock."""
+    from unittest.mock import patch
+    from env.edgar import _quarterly
+    q = {"units": {"USD": [
+        {"end": "2024-03-31", "val": 100, "filed": "2024-05-01",
+         "form": "10-Q"},                                        # instant
+        {"start": "2024-01-01", "end": "2024-03-31", "val": 55,
+         "filed": "2024-05-01", "form": "10-Q"},                  # duration
+    ]}}
+    with patch("env.edgar._get", return_value=q):
+        facts = _quarterly("0000000001", "Cash", kind="instant")
+    assert len(facts) == 1 and facts[0]["val"] == 100
+    assert "start" not in facts[0]
+
+
+def test_edgar_annual_kind_filters_quarterly_windows():
+    """kind='annual' selects only ~1-year duration facts (340-380d) —
+    a quarterly-duration fact must not feed annual derivation."""
+    from unittest.mock import patch
+    from env.edgar import _quarterly
+    q = {"units": {"USD": [
+        {"start": "2023-01-01", "end": "2023-12-31", "val": 120,
+         "filed": "2024-02-01", "form": "10-K"},                  # 365d annual
+        {"start": "2023-10-01", "end": "2023-12-31", "val": 30,
+         "filed": "2024-02-01", "form": "10-K"},                  # 92d quarter
+    ]}}
+    with patch("env.edgar._get", return_value=q):
+        facts = _quarterly("0000000001", "Revenues", kind="annual")
+    assert len(facts) == 1 and facts[0]["val"] == 120
+
+
+def test_edgar_q4_derivation_marked_not_fabricated():
+    """Missing Q4 duration is derived as annual - Q1..Q3 and must carry
+    derived=True + basis — never silently enters as an observed fact."""
+    from env.edgar import fetch_trajectory
+    from unittest.mock import patch
+
+    q_ends = ["2023-03-31", "2023-06-30", "2023-09-30", "2023-12-31",
+              "2024-03-31", "2024-06-30", "2024-09-30", "2024-12-31"]
+
+    def q_for(field):
+        if field == "cash":
+            return {"units": {"USD": [
+                {"end": e, "val": 1000 + i * 10,
+                 "filed": f"{e[:4]}-{int(e[5:7]) + 1:02d}-15"
+                 if e[5:7] != "12" else f"{int(e[:4]) + 1}-02-15",
+                 "form": "10-Q"}
+                for i, e in enumerate(q_ends)]}}
+        return {"units": {"USD": [
+            # three explicit quarters of FY2023
+            {"start": "2023-01-01", "end": "2023-03-31", "val": 100,
+             "filed": "2023-05-01", "form": "10-Q"},
+            {"start": "2023-04-01", "end": "2023-06-30", "val": 110,
+             "filed": "2023-08-01", "form": "10-Q"},
+            {"start": "2023-07-01", "end": "2023-09-30", "val": 120,
+             "filed": "2023-11-01", "form": "10-Q"},
+            # FY2023 annual (no explicit Q4)
+            {"start": "2023-01-01", "end": "2023-12-31", "val": 480,
+             "filed": "2024-02-01", "form": "10-K"},
+            # four explicit quarters of FY2024
+            {"start": "2024-01-01", "end": "2024-03-31", "val": 130,
+             "filed": "2024-05-01", "form": "10-Q"},
+            {"start": "2024-04-01", "end": "2024-06-30", "val": 140,
+             "filed": "2024-08-01", "form": "10-Q"},
+            {"start": "2024-07-01", "end": "2024-09-30", "val": 150,
+             "filed": "2024-11-01", "form": "10-Q"},
+            {"start": "2024-10-01", "end": "2024-12-31", "val": 160,
+             "filed": "2025-02-01", "form": "10-Q"},
+        ]}}
+
+    def fake_get(url):
+        if "CashAndCashEquivalentsAtCarryingValue" in url:
+            return q_for("cash")
+        if "RevenueFromContractWithCustomer" in url:
+            return q_for("rev")
+        return {"units": {}}
+
+    with patch("env.edgar.ticker_to_cik", return_value="0000000001"), \
+         patch("env.edgar._get", side_effect=fake_get):
+        rec = fetch_trajectory("EXAMPLE", sleep=0)
+    rev = {m["date"]: m["facts"]["revenue"] for m in rec["months"]
+           if "revenue" in m["facts"]}
+    q4 = rev["2023-12-31"]
+    assert q4["derived"] is True
+    assert q4["basis"] == "annual_minus_q1_q3"
+    assert q4["value"] == 480 - (100 + 110 + 120)   # 150
+    # explicit quarters are NOT marked derived
+    assert "derived" not in rev["2023-09-30"]
+    assert "derived" not in rev["2024-12-31"]
 
 
 def test_trajectory_loader_rejects_legacy_edgar_records():
@@ -1628,11 +1795,149 @@ def test_bounded_experiment_contract_and_delayed_outcomes():
     assert p["cost_cap"] == 0.0 and p["bounded"]["zero_spend"] is True
     assert p["bounded"]["consent_ref"] == "owner-1"
     ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    outcome_day = p["created_at"][:10]
     out = ws.record_outcomes(
         p["id"], {"bookings": 3, "cancellations": 1,
                   "complaints": 0, "owner_minutes": 45},
-        "owner-log", "2024-02-01", "2024-02-02")
+        "owner-log", outcome_day, outcome_day)
     assert out["metrics"]["bookings"] == 3
+
+
+def test_bounded_contract_is_signed_persisted_and_copied():
+    import os, tempfile, json
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
+                         "2024-01-02", "reported_by_source")
+    prop = ws.draft_bounded_experiment(
+        "h", "reply_rate", 0.2, "20 calls", "60 min", "stop",
+        ["wait"], [ev["id"]], "change", ["failure"],
+        consent_ref="owner-1")
+    disk = json.loads(open(path, encoding="utf-8").read().splitlines()[-1])
+    assert disk == prop
+    assert disk["bounded"] == {
+        "baseline": "20 calls", "capacity_limit": "60 min",
+        "zero_spend": True, "consent_ref": "owner-1"}
+    assert disk["permissions_needed"] == ["manual_operator_execution"]
+    assert disk["id"] == VentureWorkspace._hash(
+        {k: v for k, v in disk.items()
+         if k not in ("hash", "id")})[:16]
+    assert disk["hash"] == VentureWorkspace._hash(
+        {k: v for k, v in disk.items() if k != "hash"})
+    prop["bounded"]["consent_ref"] = "tampered"
+    prop["permissions_needed"].append("external")
+    assert ws.events[-1]["bounded"]["consent_ref"] == "owner-1"
+    assert ws.events[-1]["permissions_needed"] == [
+        "manual_operator_execution"]
+    assert VentureWorkspace(path, "v", "service").events[-1] == disk
+
+
+def test_venture_workspace_snapshot_and_payload_mutation_isolation():
+    import os, tempfile, json
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    fields = {"pain": {"value": 7, "basis": "reported_by_source",
+                       "known_at": "2024-01-02", "source_id": "call-1"}}
+    alternatives, failure_modes, permissions = ["wait"], ["bias"], ["none"]
+    provenance = {"sources": ["founder_tick"]}
+    ev = ws.add_evidence("reported pain", "call-1", "2024-01-01",
+                         "2024-01-02", "reported_by_source",
+                         fields=fields)
+    prop = ws.draft_experiment(
+        "h", "reply_rate", 0.2, 0.0, "stop", alternatives,
+        [ev["id"]], what_would_change="change",
+        failure_modes=failure_modes, permissions_needed=permissions,
+        provenance=provenance)
+    fields["pain"]["value"] = -99
+    alternatives.append("injected")
+    failure_modes.clear()
+    permissions.append("external")
+    provenance["sources"].append("forged")
+    snapshot = ws.events
+    snapshot[0]["venture_id"] = "other"
+    snapshot[-1]["hypothesis"] = "forged"
+    live = ws.events
+    assert live[0]["venture_id"] == "v"
+    assert live[1]["fields"]["pain"]["value"] == 7
+    assert live[-1] == prop
+    assert live[-1]["alternatives"] == ["wait"]
+    assert live[-1]["failure_modes"] == ["bias"]
+    assert live[-1]["permissions_needed"] == ["none"]
+    assert live[-1]["provenance"] == {"sources": ["founder_tick"]}
+    disk = [json.loads(line)
+            for line in open(path, encoding="utf-8")]
+    assert disk == live == VentureWorkspace(path, "v", "service").events
+
+
+def test_venture_workspace_public_writers_reject_invalid_inputs():
+    import os, tempfile
+    import pytest as _pytest
+    from aean.memory import VentureWorkspace
+    ws = VentureWorkspace(os.path.join(tempfile.mkdtemp(), "e.jsonl"),
+                          "v", "service")
+    bad_fields = {"x": {"value": float("nan"),
+                        "basis": "reported_by_source",
+                        "known_at": "2024-01-02", "source_id": "s"}}
+    with _pytest.raises(ValueError):
+        ws.add_evidence("claim", "s", "2024-01-01", "2024-01-02",
+                        "reported_by_source", fields=bad_fields)
+    ev = ws.add_evidence("claim", "s", "2024-01-01", "2024-01-02",
+                         "reported_by_source")
+    with _pytest.raises(ValueError):
+        ws.draft_experiment("h", "m", float("nan"), 0.0, "stop",
+                            ["wait"], [ev["id"]], what_would_change="w",
+                            failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.draft_experiment("h", "m", 0.2, 0.0, "stop",
+                            [], [ev["id"]], what_would_change="w",
+                            failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.draft_experiment(
+            "h", "m", 0.2, 0.0, "stop", ["wait"], [ev["id"]],
+            what_would_change="w", failure_modes=["f"],
+            permissions_needed=[],
+            bounded={"baseline": "b", "capacity_limit": "c",
+                     "zero_spend": True, "consent_ref": "o"})
+    prop = ws.draft_experiment("h", "m", 0.2, 0.0, "stop",
+                               ["wait"], [ev["id"]], what_would_change="w",
+                               failure_modes=["f"], permissions_needed=[])
+    with _pytest.raises(ValueError):
+        ws.review_experiment(prop["id"], "op", approve="yes")
+    with _pytest.raises(ValueError):
+        ws.review_experiment(prop["id"], "op", approve=True,
+                             approved_budget=float("inf"))
+    with _pytest.raises(ValueError):
+        ws.record_result(prop["id"], True, "s", "2024-02-01",
+                         "2024-02-02")
+    with _pytest.raises(ValueError):
+        ws.record_outcomes(prop["id"], {"bookings": float("nan")},
+                           "s", "2024-02-01", "2024-02-02")
+    ws.review_experiment(prop["id"], "op", approve=True,
+                         approved_budget=0.0)
+    with _pytest.raises(ValueError):
+        ws.record_outcomes(prop["id"], {"bookings": 1},
+                           "s", "2000-01-01", "2000-01-02")
+    with _pytest.raises(ValueError):
+        ws.correct_evidence(ev["id"], reason="")
+    artifact = ws.draft_artifact(prop["id"], "outreach", "draft",
+                                 "req-1")
+    with _pytest.raises(ValueError):
+        ws.review_artifact(artifact["id"], "op", approve="yes")
+
+
+def test_venture_workspace_rejects_signed_invalid_history():
+    import os, tempfile
+    import pytest as _pytest
+    from aean.memory import VentureWorkspace
+    path = os.path.join(tempfile.mkdtemp(), "e.jsonl")
+    ws = VentureWorkspace(path, "v", "service")
+    ws._append("review", proposal_id="missing", reviewer="op",
+               approved="yes", approved_budget=0.0,
+               basis="operator_input")
+    with _pytest.raises(ValueError):
+        VentureWorkspace(path, "v", "service")
 
 
 def test_reopen_on_delayed_outcome():
@@ -1648,9 +1953,10 @@ def test_reopen_on_delayed_outcome():
         "h", "reply_rate", 0.2, "base", "cap", "stop", ["a"],
         [ev["id"]], "w", ["f"], consent_ref="o1")
     ws.review_experiment(p["id"], "op", approve=True, approved_budget=0)
+    outcome_day = p["created_at"][:10]
     out = ws.record_outcomes(
         p["id"], {"bookings": 2, "cancellations": 3,
-                  "complaints": 2}, "log", "2024-02-01", "2024-02-02")
+                  "complaints": 2}, "log", outcome_day, outcome_day)
     reopen = ws.reopen_on_outcome(p["id"], out["id"],
                                   trigger="cancellations_exceed_bookings")
     assert reopen["kind"] == "reopen"
@@ -1661,3 +1967,401 @@ def test_reopen_on_delayed_outcome():
     from aean.memory import VentureWorkspace as VW
     ws2 = VW(os.path.join(os.path.dirname(ws.path), "r.jsonl"),
              "v", "service") if hasattr(ws, 'path') else None
+
+
+def test_sandbox_defers_on_nonfinite_gate_quantities():
+    """Every commit gate is a > comparison, so a NaN quantity would
+    fail OPEN: NaN > ceiling is False, the gate is skipped, and a
+    model emitting NaN uncertainty/margin would 'clear gates'. An
+    unmeasurable quantity must refuse, never pass silently."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUncertainty:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNUncertainty(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9)
+    assert cert.commit is False
+    assert "non-finite" in cert.reason or "unmeasurable" in cert.reason
+
+
+def test_sandbox_defers_on_nonfinite_epistemic_when_gated():
+    """NaN ensemble disagreement must trip the epistemic gate, not
+    slide past the > comparison."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNEnsemble:
+        """Futures stay finite (wm_logits clean); the ensemble heads
+        emit NaN so disagreement is unmeasurable."""
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["wm_ensemble"] = torch.full_like(
+                out["wm_ensemble"], float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNEnsemble(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9, epistemic_ceiling=1e9)
+    assert cert.commit is False
+
+
+def test_sandbox_defers_on_unmeasurable_futures_not_crash():
+    """NaN wm_logits mid-future: previously torch.multinomial raised a
+    bare RuntimeError and the decision produced no auditable record.
+    Now the candidate's stats record NaN and the fail-closed gates
+    refuse with a defer certificate."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNWM:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["wm_logits"] = out["wm_logits"].clone()
+            out["wm_logits"][..., 0] = float("nan")
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNWM(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9)
+    assert cert.commit is False
+    assert "non-finite" in cert.reason or "unmeasurable" in cert.reason
+
+
+def test_sandbox_defers_on_nonfinite_imagined_policy():
+    """NaN action_logits inside a future rollout: argmax would pick
+    action 0 every imagined step — a garbage future that LOOKS
+    plausible. The imagined policy is model output; non-finite means
+    unmeasurable and must defer, not fabricate."""
+    from aean.sandbox import sandbox_decide
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    cert = sandbox_decide(NaNPolicy(), obs,
+                          candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                          n_futures=4, steps=3, depth=2, seed=0,
+                          margin_floor=-1e9, uncertainty_ceiling=1e9,
+                          p_death_ceiling=1e9)
+    assert cert.commit is False
+
+
+def test_error_engine_unmeasurable_prediction_does_not_poison_emas():
+    """NaN pred_probs must not fabricate bins or poison the error/
+    calibration EMAs — abs(NaN) would leave them NaN forever. The
+    record is flagged, kept for audit pairing, and excluded from EMA
+    updates; the realized observation is still recorded."""
+    from aean.error_engine import ErrorEngine
+    engine = ErrorEngine()
+    # seed both EMAs with one healthy pair first
+    good = torch.full((16, 16), 1 / 16)
+    rec0 = engine.register_prediction(0, 10, good)
+    real0 = torch.arange(16).unsqueeze(0) * 16 + 1
+    engine.observe_realized(rec0, real0)
+    err_before = list(engine.field_err_ema)
+    cal_before = list(engine.field_cal_err)
+    # now the unmeasurable prediction + a realized observation
+    bad = torch.full((16, 16), float("nan"))
+    rec1 = engine.register_prediction(1, 10, bad)
+    assert rec1.unmeasurable is True
+    assert rec1.pred_bins == [-1] * 16
+    rep = engine.observe_realized(rec1, real0)
+    assert rep["unmeasurable_prediction"] is True
+    assert rec1.realized_bins == [1] * 16
+    assert engine.field_err_ema == err_before
+    assert engine.field_cal_err == cal_before
+    # and the engine still functions after the poisoned input
+    rec2 = engine.register_prediction(2, 10, good)
+    rep2 = engine.observe_realized(rec2, real0)
+    assert rep2["field_errors"]
+
+
+def test_mcts_escalates_on_nonfinite_uncertainty():
+    """The escalate flag is the plan-level defer signal; NaN fails
+    every > comparison and would read as a confident plan, skipping
+    the sibling-adapter consult. Unmeasurable must escalate."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUnc:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    pr = mcts_plan(NaNUnc(), obs=obs, iterations=12, horizon=4,
+                   escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert pr.escalate is True
+    assert "non-finite" in pr.escalate_reason
+
+
+def test_belief_update_rejects_nonfinite_value():
+    """NaN value -> delta NaN -> 'down' (fabricated direction) and
+    current=NaN corrupts every later delta in the versioned audit
+    trail. Unmeasurable must be rejected, not recorded as evidence."""
+    import pytest as _pytest
+    from aean.memory import BeliefHistory
+    bh = BeliefHistory()
+    bh.update("cash_acc", 0.8, 0.5, "seed", 0)
+    for bad in (float("nan"), float("inf")):
+        with _pytest.raises(ValueError):
+            bh.update("cash_acc", bad, 0.5, "poison", 1)
+    for bad_conf in (-0.2, 1.5, float("nan")):
+        with _pytest.raises(ValueError):
+            bh.update("cash_acc", 0.7, bad_conf, "poison", 1)
+    assert bh.beliefs["cash_acc"].current == 0.8
+    assert len(bh.beliefs["cash_acc"].versions) == 1
+
+
+def test_mcts_escalates_on_nonfinite_imagined_policy():
+    """NaN action_logits inside wm_rollout fabricates action-0 futures
+    that LOOK finite — UnmeasurableFutures converts the rollout to a
+    NaN score, and the non-finite margin escalates."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    obs = torch.randint(0, 256, (1, 16))
+    pr = mcts_plan(NaNPolicy(), obs=obs, iterations=12, horizon=4,
+                   depth=2, escalate_uncertainty=1e9,
+                   escalate_margin=-1e9)
+    assert pr.escalate is True
+
+
+def test_plan_escalates_on_nonfinite_imagined_policy():
+    """plan()'s env rollouts consult the imagined policy each step;
+    a non-finite action head makes that candidate's rollout
+    unmeasurable -> NaN score -> escalate, not a confident action-0
+    plan."""
+    from aean.planner import plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    pr = plan(NaNPolicy(), env, horizon=4,
+              escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert pr.escalate is True
+
+
+def test_mcts_env_substrate_escalates_on_nonfinite_policy():
+    """The env-substrate branch also consults the imagined policy;
+    non-finite action head -> NaN rollout score -> escalate."""
+    from aean.planner import mcts_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = out["action_logits"].clone()
+            out["action_logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    pr = mcts_plan(NaNPolicy(), env=env, substrate="env", iterations=12,
+                   horizon=4, escalate_uncertainty=1e9,
+                   escalate_margin=-1e9)
+    assert pr.escalate is True
+    import math as _m
+    assert _m.isnan(pr.regret_est)  # unmeasurable, not "zero regret"
+
+
+def test_worldsystem_defers_without_touching_env_on_nan_model():
+    """End-to-end pin for the whole nonfinite contract: a model
+    emitting NaN through the composed observe->decide->act loop must
+    produce commit=False and NOT step the real env — even under
+    commit_execute=True and maximally permissive gates."""
+    from aean.worldsystem import WorldSystem
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNUnc:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["uncertainty"] = torch.tensor(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=5))
+    env.reset()
+    month0, cash0 = env.state.month, env.state.cash
+    sysm = WorldSystem(NaNUnc())
+    rep = sysm.step(env, candidates=[(10, [0.0] * 4), (1, [0.2] * 4)],
+                    commit_execute=True,
+                    sandbox_kw=dict(n_futures=2, steps=2,
+                                    margin_floor=-1e9,
+                                    uncertainty_ceiling=1e9,
+                                    p_death_ceiling=1e9))
+    assert rep["certificate"].commit is False
+    assert env.state.month == month0 and env.state.cash == cash0
+    assert rep["realized_error_report"] is None
+
+
+def test_generate_stops_on_nonfinite_logits():
+    """Greedy argmax over NaN logits silently picks token 0 forever —
+    fabrication into the draft stream. Generation stops at the bound
+    instead (the file's own convention: stop, don't raise)."""
+    from aean.generate import generate
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNLogits:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["logits"] = out["logits"].clone()
+            out["logits"].fill_(float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    ids = torch.randint(0, 256, (1, 8))
+    out = generate(NaNLogits(), ids, max_new_tokens=16, temperature=0)
+    assert out.shape[1] == 8   # nothing fabricated past the prompt
+
+
+def test_with_action_rejects_out_of_range_action_idx():
+    """ACTION_TOKEN_BASE + idx lands inside the reserved 16-slot band;
+    an out-of-range index aliases into the state-field or param-token
+    ranges — silent schema corruption. Rejected at the boundary."""
+    import pytest as _pytest
+    from env.economy import with_action
+    obs = torch.randint(0, 256, (1, 16))
+    for bad in (-1, 16, 25, 1.5):
+        with _pytest.raises(ValueError):
+            with_action(obs, bad, [0.2] * 4)
+    out = with_action(obs, 5, [0.2] * 4)
+    assert out.shape[1] == 21
+
+
+def test_puct_escalates_on_nonfinite_policy_head():
+    """NaN action_logits: softmax gives NaN priors -> NaN PUCT keys ->
+    max() picks dict-order-first (a silent action-0 bias) while finite
+    backups could still fake a confident score. NaN value/reward
+    backups poison W the same way. The gate must escalate, never
+    report a confident fabricated arm."""
+    from aean.planner import puct_plan
+    torch.manual_seed(0)
+    inner = AEANModel(aean_tiny()).eval()
+
+    class NaNPolicy:
+        def __call__(self, x, *a, **k):
+            out = inner(x, *a, **k)
+            out["action_logits"] = torch.full_like(
+                out["action_logits"], float("nan"))
+            return out
+
+        def __getattr__(self, name):
+            return getattr(inner, name)
+
+    env = EconomyEnv(EconomyConfig(seed=3))
+    env.reset()
+    res = puct_plan(NaNPolicy(), env.obs_tokens(),
+                    candidates=[(1, [0.2] * 4), (10, [0.0] * 4)],
+                    n_sims=4, depth=1,
+                    escalate_uncertainty=1e9, escalate_margin=-1e9)
+    assert res.escalate is True
+    assert "non-finite" in res.escalate_reason
+
+
+def test_env_gate_rejects_corrupted_actions_and_params():
+    """The survival gate compared post_cash < floor — NaN params fail
+    open (NaN < x is False) and negative spend fractions MINTED money
+    (cash -= cash * -x). Corrupted input is a constraint violation:
+    forced WAIT, never applied. A WAIT month still burns normally —
+    the pin is gated=True + action 10 + finite cash."""
+    for bad_a, bad_p in [(6, [float("nan"), 0, 0, 0]),
+                         (6, [float("inf"), 0, 0, 0]),
+                         (6, [-0.5, 0, 0, 0]),       # minted cash
+                         (1, [-0.5, 0, 0, 0]),
+                         (3, [-0.5, 0, 0, 0]),       # silent layoffs
+                         (5, [float("nan"), 0, 0, 0]),
+                         (7, [-1, 0, 0, 0]),
+                         (25, [0, 0, 0, 0]),         # silent no-op
+                         (-1, [0, 0, 0, 0]),
+                         (6, ["x", 0, 0, 0]),
+                         (6, [True, 0, 0, 0])]:
+        env = EconomyEnv(EconomyConfig(seed=3))
+        env.reset()
+        env.state.cash = 5.0
+        _, _, _, info = env.step(bad_a, bad_p)
+        rec = env.trace[-1]
+        assert info["gated"] is True, (bad_a, bad_p)
+        assert rec["action"] == 10          # forced WAIT
+        assert rec["gated"] is True
+        assert math.isfinite(env.state.cash)
+    # legitimate actions are unaffected
+    env = EconomyEnv(EconomyConfig(seed=3))
+    env.reset()
+    _, _, _, info = env.step(0, [0.5] * 4)
+    assert info["gated"] is False and env.trace[-1]["action"] == 0
+    _, _, _, info = env.step(10, [0] * 4)
+    assert info["gated"] is False and env.trace[-1]["action"] == 10

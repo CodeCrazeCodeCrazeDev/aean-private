@@ -3,13 +3,16 @@ description: "Megaplan execution guardrails — beta build phase"
 trigger: always_on
 ---
 
-# Megaplan guardrails (Phase 0 → beta-a)
+# Megaplan guardrails (Megaplan v2 → mandate Phases 0–8)
 
-Working this repo under `docs/MEGAPLAN.md`. These rules are
+Working this repo under `docs/MEGAPLAN_V2.md` (sequencing; supersedes
+`docs/MEGAPLAN.md` for stage order — MEGAPLAN's Gate B criteria and
+cut lines remain the S1 spec). These rules are
 non-negotiable for any agent touching the tree; the owner brief
 `.devin/rules/ai-entrepreneur-direction.md` still governs.
 
 - **WP order**: first unfinished work package whose deps are done.
+  S3–S8 open only on entry evidence + explicit operator decision.
   After each WP: run its tests, commit, push to private `origin`,
   update `docs/PLAN_STATUS.md`.
 - **Commands**: `python -m pytest tests`; `PYTHONPATH=.` for scripts;

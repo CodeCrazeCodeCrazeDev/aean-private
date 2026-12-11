@@ -165,7 +165,10 @@ def test_rebuild_is_time_safe(tmp_path):
     op.submit_report(vid, "a", "past claim", "observed",
                      known_at=time.time() - 1000)
     future = op.submit_report(vid, "a", "future claim", "observed",
-                              known_at=time.time() + 10**7)
+                              known_at=time.time() - 1000)
+    op.db.execute("UPDATE reports SET known_at=? WHERE id=?",
+                  (time.time() + 10**7, future))
+    op.db.commit()
     op.db.close()
     reb = stage_rebuild(Operator(op_path), vid, None,
                         str(tmp_path / "ds"))
@@ -204,8 +207,61 @@ def test_reconcile_failure_flags_review(tmp_path):
     with open(jsonl, "a", encoding="utf-8") as f:
         f.write('{"kind":"tampered","hash":"deadbeef",'
                 '"previous_hash":"x","id":"t1"}\n')
-    with pytest.raises(ValueError):
-        sleep_run(_args(tmp_path, jsonl=jsonl))
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["stages"]["reconcile"]["ok"] is False
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is False
+    assert report["recommendation"] == "operator_review"
+    assert any("untrusted" in r or "reconcile" in r
+               for r in report["reasons"])
+
+
+def test_malformed_ledger_tail_is_bounded(tmp_path):
+    jsonl = _workspace(tmp_path)
+    with open(jsonl, "a", encoding="utf-8") as f:
+        f.write("{not-json\n")
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is False
+    assert report["stages"]["reconcile"]["ok"] is False
+    assert report["stages"]["outcome"] == \
+        {"skipped": "no --jsonl workspace log given"}
+    assert report["stages"]["beliefs"] == \
+        {"skipped": "no --jsonl workspace log given"}
+    assert report["recommendation"] == "operator_review"
+
+
+def test_lifecycle_invalid_ledger_is_bounded(tmp_path):
+    from aean.memory import VentureWorkspace
+    jsonl = _workspace(tmp_path)
+    ws = VentureWorkspace(jsonl, "acme")
+    ws._append("review", proposal_id="ghost", reviewer="operator",
+               approved=True, approved_budget=0.0,
+               basis="operator_input")
+    report = sleep_run(_args(tmp_path, jsonl=jsonl))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["chain_ok"] is True
+    assert report["ledger"]["semantic_ok"] is False
+    assert report["recommendation"] == "operator_review"
+
+
+def test_venture_name_mismatch_flags_review(tmp_path):
+    jsonl = _workspace(tmp_path)
+    report = sleep_run(_args(tmp_path, jsonl=jsonl, venture="other"))
+    assert report["stages"]["reconcile"]["import"]["ok"] is False
+    assert "must match" in \
+        report["stages"]["reconcile"]["import"]["error"]
+    assert report["recommendation"] == "operator_review"
+
+
+def test_missing_ledger_is_bounded(tmp_path):
+    report = sleep_run(_args(
+        tmp_path, jsonl=str(tmp_path / "absent.jsonl")))
+    assert report["ledger"]["ok"] is False
+    assert report["ledger"]["verification_error"] == \
+        "ledger has no signed genesis"
+    assert report["stages"]["outcome"] == \
+        {"skipped": "no --jsonl workspace log given"}
 
 
 def _mkt_package():
@@ -258,3 +314,33 @@ def test_stage_marketplace_health(tmp_path):
     out2 = stage_marketplace(str(mdir))
     assert out2["listed_with_stale_deps"]
     assert out2["claims_invalidating"] >= 1
+
+
+def test_run_closes_kernel_handles(tmp_path):
+    """Same lifecycle class as the operator commands: sleep_cycle run()
+    opened the kernel and never closed it -- an open SQLite handle makes
+    this unlink fail on Windows, including on the raised-error path."""
+    jsonl = _workspace(tmp_path)
+    kernel = tmp_path / "kernel.sqlite"
+    report = sleep_run(_args(
+        tmp_path, jsonl=jsonl,
+        marketplace=str(tmp_path / "absent-mkt"),
+        ventures_dir=str(tmp_path / "absent-ventures")))
+    assert report["protocol"] == "sleep-cycle-v1"
+    kernel.unlink()
+
+    kernel2 = tmp_path / "kernel2.sqlite"
+    try:
+        sleep_run(_args(tmp_path, db=str(kernel2), jsonl=jsonl,
+                        as_of="not-a-date",
+                        marketplace=str(tmp_path / "absent-mkt"),
+                        ventures_dir=str(tmp_path / "absent-ventures")))
+    except Exception:
+        pass
+    kernel2.unlink()
+
+
+def test_main_rejects_invalid_as_of():
+    from scripts import sleep_cycle
+    with pytest.raises(SystemExit):
+        sleep_cycle.main(["--db", "x", "--as-of", "bogus"])

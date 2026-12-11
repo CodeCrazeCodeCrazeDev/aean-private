@@ -15,7 +15,7 @@ a read-side union where **every record names its owning store**:
 | backend | adapter | emits |
 |---|---|---|
 | sqlite kernel | `adapt_kernel(db)` | reports→evidence (claim/provenance/confidence→uncertainty/evidence-ids→dependent_conclusions, verification status joined from `verifications`); verifications→outcome (`verification_outcome` metric) |
-| venture JSONL | `adapt_jsonl(path)` | `kind=evidence`→evidence-record-v1, `kind=result`→outcome-record-v1 (proposal_id→experiment_ref); hash chain verified with the exact `aean/memory.py` construction — broken chain marks every record `chain_unverified` rather than hiding it |
+| venture JSONL | `adapt_jsonl(path)` | `kind=evidence`→evidence-record-v1, `kind=result`→outcome-record-v1 (proposal_id→experiment_ref); the canonical `VentureWorkspace` parser/verifier owns trust — malformed rows are `unreadable`, integrity failures mark records `chain_unverified`, and hash-valid semantic violations mark records `semantics_unverified` |
 | JSON catalogs | `adapt_catalog(path)` | entities→evidence as `registry_assertion` claims (a catalog entry is a claim by its registry, not verified truth); catalogs hold no outcomes → `[]` |
 
 `union_view(*adapted)` merges the read side ONLY — it refuses
@@ -48,8 +48,10 @@ record retains its own `ownership` (`sqlite:kernel`,
 
 ## Tests
 
-`tests/test_store_adapters.py` — 4 tests: kernel contract shape +
-verified-status join, real `reply-time.jsonl` chain verification +
-proposal linkage, catalog registry-assertion marking, union-view
-ownership preservation + duplicate-owner refusal. **4 passed**
-`[MEASURED]`.
+`tests/test_store_adapters.py` — 7 tests: kernel contract shape +
+verified-status join, real `reply-time.jsonl` integrity/semantic
+verification + proposal linkage, broken-chain `chain_unverified`
+marking, hash-valid semantic `semantics_unverified` marking, malformed
+row `unreadable` reporting, catalog registry-assertion marking, and
+union-view ownership preservation + duplicate-owner refusal.
+**7 passed** `[MEASURED]`.

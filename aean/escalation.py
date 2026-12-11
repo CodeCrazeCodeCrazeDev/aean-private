@@ -19,6 +19,8 @@ import os
 import urllib.parse
 import urllib.request
 
+_MAX_RESPONSE = 16 * 1024 * 1024
+
 
 class EscalationResult(dict):
     """{"handled": bool, "backend": str, "response": str|None,
@@ -102,7 +104,10 @@ class HTTPEndpointAdapter:
                      **({"Authorization": f"Bearer {key}"} if key else {})})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                d = json.loads(r.read())
+                data = r.read(_MAX_RESPONSE + 1)
+            if len(data) > _MAX_RESPONSE:
+                raise ValueError("endpoint response exceeds the size bound")
+            d = json.loads(data)
             return _result(True, self.name,
                            response=d["choices"][0]["message"]["content"])
         except Exception as e:

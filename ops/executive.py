@@ -40,7 +40,7 @@ import time
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS objectives(
-  id INTEGER PRIMARY KEY, text TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, text TEXT NOT NULL,
   outcome TEXT, metrics TEXT, constraints TEXT, non_goals TEXT,
   eval_criteria TEXT, budget REAL DEFAULT 0,
   authority_level INTEGER DEFAULT 0,
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS capability_registry(
   permissions TEXT DEFAULT '[]', best_use TEXT,
   updated_at REAL);
 CREATE TABLE IF NOT EXISTS belief_ledger(
-  id INTEGER PRIMARY KEY, claim TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, venture_id INTEGER, claim TEXT NOT NULL,
   confidence REAL DEFAULT 0.5, evidence TEXT DEFAULT '[]',
   samples INTEGER DEFAULT 0, successes INTEGER DEFAULT 0,
   contradictions TEXT DEFAULT '[]', assumptions TEXT DEFAULT '[]',
@@ -78,11 +78,24 @@ ATTRIBUTION_CLASSES = ["plan_quality", "luck", "env_change",
 
 
 class ExecutiveCore:
-    def __init__(self, op, venture_id: int | None = None):
+    def __init__(self, op, venture_id: int | None = None,
+                 principal_id: str | None = None):
         self.op = op
         self.venture_id = venture_id
+        self.principal_id = principal_id
         op.db.executescript(SCHEMA)
+        for table in ("objectives", "belief_ledger"):
+            cols = {r["name"] for r in op.db.execute(
+                f"PRAGMA table_info({table})")}
+            if "venture_id" not in cols:
+                op.db.execute(
+                    f"ALTER TABLE {table} ADD COLUMN venture_id INTEGER")
         op.db.commit()
+
+    def _scope_venture_id(self) -> int:
+        if self.venture_id is None:
+            raise PermissionError("venture-scoped executive state requires a venture context")
+        return int(self.venture_id)
 
     # ---------------- goal compiler ----------------
     def compile_goal(self, text: str, outcome: str = "",
@@ -94,14 +107,16 @@ class ExecutiveCore:
                      authority_level: int = 0) -> int:
         """NL objective -> typed objective. Ambiguity is the failure
         this prevents: 'make it better' becomes measurable."""
+        self.op.require_tenant_access(
+            self._scope_venture_id(), self.principal_id, "exec:goal", 1)
         if not metrics:
             raise ValueError("objective requires >=1 measurable "
                              "metric — drift prevention")
         cur = self.op.db.execute(
-            "INSERT INTO objectives(text,outcome,metrics,constraints,"
+            "INSERT INTO objectives(venture_id,text,outcome,metrics,constraints,"
             "non_goals,eval_criteria,budget,authority_level,status,"
-            "created_at) VALUES(?,?,?,?,?,?,?,?,'active',?)",
-            (text, outcome, json.dumps(metrics),
+            "created_at) VALUES(?,?,?,?,?,?,?,?,?,'active',?)",
+            (self._scope_venture_id(), text, outcome, json.dumps(metrics),
              json.dumps(constraints or []),
              json.dumps(non_goals or []),
              json.dumps(eval_criteria or []), budget,
@@ -110,8 +125,11 @@ class ExecutiveCore:
         return cur.lastrowid
 
     def goal(self, oid: int) -> dict:
+        self.op.require_tenant_read(
+            self._scope_venture_id(), self.principal_id, "goal")
         r = self.op.db.execute(
-            "SELECT * FROM objectives WHERE id=?", (oid,)).fetchone()
+            "SELECT * FROM objectives WHERE id=? AND venture_id=?",
+            (oid, self._scope_venture_id())).fetchone()
         if not r:
             raise KeyError(oid)
         d = dict(r)
@@ -151,15 +169,20 @@ class ExecutiveCore:
     def _violates(constraint: dict, proposal: dict) -> str | None:
         """Honest, checkable constraint forms — keyword-substring
         rules for now; a rule like 'spend<=50' or
-        'forbid:external_send' is interpreted, not vibes."""
+        'forbid:external_send' is interpreted, not vibes. Unsupported
+        hard rules fail closed: an unrecognized safety sentence is not
+        evidence that the proposal satisfies it."""
         rule = constraint["rule"]
         p = proposal.get("payload", {})
+        supported = False
         if rule.startswith("forbid:"):
+            supported = True
             target = rule[7:]
             if proposal.get("action") == target or \
                     p.get("action") == target:
                 return f"action '{target}' is forbidden"
         elif "<=" in rule:
+            supported = True
             field, _, lim = rule.partition("<=")
             val = p.get(field.strip())
             import math
@@ -167,19 +190,34 @@ class ExecutiveCore:
                 return f'{field.strip()} must be an explicit finite number'
             if float(val) > float(lim):
                 return f"{field.strip()}={val} exceeds {lim}"
+        if not supported:
+            level = "hard constraint fails closed" \
+                if constraint["hard"] else "advisory only"
+            return f"unsupported constraint format ({level})"
         return None
 
     # ---------------- adaptive compute ----------------
     @staticmethod
     def compute_budget(task: dict) -> dict:
-        """Reasoning depth ∝ risk × uncertainty × irreversibility ×
-        impact. Trivial tasks get shallow search automatically."""
-        w = (task.get("risk", 0.3) * task.get("uncertainty", 0.3)
-             * task.get("irreversibility", 0.3)
-             * task.get("impact", 0.3))
-        depth = "deep" if w > 0.02 else "medium" if w > 0.005 \
-            else "shallow"
+        """Reasoning depth is cost-aware, but severe single-factor risk
+        cannot be suppressed by multiplying it by a low unrelated factor.
+        The product remains the ordinary stakes measure; a factor >=0.8
+        is a mandatory escalation threshold."""
+        factors = {k: task.get(k, 0.3) for k in
+                   ("risk", "uncertainty", "irreversibility", "impact")}
+        import math
+        for k, v in factors.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                    or not math.isfinite(v):
+                raise ValueError(f"{k} must be a finite number")
+        w = (factors["risk"] * factors["uncertainty"]
+             * factors["irreversibility"] * factors["impact"])
+        severe, severe_value = max(factors.items(), key=lambda kv: kv[1])
+        escalated = severe_value >= 0.8
+        depth = ("deep" if escalated or w > 0.02 else
+                 "medium" if w > 0.005 else "shallow")
         return {"weight": round(w, 4), "depth": depth,
+                "escalated_by": severe if escalated else None,
                 "n_sims": {"shallow": 4, "medium": 16,
                            "deep": 48}[depth]}
 
@@ -275,20 +313,25 @@ class ExecutiveCore:
                       contradictions: list | None = None,
                       assumptions: list | None = None,
                       origin: str = "") -> int:
+        self.op.require_tenant_access(
+            self._scope_venture_id(), self.principal_id, "exec:belief", 1)
         cur = self.op.db.execute(
-            "INSERT INTO belief_ledger(claim,confidence,evidence,"
+            "INSERT INTO belief_ledger(venture_id,claim,confidence,evidence,"
             "contradictions,assumptions,origin,last_verified,status)"
-            " VALUES(?,?,?,?,?,?,?,'open')",
-            (claim, confidence, json.dumps(evidence or []),
+            " VALUES(?,?,?,?,?,?,?,?,'open')",
+            (self._scope_venture_id(), claim, confidence, json.dumps(evidence or []),
              json.dumps(contradictions or []),
              json.dumps(assumptions or []), origin, time.time()))
         self.op.db.commit()
         return cur.lastrowid
 
     def stale_beliefs(self, older_than: float = 86400.0) -> list[dict]:
+        self.op.require_tenant_read(
+            self._scope_venture_id(), self.principal_id, "exec")
         rows = self.op.db.execute(
             "SELECT * FROM belief_ledger WHERE status='open' AND "
-            "last_verified<?", (time.time() - older_than,)).fetchall()
+            "venture_id=? AND last_verified<?",
+            (self._scope_venture_id(), time.time() - older_than)).fetchall()
         return [dict(r) for r in rows]
 
     # ---------------- outcome attribution ----------------
@@ -335,14 +378,19 @@ class ExecutiveCore:
         search -> adversarial -> verify -> decide -> progressive
         execute -> attribute. The executive doesn't perform each —
         it routes to the owning subsystem and keeps the contract."""
+        if self.venture_id is not None:
+            self.op.require_tenant_access(
+                self.venture_id, self.principal_id, "exec:tick", 1)
         from .agent_loop import AgentLoop
-        al = AgentLoop(self.op, venture_id=self.venture_id or 0)
+        al = AgentLoop(self.op, venture_id=self.venture_id or 0,
+                       principal_id=self.principal_id)
         out = {"stages": []}
 
         # 1. goal state
         goals = self.op.db.execute(
             "SELECT id,text,status FROM objectives WHERE status="
-            "'active'").fetchall()
+            "'active' AND venture_id=?",
+            (self.venture_id if self.venture_id is not None else -1,)).fetchall()
         out["stages"].append({"stage": "goals",
                               "active": [dict(g) for g in goals]})
 
@@ -386,7 +434,8 @@ class ExecutiveCore:
             if self.venture_id is None:
                 raise PermissionError('commercial decisions require an owned venture context')
             from .commercial import CommercialCycle
-            report = CommercialCycle(self.op, self.venture_id).report(state['commercial_case_id'])
+            report = CommercialCycle(self.op, self.venture_id,
+                                     principal_id=self.principal_id).report(state['commercial_case_id'])
             out['stages'].append({'stage':'commercial','report':report})
             out['verdict'] = report['next_decision']
             out['action_authorized'] = False
@@ -395,12 +444,20 @@ class ExecutiveCore:
         cb = self.compute_budget(state.get("task", {}))
         out["stages"].append({"stage": "compute", **cb})
 
-        # 5. agent-loop decide over candidate actions
+        # 5. agent-loop decide over candidate actions. The pre-pass above
+        # reviews the supplied plan; the exact selected candidate gets its
+        # own adversarial receipt too. This remains advisory evidence, not
+        # execution authority.
         cands = state.get("candidates", [])
         if cands:
             choice = al.choose(cands)
             out["stages"].append({"stage": "decide", **choice})
-            out["verdict"] = choice["action"]
+            if (choice.get("kind") or choice.get("action")) != "abstain":
+                selected_adv = self.adversarial_review(choice)
+                out["stages"].append({"stage": "selected_adversarial",
+                                      **selected_adv})
+            out["verdict"] = choice.get("kind") or \
+                choice.get("action")
         else:
             out["verdict"] = "no_candidates"
         return self._finalize_decision(out)

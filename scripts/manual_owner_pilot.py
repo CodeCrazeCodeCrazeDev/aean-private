@@ -37,6 +37,8 @@ def main(argv=None):
     p.add_argument('--trial',type=int);p.add_argument('--input',type=Path)
     p.add_argument('--reviewer');p.add_argument('--action',choices=['manual_callbacks','keep_current_process'])
     p.add_argument('--authorize-manual-start',action='store_true')
+    p.add_argument('--principal',default=None,
+                   help='executing principal id — required on tenant-owned ventures')
     a=p.parse_args(argv)
     if a.command=='init':
         if a.db.exists():p.error('use a new dedicated database for this owner')
@@ -49,7 +51,7 @@ def main(argv=None):
             row=op.db.execute('SELECT id FROM ventures WHERE name=?',(a.venture,)).fetchone()
             if not row:p.error('venture not found; never cross owner databases')
             vid=row[0]
-        trial=FieldTrial(op,vid)
+        trial=FieldTrial(op,vid,principal_id=a.principal)
         if a.command=='init':result=trial.report(trial.create(basis='field'))
         else:
             if a.trial is None:p.error('--trial required')

@@ -12,8 +12,8 @@ Predeclared judgment (constants below — not tuned to results):
   as 'no demonstrated gain over engineered'.
 
 All numbers are synthetic: the provider is scripted-provider-v1.
-Qwen3.5-2B cannot load under this box's RAM budget; the real-weight
-variant of this protocol requires the Colab path in docs/PLAN_STATUS.
+No local checkpoint can load under this box's RAM budget; the
+real-weight variant of this protocol requires an external-GPU path.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def judge(report: dict) -> dict:
         "predeclared_min_gain": MIN_HELDOUT_GAIN,
         "improvement_demonstrated": improvement,
         "note": "synthetic provider — measures harness machinery and "
-                "protocol, not Qwen3.5-2B capability",
+                "protocol, not model capability",
     }
 
 

@@ -71,6 +71,14 @@ class BeliefSummary:
     sources: int = 0
 
 
+def _is_finite_num(v) -> bool:
+    """A dated observation must be a finite real number — NaN/inf is a
+    corrupted measurement, not a value (it poisons EWMA/slope forever
+    and copysign fires a fabricated shift flag), and a bool is a flag,
+    not a measurement."""
+    return type(v) in (int, float) and math.isfinite(v)
+
+
 def _ewma(values: list[float], alpha: float) -> float:
     m = values[0]
     for v in values[1:]:
@@ -133,7 +141,12 @@ def summarize(observations: list[Obs], today: "date | None" = None,
         by_field.setdefault(o.field, []).append(o)
     out = {}
     for name, obs in by_field.items():
-        obs = sorted(obs, key=lambda o: (o.observed_at, o.seq))
+        # a non-finite observation is not an observation: drop it here
+        # too so a direct-Obs caller cannot poison the estimators
+        obs = sorted((o for o in obs if math.isfinite(o.value)),
+                     key=lambda o: (o.observed_at, o.seq))
+        if not obs:
+            continue
         days0 = date.fromisoformat(obs[0].observed_at)
         days = [(date.fromisoformat(o.observed_at) - days0).days
                 for o in obs]
@@ -162,7 +175,28 @@ def summarize(observations: list[Obs], today: "date | None" = None,
     return out
 
 
-def metric_stream(events: list[dict]) -> list[Obs]:
+def _event_fields(event: dict) -> dict:
+    fields = event.get("fields")
+    if fields is None:
+        return {}
+    if not isinstance(fields, dict):
+        raise ValueError(
+            f"evidence fields must be an object "
+            f"(event {event.get('id')})")
+    return fields
+
+
+def _required_text(event: dict, name: str) -> str:
+    value = event.get(name)
+    if not isinstance(value, str) or not value:
+        raise ValueError(
+            f"{event.get('kind')} event missing {name} "
+            f"(event {event.get('id')})")
+    return value
+
+
+def metric_stream(events: list[dict],
+                  metric_names: set[str] | None = None) -> list[Obs]:
     """Extract dated numeric observations from VentureWorkspace events.
 
     Sources, in ledger order:
@@ -172,31 +206,68 @@ def metric_stream(events: list[dict]) -> list[Obs]:
     Corrections supersede the claim text, not the numeric stream — a
     corrected field value that was wrong belongs to a correction's
     `replacement_claim`, which is prose; the operator-facing answer for
-    superseded numbers is the correction event itself."""
+    superseded numbers is the correction event itself.
+
+    metric_names=None (default): strict — ANY non-numeric evidence
+    field value raises (integrity guard). With metric_names: only
+    declared metric fields keep that guard; non-numeric values in
+    undeclared fields are payload (review text, hashed author refs,
+    coded id lists) and are skipped."""
     stream = []
     for seq, e in enumerate(events):
+        if not isinstance(e, dict):
+            raise ValueError("ledger event must be an object")
         kind = e.get("kind")
         if kind == "evidence":
-            for name, entry in (e.get("fields") or {}).items():
+            for name, entry in _event_fields(e).items():
+                if not isinstance(entry, dict):
+                    if metric_names is not None and \
+                            name not in metric_names:
+                        continue
+                    raise ValueError(
+                        f"evidence field {name!r} must be an object "
+                        f"(event {e.get('id')})")
                 v = entry.get("value")
-                if not isinstance(v, (int, float)):
+                if not _is_finite_num(v):
+                    if metric_names is not None and \
+                            name not in metric_names:
+                        continue
                     raise ValueError(
                         f"evidence field {name!r} has non-numeric "
                         f"value {v!r} (event {e.get('id')})")
                 stream.append(Obs(
-                    field=name, observed_at=e["observed_at"],
-                    value=float(v), basis=entry["basis"],
+                    field=name,
+                    observed_at=_required_text(e, "observed_at"),
+                    value=float(v), basis=entry.get("basis", "missing"),
                     source_id=entry.get("source_id", ""), seq=seq))
         elif kind == "result":
+            if not _is_finite_num(e.get("metric_value")):
+                raise ValueError(
+                    f"result metric {e.get('metric')!r} has "
+                    f"non-finite value {e.get('metric_value')!r} "
+                    f"(event {e.get('id')})")
             stream.append(Obs(
-                field=e["metric"], observed_at=e["observed_at"],
+                field=_required_text(e, "metric"),
+                observed_at=_required_text(e, "observed_at"),
                 value=float(e["metric_value"]),
                 basis=e.get("basis", "reported_by_source"),
                 source_id=e.get("source_id", ""), seq=seq))
         elif kind == "outcomes":
-            for name, v in e.get("metrics", {}).items():
+            metrics = e.get("metrics")
+            if metrics is None:
+                metrics = {}
+            if not isinstance(metrics, dict):
+                raise ValueError(
+                    f"outcomes metrics must be an object "
+                    f"(event {e.get('id')})")
+            for name, v in metrics.items():
+                if not _is_finite_num(v):
+                    raise ValueError(
+                        f"outcome metric {name!r} has non-finite "
+                        f"value {v!r} (event {e.get('id')})")
                 stream.append(Obs(
-                    field=name, observed_at=e["observed_at"],
+                    field=name,
+                    observed_at=_required_text(e, "observed_at"),
                     value=float(v),
                     basis=e.get("basis", "reported_by_source"),
                     source_id=e.get("source_id", ""), seq=seq))

@@ -18,6 +18,8 @@ import tempfile
 import time
 import zipfile
 from dataclasses import dataclass
+
+from aean.memory import fsync_dir
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
@@ -156,6 +158,7 @@ def _encrypt(source: Path, output: Path, passphrase: str) -> dict:
         dst.write(encryptor.tag)
         dst.flush()
         os.fsync(dst.fileno())
+    fsync_dir(str(output.parent))
     return {"cipher": header["cipher"], "kdf": header["kdf"],
             "iterations": KDF_ITERATIONS}
 
@@ -205,6 +208,7 @@ def _decrypt(source: Path, output: Path, passphrase: str) -> None:
                 dst.write(decryptor.finalize())
                 dst.flush()
                 os.fsync(dst.fileno())
+            fsync_dir(str(output.parent))
         except InvalidTag as exc:
             output.unlink(missing_ok=True)
             raise ValueError("backup authentication failed") from exc
@@ -360,6 +364,9 @@ def restore_encrypted_backup(
                 with bundle.open(row["archive_path"]) as src, \
                         destination.open("xb") as dst:
                     _copy_exact(src, dst, row["size"])
+                    dst.flush()
+                    os.fsync(dst.fileno())
+                fsync_dir(str(store_dir))
                 if destination.stat().st_size != row["size"] or \
                         _sha(destination) != row["sha256"]:
                     raise ValueError(f"restored store failed integrity: {row['name']}")

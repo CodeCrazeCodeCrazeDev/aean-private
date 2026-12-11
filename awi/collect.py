@@ -91,6 +91,18 @@ def price_probe_policy(rng: random.Random, every: int = 3,
     return pick
 
 
+def build_probe_policy(rng: random.Random, every: int = 3,
+                       mag: float = 0.8):
+    """Collection policy that exercises the BUILD/BUY channel every
+    `every` months (random magnitude) — the feedback-delay mechanism
+    is only identifiable under quality-directed spend variation."""
+    def pick(env):
+        if env.state.month % every == 1:
+            return rng.choice((1, 2)), [rng.random() * mag, 0, 0, 0]
+        return scripted_founder(env.state, rng)
+    return pick
+
+
 def as_pairs(records: list) -> list:
     """Project records to the (obs,a,p,r,d,next) tuples that
     belief.featurize / RidgeTransition.fit consume."""

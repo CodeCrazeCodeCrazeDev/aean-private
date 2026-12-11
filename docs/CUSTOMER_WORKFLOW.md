@@ -24,7 +24,7 @@ python scripts/customer_interview.py --db data/customer-discovery.db --session f
 python scripts/customer_interview.py --db data/customer-discovery.db --session first-customer --delete-session
 ```
 
-Use the same `--venture` when inspecting or deleting a session in another venture. Deletion is scoped to managed database records and registered memory derivations. It does not erase terminal history, exports, backups or copies made by external systems. A content-free session tombstone remains. Deleted sessions cannot be resumed.
+Use the same `--venture` when inspecting or deleting a session in another venture. On tenant-bound databases, `--actor` must name an active principal in the session's owning organization: `--show-session` requires `data:contact:read`, while `--delete-session` additionally requires the admin-level `customer:session:delete` action. Deletion is scoped to managed database records and registered memory derivations. It does not erase terminal history, exports, backups or copies made by external systems. A content-free session tombstone remains. Deleted sessions cannot be resumed.
 
 ## Experiment and outcome
 

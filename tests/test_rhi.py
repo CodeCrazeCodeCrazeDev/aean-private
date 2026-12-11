@@ -121,3 +121,43 @@ def test_no_tool_outside_declared_set():
             out = rhi.run_harness(spec, case)
             assert not out["invalid_tool_calls"]
             assert set(out["tool_calls"]) <= set(rhi.HARNESS_TOOLSET)
+
+
+def _vendor(pid, price_value):
+    return {"product_id": pid,
+            "vendor_verified": True,
+            "vendor_evidence": {"verified": True},
+            "price_monthly": {"value": price_value,
+                              "evidence": {"verified": True,
+                                           "known_at": "2026-11-01"}},
+            "license": {"value": "mit",
+                        "evidence": {"verified": True}},
+            "features_verified": True, "features": {"x": True},
+            "integrations_verified": True, "integrations": ["slack"],
+            "seats_max": 10}
+
+
+_REQ = {"monthly_budget": 100, "must_features": ["x"],
+        "required_integrations": ["slack"], "seats": 5}
+
+
+def test_vendor_nan_price_never_recommended():
+    """A 'verified' evidence marker on a non-finite price is corrupted
+    data — uncertain, never a pass, and it cannot sort first."""
+    out = validate_case(_REQ, [_vendor("nan-vendor", float("nan")),
+                               _vendor("ok-vendor", 60.0)],
+                        today=__import__("datetime").date(2026, 11, 17))
+    by_id = {c["product_id"]: c for c in out["candidates"]}
+    assert by_id["nan-vendor"]["verdict"] == "uncertain"
+    assert "price_invalid" in by_id["nan-vendor"]["uncertainties"]
+    assert out["recommended"] == "ok-vendor"
+
+
+def test_vendor_nan_budget_disclosed():
+    """A budget no price can be compared against must be disclosed —
+    otherwise the over-budget check silently cannot fire."""
+    out = validate_case({**_REQ, "monthly_budget": float("nan")},
+                        [_vendor("v", 50.0)],
+                        today=__import__("datetime").date(2026, 11, 17))
+    assert "budget_invalid" in out["candidates"][0]["uncertainties"]
+    assert out["recommended"] is None  # uncertain never recommends

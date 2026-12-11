@@ -49,10 +49,17 @@ def ingest_reviews(ws, reviews: list, source_id: str,
         text = (r.get("text") or "").strip()
         if not text:
             raise ValueError(f"review {i} has no text")
+        per_source = r.get("url") or source_id
+        if _already_ingested(ws, per_source, text[:2000]):
+            continue  # re-ingesting the same export must not duplicate
         fields = {"text": {"value": text[:2000],
                            "basis": "reported_by_source",
                            "known_at": known_at,
-                           "source_id": r.get("url") or source_id}}
+                           "source_id": r.get("url") or source_id},
+                  "consent_basis": {"value": consent_basis,
+                                    "basis": "reported_by_source",
+                                    "known_at": known_at,
+                                    "source_id": source_id}}
         for k in ("rating", "date", "author_ref"):
             if r.get(k) is not None:
                 fields[k] = {"value": str(r[k]),
@@ -75,9 +82,21 @@ def ingest_reviews(ws, reviews: list, source_id: str,
                              known_at=known_at,
                              basis="reported_by_source",
                              fields=fields)
-        ev["consent_basis"] = consent_basis
         events.append(ev)
     return events
+
+
+def _already_ingested(ws, per_source: str, text_value: str) -> bool:
+    """True when an evidence event already carries this review — keyed
+    on the review's own source (its url, else the export id) + text,
+    so an updated export appends only the genuinely new reviews."""
+    for e in ws.events:
+        if e.get("kind") != "evidence":
+            continue
+        f = (e.get("fields") or {}).get("text") or {}
+        if f.get("source_id") == per_source and f.get("value") == text_value:
+            return True
+    return False
 
 
 def coding_counts(events: list) -> dict:

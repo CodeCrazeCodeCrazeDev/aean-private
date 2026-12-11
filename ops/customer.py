@@ -1,4 +1,5 @@
 """Session-scoped, consent-aware customer discovery; no external delivery."""
+import hashlib
 import json
 import os
 import tempfile
@@ -37,20 +38,28 @@ class InterviewStopped(Exception):
     def __init__(self, purge=False): self.purge=purge
 
 
-def session_summary(op, session_id):
+def _session(op, session_id):
     session=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
     if session is None: raise ValueError('unknown interview session')
-    return dict(session=dict(session), fields={r['field']:json.loads(r['structured']) for r in op.db.execute(
+    return dict(session)
+
+
+def session_summary(op, session_id, *, principal_id=None):
+    session=_session(op,session_id)
+    op.require_tenant_read(session['venture_id'], principal_id, 'contact')
+    return dict(session=session, fields={r['field']:json.loads(r['structured']) for r in op.db.execute(
         'SELECT * FROM interview_answers WHERE session_id=?',(session_id,))})
 
 
-def delete_session(op, session_id):
+def delete_session(op, session_id, *, principal_id=None):
     """Logical deletion of this session and its derived intake records only.
 
     Does not claim to erase terminal history, exports, backups or OS storage.
     The tombstone contains IDs/timestamps/status, never answer content.
     """
-    row=session_summary(op,session_id)['session']
+    row=_session(op,session_id)
+    decision=op.require_tenant_access(
+        row['venture_id'],principal_id,'customer:session:delete',2)
     with op.db:
         from .field_trial import delete_session_trials
         delete_session_trials(op,session_id)
@@ -74,11 +83,20 @@ def delete_session(op, session_id):
         op.db.execute('DELETE FROM interview_answers WHERE session_id=?',(session_id,))
         op.db.execute('DELETE FROM pain_records WHERE id=?',(row['pain_id'],))
         op.db.execute('DELETE FROM opportunities WHERE id=?',(row['opportunity_id'],))
-        op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=?",(time.time(),session_id))
+        metadata={'venture_id':row['venture_id'],
+                  'registered_stores':'interview answers, derived memories, field trials, commercial records'}
+        if decision.get('org_id'): metadata['org_id']=decision['org_id']
+        session_hash=hashlib.sha256(session_id.encode('utf-8')).hexdigest()
+        with op._tx('customer_session_deleted','interview_session',session_hash,
+                    principal_id or 'operator',**metadata):
+            deleted=op.db.execute("UPDATE interview_sessions SET status='deleted',pain_id=NULL,opportunity_id=NULL,eligible=0,updated_at=? WHERE id=? AND status!='deleted'",(time.time(),session_id))
+            if deleted.rowcount!=1:
+                raise ValueError('session is already deleted')
 
 
 def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
-                  default_currency='USD', review=False, contact_consent=False):
+                  default_currency='USD', review=False, contact_consent=False,
+                  principal_id=None):
     """Programmatic callers retain per-answer confirmation; CLI enables final review.
 
     Pass an Operator and session ID to resume the same local venture. All answers
@@ -92,7 +110,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     own = op is None
     op = op or Operator(os.path.join(tempfile.mkdtemp(),'interview.db'))
     vid=venture_id(op,venture)
-    mem=MemorySystem(op, venture_id=vid); ee=EntrepreneurEngine(op); controls=Controls(op)
+    mem=MemorySystem(op, venture_id=vid); ee=EntrepreneurEngine(op, principal_id=principal_id); controls=Controls(op)
     op.db.execute('PRAGMA secure_delete=ON')
     op.db.executescript(SCHEMA)
     if 'eligible' not in {r['name'] for r in op.db.execute('PRAGMA table_info(interview_sessions)')}:
@@ -103,7 +121,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     old=op.db.execute('SELECT * FROM interview_sessions WHERE id=?',(session_id,)).fetchone()
     if old and old['venture_id']!=vid: raise PermissionError('session belongs to another venture')
     if old and old['status']=='deleted': raise PermissionError('session has been deleted')
-    if controls.is_paused(venture):
+    if controls.is_paused(venture, principal_id=principal_id):
         raise PermissionError(f'venture {venture} is auto-paused by a failure '
                               'monitor — resolve it before contacting customers')
     if not old and not contact_consent:
@@ -111,7 +129,8 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                               'assert the person agreed to be interviewed')
     controls.require('external_message',f'interview:{session_id}',approved=True)
     controls.customer_event(venture,'interview',
-                            f'session {session_id} {"resumed" if old else "started"}')
+                            f'session {session_id} {"resumed" if old else "started"}',
+                            actor=principal_id)
     if not old:
         with op.db:
             op.db.execute('INSERT INTO interview_sessions(id,venture_id,status,created_at,updated_at) VALUES(?,?,?,?,?)',
@@ -139,7 +158,7 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
             controls.customer_event(
                 venture,'injection_attempt',
                 f'field={key} tier={scan["tier"]} score={scan["score"]}',
-                requires_review=True)
+                requires_review=True, actor=principal_id)
             print(f'  [flagged: instruction-like content '
                   f'({scan["tier"]}) — stored as reported, queued for review]')
         return answer,scan
@@ -148,6 +167,9 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         previous=op.db.execute('SELECT memory_id FROM interview_answers WHERE session_id=? AND field=?',(session_id,key)).fetchone()
         # One transaction keeps the answer and its reported memory in sync.
         with op.db:
+            drafted=op.db.execute("UPDATE interview_sessions SET status='draft',updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(time.time(),session_id))
+            if drafted.rowcount!=1:
+                raise PermissionError('session is deleted or confirmed — answers cannot be re-drafted')
             if previous and previous['memory_id']:
                 mid=previous['memory_id']
                 op.db.execute('UPDATE memories SET content=? WHERE id=?',(f'customer said [{key}]: {answer}',mid))
@@ -156,7 +178,6 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                                   (f'customer said [{key}]: {answer}','interview:'+session_id,time.time())).lastrowid
             op.db.execute('INSERT OR REPLACE INTO interview_answers(session_id,field,content,structured,memory_id) VALUES(?,?,?,?,?)',
                           (session_id,key,answer,json.dumps(field),mid))
-            op.db.execute("UPDATE interview_sessions SET status='draft',updated_at=? WHERE id=?",(time.time(),session_id))
 
     def collect(key,question):
         answer,scan=ask(key,question)
@@ -197,15 +218,18 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
         save(key,answer,field)
 
     try:
-        existing=session_summary(op,session_id)['fields']
+        existing=session_summary(op,session_id,principal_id=principal_id)['fields']
         if old and old['status']=='confirmed':
-            return dict(session_id=session_id,confirmed=True,summary=session_summary(op,session_id))
+            result=dict(session_id=session_id,confirmed=True,
+                        summary=session_summary(op,session_id,principal_id=principal_id))
+            if own: op.db.close()
+            return result
         for key,q in QUESTIONS:
             if key not in existing: collect(key,q)
         if review:
             for attempt in range(5):
                 print('\nREVIEW — reported answers, not independently verified:')
-                print(json.dumps(session_summary(op,session_id)['fields'],indent=2,ensure_ascii=False))
+                print(json.dumps(session_summary(op,session_id,principal_id=principal_id)['fields'],indent=2,ensure_ascii=False))
                 answer,_=ask('review',"Confirm this summary with yes; use 'correct: field=answer', stop, or delete.")
                 if normalized(answer) in ('yes','y','confirm','confirmed'): break
                 if normalized(answer).startswith('correct:') and '=' in answer:
@@ -221,17 +245,17 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
                         continue
                 print('Summary not confirmed. Please correct it or say stop.')
             else:
-                return dict(session_id=session_id,confirmed=False,summary=session_summary(op,session_id))
+                return dict(session_id=session_id,confirmed=False,summary=session_summary(op,session_id,principal_id=principal_id))
     except InterviewStopped as exc:
         if exc.purge:
-            delete_session(op,session_id); print('[purged session answers; customer withdrew consent]')
+            delete_session(op,session_id,principal_id=principal_id); print('[purged session answers; customer withdrew consent]')
         else:
-            with op.db: op.db.execute("UPDATE interview_sessions SET status='stopped',updated_at=? WHERE id=?",(time.time(),session_id))
+            with op.db: op.db.execute("UPDATE interview_sessions SET status='stopped',updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(time.time(),session_id))
             print('[interview ended by customer; saved answers can be resumed or deleted]')
         if own: op.db.close()
         return dict(stopped=True,deleted=exc.purge,session_id=session_id)
 
-    fields=session_summary(op,session_id)['fields']
+    fields=session_summary(op,session_id,principal_id=principal_id)['fields']
     fmap={'who':'who','frequency':'frequency','cost':'cost','current':'current_solution','inadequacy':'inadequacy','wtp':'willingness_to_pay'}
     answered=[fmap[k] for k in fmap if fields[k]['status'] in ('answered','zero')]
     freq=scale01([weekly_frequency(fields['frequency'])],0,21) if fields['frequency'].get('value') is not None else 0
@@ -255,7 +279,9 @@ def run_interview(get_answer, *, op=None, venture='reply-time', session_id=None,
     if not gate['pass']: verdict='COMPLETE MISSING ANSWERS — no experiment yet'
     if contradictions: verdict='CLARIFY CONTRADICTIONS — no experiment yet'
     with op.db:
-        op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,eligible=?,updated_at=? WHERE id=?",(pain_id,score['id'],gate['pass'] and not contradictions,time.time(),session_id))
+        confirmed=op.db.execute("UPDATE interview_sessions SET status='confirmed',pain_id=?,opportunity_id=?,eligible=?,updated_at=? WHERE id=? AND status NOT IN ('deleted','confirmed')",(pain_id,score['id'],gate['pass'] and not contradictions,time.time(),session_id))
+        if confirmed.rowcount!=1:
+            raise PermissionError('session is deleted or already confirmed')
     print('\nSYSTEM VERDICT')
     print('pain_gate:',gate['pass'],'score:',score,'verdict:',verdict)
     if unconverted: print('Unconverted currency fields omitted from USD scoring:',unconverted)

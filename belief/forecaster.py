@@ -26,14 +26,25 @@ def featurize(pairs):
     current-bin matrix cur, next-bin matrix Y. Bins are de-offset."""
     X, cur, Y = [], [], []
     for obs, a, p, r, d, nxt in pairs:
+        pv = np.asarray(p, dtype=float)
         ob = obs[0].numpy() - _FIELD_OFFSETS
+        nb = nxt[0].numpy() - _FIELD_OFFSETS
+        # A corrupted pair must be loud here: NaN params land in X and
+        # silently poison the closed-form fit (argmax ranks NaN max),
+        # and negative action/bin indices wrap into wrong one-hot slots.
+        if (not np.isfinite(pv).all() or isinstance(a, bool)
+                or int(a) != a or not 0 <= int(a) < _N_ACTIONS
+                or (ob < 0).any() or (ob >= B).any()
+                or (nb < 0).any() or (nb >= B).any()):
+            raise ValueError("corrupted supervision pair: non-finite "
+                             "params or out-of-range action/bin tokens")
         oh = np.zeros(F * B + _N_ACTIONS + 4)
         oh[np.arange(F) * B + ob] = 1.0
-        oh[F * B + a] = 1.0
-        oh[F * B + _N_ACTIONS:] = np.asarray(p, dtype=float)[:4]
+        oh[F * B + int(a)] = 1.0
+        oh[F * B + _N_ACTIONS:] = pv[:4]
         X.append(oh)
         cur.append(ob)
-        Y.append(nxt[0].numpy() - _FIELD_OFFSETS)
+        Y.append(nb)
     return np.array(X), np.array(cur), np.array(Y)
 
 

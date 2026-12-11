@@ -147,6 +147,23 @@ def test_overdue_predictions_flagged_in_validate(tmp_path):
     assert sig["overdue_metrics"] == ["overdue_m"]  # closed one is paired
 
 
+def test_idless_proposal_survives_validate_signals(tmp_path):
+    """validate signals build by_id from proposal events — an id-less
+    event (from the tolerant ledger parse) must not KeyError the
+    whole projection."""
+    ws, prop, art = _full_venture(tmp_path)
+    evs = [json.loads(l) for l in
+           (tmp_path / "v1.jsonl").read_text(
+               encoding="utf-8").splitlines()]
+    evs.append({"kind": "proposal", "text": "no id"})
+    (tmp_path / "v1.jsonl").write_text(
+        "".join(json.dumps(e, sort_keys=True) + "\n" for e in evs),
+        encoding="utf-8")
+    doc = vl.project_venture(str(tmp_path), "v1")
+    sig = doc["stages"]["validate"]["signals"]
+    assert sig["proposals"] >= 2
+
+
 def test_kernel_oversight_records_evidence_manage(tmp_path):
     ws, prop, art = _full_venture(tmp_path)
     db = tmp_path / "k.sqlite"
@@ -185,6 +202,35 @@ def test_missing_kernel_venture_and_broken_chain(tmp_path):
     doc = vl.project_venture(str(tmp_path), "v1")
     assert doc["chain_ok"] is False
     assert doc["position"]  # still projects
+
+
+def test_semantically_invalid_ledger_cannot_advance_position(tmp_path):
+    ws, prop, art = _full_venture(tmp_path)
+    ev2 = ws.add_evidence("second claim", "src-1", "2026-11-01",
+                          "2026-11-01", "observed")
+    prop2 = ws.draft_experiment(
+        "hyp2", "metric2", 0.3, 0.0, "stop2", ["alt2"], [ev2["id"]],
+        what_would_change="y", failure_modes=["f2"],
+        permissions_needed=["manual_operator_execution"])
+    ws._append("result", proposal_id=prop2["id"], metric="metric2",
+               metric_value=0.5, observed_at=TODAY, known_at=TODAY,
+               source_id="src-1", basis="observed")
+
+    doc = vl.project_venture(str(tmp_path), "v1")
+
+    assert doc["chain_ok"] is True
+    assert doc["semantic_ok"] is False
+    assert doc["ok"] is False and doc["trusted"] is False
+    assert doc["position"] == "pre_lifecycle"
+    assert doc["stages"]["validate"]["coverage"] == "records_unverified"
+    assert doc["stages"]["validate"]["signals"]["proposals"] == 2
+    assert "repair venture ledger" in doc["next_step"]
+
+    summary = vl.summarize(str(tmp_path))
+    row = summary["ventures"][0]
+    assert row["chain_ok"] is True
+    assert row["semantic_ok"] is False
+    assert row["ok"] is False
 
 
 def test_marketplace_counts_and_operate_coverage(tmp_path):

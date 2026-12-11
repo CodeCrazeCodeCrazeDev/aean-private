@@ -218,10 +218,12 @@ class EOSSubstrate:
         """A candidate primitive only becomes usable with real
         evidence — 'new market category' outputs never reach
         spend decisions un-vetted."""
-        self.op.db.execute(
+        verified = self.op.db.execute(
             "UPDATE primitives SET status='verified',evidence=? "
-            "WHERE id=?", (json.dumps(evidence), pid))
+            "WHERE id=? AND status='candidate'", (json.dumps(evidence), pid))
         self.op.db.commit()
+        if verified.rowcount != 1:
+            raise PermissionError(f"primitive {pid} is not a candidate")
         return {"primitive": pid, "status": "verified"}
 
     def consume_primitive(self, pid: int) -> dict:

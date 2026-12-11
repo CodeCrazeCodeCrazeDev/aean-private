@@ -1,0 +1,934 @@
+{
+  "authorizes": false,
+  "categories": {
+    "foundation-model-stack": {
+      "evidence_basis": [
+        "neural world-model forecasting loses to persistence on 17-19 of 19 fields in every regime [MEASURED]",
+        "neural scaling experiments produced no demonstrated benefit at the tested sizes [MEASURED]",
+        "the pretrained Qwen route failed qualification and was retired 2026-11-26 [MEASURED]"
+      ],
+      "file_count": 45
+    },
+    "loop-transformer-research": {
+      "evidence_basis": [
+        "system-level looped deliberation (L3) failed its promotion criteria and was deleted per predeclared rule [MEASURED]",
+        "no general learned policy has demonstrated superiority over simple deterministic rules [MEASURED]"
+      ],
+      "file_count": 22
+    },
+    "neural-world-model-training": {
+      "evidence_basis": [
+        "PUCT advantage is restricted to adaptive simulator competitors and attributable primarily to search and value/reward mechanisms, not state prediction [MEASURED]",
+        "ensemble uncertainty heads exhibit near-identical representations (CKA 0.97-0.98) [MEASURED]",
+        "learned uncertainty deferral fails under fresh distribution shifts [MEASURED]"
+      ],
+      "file_count": 54
+    },
+    "recursive-neural-self-improvement": {
+      "evidence_basis": [
+        "no learned arm has earned promotion over rules; recursive self-improvement on an unpromoted core compounds the unproven layer [MEASURED]"
+      ],
+      "file_count": 1
+    },
+    "research-eval-harnesses": {
+      "evidence_basis": [
+        "evaluation harnesses for the frozen research tracks are preserved for replay but generate no new evidence while the tracks are frozen [REPO]"
+      ],
+      "file_count": 77
+    },
+    "simulator-capabilities": {
+      "evidence_basis": [
+        "simulator fidelity is not the binding constraint: the citizen-regime bottleneck is the action-ranking/objective layer, and no simulator extension closes the missing real-customer evidence [MEASURED]"
+      ],
+      "file_count": 13
+    }
+  },
+  "directive": "operator directive 2026-11-27 \u2014 AEAN Commercial Validation and Engineering Scope Reduction",
+  "freeze_scope": [
+    "custom foundation-model development",
+    "loop transformer research",
+    "neural world-model training",
+    "new simulator capabilities",
+    "MoE, tokenizer, optimizer and quantization experiments",
+    "recursive neural self-improvement research",
+    "marketplace expansion (deferred subsystem, unpinned \u2014 integration fixes on the real loop stay permitted)",
+    "international network development (deferred, unpinned)",
+    "new architecture documents without an operational requirement"
+  ],
+  "generated_at": 1795777372.038805,
+  "mutates": false,
+  "pins": {
+    "aean/actions.py": {
+      "category": "foundation-model-stack",
+      "sha256": "c9b2846bd6cfe6db401ac006c05347fcf8b6f3e53953e36ef8d516f4ccfd6d00"
+    },
+    "aean/active.py": {
+      "category": "foundation-model-stack",
+      "sha256": "205397fe26730be87ef4a83fb62e3f6321ecc3167ad5eafd47b9a37f0c21d38b"
+    },
+    "aean/adapter.py": {
+      "category": "foundation-model-stack",
+      "sha256": "1938be784b8528873e5bda802ddbdae3f4b90b52b90950714daae84b285eb366"
+    },
+    "aean/aecs.py": {
+      "category": "foundation-model-stack",
+      "sha256": "a2336c99abb3547c117d110b938f181fc724be2c4a2e7e413e66dc3c57671f0a"
+    },
+    "aean/attention.py": {
+      "category": "foundation-model-stack",
+      "sha256": "b39587a5a2fecdaaa766ed6d80828f9d9c84685ab04d845ed3101ae9e53fe58c"
+    },
+    "aean/backbone.py": {
+      "category": "foundation-model-stack",
+      "sha256": "33aa6c6e77913bcc078eecb6176a975b59c343f8e9800d6461a4bf7c32c52deb"
+    },
+    "aean/blocks.py": {
+      "category": "foundation-model-stack",
+      "sha256": "eb605cfc5aadf160098b2605c759a1f36b629930951f5ccff312f6605bf638a0"
+    },
+    "aean/cache.py": {
+      "category": "foundation-model-stack",
+      "sha256": "20979743a080f61667062b9dade60a4dd83bb6ed05275cdd1f4e31337e5f5303"
+    },
+    "aean/causal.py": {
+      "category": "foundation-model-stack",
+      "sha256": "f448363c8cfd57d0102a47aac426f67f2b5a6ccd49e516e4c19e7b787f906685"
+    },
+    "aean/causal_discover.py": {
+      "category": "foundation-model-stack",
+      "sha256": "2d739dfef0b0ad04b790059c436a45b1c4a0bb64f4a23bb49f6ef5958c6d28db"
+    },
+    "aean/config.py": {
+      "category": "foundation-model-stack",
+      "sha256": "0ed499d41278cc35cd5accc9694bd557701427e92f45be0bd739f55336a24486"
+    },
+    "aean/ensemble.py": {
+      "category": "foundation-model-stack",
+      "sha256": "6ba3e7f951c7bd08f93a04e3bb6ebe7bc58548949d3f4c1680f40d22c18604d8"
+    },
+    "aean/error_engine.py": {
+      "category": "foundation-model-stack",
+      "sha256": "39f86215736b1aa638981eb094f9e195dac364db519f79a245eec58c57b958f6"
+    },
+    "aean/escalation.py": {
+      "category": "foundation-model-stack",
+      "sha256": "dbc33862b8d100798a6253ccc0f8e93cabde458b4b2b33afb6f9fa33b439603b"
+    },
+    "aean/generate.py": {
+      "category": "foundation-model-stack",
+      "sha256": "c35db102eeedf2e835d423676895b89fadc2bd477f3370d3d984c0563c57f1a7"
+    },
+    "aean/grounding.py": {
+      "category": "foundation-model-stack",
+      "sha256": "f6b11b7512647f3641ff5faa258ebd62f670c0271b496b8747e51af765167c7f"
+    },
+    "aean/hf_route.py": {
+      "category": "foundation-model-stack",
+      "sha256": "77240e861718576f5d8bc2c2143b4acc8c75072ad990dcd3a9e2e09a9bc835a1"
+    },
+    "aean/jepa.py": {
+      "category": "neural-world-model-training",
+      "sha256": "95959c5fe2bc8fd09ca70dc1aec25caebbaf02e159bc120fe2552ab3fcf63cae"
+    },
+    "aean/longctx.py": {
+      "category": "foundation-model-stack",
+      "sha256": "5d1eb0fa0be5d6d9ea17fd4818acbdfc8e949966dd5dfefa7bbc92102db393a8"
+    },
+    "aean/loop_transformer.py": {
+      "category": "loop-transformer-research",
+      "sha256": "49a91d09a29b148117c56c1b884e359c8f7733ade1f2ba86dba7968ff2b93109"
+    },
+    "aean/media.py": {
+      "category": "foundation-model-stack",
+      "sha256": "30de7926860a6b7b6dfad343e5a60ab2bfe1dfb42938c2bc48c6deab2890dc84"
+    },
+    "aean/model.py": {
+      "category": "foundation-model-stack",
+      "sha256": "a537302252fa161f1ab2524e2ac865332a7ddc0abcdcdc8f1986bdf5ffbfcd5b"
+    },
+    "aean/model_v1.py": {
+      "category": "foundation-model-stack",
+      "sha256": "463eaa0a3b6ed0abaf64ff6c6eba8c04f49e06be3f1681b93b6288b3992dca0d"
+    },
+    "aean/moonvit.py": {
+      "category": "foundation-model-stack",
+      "sha256": "b4f415e1c0c636a695ff563c62cad2cc69eb07c23f6165a4204f7a70d70defca"
+    },
+    "aean/nanbeige.py": {
+      "category": "foundation-model-stack",
+      "sha256": "cbe4e8dc7a16d7e620e2f8c4a2c517bf85ef27934d6d73f1f9988aefb52b720f"
+    },
+    "aean/optim.py": {
+      "category": "foundation-model-stack",
+      "sha256": "a875d7a1e32df19f089b007f500e53a0b1493854dcf50ff4847314d71986fc04"
+    },
+    "aean/planner.py": {
+      "category": "foundation-model-stack",
+      "sha256": "382b77c16a602b8f10a8189dc153ed6534ee7d4b00da439124c8b5ddb9acd52d"
+    },
+    "aean/prefix_cache.py": {
+      "category": "foundation-model-stack",
+      "sha256": "047462cd040bfbceef96dfc9791bcf940c50d92a984a4c7ee9125c73a695dc0f"
+    },
+    "aean/quant.py": {
+      "category": "foundation-model-stack",
+      "sha256": "0cfa2c08acee9f105e97a6b79d527dc0414702806e86172665f5a8d9617c3747"
+    },
+    "aean/ranker.py": {
+      "category": "neural-world-model-training",
+      "sha256": "37fd8f75cc5596bdb6c89bcfd7cff94da67a651296addf9d521cb9996d9794f3"
+    },
+    "aean/repr_align.py": {
+      "category": "foundation-model-stack",
+      "sha256": "229c58772aa5b9d3e511c0020e48271f6d9efcbe5cc5069307850b9b2c1da4bb"
+    },
+    "aean/retrieval.py": {
+      "category": "foundation-model-stack",
+      "sha256": "a1031cfeb59aafef05900643e540e87ee61faa8d997f4273174bc97c466d45f3"
+    },
+    "aean/sandbox.py": {
+      "category": "foundation-model-stack",
+      "sha256": "9cc8e551ae529bcf79a4119330f372d0cf9e1f6acaf2cdc30f1d6e3668646b6a"
+    },
+    "aean/specdec.py": {
+      "category": "foundation-model-stack",
+      "sha256": "264617302f204d7885aa911d51b5ca3d8d0313e8128041ed161c6c4b5b4c48dd"
+    },
+    "aean/state_encoder.py": {
+      "category": "foundation-model-stack",
+      "sha256": "235fc96d1bc792b53f0beed97d8dd1de446fbf80072dda824e0a4c0b3a9dbc57"
+    },
+    "aean/tokenizer.py": {
+      "category": "neural-world-model-training",
+      "sha256": "c343d6ed327204487cfa368c595e67cb46d758461489eb70ca598dd5ece16165"
+    },
+    "aean/toolcall.py": {
+      "category": "foundation-model-stack",
+      "sha256": "0e6977a6483bb29ea48fd357b25d43395c275e8d50faa4a7fbbb2283ad4d78f3"
+    },
+    "aean/typed_decision.py": {
+      "category": "foundation-model-stack",
+      "sha256": "9f6f0061725f90cb10d96a03f8116ee16fbe8231179407e6c37f06e2235c7aba"
+    },
+    "aean/weights.py": {
+      "category": "foundation-model-stack",
+      "sha256": "c03a74e3a7d1ba1b4e5f63918636834f591c74a918bddcd6cf223262e0757882"
+    },
+    "aean/worldrules.py": {
+      "category": "foundation-model-stack",
+      "sha256": "278fe1cba7b5bdc8c8a3dd4d3af657045a4b65d73ecc35441bdc31a6990606a6"
+    },
+    "aean/worldsim.py": {
+      "category": "foundation-model-stack",
+      "sha256": "80151c06a767f762907c77c76bdceb60897f5dcefb894d965cf565bded8c33e5"
+    },
+    "aean/worldstate.py": {
+      "category": "foundation-model-stack",
+      "sha256": "b13d73b2b5e48997e5b9cd498b0bea97ba683e4b1d28755dcc1c7f24e465f5bb"
+    },
+    "aean/worldsystem.py": {
+      "category": "foundation-model-stack",
+      "sha256": "588a2cca3038b4783933ce385d3b3931325ef209bbedd47692c63c0e2f2477a5"
+    },
+    "awi/__init__.py": {
+      "category": "foundation-model-stack",
+      "sha256": "52c4f9229f9d5477e16863901767720c7c3410f71072295dd07e5ad5f2bd4ceb"
+    },
+    "awi/collect.py": {
+      "category": "foundation-model-stack",
+      "sha256": "983a795746444070fc9bd530e8b74adf6262aad4ad647b3834f6307b799485ac"
+    },
+    "awi/constructor.py": {
+      "category": "foundation-model-stack",
+      "sha256": "c5532fcfdcb142db230061258635a879d7fc0124fc62460ff7b4e153ee58510a"
+    },
+    "awi/decide.py": {
+      "category": "foundation-model-stack",
+      "sha256": "188f6c16a4efaba6b7af6c9559bc70bb7f718c707ea7e3a79920e0a9773ec1bf"
+    },
+    "awi/gru.py": {
+      "category": "foundation-model-stack",
+      "sha256": "28292ef7073463d0f713ead7ef3914815d34818f47b4e57b4e4f86f2aa8322dd"
+    },
+    "awi/harness.py": {
+      "category": "foundation-model-stack",
+      "sha256": "d08a17920a2b2b96653dd31b53ce6d063c9b426ba3ae2ea0437c312ceacec914"
+    },
+    "belief/forecaster.py": {
+      "category": "neural-world-model-training",
+      "sha256": "541dee16f4fb2f18a5ca9efd91c7b1b9c1bbb43e74b6c46e73016abfc93f68c2"
+    },
+    "belief/shift.py": {
+      "category": "neural-world-model-training",
+      "sha256": "25ee6c6d27945997696977b72966f9b8c150650841c34aec55e2c4ff424213a2"
+    },
+    "env/__init__.py": {
+      "category": "simulator-capabilities",
+      "sha256": "ff7940429c9ff2b896dfd7884a854bd4b03246229148f80e26bda42f5454d762"
+    },
+    "env/agent_model.py": {
+      "category": "simulator-capabilities",
+      "sha256": "e357d8b33d584270dc670ed6b0000b66aafb0c975c83b1ad996e8b7170500b47"
+    },
+    "env/agents.py": {
+      "category": "simulator-capabilities",
+      "sha256": "18d0a1ce1dd3de76551574cce9930ebd803bf45ce44b9139e0a9a2aa70a04db9"
+    },
+    "env/economy.py": {
+      "category": "simulator-capabilities",
+      "sha256": "13e345ae8c4e930d419da53e8c9394b842183e60056f74fe529b198b0bbd019a"
+    },
+    "env/edgar.py": {
+      "category": "simulator-capabilities",
+      "sha256": "6becb53a6983ebfd30ff4a2082a56491e64ab399a576f9ca481edb555bebae8a"
+    },
+    "env/generation.py": {
+      "category": "simulator-capabilities",
+      "sha256": "334ccf63ccfa31f24fed6b3c48dd272aaacf03e79fd63d8891d948c90febbea1"
+    },
+    "env/history.py": {
+      "category": "simulator-capabilities",
+      "sha256": "29fe8a8abce078e34245f6b4c614e51b3aa69905761d86a402424527d2e49926"
+    },
+    "env/launch_env.py": {
+      "category": "simulator-capabilities",
+      "sha256": "2b1bdc4ae90502c207bea1ed795525c6444d0eca1d22f0a58acf8deb7cf0e843"
+    },
+    "env/population.py": {
+      "category": "simulator-capabilities",
+      "sha256": "53cb6e6645c20b63f5a215ef6aebae7a4b2e6e1190a678496faefeb5bb8bb2a7"
+    },
+    "env/service_business.py": {
+      "category": "simulator-capabilities",
+      "sha256": "5f85059b0250e55764ead6f88564c67554497dd22f280d88c9b0f96a971bc66d"
+    },
+    "env/tanks.py": {
+      "category": "simulator-capabilities",
+      "sha256": "166e14349029cbc2297ae10848b828ab725ec7f1952b1ff743f84153a5803811"
+    },
+    "env/trace.py": {
+      "category": "simulator-capabilities",
+      "sha256": "7cfb6f94fcaa1378f859e0bc509c44107310a660620ac3e3e3ebf630f8377b30"
+    },
+    "env/trajectories.py": {
+      "category": "simulator-capabilities",
+      "sha256": "45d9161a8320d98e6bf89dd620a1693bbb477ab8f60fd9559ec8e924cf063f1f"
+    },
+    "eval/aecs_bench.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "f2b86c5ccde71fbd7453eb635d1afbe179972c98e7661e767ff96aae8b70aaba"
+    },
+    "eval/aecs_launch_bench.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "74ddfd30d2a37e32e70972099c4e1dcf2a9c3b880ac4797b1d4aa64c2400f39e"
+    },
+    "eval/agent_eval.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "03176caa6d7a50c98d2a5668c03ba77d1343803d1a92bfcc25fb04cf18b257a6"
+    },
+    "eval/answerer_temporal.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "27967c42d6deb7eb7aacef395ad3d2a1f6bce0b0d92ad3ca02066d9bfacbd85c"
+    },
+    "eval/baselines.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "30c1eee232e41d47da2a96e02587f76559e004de9754d07ba55dba83564b082e"
+    },
+    "eval/borrowed_methods.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "4353762302cb11eb26052084b2c089c8512afb28c35ac24d1421233d9fb64ddd"
+    },
+    "eval/capability_register.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "e81301f8a137af75d74c2c7697f5e9d340eb768386ba27456d359e89060c3731"
+    },
+    "eval/citizen_gate.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "cebca55a8bc5da8cbae24668f7e6c5e16708b7ad72fccfc8d0e99cce167a40fd"
+    },
+    "eval/citizen_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "855f177c9e38e49a5d33eec9ccccd47be862ae8176ff5dc4d8b1b5dca4924846"
+    },
+    "eval/citizens_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "0a57138f8ab6fdcf43520f1ae1cf685cb93d85a3ac82a8949afc6b163830ff28"
+    },
+    "eval/decision_audit.py": {
+      "category": "neural-world-model-training",
+      "sha256": "7e412ee3a113293f223fda3450917f6db5ea8da65ff1b7d20402a4b002518bf7"
+    },
+    "eval/e2e.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "5d863710c3745de3061c411dd4615cde78ecb0413c3371e6403bc0e9b5ba2aed"
+    },
+    "eval/founder_bench.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "a3f8dc383ddd1bfa69970e5b1dbcbaebca21dd585feddb8e8a1281ac2b82c256"
+    },
+    "eval/founder_bench_cases.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "daa05081ebfaec8c53801721c3737eea9ad9f7edc297229e09ae1592d368a565"
+    },
+    "eval/gate_difficulty.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "7f512b1991bafe2dc09372578f2cbba15093aac8961326e205ef2686b7fb24ca"
+    },
+    "eval/harness.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "6c1062b21c1377a5a9f5c7b1070deb587fcd0f5814da55f6f1576a1e453095e0"
+    },
+    "eval/indexer_quality.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "8e7339bbd699f458e3b8796bb33ea1c9e9be882a2c3df5791dd08350e6838a97"
+    },
+    "eval/init_sensitivity_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "23a282768fc8ac8019363e6bd6ab6ea4dd9dcb93c16421189be4884f345f34df"
+    },
+    "eval/k3_infra.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "2689787fb9314f6fb853ce506b8da3b2e3361b405ca90e02f6d9d8ac4336df11"
+    },
+    "eval/learning_curve_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "32af008f2fecd24557cb6824bac78234f22e0c6c5592b9818ce05a7138f78270"
+    },
+    "eval/learning_curve_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "bd9f03fdd792ec13678ce37c7d1fd75517e70fd2ad355eb4b7cd8943bfc0f505"
+    },
+    "eval/local_model_battery.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "f4c23d8bb3337dd9a4eb72c1a8a6eb8a4026994143449ee76f281537ffa3a621"
+    },
+    "eval/loop_ablation.py": {
+      "category": "loop-transformer-research",
+      "sha256": "5335d292ba99508a1783a7786c10fe607fdd500ce92505023d562f9012a20440"
+    },
+    "eval/loop_ablation_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "0cf665ec9d6abe76b4429e1fee7c02aa34578f90c86c5e2384b6556d2566fa2d"
+    },
+    "eval/lr_schedule_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "52e7d74892c353e5bceda24e4af0aee9354fc7c0b216e0d52304f39e3da3dd29"
+    },
+    "eval/mass.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "6e3a2dccd5c3b2ed1b5e9888559be1a121444821fa4ddafa2837e702d99000b3"
+    },
+    "eval/model_measurements.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "9562ce07a7bae1b39ce11818f6a289ade6698cd1c81d44b5937c07c898e5ae4d"
+    },
+    "eval/multi_doc_eval.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "df47d5911c12ce2b10fa0efcc08eb418fe41f3e3390c0ef4fcfa3379bc331063"
+    },
+    "eval/retrieval_temporal.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "b1e9e259105c742fb6749b46d28c64eb1a6757358432eb41d7b004fb08ec5f7d"
+    },
+    "eval/rhi.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "0abffbf3b147af5401e93835d2ef2cf5622959a6b37fbb7e80402c54cec78598"
+    },
+    "eval/rhi_cases.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "54bd23bdf346c6f91ba8852654f8b4f922f88fcbbabb77ed863ffb95d806d42b"
+    },
+    "eval/stats.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "34a3e2ad222d06633c1c547c9ebcd7d93c3abcd318f7d51e50c2f53524cca8dc"
+    },
+    "eval/substrate_upgrade.py": {
+      "category": "loop-transformer-research",
+      "sha256": "c822809528df5fc04b6531e6d671facf42aaf6d765ff6690348c811eee361d07"
+    },
+    "eval/substrate_upgrade_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "37c13ebcfb76d5606d945a1f8d6e0e0fb0e4bb396f8d5b9cb54bc0c85afc2184"
+    },
+    "eval/substrate_upgrade_v3.py": {
+      "category": "loop-transformer-research",
+      "sha256": "790946eecead02f51cbb9f1b5ebe11f869e8e5acdab313c7483b8cf96954913b"
+    },
+    "eval/substrate_upgrade_v4.py": {
+      "category": "loop-transformer-research",
+      "sha256": "94053d6621a40d8aaa44dceaecb6cee04c178d627fd3be70ee0ff617ed8b2cf1"
+    },
+    "eval/tier3.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "ecc09b3ad8582cd67e546b7751e11f8fa935a1dd9fee41d206f2d3c54beceda6"
+    },
+    "eval/track.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "f18198c6da92ac742c508540b5626a20eaaaee053d16358fe9c3033cb6d367f9"
+    },
+    "eval/workflow_eval.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "b65ce3ec91bac940d1d01ee283e261a6e42e46865b9814da3b9aed0f5378ebab"
+    },
+    "eval/x1_tiered_memory.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "8d4aa7b7f9082b0c44d41e3d06912f65a63a5fbb309d847aaab1962226ad46aa"
+    },
+    "eval/x2_looped_deliberation.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "72b85f44068c53e1913f14a8c39ece205a189b89fc6851237059f69410a2e34d"
+    },
+    "eval/x3_async_runtime.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "603661528dd9fcba44b2c8e15c23b9db6dbac4dc16fca0d6c2e93fd176dc335e"
+    },
+    "scripts/adapter_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "f3b3fc77d1811b686288a3dea5a5a7dc77043ff58b973680278c2225ed05d0ab"
+    },
+    "scripts/aean_eb.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "6f251e831c7aebc3cc05f7b429201da1b5af9674ca6d80ea75c44594bb5d061f"
+    },
+    "scripts/align_experiment.py": {
+      "category": "neural-world-model-training",
+      "sha256": "b19217f74ce98788c9f8b7ae4525126102fe5420b324a747b7bf1fa063849cce"
+    },
+    "scripts/answerer_temporal.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "77cc4dc049d95d924f8ee34d09d72b1a6ac5d52c6633717945b2b8176f35d602"
+    },
+    "scripts/awi_mech_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "4e0d5348713a98478a1c2606bf212dc28eba870969b8faa7c6cb70d58f5d4500"
+    },
+    "scripts/awi_mech_v2.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "c0511b077df3368869203ca152c2af1db49104fb636f42f8a68c55d773963ae6"
+    },
+    "scripts/awi_mech_v3.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "754a0e3508a14841002559efc47968aae1659d35b250bbd1973f9a761329b118"
+    },
+    "scripts/backbone_info.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "9c465bdf487f1c3c0a127ab48a589092d96b82cc77c0bd1f90e98e808eca790b"
+    },
+    "scripts/baseline_bakeoff.py": {
+      "category": "neural-world-model-training",
+      "sha256": "8689ec4f90d9d079d5b6ef6026d9bbcd87d20c142e5d67319858e8baf4ec5118"
+    },
+    "scripts/bench.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "2cb63d8bf4a2a996bac1f50e756a7e4484808a75369f371dceafda86b9f719f4"
+    },
+    "scripts/canonical_verdict.py": {
+      "category": "neural-world-model-training",
+      "sha256": "accb1f707393deee3867585931d668ad7ad61c71dce6ef8c01a07b9a533eeb00"
+    },
+    "scripts/canonical_verdict_v2.py": {
+      "category": "neural-world-model-training",
+      "sha256": "85888f5989eae20f24b72e2f1d5fa28453b3e61a345c95256e958748d9f38def"
+    },
+    "scripts/channel_gate_probe.py": {
+      "category": "neural-world-model-training",
+      "sha256": "5be1bf8dc92b1762a96550d0c70c37c9ed8853855c459560a8541d0440fe0fef"
+    },
+    "scripts/commercial_demo.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "2b6af435772d860a91e0d6f3bedc99cfc7edd9c4c78c8c6e064dd785e6e8a006"
+    },
+    "scripts/corpus_preflight.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "56f72f7fc441987b26c1e22148ad030cd147f8acfa256a11d0c575c450ebd0a2"
+    },
+    "scripts/death_forensics.py": {
+      "category": "neural-world-model-training",
+      "sha256": "8d8f93434c734432ae91fe755af5a7c916289c59f130ae8a6ab649a3fca6613e"
+    },
+    "scripts/decision_audit.py": {
+      "category": "neural-world-model-training",
+      "sha256": "76bd7c4f3b5ebe6576816e573a5f427543e3625ea33e1a6e5e9d8dc75ec42ef7"
+    },
+    "scripts/defer_shift_probe.py": {
+      "category": "neural-world-model-training",
+      "sha256": "3a52cf60a30214b16296642e8bb4e2f7ef88ef96be755c5b893505d5aedf8c67"
+    },
+    "scripts/device_audit.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "4d3ca28f15d71b98449879b26a3ea5704b6ea9a72b0a4ef7e167da02e3cc0ca9"
+    },
+    "scripts/download_moonvit.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "41b7407da251f3ea06c2dc062c300083d3de8b980bf8009fc7df737252d39d71"
+    },
+    "scripts/e2e_demo.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "3f676fff5930aec59f660b170eb896d67424f31f77fa4f13f49909907c421953"
+    },
+    "scripts/econ_wm_baseline.py": {
+      "category": "neural-world-model-training",
+      "sha256": "c64d7e67acfc2d47cf35b4869cfbb59a7ce3d6d672223c43a48e6d14b5509a77"
+    },
+    "scripts/eval_local_model_v2_dev.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "e98ed86161d0df9c9097aa78f4097ff55e22ac2d80218f05a6b5f6c54eb4c9d9"
+    },
+    "scripts/eval_track.py": {
+      "category": "neural-world-model-training",
+      "sha256": "685dff79d2ebe40e0529a2fe35872da1bd6498c37330af7f5390da508188ef5d"
+    },
+    "scripts/evaluate_workflows.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "7eec9190ade0854eb0ae6a9e7b8f7c175f8c1a5bccf285fbee632c8fffdd5950"
+    },
+    "scripts/evidence_chain_demo.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "490d340868c7c8a25f470969f44fddb3fbce551e07dd4acf908221f7734f181b"
+    },
+    "scripts/field_trial_demo.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "8b2be6272a487e87f177c9e9abdc7f2278b29bfdc1049e829353a8205d6a9ab5"
+    },
+    "scripts/forecast_baselines.py": {
+      "category": "neural-world-model-training",
+      "sha256": "f000b0c19b9749409db476be63e9fe2a2a94d1e275ac30406b0fe5a23d6e4558"
+    },
+    "scripts/forgetting_regression.py": {
+      "category": "neural-world-model-training",
+      "sha256": "31127ed9af0ee262cde9c89931a1caa3a87378146e711bcb20d777d830a84b27"
+    },
+    "scripts/founder_bench.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "71946eb6a0e02a2ee4432ed5f0ce9b89cdb64c35e2b3435e5c7975be44dc9ff0"
+    },
+    "scripts/freeze_claim_ledger_fresh100.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "0294d513acb097bd47a85f7c51f90ea46ed6aad0e044dbaabcc73e6c1336daff"
+    },
+    "scripts/freeze_local_v2_fresh100.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "e88f36bcd80fd1808485518cd49d0ab8b3a8b75b4ade8c9dfd969841414f1921"
+    },
+    "scripts/freeze_review_release.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "c92e91e27166908fb673b0eb13dc9a3d5987cfe8bb6785e77fc1d3e0e5b5b06f"
+    },
+    "scripts/gate_difficulty.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "bd0a24e5d2451135ac121c1950b36ac41619542415fb74efe59cf76430a0ea1e"
+    },
+    "scripts/head_fix_experiment.py": {
+      "category": "neural-world-model-training",
+      "sha256": "36f0c205b898f59156d57171e7f4f9c213b0536d195e8e89f65a0750a60bc866"
+    },
+    "scripts/improvement_experiment.py": {
+      "category": "neural-world-model-training",
+      "sha256": "d83f1b4f5ff98187de1d54900d605c65b676ff6a5747200cfb488591e396f7c6"
+    },
+    "scripts/indexer_quality.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "7da1abbc8fb18f883c3cf7e8cbf81d97a503ee7707361c97433c0df5e36e6592"
+    },
+    "scripts/init_sensitivity_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "c66358002d28e89075e2adf7a8285ed179cf6732ca5ced3dd3c0759077dad65b"
+    },
+    "scripts/isoflop.py": {
+      "category": "neural-world-model-training",
+      "sha256": "320536480bc009ed16d44cbb02a6b78e735ba0a3948d425c9a2763e525814e41"
+    },
+    "scripts/learn_readiness.py": {
+      "category": "neural-world-model-training",
+      "sha256": "55510f56fc0c5343cead8a014450bd2f11c24f5b87a35ae08543f408ccb233d6"
+    },
+    "scripts/learning_curve_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "c1e74a83725ac31ac4d6b0555a52b6bb63e294deeb64bb37a92880c925321071"
+    },
+    "scripts/learning_curve_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "4ceb853fc2508d280a1a71c95377ce0fb121c50d86077cfae39717d1b168bc0b"
+    },
+    "scripts/local_model_battery.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "e004346e49747ab800e030148f724ceb47c51f614a2b62fedf303eeb97e37ad6"
+    },
+    "scripts/long_horizon_agent.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "643efd0ad1cbec8e405b0fb12c4c3b5c72456952f07402ac14920621f2bba376"
+    },
+    "scripts/longctx_indexer_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "be8e606e492a24a3d7662c9122a3f1fd09ea80f986a1539972fb34e2433fdc37"
+    },
+    "scripts/loop_ablation.py": {
+      "category": "loop-transformer-research",
+      "sha256": "4fb23b50e73cffe271a8cf9774bca7c3e51c6ce438c3dbec614d27f622c61974"
+    },
+    "scripts/loop_ablation_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "bb2bf7195ec8a0f2f5a3225a8af653f8d2d4d8cdd4c80557be953a222207733d"
+    },
+    "scripts/loop_tf_info.py": {
+      "category": "loop-transformer-research",
+      "sha256": "013a2ef5f5022c5b7cdaadbcb0f41d735d785c08609a2846e6655bfe1a421016"
+    },
+    "scripts/lr_schedule_v1.py": {
+      "category": "loop-transformer-research",
+      "sha256": "8bd3864dde0da11d37392fbf6c9faf85990b269c2f9eae1d89b92d072bc7e6b2"
+    },
+    "scripts/mass_experiment.py": {
+      "category": "neural-world-model-training",
+      "sha256": "6c0ac51dcf2cff030011e1c9d6ae3e95f3cd251938d94d51c45b81402b2a5d7b"
+    },
+    "scripts/merge_19f.py": {
+      "category": "neural-world-model-training",
+      "sha256": "44276c6905f5722014d5b6d209db59674816162922f12333879114d7fef73660"
+    },
+    "scripts/merge_e1.py": {
+      "category": "neural-world-model-training",
+      "sha256": "a39770fa3c225255dedfcf6edfa3d212d9446265df8ca3ef531fd99f60028683"
+    },
+    "scripts/moonvit_int8_convert.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "a697881196f70f2ce0edce0883b3296da7ab4baffa6568bf0baeaedeffbd4d3f"
+    },
+    "scripts/moonvit_int8_inplace.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "78c8726b6d05e33f723b896b1feb3f86cb7ef156fc4e4428d805fabb32757f5f"
+    },
+    "scripts/moonvit_real_image_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "c562758550ff4066aa786b7b95c968787c93a5b782ddfbe30bb94b8c1ac69ce2"
+    },
+    "scripts/nanbeige_snapshot.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "78edcd7bfe3d25ba7611999468eb779ebfb3872bc041acc1a33262d418752b48"
+    },
+    "scripts/operator_review_qa.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "2d6b781f9f9b7179d066eb0712728fa500e8df2161e631814aa0114880a05ff4"
+    },
+    "scripts/pretrained_qa_probe.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "abc91aebc30ac46644b32af18efab0e451aaa3ee8426cbbf81d815dd643dcaa3"
+    },
+    "scripts/price_audit.py": {
+      "category": "neural-world-model-training",
+      "sha256": "d6c7d7428222d30999f59a5735a57dbe6d2e44c3cd8e9fec1d7413258004b236"
+    },
+    "scripts/ranker_ordering.py": {
+      "category": "neural-world-model-training",
+      "sha256": "5e411bd19ca5b11c3165b5ed7e43565a625a63d3676531e624d4d3c9a4cc7a2c"
+    },
+    "scripts/ranker_ordering_eval.py": {
+      "category": "neural-world-model-training",
+      "sha256": "43160bae2dce356edf77d2c4fa19011a0870d4c7dc6d9f407ff4109f0613287a"
+    },
+    "scripts/ranker_v2.py": {
+      "category": "neural-world-model-training",
+      "sha256": "205676bf42fd21ccfa885909e88f1eb920f8b38d8ef50f14a24e5ea5c9a6cad6"
+    },
+    "scripts/ranker_v3.py": {
+      "category": "neural-world-model-training",
+      "sha256": "a3c7074a19525dff4bdd778549a317ef6462199bb5c0ed49eec1f8f925b59b78"
+    },
+    "scripts/replay_local_v2_fresh100.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "15cc3649cf7c2ce7ea069aaf26fec2ddfca8bfa3e91c96a50191654c234faf21"
+    },
+    "scripts/repr_alignment.py": {
+      "category": "neural-world-model-training",
+      "sha256": "b2fde61c9a94b271c60b850aebd6c346748275c2827ae1c42f8229b63f3f6dee"
+    },
+    "scripts/research_demo.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "63e2437f4953199a8b5aeb170ae3800394bcec8247ee2f2d34bfe97cf3809f54"
+    },
+    "scripts/retrieval_temporal.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "1dd32712804d9d264882b5beb5d4f4d032af3cbbca6f674fcda1fd5cbe4216c0"
+    },
+    "scripts/rhi_experiment.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "ef62fe4a2e28485bb2c32998720665eb0746874692874e8302a21db20d19618a"
+    },
+    "scripts/rsi_research.py": {
+      "category": "recursive-neural-self-improvement",
+      "sha256": "6b7a4d5117bd5fa210d3e94eb72b2d1a3649cc84f93def85580b5af9ece5a877"
+    },
+    "scripts/run_claim_ledger_fresh100.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "877b0dbcecbee895a5e31b49d2339f43c92d5a4666e007f99195be5857bfa50b"
+    },
+    "scripts/run_local_v2_fresh100.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "9e8fe5a2bfa8bbdbcef8128cc34008cfd8e29cdd1e113c50e89250f4b1d088c3"
+    },
+    "scripts/scale_fidelity.py": {
+      "category": "neural-world-model-training",
+      "sha256": "a701ce442f82de942b086c92d43731ab38cc3c00e4de52198f533ddf30339d65"
+    },
+    "scripts/shift_classifier.py": {
+      "category": "neural-world-model-training",
+      "sha256": "056cc23a56455286593cac678e9f18f22259f30e558e4883c22627cc8e013db2"
+    },
+    "scripts/shift_detect.py": {
+      "category": "neural-world-model-training",
+      "sha256": "8d57b0bc62a61a9caad5a62a425576b4037530671cf0e8d081808a7741a6baba"
+    },
+    "scripts/shift_stat_battery.py": {
+      "category": "neural-world-model-training",
+      "sha256": "493225d61a13c475ad0673a4560d83f791cee338598bbe16b1438b63b35585f5"
+    },
+    "scripts/smoke_test.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "42b3baee08d967aec7bca06cb73cede97774b78dacbc33dddf920121604e6017"
+    },
+    "scripts/staged_workflow_eval.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "96b76462d34a44a12c2590c335f7dfcf3eff949a437d261b9cf1b09681b31e21"
+    },
+    "scripts/substrate_upgrade.py": {
+      "category": "loop-transformer-research",
+      "sha256": "b80718166867cfafea21af38ebc057d2ef6d26dc832e3ebf6bfcb72710b4f551"
+    },
+    "scripts/substrate_upgrade_v2.py": {
+      "category": "loop-transformer-research",
+      "sha256": "de8ea9a5fd8414f2f951675ba132e1cee5e299a8b3a81b61ac3a844afe548a5d"
+    },
+    "scripts/substrate_upgrade_v3.py": {
+      "category": "loop-transformer-research",
+      "sha256": "3104c9ed70722442053609b67fa86152bdea4d7fe0fe24c63d9bcf66e0a6290c"
+    },
+    "scripts/substrate_upgrade_v4.py": {
+      "category": "loop-transformer-research",
+      "sha256": "737485b7e0298db491fedfe55f65a1a2daac8b464855002a07232ba16a54fb82"
+    },
+    "scripts/temporal_gate_probe.py": {
+      "category": "neural-world-model-training",
+      "sha256": "c2280512602cbd9e291c39fe168917b1c2c81005d8f666e148505f7400dbda4c"
+    },
+    "scripts/threshold_rules.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "d2afe5ee6b99645be17af6270149172b4353ebf1fdc43f64b9ce629f5ef35e34"
+    },
+    "scripts/train_evidence_sft.py": {
+      "category": "neural-world-model-training",
+      "sha256": "2d9919c994297e2288f99dbeceb0ed8f1fa970db2853259f5e7438c61b002342"
+    },
+    "scripts/train_lm_baseline.py": {
+      "category": "neural-world-model-training",
+      "sha256": "4a202fa12ea552f02e20df42fb583a664726da8358f29da1655927273f0acc4f"
+    },
+    "scripts/train_text_lm.py": {
+      "category": "neural-world-model-training",
+      "sha256": "b1c4898f8ba22d7c9d192f2a1e17ca169896d2ec8c1bfc2c6a2e9ae4f08f92e4"
+    },
+    "scripts/train_tokenizer.py": {
+      "category": "neural-world-model-training",
+      "sha256": "2f00abeec0958d1507809a95f60e90e1ab3c98ab472264bf3e58f7754d569eed"
+    },
+    "scripts/train_tool_sft.py": {
+      "category": "neural-world-model-training",
+      "sha256": "1b137a8f3969c1ba0d8d592dd0ebfb4388c0f308109f4cdc8a15e75f28e37c7d"
+    },
+    "scripts/vision_probe_when_free.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "9c01e23458dcf33f6ee368ef7eef358925a59dbbf55e8d72ce7e1f46aef069be"
+    },
+    "scripts/wm_field_error.py": {
+      "category": "neural-world-model-training",
+      "sha256": "2edc4b20cd7785f79f7d788d9a79e32b0f741b15dbf287e128248ce08d483271"
+    },
+    "scripts/world_rep_task.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "bbd5a7a78b331712dbffcf4c75033e4d4c95a6764140bae0cf069798f819e29d"
+    },
+    "scripts/x1_tiered_memory.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "4eb321af50b4c28ea763ee2be90fa5cb3a5a7355013172cef7ffd3f958376cdc"
+    },
+    "scripts/x2_looped_deliberation.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "b2fb60b4a962edf79e880371d9cbf297796f5a02b2b1ffabae2e3c562d492b64"
+    },
+    "scripts/x3_async_runtime.py": {
+      "category": "research-eval-harnesses",
+      "sha256": "44b6c8cd6b76bc3b282f8e72596bc39c8529bbf91a41e9714ccf049c65bc9e87"
+    },
+    "training/__init__.py": {
+      "category": "neural-world-model-training",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "training/collect.py": {
+      "category": "neural-world-model-training",
+      "sha256": "340fec4579b771a152c7484ccf9b54b90f2e955a1126aa8ccb35df7850d71b25"
+    },
+    "training/corpus_gate.py": {
+      "category": "neural-world-model-training",
+      "sha256": "56ca79c56c93ee184cd1330082f95935190d53626e8d4e211eb6b187d4bb9f9e"
+    },
+    "training/data_hygiene.py": {
+      "category": "neural-world-model-training",
+      "sha256": "3563c72de64a18d2ac45c01d7348999d894f89a6e39cbb9f73942a8f37a9e103"
+    },
+    "training/evidence_sft.py": {
+      "category": "neural-world-model-training",
+      "sha256": "446637ad6498de7ca5939dec5b8f0f06519294d10bb101fec212df469dd09581"
+    },
+    "training/loop.py": {
+      "category": "neural-world-model-training",
+      "sha256": "bbc18822ab1a1111be3be3efef4ec69b2a1d89cac531a23c783ab9092ebe0b37"
+    },
+    "training/pipeline.py": {
+      "category": "neural-world-model-training",
+      "sha256": "3a99d82f8890a36fc4ad06d3034f542f7bf078a93bc5ac435257057a5eb9f6f5"
+    },
+    "training/ranker_pretrain.py": {
+      "category": "neural-world-model-training",
+      "sha256": "2af98f53e2b592a2c8a07b58cc00f95e1564dd55918c2c6926bb23a094211dd4"
+    },
+    "training/reward_probe.py": {
+      "category": "neural-world-model-training",
+      "sha256": "f29d7e87c250049425e4d22193d079ffc0e7e7d46c5664a2a8aef51ccf1f0da9"
+    },
+    "training/structured_gate.py": {
+      "category": "neural-world-model-training",
+      "sha256": "2eaa300bc332126049685148598bfc51f8555117b81ea9deead3505dff93523f"
+    },
+    "training/tool_sft.py": {
+      "category": "neural-world-model-training",
+      "sha256": "9a14d0e9bf020b87e87a9fcdc99b0d1b4657cd7d92b229b341589ef50bdfb280"
+    },
+    "training/wm_pretrain.py": {
+      "category": "neural-world-model-training",
+      "sha256": "f5dda2d249649e6d12176050f46781d138c32b1bc0a1af9c9e063665c9197d0d"
+    }
+  },
+  "preservation": "all frozen protocols, experimental receipts, checkpoints, negative results and audit history preserved in-tree; nothing deleted; frozen contracts unchanged",
+  "protocol_id": "research-freeze-v1",
+  "reactivation_gate": {
+    "decision": "explicit operator decision recorded in docs/DECISIONS.md",
+    "never_when": "development is merely blocked on an operator input \u2014 that is a reason to wait, not to reopen research",
+    "protocol": "resumed work runs under a new protocol id; this register gains a reactivation entry and pins are regenerated through `generate` with the decision cited",
+    "requires_all": [
+      "recurring_observed_economic_problem: a failure the operational deterministic/statistical system demonstrably cannot address, shown in real venture records",
+      "specific_target_failure named",
+      "representative_evidence attached",
+      "simpler_competing_baseline defined and compared",
+      "predeclared_success_threshold",
+      "bounded_budget",
+      "termination_rule"
+    ]
+  },
+  "retired_components": {
+    "qwen-backbone-program": {
+      "evidence": "frozen real-weight evaluations failed the promotion bar; route, provider and generated runners physically removed; receipts frozen under evaluation/ and data/",
+      "paths": [],
+      "status": "retired 2026-11-26 by operator decision"
+    }
+  },
+  "uncategorized": []
+}

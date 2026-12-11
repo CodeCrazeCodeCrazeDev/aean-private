@@ -237,28 +237,6 @@ def nanbeige4_1() -> AEANConfig:
         hf_local_dir='data/nanbeige4_1')
 
 
-def qwen3_5_2b() -> AEANConfig:
-    """Qwen3.5-2B pretrained backbone — the designated HF backbone.
-
-    Dims pinned from the published config.json (Qwen/Qwen3.5-2B,
-    Qwen3_5ForConditionalGeneration): hybrid text stack with Gated
-    DeltaNet linear attention : full attention = 3:1
-    (full_attention_interval=4), 24 layers, hidden 2048, GQA 8q/2kv on
-    the full-attention layers (head_dim 256), SwiGLU 6144, vocab 248320,
-    tied head, rope_theta 1e7. The checkpoint also carries a vision
-    tower (~0.4B params) that AEAN does not exercise yet. Weights live
-    in a local HF snapshot dir (`data/qwen3_5_2b/`); they are never
-    auto-downloaded. K3-specific fields are inert here."""
-    return AEANConfig(
-        vocab_size=248_320, d_model=2048,
-        n_layers=24, n_heads=8, n_kv_heads=2, head_dim=256,
-        ffn_hidden=6_144, rms_eps=1e-6, rope_theta=10_000_000.0,
-        max_seq_len=262_144, untied_lm_head=False,
-        backbone_architecture='qwen3_5_2b',
-        hf_model_id='Qwen/Qwen3.5-2B',
-        hf_local_dir='data/qwen3_5_2b')
-
-
 def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
     """Select the local K3-style architecture. Tiny is the CPU-safe default.
 
@@ -281,3 +259,55 @@ def kimi_k3_compact(preset: str = 'tiny') -> AEANConfig:
         kda_full_rank_gate=True, kda_conv_size=4, kda_l2q=True,
         kda_out_norm=True, mla_full_nope=True,
         shared_full_width=True, per_head_muon=True)
+
+
+# --- quarantine-v1: design-target presets that cannot run on this host ---
+
+_QUARANTINE_REASON = (
+    "a declared design target with no training path, no corpus and no "
+    "met entry gate (owner brief: >=500 real dated decisions across "
+    ">=20 ventures before any larger model). Spec/parameter accounting "
+    "on torch.device('meta') is unaffected; override on capable "
+    "hardware with AEAN_ALLOW_UNBUILDABLE=1")
+
+
+def _quarantined_k3() -> dict:
+    """name -> config for every K3 preset that cannot be instantiated
+    here. Includes both the raw factories and the kimi_k3_compact
+    variants — an agent selecting a preset hits either path."""
+    return {
+        "aean_seed": aean_seed(),
+        "aean_3b/growth": aean_3b(),
+        "aean_scale": aean_scale(),
+        "kimi_k3_compact:seed": kimi_k3_compact("seed"),
+        "kimi_k3_compact:growth": kimi_k3_compact("growth"),
+        "kimi_k3_compact:scale": kimi_k3_compact("scale"),
+    }
+
+
+def quarantined_preset(cfg) -> "str | None":
+    """Quarantined design-target name if cfg is one, else None.
+    Detection is exact dataclass equality against the factory outputs —
+    a hand-rolled oversized config is a different (smaller) hazard, not
+    caught here."""
+    if isinstance(cfg, AEANConfig):
+        for name, q in _quarantined_k3().items():
+            if cfg == q:
+                return name
+    return None
+
+
+def assert_instantiable(cfg) -> None:
+    """Refuse REAL weight allocation on quarantined presets. Meta-device
+    construction (spec/param accounting) and AEAN_ALLOW_UNBUILDABLE=1
+    are the declared exemptions."""
+    name = quarantined_preset(cfg)
+    if name is None:
+        return
+    import os
+    if os.environ.get("AEAN_ALLOW_UNBUILDABLE") == "1":
+        return
+    import torch
+    if torch.empty(0).device.type == "meta":
+        return
+    raise RuntimeError(f"preset {name!r} is {_QUARANTINE_REASON}")

@@ -93,6 +93,31 @@ def test_vision_path_carries_signal_not_noise():
     assert not torch.allclose(ta, tb), 'vision path is constant'
 
 
+def test_video_media_tokens_carry_temporal_signal():
+    """Video must emit DISTINCT media tokens over the frame sequence --
+    the old path mean-pooled all frames into one vector, expanded it to
+    media_tokens copies, and the attention pool then emitted identical
+    tokens (measured pairwise diff = 0.0): the temporal dimension was
+    completely discarded."""
+    from aean import AEANModel, kimi_k3_compact
+    torch.manual_seed(0)
+    cfg = kimi_k3_compact('tiny')
+    cfg.media_encoders = True
+    m = AEANModel(cfg).eval()
+    p = cfg.media_patch or 8
+    # solid frames at distinct brightnesses: frame representations differ
+    # strongly, so correct temporal pooling MUST produce distinct tokens
+    # (the degenerate path emitted bit-identical copies, diff = 0.0)
+    vid = torch.stack(
+        [torch.full((1, 3, 4 * p, 4 * p), f / 3.0) for f in range(4)],
+        dim=1)
+    with torch.no_grad():
+        tok = m.media_enc({'video': vid}, 1)       # (1, media_tokens, D)
+    assert tok.shape[1] == cfg.media_tokens
+    assert (tok[0, 1:] - tok[0, 0]).abs().max().item() > 1e-4, \
+        'video media tokens are identical -- temporal signal lost'
+
+
 def test_expert_utilization_not_collapsed():
     """Under the enabled qb config, the routed experts are used
     broadly — no degenerate single-expert routing."""

@@ -1,0 +1,276 @@
+# NEXT_ACTION — resumable state for the autonomous research loop
+
+Updated 2026-12-10 late evening (branch `devin/megaplan-v2`,
+head `1c2675d`).
+Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
+`DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
+`RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
+
+## Loop status
+
+- **Mechanism-detection arc (`awi-mech-v6`–`v24`, 19 experiments):
+  CLOSED.** Every named regime classifies correctly through
+  `classify_delivery` (`awi/pipeline.py`): stationary, jitter,
+  conditional, latent-lane, step/ramp drift, leaky — all pairwise
+  compounds and the 3-way non-separated compound. Cross-ontology
+  transfer is measured and bounded (`v23`/`v24`): channel-quality-
+  gated; per-order attribution needs more completeness than
+  per-month identity scoring; each ontology keeps its detector.
+- **Detection decision-value arc (`awi-dec-v1`–`v8`):
+  MEASURED — transforms solved in all 3 ontologies.**
+  Warehouse: +67.8/ep pooled, 24/24, HISTORY_CHEAP. Economy:
+  +0.913 weak; transform search v4-v8 closed with the triple
+  rule (promote+half+horizon-clip) — the only all-positive
+  engagement rule; residual gap = (D,horizon)-coupled reserve
+  fraction. Funnel (env/funnel.py, new): pacing beats reactive
+  bullwhip +80 pooled; drop20 -228 = cash-exhaustion death at
+  inflated spend; transform oracle = flag-gated detect+exploit
+  (selection headroom 0). Program lesson [MEASURED]: detection
+  transfers across ontologies; decision transforms do NOT —
+  each ontology needs its own. The floor for any neural arm at
+  re-entry is now fully specified at decision level.
+- **E1–E4 queue**: all `[MEASURED]`; canonical verdict NO-ADVANCE
+  (rules+VoI is operating policy).
+- **Neural line**: SUSPENDED (OUTCOME C governance); re-entry needs
+  >=500 real decisions — operator-gated.
+- **Gate-0**: exit criteria met at code level (verified 2026-12-10,
+  79/79 boundary tests green).
+- **`houzz_negative_review_unanswered_rate`: STOP RULE MET
+  2026-12-10** — 21 negatives coded (>=20), 15 unanswered = **0.714
+  vs pred 0.55** (+0.164). Metro-stratified: small metros ~85%,
+  Dallas ~25% — the gap is engagement-conditional, not platform-
+  universal. Outcomes `9445f8e4`/`63162795`/`18f0afad`; formal close
+  needs operator `result` on `3cf7d21d2e33bf74`.
+- **`small_metro_unanswered_lift` `cf3bd3e2ddd3f758` queued** (pred
+  0.70, >=10 negs/stratum or 8 metros): predeclared forward test of
+  the stratification; agent-executable under read-only fetches ONCE
+  the operator reviews it (lifecycle needs prior approval).
+
+## Frontier state (2026-12-11)
+
+Family 5 (regime threshold) opened and DETECTION is measured;
+its decision-value channel is the live autonomous edge:
+
+- **awi-mech-v25 [MEASURED] THRESHOLD_DETECTABLE** — reputation
+  cliff (demand mu flips when hidden installed base crosses K)
+  detected by `awi/funnel_scan.scan_demand_break`: pooled
+  two-segment existence + PAIRED per-episode vote between
+  customers-axis and week-axis breaks. 4/4 threshold cells
+  promote on 3/3 seeds (incl. weak +50% jump); 6/6 week-step
+  confounds classify time_step; 0 control false promotes.
+  Transferable lesson: per-episode free-fit dispersion is too
+  noisy for axis attribution — pooled-candidate voting works
+  (same cross-episode argument as lag-drift segments scan).
+  Probe requirement: per-episode constant spend rate.
+- Family 1 (conservation lag): fully closed (awi-dec-v1..v10;
+  CLASS_LABELS_LOAD_BEARING ratio 0.14).
+- **awi-dec-v11 [MEASURED] SUPPORTED + AXIS_ATTRIBUTION_FREE** —
+  threshold anticipation pays +48.6/ep pooled (4/4 cells,
+  control 0), but misattribution is FREE under the paced regime:
+  paced ordering saturates the demand cap -> customers ~
+  mu_lo*week -> the policy itself re-couples the axes, so (a)
+  the paired vote loses its evidence (aware misclassified
+  'threshold' on 6/6 step seeds) and (b) a customers-axis K_hat
+  is a correct week proxy — naive times the overbook for free.
+  **Detection quality is policy-dependent** — a detector
+  validated on probe records degenerates under deployment.
+- **awi-dec-v12 [MEASURED] SUPPORTED + AXIS_ATTRIBUTION_FREE
+  (second time)** — exposure-axis threshold (agent-controlled
+  crossing) still can't make attribution bind: paced spend
+  re-couples exposure ~ rate*week ~ customers. Naive's harm is
+  DIFFUSE break position, not wrong axis; aware's misattributed
+  time_step anticipation (modal crossing week) is a TIGHTER
+  clock. Wrong-axis/right-time > right-axis/wrong-time.
+- Threshold-class synthesis (v11+v12): break existence+timing
+  IS the decision value; axis attribution is forgiven when all
+  monotone state variables tick together. Detector policy-
+  dependence is the standing bound (probe-validated !=
+  deployment-validated).
+- **awi-dec-v13 [MEASURED] SUPPORTED, pooled +138.8/ep** —
+  REVERSIBLE regime (decayed ad-stock threshold, hidden decay).
+  `scan_adstock_threshold` recovers exact decay on a grid
+  (0.9->0.9, 0.85->0.85) and refuses the week-step confound.
+  The maintenance transform decomposed itself during iteration:
+  unbounded entry push DIED (solvency recurrence — bled ~400
+  cash week 1), pure sustain lost easy regimes (early crossing
+  was the value), final transform = max(est, 1.2*r*) +
+  cash-fraction-bounded push + detector-level PROFITABILITY
+  GATE (the scan's own segment means decide WHETHER to sustain —
+  first transform with internal economics). Unprofitable cell
+  gated to +0.0, confound +0.0, control 0.0, 0 deaths.
+- Exploration rent measured: paced spend re-coupled ALL axes so
+  the detector honestly deferred everywhere (all-zero deltas
+  first iteration) — v13 needed a shared seeded per-episode
+  spend multiplier (0.5-2.5x, identical sequence across arms for
+  fair pairing) to restore identifiability. Spend diversity is
+  the rent the detector charges.
+- **awi-dec-v14 [MEASURED] BAND_VALUE_NOT_SUPPORTED, pooled
+  -124.9** — hysteresis band (enter K_up, exit K_dn): a
+  STRUCTURAL negative. The cheap-hold edge can't bind when
+  serving spend >= sustain rate (order=mu_hi holds A>>K_dn
+  free); the only binding geometry (K_dn*(1-d)>mu_hi) is
+  undetectable (regime never entered, flat 3/3); the band edge
+  is observable ONLY by lapsing — monotone-ramp spend produces
+  ZERO exits, and a deliberate descent costs more than the edge
+  saves, scaling with band DEPTH (b80 -235 vs b40 -139). The
+  predicted single-K band-trap did NOT materialize (pooled break
+  lands ~K_up, band traversed too fast). Detector: entry/exit
+  medians invert under wrong d_hat -> guard to break_at.
+- Threshold class FULLY closed: permanent (v11/v12), reversible
+  (v13), hysteresis (v14). Honest negatives count — the class's
+  last named remainder measured to a structural bound.
+- **awi-mech-v26 + awi-dec-v15 [MEASURED] SEASON_DETECTABLE +
+  SUPPORTED +292.4/ep** — THIRD fingerprint class (periodic
+  demand): quadrature sinusoid fit, exact P recovery
+  (8/8/12/16), amp ~2%, aperiodic confounds (steps+threshold
+  ramp) all reject; NO spend multipliers needed (demand
+  exogenous — week IS the causal axis; the policy-dependence
+  bound does not apply). Transform = forecast-ahead ordering
+  (order for demand at arrival t+D): +181..+545/ep amplitude-
+  scaled, controls exactly 0, 0 deaths — largest single-protocol
+  delta in the program. Phase anticipation is a THIRD distinct
+  transform channel.
+- **awi-dec-v16 [MEASURED] COMPOSED_SUPPORTED +237.3/ep** — the
+  composed mechanism-aware arm (all four scans, dispatch by
+  precedence season>adstock>threshold>lag>baseline). 3/3 scored
+  cells positive (season +623, adstock +530, threshold +24 via
+  misattributed-but-forgiven time_step dispatch), zero
+  misattribution harm, control 0. Two composition-level findings:
+  (a) anticipation must be sized to the FORECAST demand level
+  (`mu_hi_hat`), not a multiplier — `2x est` measured -62/ep on
+  the step confound, forecast-sized turned it +9.6; (b) a
+  runner-up-axis adoption hedge (customers clock under a
+  time_step dispatch) costs nothing and covers the axis call.
+  Two families are zero-delta BY CONSTRUCTION: lag (paced
+  transform = paced baseline) and adstock cells where serving
+  sustains the regime (v14 bound) — design, not failure.
+- **awi-mech-v28 [MEASURED] ENDOGENOUS_MISATTRIBUTION** — the
+  confounded-channel tier (economy): demand<-revenue is moved
+  by the agent's own price/spend actions, so control_flat
+  promotes 'adstock' 2/3 (the agent's own causal footprint) and
+  price confounds promote as mechanisms; exogenous regime step
+  partially survives (time_step 2/3), the demand_shock sinusoid
+  never surfaces (0/3). Transfer taxonomy closed: free-rename /
+  channel-gated / confounded — the arm would learn its own
+  actions on confounded channels.
+- **awi-dec-v17 [MEASURED] COMPOSED_TRANSFER_SUPPORTED
+  +48.4/ep** — the DISPATCHER transfers to warehouse: detected
+  params re-parameterize an ontology-native base-stock policy
+  through the same precedence (4/4 mech cells). Two measured
+  transform failures fixed: point-forecast -> horizon integral;
+  pooled level -> episode-local (per-episode demand_mu draws).
+  Grace: L set before dispatch -> lag correction rides any
+  family label. Detect->decide->compose->transfer now fully
+  measured in TWO ontologies.
+- **awi-mech-v27 [MEASURED] TRANSFER_DETECTABLE** — the
+  season/threshold families transfer to the warehouse ontology
+  via a pure field-rename adapter (awi/warehouse_scan); the
+  v23/v24 channel-quality gate does NOT bind them — week+demand
+  for season, one monotone cumulative per axis for break3. Axis
+  attribution goes finer (exposure, not generic threshold) on
+  the orders-axis cell; an exposure threshold is the d->1
+  adstock limit (adstock promotes 2/3 — mechanistically right).
+  Confounds + control clean.
+- Three fingerprint families now fully closed AND COMPOSED
+  (lag v1-v10; threshold mech-v25 + dec-v11..v14; season
+  v26+v15; composition dec-v16), and detector transfer is
+  measured across ontologies for all three families (v23/v24
+  lag; v27 season+threshold). Remaining named candidates:
+  none — further classes (competition, censored demand,
+  cross-coupled stocks) or warehouse decision-transform
+  transfer (v1-v8 already measured transforms as
+  ontology-specific) would be new predeclarations at
+  diminishing returns.
+- Families 2/3/4: still declined at compose.
+- Neural line: SUSPENDED (>=500 real decisions — operator-gated).
+- Venture metrics/proposals: all operator-held (see
+  OPERATOR_INBOX.md).
+
+## If you are a fresh agent resuming this loop
+
+1. Read `OPERATOR_INBOX.md` top-to-bottom — the live frontier is
+   there, not in this file.
+2. `PYTHONPATH=. python scripts/program_status.py` for live gate
+   states; `pending_items` in `data/kernel-beta.sqlite` for grants.
+3. Do NOT reopen measured experiments. The manifest's `status`
+   field is authoritative; `data/awi_mech_v*.json` are the raw
+   artifacts.
+4. Governance: predeclare in `RESEARCH_DECISION_LOG.jsonl` +
+   `EXPERIMENT_MANIFEST.json` BEFORE results; commit predeclarations
+   separately; `--smoke` then full run; **path-scoped `git commit --
+   <files>`** (a parallel operator session keeps WIP staged);
+   `data/*.json` is gitignored.
+5. Env-seeding gotcha fixed at `3553124`: `WarehouseConfig(seed=None)`
+   is unseeded — `collect_warehouse_records` seeds the env rng from
+   the collection seed. Any new probe must go through that collector
+   or replicate the seeding.
+
+## Open flags
+
+- RESOLVED 2026-12-10: `ops/kernel.py:1024` `actor=agent_id`
+  restored — the branch had threaded it; the merge took master's
+  older call. Re-pinned, ADR-010 amended, 92/92 commercial tests
+  green.
+- `batch_tx`/`_tx_depth` is absent from this lineage — if it merges
+  in later it needs its own re-pin review (ADR-010 covers only
+  `620205b`).
+- Constitution reconciled 2026-12-10 (`e40032e`): ADR-010 written,
+  8 drifted pins reviewed + re-pinned, `validate_contract` valid.
+
+## Operator-gated (no autonomous path — verified 2026-12-10)
+
+| item | state |
+|---|---|
+| mail_poll | #36 executed Dec-10 (noreply quarantined; no replies/bounces). **#37 queued** for the Dec-11/12 horizon — transient-retry sends resolve ≤46h there; approve in cockpit |
+| houzz metric | STOP RULE MET 0.714; close = `result` on `3cf7d21d2e33bf74` |
+| small_metro_lift | draft `cf3bd3e2ddd3f758` awaiting `review --approve`; agent runs scan batch after approval |
+| reply_rate | CLOSED 0/25 falsification (result `132fa327828553a3`) |
+| problem_confirm / pilot_optin / signup | n=0, mature Dec-22/31 only if a conversation happens |
+| review-gap coding | operator desktop coding (their metro, their eyes); bridge verified `ok:true` dry-run |
+| E-1 sibling reviews | 2 commands, unblocks 3 metrics |
+| Gate-A intake | 46 operator facts, `/gate-a/intake` |
+| reviewers | independent + Kenyan DP professional needed |
+| venture economics | `record_operator_time.py` needs operator minutes |
+| corpus re-review | `corpus_review_refresh.py --attest` after operator reads the file |
+
+## Next autonomous candidates (if a fresh cycle finds them still open)
+
+- **`cf3bd3e2` forward batch** (after operator review): scan fresh
+  metros split small/large, code ≤3-star review objects. Method:
+  review objects are `"<id>":{...}` id-keyed (the `reviews:[` array
+  is IDs not objects); extract each object's own span and check
+  `comments` — absent = UNANSWERED. Fetch via
+  `research_adapter.py --dir data/ventures houzz-scan`; dedupe
+  flagged profiles already coded (ledger `flagged_profiles` claims).
+- `awi-mech-v29` (self-knowledge deconfounding) MEASURED
+  2026-12-11: PARTIAL_DECONFOUNDED. Delta(customers) flow +
+  action-mask removes transient endogeneity (control/probe cells
+  clean 2/3) but persistent repricing survives 2/3 — a state
+  change is not maskable; residual promotes cluster on the
+  exposure axis (instrument channel not de-confounded).
+  The repair bound is now itself measured.
+- `awi-dec-v18` (decision value on confounded ontology)
+  MEASURED 2026-12-11: MISATTRIBUTION_HARM — aware arm loses
+  -0.55 to a detection-free null tilt on the flat cell; the
+  +0.07 attribution margin on the mech cell cannot pay the
+  false-dispatch tax. Mechanism-aware < detection-free on
+  the confounded channel.
+- The program is COMPLETE: 3 fingerprint families x 3
+  ontologies x detection/decision/composition all measured,
+  including the confounded-tier bound AND its decision
+  half. Nothing named remains autonomous — the queue is
+  operator-held (neural re-entry, cf3bd3e2 review, houzz
+  close, venture desk, disk cleanup).
+- **Verified-terminus double pass (2026-12-11)**: (a)
+  six-lane sequential census (candidates/endpoints/
+  gating/literature/HF/outcome-side) — every cell
+  measured, bound-covered, or operator-gated; two lanes
+  declined explicitly (integrity-gate decision utility =
+  assumption-dominated; citizen-conditioned head =
+  bound-covered capacity variation). (b) COORDINATED
+  swarm pass through ops.orchestrate
+  (swarm-hypothesis-scan-v1, 6 attributed branches):
+  36 coverage cells enumerated, 0 new falsifiable
+  surface. Instrument: scripts/swarm_hypothesis_scan.py
+  (idempotent — excludes own artifact), 4 tests green.
+  Artifact: data/swarm_hypothesis_scan.json.

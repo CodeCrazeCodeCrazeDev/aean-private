@@ -257,9 +257,12 @@ class SoftwareSelectionService:
                  int(claim["report_id"]), _canonical(binding), provenance, valid_until,
                  supersedes, "active", now))
             if old:
-                self.op.db.execute(
+                superseded = self.op.db.execute(
                     "UPDATE software_product_claims SET status='superseded' "
-                    "WHERE claim_id=?", (supersedes,))
+                    "WHERE claim_id=? AND status='active'", (supersedes,))
+                if superseded.rowcount != 1:
+                    raise PermissionDenied(
+                        "superseded claim is no longer active")
                 rows = self.op.db.execute(
                     "SELECT DISTINCT r.result_id,r.case_id FROM software_selection_results r "
                     "JOIN software_selection_dependencies d ON d.result_id=r.result_id "
@@ -268,7 +271,8 @@ class SoftwareSelectionService:
                 for row in rows:
                     self.op.db.execute(
                         "UPDATE software_selection_results SET status='stale' "
-                        "WHERE result_id=?", (row["result_id"],))
+                        "WHERE result_id=? AND status IN "
+                        "('pending_review','reviewed')", (row["result_id"],))
                     self.op.db.execute(
                         "UPDATE software_selection_cases SET status='needs_reassessment',"
                         "updated_at=? WHERE case_id=?", (now, row["case_id"]))
@@ -608,9 +612,12 @@ class SoftwareSelectionService:
                 self.op.db.execute(
                     "INSERT INTO software_selection_dependencies VALUES(?,?,?,?)",
                     (result_id, kind, dependency_id, snapshot_hash))
-            self.op.db.execute(
+            compared = self.op.db.execute(
                 "UPDATE software_selection_cases SET status='compared',updated_at=? "
-                "WHERE case_id=?", (created, case_id))
+                "WHERE case_id=? AND status=?",
+                (created, case_id, case["status"]))
+            if compared.rowcount != 1:
+                raise PermissionDenied("selection case changed concurrently")
         return {"result_id": result_id, "decision": decision,
                 "comparison": comparison, "status": "pending_review",
                 "replayed": False}
@@ -641,12 +648,20 @@ class SoftwareSelectionService:
                 "INSERT INTO software_selection_reviews VALUES(?,?,?,?,?,?,?,?)",
                 (review_id, result_id, case_id, venture_id, reviewer, decision,
                  notes, now))
-            self.op.db.execute(
-                "UPDATE software_selection_results SET status=? WHERE result_id=?",
+            reviewed = self.op.db.execute(
+                "UPDATE software_selection_results SET status=? WHERE "
+                "result_id=? AND status='pending_review'",
                 (target, result_id))
-            self.op.db.execute(
+            if reviewed.rowcount != 1:
+                raise PermissionDenied(
+                    "selection result changed concurrently")
+            cased = self.op.db.execute(
                 "UPDATE software_selection_cases SET status=?,updated_at=? "
-                "WHERE case_id=?", (target, now, case_id))
+                "WHERE case_id=? AND status=?",
+                (target, now, case_id, case["status"]))
+            if cased.rowcount != 1:
+                raise PermissionDenied(
+                    "selection case changed concurrently")
         return {"review_id": review_id, "status": target,
                 "purchase_authorized": False,
                 "purchase_or_provisioning_executed": False}

@@ -1,0 +1,51 @@
+{
+ "failures": [
+  {
+   "command": "python scripts/ucr_lifecycle_qualification.py --manifest audit/ucr_outcome_decision_scenarios_v1.json",
+   "correction": "append-only confirm_result plus semantic confirmation linkage validation",
+   "decision": "FIX_VERIFIED within synthetic-local scope",
+   "evidence": [
+    "tests/test_outcome_to_decision.py",
+    "audit/ucr_outcome_decision_results_v1.json"
+   ],
+   "id": "F-2026-12-01-ucr-outcome-basis",
+   "observed": "operator-confirmed outcomes rejected on reload because outcomes admitted only reported_by_source",
+   "root_cause": "outcome validation had no separate operator-confirmation evidence class",
+   "severity": "mandatory_functional",
+   "status": "FIX_VERIFIED_FOCUSED"
+  },
+  {
+   "command": "python -m pytest tests -q -p pytest_timeout --timeout 900",
+   "correction": "documented source-hash re-pin after verifying drill payload and all non-hash receipt fields unchanged",
+   "decision": "FIX_VERIFIED: focused drill tests passed and full offline suite completed 2826 passed, 1 skipped, 0 failed",
+   "evidence": [
+    "audit/marketplace_brain_failure_drill_v1.json",
+    "tests/test_marketplace_brain_failure_drill.py"
+   ],
+   "id": "F-2026-12-01-brain-drill-source-pin",
+   "observed": "2 tests failed: source hash drifted in five marketplace store files",
+   "root_cause": "intentional stale-writer/fsync hardening changed pinned source files",
+   "severity": "frozen_receipt_compatibility",
+   "status": "FIX_VERIFIED"
+  }
+ ],
+ "generated_at": "2026-12-01T20:04:45",
+ "open_blockers": [
+  {
+   "id": "O-7-canonical-business-state",
+   "reason": "bounded v1 kernel-SQLite business-state owner implemented and bounded read-only real source resolution test-integrated, but production use, migration/backfill, automatic economic normalization, complete logical source coverage and cross-store recovery remain unqualified; forecast/observation/capability ownership gaps remain",
+   "status": "OPEN"
+  },
+  {
+   "id": "branch-constitution-reconciliation",
+   "reason": "master-side constitution/governance series absent; merge conflicts require bounded review",
+   "status": "OPEN"
+  },
+  {
+   "id": "real-world-evidence",
+   "reason": "no operator-approved customer/pilot outcome or external authorization",
+   "status": "BLOCKED_EXTERNAL"
+  }
+ ],
+ "schema": "failure-remediation-register-v1"
+}

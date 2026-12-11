@@ -9,8 +9,9 @@ Idea 21 / the full diagram:
       -> UPDATE WORLD STATE
 
 One step() call runs the whole loop and returns the auditable record.
-Every artifact carries basis tags: realized env data is real, everything
-the model generates is simulated -- the two never mix silently.
+Every artifact carries basis tags: realized env output is synthetic
+environment data, everything the model generates is simulated, and neither
+is silently promoted to real-world commercial evidence.
 """
 
 import torch
@@ -46,7 +47,9 @@ class WorldSystem:
              sandbox_kw: dict | None = None) -> dict:
         """One full cycle through the loop. commit_execute=False is the
         safe default: the sandbox decides, the cycle LOGS, and nothing
-        touches the real env unless explicitly permitted."""
+        touches the real env unless explicitly permitted. This method
+        updates prediction-error and belief ledgers only; it does not call
+        an optimizer or update neural weights."""
         obs = env.obs_tokens()
         month = env.state.month
 
@@ -111,11 +114,14 @@ class WorldSystem:
                     action, params, new_obs, device=obs.device)
                 realized_report["temporal_consistency"] = \
                     self._last_temporal
-            self.beliefs.update(
-                "world_model_cash_accuracy",
-                1.0 - min(1.0, realized_report["field_errors"]["cash"] / 8),
-                confidence=0.5, month=month, basis="environment_realized",
-                evidence=f"observed {realized_report['worst_field']} err")
+            if not realized_report.get("unmeasurable_prediction"):
+                self.beliefs.update(
+                    "world_model_cash_accuracy",
+                    1.0 - min(
+                        1.0, realized_report["field_errors"]["cash"] / 8),
+                    confidence=0.5, month=month,
+                    basis="environment_realized",
+                    evidence=f"observed {realized_report['worst_field']} err")
 
         report = {
             "month": month, "basis": "mixed",

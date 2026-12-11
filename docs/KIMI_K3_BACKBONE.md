@@ -98,7 +98,7 @@ All options below are **opt-in config flags**; defaults reproduce the legacy com
 
 ## Inference cache, generation, long documents
 
-- `model.new_cache(batch, device)` → `BackboneCache`: KDA layers keep the recurrent memory `S` plus the short-conv tail; GatedMLA layers keep the `c_kv` latents (and rotated `k_rope` in split mode). Incremental decoding matches full forward to float32 tolerance (tested both legacy and full-parity configs).
+- `model.new_cache(batch, device)` → `BackboneCache`: KDA layers keep the recurrent memory `S` plus the short-conv tail; GatedMLA layers keep the `c_kv` latents (and rotated `k_rope` in split mode). Incremental decoding matches full forward to float32 tolerance (tested both legacy and full-parity configs). Full-NoPE MLA decode now uses the absorbed latent form (`qW_kᵀ c` and `W_v` after the weighted latent) instead of re-up-projecting every historical key/value; batch/device mismatched caches fail loudly.
 - `model.generate(ids, max_new_tokens, temperature, eos_id)` (see `aean/generate.py`): prefill + cached decode; temperature 0 = greedy.
 - `aean/longctx.py::encode_windows`: sliding-window encoding + pooling for documents beyond `max_seq_len`. This is windowed processing, not long-context attention.
 

@@ -3,7 +3,9 @@ business state without merging stores (CG-01)."""
 
 import json
 import sqlite3
+from datetime import date
 
+from aean.memory import VentureWorkspace
 from ops.store_adapters import (EVIDENCE_FIELDS, OUTCOME_FIELDS,
                                 adapt_catalog, adapt_jsonl,
                                 adapt_kernel, union_view)
@@ -55,6 +57,8 @@ def test_kernel_adapter_emits_contract_records_with_ownership(tmp_path):
 def test_jsonl_adapter_reads_real_ledger_and_verifies_chain():
     out = adapt_jsonl(REAL_LEDGER)
     assert out["chain_verified"] is True
+    assert out["semantic_verified"] is True
+    assert out["verification_error"] is None
     assert out["ownership"].startswith("jsonl:")
     assert out["evidence"] and out["outcomes"]
     for r in out["evidence"] + out["outcomes"]:
@@ -62,6 +66,58 @@ def test_jsonl_adapter_reads_real_ledger_and_verifies_chain():
     res = out["outcomes"][0]
     assert res["experiment_ref"].startswith("proposal:")
     assert res["metric"]  # reply-time preregistered metric carried
+
+
+def test_jsonl_adapter_marks_broken_chain_without_crashing(tmp_path):
+    ledger = tmp_path / "tampered.jsonl"
+    ws = VentureWorkspace(str(ledger), "tampered", business_type="synthetic")
+    today = date.today().isoformat()
+    ws.add_evidence("real observation", "fixture-source",
+                    today, today, basis="observed")
+    rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+    rows[-1]["claim"] = "tampered"
+    ledger.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+
+    out = adapt_jsonl(ledger)
+
+    assert out["chain_verified"] is False
+    assert out["semantic_verified"] is False
+    assert out["evidence"]
+    assert all(r["verification_status"] == "chain_unverified"
+               for r in out["evidence"])
+
+
+def test_jsonl_adapter_marks_semantic_failure_without_calling_it_verified(tmp_path):
+    ledger = tmp_path / "semantic-invalid.jsonl"
+    ws = VentureWorkspace(str(ledger), "semantic-invalid",
+                          business_type="synthetic")
+    today = date.today().isoformat()
+    ws.add_evidence("real observation", "fixture-source",
+                    today, today, basis="observed")
+    ws._append("result", proposal_id="missing", metric="reply_rate",
+               metric_value=0.5, observed_at=today, known_at=today,
+               source_id="fixture-source", basis="observed")
+
+    out = adapt_jsonl(ledger)
+
+    assert out["chain_verified"] is True
+    assert out["semantic_verified"] is False
+    assert "missing proposal" in out["verification_error"]
+    assert out["outcomes"]
+    assert all(r["verification_status"] == "semantics_unverified"
+               for r in out["evidence"] + out["outcomes"])
+
+
+def test_jsonl_adapter_reports_malformed_rows_as_unreadable(tmp_path):
+    ledger = tmp_path / "malformed.jsonl"
+    ledger.write_text('{"claim": NaN}\n', encoding="utf-8")
+
+    out = adapt_jsonl(ledger)
+
+    assert out["chain_verified"] is False
+    assert out["semantic_verified"] is False
+    assert "non-finite" in out["unreadable"]
+    assert out["evidence"] == [] and out["outcomes"] == []
 
 
 def test_catalog_adapter_marks_registry_assertions(tmp_path):

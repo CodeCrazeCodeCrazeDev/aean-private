@@ -40,7 +40,18 @@ def _predict_cash_path(transition, obs_tok, feat, rev_hist, a, p,
     ctx.update(extra_ctx or {})
     for h in range(horizon):
         ah, ph = (a, p) if h == 0 else (10, [0.0] * 4)
-        nb = transition.next_bins(o, ah, ph, ctx)
+        nb = np.asarray(transition.next_bins(o, ah, ph, ctx))
+        # Corrupted bins must be loud: a float bin truncates silently
+        # into a wrong forecast, and an out-of-range bin feeds back as
+        # an invalid token that wraps into wrong one-hot slots at the
+        # next step's featurize — corrupted input propagating as fact.
+        if (nb.ndim != 1 or nb.shape[0] != F
+                or not np.isfinite(nb).all()
+                or (nb != np.floor(nb)).any()
+                or (nb < 0).any() or (nb >= B).any()):
+            raise ValueError("transition returned corrupted bins: "
+                             "non-finite, non-integer or out of range")
+        nb = nb.astype(int)
         out.append(int(nb[0]))
         f[0] = _debin(int(nb[0]))                    # cash/5 -> normalized
         rh.append(rh[-1] if rh else 0.0)

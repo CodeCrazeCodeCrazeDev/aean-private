@@ -215,6 +215,21 @@ def test_preflight_enforces_class_floor_not_kernel_minimum():
     assert out["allowed"] and out["invocable"]
 
 
+def test_preflight_rejects_undeclared_tool():
+    reg = _listed_registry()
+    op, vid = _op_with_venture()
+    op.grant(vid, "tool:send_email", 2, "operator")
+    op.grant(vid, "tool:delete_files", 2, "operator")
+    # declared tool with a sufficient grant: green
+    assert reg.preflight("smtp-mailer", vid, op,
+                         tool="send_email")["allowed"]
+    # a granted-but-undeclared tool must NOT ride this connector's
+    # listing — the declaration is the reviewed surface
+    out = reg.preflight("smtp-mailer", vid, op, tool="delete_files")
+    assert not out["allowed"]
+    assert "tool_not_declared" in out["reasons"]
+
+
 def test_preflight_unknown_connector():
     reg = _listed_registry()
     op, vid = _op_with_venture()

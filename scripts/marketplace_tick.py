@@ -48,18 +48,21 @@ def main(argv=None) -> int:
                  "--customers-file")
 
     op = Operator(args.db)
-    row = op.db.execute(
-        "SELECT id FROM ventures WHERE name=?",
-        (args.venture,)).fetchone()
-    if row is None:
-        ap.error(f"unknown venture {args.venture!r}")
-    appr = Approvals(op)
-    out = tick_marketplace(appr, row["id"], customers,
-                           requested_by=args.requested_by,
-                           marketplace_dir=args.marketplace,
-                           db_path=args.db, max_new=args.max_new)
-    print(json.dumps(out, indent=1, default=str))
-    return 0
+    try:
+        row = op.db.execute(
+            "SELECT id FROM ventures WHERE name=?",
+            (args.venture,)).fetchone()
+        if row is None:
+            ap.error(f"unknown venture {args.venture!r}")
+        appr = Approvals(op)
+        out = tick_marketplace(appr, row["id"], customers,
+                               requested_by=args.requested_by,
+                               marketplace_dir=args.marketplace,
+                               db_path=args.db, max_new=args.max_new)
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    finally:
+        op.db.close()
 
 
 if __name__ == "__main__":

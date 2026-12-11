@@ -17,6 +17,7 @@ config and the corpus, not the pipeline.
 """
 
 import json
+import math
 import os
 import time
 from dataclasses import dataclass, field
@@ -333,7 +334,7 @@ def stage4_refresh(model, corpus_path: str, baseline_loss: float,
     if not pairs:
         return {"shift": False, "note": "no usable observation overlap",'data_admission':admission}
     model.to(device).eval()
-    tot = 0.0
+    scores = []
     with torch.no_grad():
         for pair in pairs:
             obs, a, p, r, done, tgt = pair[:6]
@@ -345,15 +346,27 @@ def stage4_refresh(model, corpus_path: str, baseline_loss: float,
                 tgt_bins.reshape(-1), reduction="none").reshape(
                     1, N_STATE_FIELDS)
             # score only fields that were actually observed -- a
-            # placeholder field must not count as drift signal
+            # placeholder field must not count as drift signal; a
+            # pair with no observed fields is a non-observation, not
+            # evidence of health or drift
             if len(pair) > 7:
                 m = torch.tensor(pair[7], dtype=torch.bool,
                                  device=device)
-                tot += ce[0][m].mean().item()
+                if not m.any():
+                    continue
+                scores.append(ce[0][m].mean().item())
             else:
-                tot += ce.mean().item()
-    new_loss = tot / len(pairs)
-    shift = new_loss > baseline_loss * shift_threshold
+                scores.append(ce.mean().item())
+    if not scores:
+        return {"shift": False, "note": "no observed fields in overlap",
+                "data_admission": admission}
+    new_loss = sum(scores) / len(scores)
+    if not math.isfinite(new_loss):
+        # a NaN/inf loss cannot demonstrate health — unreadable is
+        # maximum risk, treat as drift and refresh
+        shift = True
+    else:
+        shift = new_loss > baseline_loss * shift_threshold
     res = {"wm_loss_on_new_data": round(new_loss, 3),
            "baseline": baseline_loss, "shift": shift,'data_admission':admission}
     if shift:

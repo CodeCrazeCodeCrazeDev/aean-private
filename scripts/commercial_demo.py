@@ -29,7 +29,7 @@ def main(argv=None):
         with redirect_stdout(io.StringIO()):
             run_interview(lambda k,q:'yes' if k.endswith('_confirm') or k=='review' else answers.get(k,'skip'),
                           op=op,venture='synthetic-commerce',session_id='fictional-only',default_currency='KES',
-                          contact_consent=True,review=True)
+                          contact_consent=True,review=True,principal_id='operator')
         vid=op.db.execute("SELECT id FROM ventures WHERE name='synthetic-commerce'").fetchone()[0]
         cycle=CommercialCycle(op,vid,principal_id='operator')
         cid=cycle.create_case(session_id='fictional-only',currency='KES',consent_source='FICTIONAL consent fixture',

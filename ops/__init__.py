@@ -22,6 +22,8 @@ _EXPORTS = {
     "research": ("ResearchEngine",),
     "sensing": ("Sensor",),
     "agent_loop": ("AgentLoop",),
+    "long_horizon": ("HorizonConfig", "HashChainJournal",
+                     "LongHorizonAgentRunner", "verify_journal"),
     "self_improve": ("SelfImproveLoop",),
     "hypotheses": ("HypothesisEngine",),
     "executive": ("ExecutiveCore",),

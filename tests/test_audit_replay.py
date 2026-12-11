@@ -89,7 +89,11 @@ def test_reply_time_ledger_replays(events):
     # two checks, same conclusion
     from aean.memory import VentureWorkspace
     ws = VentureWorkspace(LEDGER, venture_id="reply-time")
-    assert len(ws.events) == len(events) == 14
+    # append-only ledger: 9a3cd8f added 12 evidence events (10
+    # reported_by_source reviews + 2 inferred codings, 2026-11-27).
+    # The pin is exact on purpose -- unexpected growth should be
+    # noticed and re-verified, not silently tolerated.
+    assert len(ws.events) == len(events) == 26
     assert events[0]["kind"] == "venture"
 
 

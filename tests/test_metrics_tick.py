@@ -67,6 +67,31 @@ def test_compute_selectors_and_wilson(tmp_path):
     assert comp["underpowered"] is False      # min_n=2, n=3
 
 
+def test_compute_ignores_malformed_evidence_rows(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    ws.add_evidence("Reply from contact-001: hi", "mailbox:1",
+                    TODAY, TODAY, basis="reported_by_source",
+                    fields={"reply_class": {"value": "human",
+                                            "basis": "observed",
+                                            "known_at": TODAY,
+                                            "source_id": "mailbox:1"}})
+    malformed = [
+        {"kind": "evidence", "fields": ["not", "an", "object"]},
+        {"kind": "evidence",
+         "fields": {"reply_class": {"value": "human"}}},
+        {"kind": "evidence", "id": "bad-fields", "fields": []},
+    ]
+    events = ws.events + malformed
+
+    comp = metrics.compute(events, _registry(prop["id"])[0])
+
+    assert comp["k"] == 1
+    assert comp["matched_evidence"] == [
+        e["id"] for e in ws.events
+        if e.get("fields", {}).get("reply_class", {}).get("value") == "human"]
+    assert metrics.superseded_ids(events) == set()
+
+
 def test_denominator_missing_counts_only(tmp_path):
     ws, ev, prop = _ws(tmp_path)
     spec = dict(_registry(prop["id"])[0])
@@ -146,6 +171,54 @@ def test_execute_then_sync_marks_dry_run_not_sent(tmp_path):
     assert appr.orphan_receipts() == []
 
 
+def test_sync_send_evidence_scopes_to_ledger_venture(tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    book.add("v", "other@x.com", "inbound_optin")
+    other_vid = op.create_venture("other")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+
+    for item_vid, alias in ((vid, "contact-001"),
+                            (other_vid, "contact-002")):
+        item = appr.request(item_vid, "email_send",
+                            {"to_alias": alias, "subject": "s",
+                             "body": "b"}, requested_by="system")
+        appr.decide(item, True, decided_by="operator")
+        assert appr.execute(item, reg)["status"] == "executed"
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+    synced = [e for e in ws.events
+              if e.get("source_id", "").startswith("kernel-receipt:")]
+    assert [e["fields"]["to_alias"]["value"] for e in synced] == [
+        "contact-001"]
+
+
+def test_sync_send_evidence_excludes_mailbox_selftest(tmp_path):
+    """Operational self-test receipts prove mailbox plumbing only; they
+    must never enter the customer-validation denominator when a later
+    approval execution syncs venture send evidence."""
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    reg = {"email_send": lambda p, _c: {
+        "status": "completed", "dry_run": False, "sent": True,
+        "to_alias": p["to_alias"]}}
+    for alias, template in (("contact-001", "warm-research-v2"),
+                            ("selftest-001", "mailbox-self-test-v1")):
+        item = appr.request(
+            vid, "email_send",
+            {"to_alias": alias, "subject": "s", "body": "b",
+             "template_id": template,
+             "auto_submitted": ("auto-generated" if "selftest" in template
+                                else None)},
+            requested_by="system")
+        appr.decide(item, True, decided_by="operator")
+        assert appr.execute(item, reg)["status"] == "executed"
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+    synced = [e for e in ws.events
+              if e.get("source_id", "").startswith("kernel-receipt:")]
+    assert [e["fields"]["to_alias"]["value"] for e in synced] == [
+        "contact-001"]
+
+
 def test_no_receipt_without_approval(tmp_path):
     op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
     item = appr.request(vid, "email_send",
@@ -220,3 +293,60 @@ def test_tick_iterate_or_pivot_and_design_partner(tmp_path):
         "ledger": load(str(tmp_path / "v.jsonl")),
         "registry": _registry(prop["id"]), "today": TODAY})
     assert "iterate_or_pivot" in [c["kind"] for c in out["cards"]]
+
+
+def test_registry_requires_denominator_caveat(tmp_path):
+    spec = {"id": "signup_rate", "proposal_id": "p",
+            "numerator": {"field": "waitlist_signup", "value": True},
+            "denominator": None, "min_n": 1, "stop_after": STOP}
+    path = tmp_path / "v-metrics.json"
+    path.write_text(json.dumps([spec]), encoding="utf-8")
+    with pytest.raises(ValueError, match="denominator"):
+        metrics.load_registry(str(path))
+    spec["denominator_caveat"] = "count only"
+    path.write_text(json.dumps([spec]), encoding="utf-8")
+    assert metrics.load_registry(str(path))[0]["id"] == "signup_rate"
+
+
+def _alias_ev(ws, src, fields):
+    return ws.add_evidence("x", src, TODAY, TODAY,
+                           basis="reported_by_source", fields=fields)
+
+
+def _f(value, src):
+    return {"value": value, "basis": "observed",
+            "known_at": TODAY, "source_id": src}
+
+
+def test_join_on_excludes_orphan_numerator(tmp_path):
+    """join_on declares the numerator event must share a field value
+    with a denominator event -- a 'reply' from an alias that was never
+    sent cannot inflate k (same class fixed in venture_metric_close)."""
+    ws, ev, prop = _ws(tmp_path)
+    for i in range(3):
+        _alias_ev(ws, f"r:{i}", {
+            "send_completed": _f("sent", f"r:{i}"),
+            "to_alias": _f(f"contact-{i}", f"r:{i}")})
+    for i in (0, 1):
+        _alias_ev(ws, f"m:{i}", {
+            "reply_class": _f("human", f"m:{i}"),
+            "to_alias": _f(f"contact-{i}", f"m:{i}")})
+    orphan = _alias_ev(ws, "m:9", {
+        "reply_class": _f("human", "m:9"),
+        "to_alias": _f("contact-9", "m:9")})
+
+    spec = dict(_registry(prop["id"])[0])
+    plain = metrics.compute(ws.events, spec)
+    assert plain["k"] == 3 and plain["n"] == 3  # undeclared: unchanged
+
+    spec["join_on"] = "to_alias"
+    comp = metrics.compute(ws.events, spec)
+    assert comp["k"] == 2 and comp["n"] == 3
+    assert abs(comp["value"] - 2 / 3) < 1e-9
+    assert comp["orphaned_numerator"] == [orphan["id"]]
+
+    # a numerator event missing the join field cannot be verified
+    bare = _alias_ev(ws, "m:10", {"reply_class": _f("human", "m:10")})
+    comp2 = metrics.compute(ws.events, spec)
+    assert comp2["k"] == 2
+    assert bare["id"] in comp2["orphaned_numerator"]

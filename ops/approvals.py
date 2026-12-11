@@ -48,6 +48,13 @@ EXECUTE_KINDS = {"email_send", "page_deploy", "page_rollback",
 GRANT_KINDS = {"mail_poll", "forms_pull"}
 KINDS = EXECUTE_KINDS | GRANT_KINDS
 
+
+class _ConcurrentTransition(Exception):
+    """Internal: a conditional status UPDATE found no row to move —
+    a racing caller already transitioned the item. Raised inside the
+    mutation transaction so no false audit event commits, then
+    converted to the caller-facing outcome."""
+
 # the tool name execute_tool checks permission for: tool:<kind>
 GRANT_TTL_SECONDS = 300          # transient execution grant
 DEFAULT_ITEM_TTL = 7 * 86400     # a pending item dies after a week
@@ -123,20 +130,34 @@ class Approvals:
         kind = "approval_granted" if approve else "approval_rejected"
         with self.op._tx(kind, "pending_item", item_id, decided_by,
                          seconds=seconds, note=note):
-            self.op.db.execute(
+            # Conditional transition: the pending check above raced a
+            # concurrent decide/expire on another connection, so the
+            # UPDATE itself must refuse a non-pending row — a lost
+            # race must never flip an approved item or log a
+            # contradictory second decision event.
+            cur = self.op.db.execute(
                 "UPDATE pending_items SET status=?,decided_by=?,"
                 "decided_at=?,decision_seconds=?,note=COALESCE(?,note)"
-                " WHERE id=?",
+                " WHERE id=? AND status='pending'",
                 (status, decided_by, time.time(), seconds, note,
                  item_id))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"item {item_id} was decided or expired "
+                    "concurrently")
         return {"id": item_id, "status": status}
 
     def _expire(self, item_id: int):
         with self.op._tx("approval_expired", "pending_item", item_id,
                          None):
-            self.op.db.execute(
-                "UPDATE pending_items SET status='expired' WHERE id=?",
+            cur = self.op.db.execute(
+                "UPDATE pending_items SET status='expired' WHERE id=?"
+                " AND status='pending'",
                 (item_id,))
+            if cur.rowcount != 1:
+                raise ValueError(
+                    f"item {item_id} is no longer pending — nothing "
+                    "to expire")
 
     def _read_scope(self, venture_id: int | None,
                     principal_id: str | None) -> list[int] | None:
@@ -163,9 +184,16 @@ class Approvals:
             "SELECT id FROM pending_items WHERE status='pending'"
             " AND expires_at IS NOT NULL AND expires_at<=?" + scope_sql,
             (time.time(), *scope_args)).fetchall()
+        expired = 0
         for r in rows:
-            self._expire(r["id"])
-        return len(rows)
+            try:
+                self._expire(r["id"])
+                expired += 1
+            except ValueError:
+                # decided concurrently between the scan and the
+                # conditional expire — leave the decided row alone.
+                pass
+        return expired
 
     def pending(self, venture_id: int | None = None, *,
                 principal_id: str | None = None) -> list[dict]:
@@ -210,18 +238,30 @@ class Approvals:
             ttl = payload.get("ttl_seconds", 3600)
             self.op.grant(r["venture_id"], kind, 1, "operator",
                           expires_at=time.time() + ttl)
-            with self.op._tx("approval_effected", "pending_item",
-                             item_id, agent_id, item_kind=kind):
-                self.op.db.execute(
-                    "UPDATE pending_items SET status='executed' "
-                    "WHERE id=?", (item_id,))
+            try:
+                with self.op._tx("approval_effected", "pending_item",
+                                 item_id, agent_id, item_kind=kind):
+                    cur = self.op.db.execute(
+                        "UPDATE pending_items SET status='executed' "
+                        "WHERE id=? AND status='approved'", (item_id,))
+                    if cur.rowcount != 1:
+                        raise _ConcurrentTransition()
+            except _ConcurrentTransition:
+                # Lost a race with a concurrent executor — the item is
+                # already executed; mirror the idempotent early-return
+                # contract rather than crashing after a harmless re-grant.
+                r2 = self._get(item_id)
+                return {"id": item_id, "status": "executed",
+                        "receipt_id": r2["receipt_id"],
+                        "idempotent": True}
             return {"id": item_id, "status": "executed",
                     "grant": kind, "ttl": ttl}
         fn = registry.get(kind)
         if fn is None:
             raise ValueError(f"no provider registered for {kind}")
         tid = self.op.spawn_task(r["venture_id"], f"approval:{kind}",
-                                 payload={"approval_id": item_id})
+                                 payload={"approval_id": item_id},
+                                 actor=agent_id)
         # the approved item IS the authorization; the transient grant
         # is the kernel mechanism that lets execute_tool run once
         self.op.grant(r["venture_id"], f"tool:{kind}", 1, "operator",
@@ -241,14 +281,28 @@ class Approvals:
             "ORDER BY id DESC LIMIT 1", (tid,)).fetchone()
         ok = result.get("status", "completed") not in (
             "failed", "error")
-        with self.op._tx("approval_effected", "pending_item", item_id,
-                         agent_id, item_kind=kind,
-                         receipt_id=receipt["id"] if receipt else None):
-            self.op.db.execute(
-                "UPDATE pending_items SET status=?,task_id=?,"
-                "receipt_id=? WHERE id=?",
-                ("executed" if ok else "failed", tid,
-                 receipt["id"] if receipt else None, item_id))
+        try:
+            with self.op._tx("approval_effected", "pending_item",
+                             item_id, agent_id, item_kind=kind,
+                             receipt_id=(receipt["id"]
+                                         if receipt else None)):
+                cur = self.op.db.execute(
+                    "UPDATE pending_items SET status=?,task_id=?,"
+                    "receipt_id=? WHERE id=? AND status='approved'",
+                    ("executed" if ok else "failed", tid,
+                     receipt["id"] if receipt else None, item_id))
+                if cur.rowcount != 1:
+                    raise _ConcurrentTransition()
+        except _ConcurrentTransition:
+            # The tool layer's approval-N idempotency key already
+            # deduplicated the actual work; a concurrent executor won
+            # the status transition — report the executed row
+            # idempotently instead of crashing after a deduped run.
+            r2 = self._get(item_id)
+            return {"id": item_id, "status": r2["status"],
+                    "task_id": r2["task_id"],
+                    "receipt_id": r2["receipt_id"],
+                    "idempotent": True}
         return {"id": item_id, "status": "executed" if ok else "failed",
                 "task_id": tid,
                 "receipt_id": receipt["id"] if receipt else None,
@@ -264,10 +318,14 @@ class Approvals:
             principal_id, "approval")
         scope_sql, scope_args = self._scope_sql(visible)
         scope_sql = scope_sql.replace("venture_id", "tr.venture_id")
+        # 'failed' counts as approved-path too: execute() stamps the
+        # receipt_id on the item even when the provider result failed —
+        # flagging those as orphans would cry-wolf the release gate on
+        # every expected failure.
         rows = self.op.db.execute(
             "SELECT tr.id FROM tool_receipts tr WHERE tr.tool IN "
             f"({','.join('?' * len(kinds))}) AND NOT EXISTS ("
             "SELECT 1 FROM pending_items p WHERE p.receipt_id=tr.id "
-            "AND p.status='executed')" + scope_sql,
+            "AND p.status IN ('executed','failed'))" + scope_sql,
             (*kinds, *scope_args)).fetchall()
         return [r["id"] for r in rows]

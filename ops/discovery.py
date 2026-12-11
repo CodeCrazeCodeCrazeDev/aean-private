@@ -146,10 +146,14 @@ class DiscoveryEngine:
         return cur.lastrowid
 
     def resolve_cluster(self, cluster_id: int, resolution: str) -> None:
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE contradiction_clusters SET resolved=1,"
-            " resolution=? WHERE id=?", (resolution, cluster_id))
+            " resolution=? WHERE id=? AND resolved=0",
+            (resolution, cluster_id))
         self.op.db.commit()
+        if changed.rowcount != 1:
+            raise PermissionError(
+                f"cluster {cluster_id} already resolved or unknown")
 
     # ---------------- sandbox snapshots ----------------
     def snapshot(self, label: str, dataset, config, seeds: list,
@@ -280,10 +284,13 @@ class DiscoveryEngine:
     def mark_insufficient(self, question_id: int) -> None:
         """Ontology can't explain the observation — that's a NEW
         variable candidate, not a failed hypothesis."""
-        self.op.db.execute(
+        changed = self.op.db.execute(
             "UPDATE research_questions SET status='insufficient' "
-            "WHERE id=?", (question_id,))
+            "WHERE id=? AND status IN ('open','active')", (question_id,))
         self.op.db.commit()
+        if changed.rowcount != 1:
+            raise PermissionError(
+                f"question {question_id} already resolved or insufficient")
 
     # ---------------- portfolio ----------------
     def portfolio(self) -> dict:

@@ -38,6 +38,8 @@ def _empty_stats() -> dict[str, Any]:
         "disputes_open": None,
         "disputes_resolved": None,
         "dispute_resolutions": None,
+        "distinct_customers": None,
+        "distinct_outcome_evidence_ids": None,
         "receipts_seen": False,
     }
 
@@ -65,10 +67,12 @@ def reputation(packages=None, work_orders=None, outcomes=None,
 
     # work orders -> package map + per-state counts
     wo_package: dict[str, str] = {}
+    wo_customer: dict[str, Any] = {}
     if work_orders is not None:
         for wo in work_orders.list():
             pid = wo["package_id"]
             wo_package[wo["work_order_id"]] = pid
+            wo_customer[wo["work_order_id"]] = wo.get("customer")
             s = entry(pid)
             s["receipts_seen"] = True
             s["work_orders_total"] = (s["work_orders_total"] or 0) + 1
@@ -78,6 +82,8 @@ def reputation(packages=None, work_orders=None, outcomes=None,
             _bump(states, wo["state"])
 
     unmapped = {"disputes": 0, "reopens": 0}
+    customers_by_pid: dict[str, set] = {}
+    evidence_by_pid: dict[str, set] = {}
 
     # outcomes carry package_id directly — no work-order join needed
     if outcomes is not None:
@@ -88,6 +94,12 @@ def reputation(packages=None, work_orders=None, outcomes=None,
                 continue
             s = entry(pid)
             s["receipts_seen"] = True
+            for eid in (out.get("evidence_ids") or []):
+                if eid:
+                    evidence_by_pid.setdefault(pid, set()).add(str(eid))
+            customer = wo_customer.get(rec.get("work_order_id"))
+            if customer:
+                customers_by_pid.setdefault(pid, set()).add(str(customer))
             s["outcomes_total"] = (s["outcomes_total"] or 0) + 1
             ver = out.get("verification_status") or "unknown"
             by_ver = s["outcomes_by_verification"]
@@ -166,6 +178,13 @@ def reputation(packages=None, work_orders=None, outcomes=None,
                     s[f] = {} if f.endswith(("states",
                                              "verification",
                                              "resolutions")) else 0
+    for pid, s in stats.items():
+        s["distinct_outcome_evidence_ids"] = (
+            len(evidence_by_pid.get(pid, set())) if bound["outcomes"]
+            else None)
+        s["distinct_customers"] = (
+            len(customers_by_pid.get(pid, set()))
+            if bound["work_orders"] and bound["outcomes"] else None)
 
     return {
         "contract": CONTRACT,

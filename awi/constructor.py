@@ -294,6 +294,210 @@ class PriceLagRidge:
         return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
 
 
+# ================= third mechanism family: feedback delay =================
+#
+# spec.feedback_delay: BUILD/BUY/HIRE/PARTNER push their effects into a
+# pending queue that lands D months after the action (quality[1],
+# reputation[4], team_quality[3]). Hidden spec parameter, not in obs.
+# Fingerprint is deterministic like family 1 but on the INPUT side:
+# quality only moves via pending landings, so a spend at month m
+# produces a clean dQ spike at month m+D and ~zero elsewhere.
+# The settle identity does not fire (cash still settles instantly) and
+# the price-latency scan does not fire (no price channel) — a third
+# separable signature.
+
+_Q_ACTIONS = (1, 2)          # BUILD / BUY: quality-directed spend
+MIN_FEEDBACK_EVENTS = 8
+MIN_FEEDBACK_RESP = 0.005    # feat units; true bumps ~0.05-0.1
+
+
+def _fb_episodes(records):
+    eps, cur = [], None
+    for r in records:
+        if r["t"] == 0:
+            cur = {"Q": [], "S": [], "A": []}
+            eps.append(cur)
+        cur["Q"].append(r["feat"][1])                # product_quality
+        cur["S"].append(r["spend"] if r["action"] in _Q_ACTIONS
+                        else 0.0)                    # spend at month m
+        cur["A"].append(r["action"])
+    return eps
+
+
+def scan_feedback_lag(records, max_lag: int = MAX_LAG,
+                      min_resp: float = MIN_FEEDBACK_RESP
+                      ) -> MechanismProposal:
+    """Recover action->state feedback delay: a BUILD/BUY spend at
+    month m bumps quality at month m+D. score(d) = spend-weighted
+    excess per-step dQ at relative month d over global drift.
+    Lag convention matches the env parameter D."""
+    eps = _fb_episodes(records)
+    drift, dn = 0.0, 0
+    for ep in eps:
+        Q = ep["Q"]
+        for m in range(len(Q) - 1):
+            drift += Q[m + 1] - Q[m]
+            dn += 1
+    drift = drift / dn if dn else 0.0
+    num = {d: 0.0 for d in range(1, max_lag + 1)}
+    den = {d: 0.0 for d in range(1, max_lag + 1)}
+    n_ev = {d: 0 for d in num}
+    for ep in eps:
+        Q, S = ep["Q"], ep["S"]
+        for m, sp in enumerate(S):
+            if sp <= 0:
+                continue
+            for d in num:
+                j = m + d
+                if j + 1 >= len(Q):                 # dQ[j]=Q[j+1]-Q[j]
+                    continue
+                num[d] += sp * (Q[j + 1] - Q[j] - drift)
+                den[d] += sp
+                n_ev[d] += 1
+    scores = {d: (num[d] / den[d] if n_ev[d] >= MIN_FEEDBACK_EVENTS
+                  and den[d] > 1e-9 else 0.0) for d in num}
+    l_star = max(scores, key=scores.get)
+    second = max((v for d, v in scores.items() if d != l_star),
+                 default=0.0)
+    promote = (scores[l_star] >= min_resp
+               and n_ev[l_star] >= MIN_FEEDBACK_EVENTS)
+    decided = ("defer" if promote and second > scores[l_star] * 0.9
+               else "promote" if promote else "reject")
+    return MechanismProposal(
+        name="FeedbackDelay", lag=l_star if decided != "reject" else 0,
+        err=scores[l_star], err0=scores.get(1, 0.0),
+        n=sum(n_ev.values()), scores=scores, decided=decided,
+        runner_up_err=second)
+
+
+def _qspend(act_seq, feat_seq, cur, d):
+    """Quality-directed spend executed d months before current step
+    index `cur` (BUILD/BUY spend cash*p[0]); 0 if out of range or the
+    month used another action. Pending input of the delay queue."""
+    m = cur - d
+    if not (0 <= m < len(act_seq)) or m >= len(feat_seq):
+        return 0.0
+    a, p = act_seq[m]
+    return feat_seq[m][0] * 5.0 * p[0] if a in _Q_ACTIONS else 0.0
+
+
+class FeedbackLagRidge:
+    """Feature-compose for the feedback-delay family: ridge refit with
+    lagged quality-directed-spend columns — the pending-queue inputs
+    the base obs lacks. Same shape as PriceLagRidge; the current
+    action's effect arrives D months later so it is NEVER a next-state
+    feature — only history is."""
+
+    def __init__(self, W, lags):
+        self.W, self.lags = W, lags
+
+    @classmethod
+    def _sf(cls, rec_or_hist, lags):
+        acts = rec_or_hist["act_seq"]
+        feats = rec_or_hist["feat_seq"]
+        cur = (rec_or_hist["t"] if "t" in rec_or_hist
+               else len(acts))       # ctx: current action not yet logged
+        return np.array([_qspend(acts, feats, cur, d)
+                         for d in lags], dtype=float)
+
+    @classmethod
+    def fit(cls, records, pairs, lags=(3,), lam: float = 1.0):
+        X, _, Y = featurize(pairs)
+        E = np.stack([cls._sf(r, lags) for r in records])
+        Xb = np.hstack([X, E, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        return cls([np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+                    for f in range(F)], lags)
+
+    def next_bins(self, obs, a, p, ctx: dict | None = None):
+        x = _features_one(obs, a, p)[:-1]
+        xb = np.concatenate(
+            [x, self._sf(ctx or {"act_seq": [], "feat_seq": []},
+                         self.lags), [1.0]])
+        return np.array([(xb @ self.W[f]).argmax() for f in range(F)])
+
+
+# ================= family 4: whale churn (episodic event fingerprint) ===
+#
+# Each segment holds whale_fraction of customers as whales; per segment-
+# month a whale churn fires with probability whale_fraction*0.02 and
+# removes whale_fraction of the segment at once (env/economy.py ~L480).
+# Fingerprint is an EVENT, not a lag: rare large spikes in the churn
+# feature (obs index 8) above a robust baseline. Detection proposes
+# whale_fraction via median spike excess; composition adds the
+# unconditional expectation 0.02*w^2 to the churn forecast — the honest
+# load-bearing surface, since event timing is unpredictable ex ante.
+
+WHALE_CHURN_FIELD = 8
+WHALE_SPIKE_FLOOR = 0.08
+WHALE_MIN_SPIKES = 2
+
+
+def scan_whale_churn(records, min_spikes: int = WHALE_MIN_SPIKES,
+                     max_lag: int = MAX_LAG):
+    """Episodic-mechanism scan: robust-baseline spike detection on the
+    churn feature series. Promote iff >= min_spikes qualified spikes.
+    w_hat = median spike excess over the baseline."""
+    churn = []
+    for r in records:
+        fs = r["feat_seq"]
+        churn.extend(fs[t][WHALE_CHURN_FIELD] for t in range(len(fs)))
+    if not churn:
+        return MechanismProposal(
+            name="WhaleChurn", lag=0, err=float("inf"), err0=float("inf"),
+            n=0, scores={}, decided="reject",
+            reason="no_churn_observations")
+    base = float(np.median(churn))
+    mad = float(np.median([abs(c - base) for c in churn]))
+    thr = base + max(4.0 * mad, WHALE_SPIKE_FLOOR)
+    spikes = [c - base for c in churn if c > thr]
+    w_hat = float(np.median(spikes)) if spikes else 0.0
+    decided = ("promote" if len(spikes) >= min_spikes
+               else "defer" if len(spikes) == 1 else "reject")
+    return MechanismProposal(
+        name="WhaleChurn", lag=0, err=w_hat, err0=base,
+        n=len(spikes), scores={"thr": thr, "median": base},
+        decided=decided, runner_up_err=float("inf"),
+        reason="episodic_spike_count")
+
+
+class WhaleChurnRidge:
+    """Feature-compose for the episodic family: identical to the stale
+    ridge except the churn field's expected-bin prediction is shifted
+    by the whale risk term round(0.02*w_hat^2 * BINS). For realistic w
+    (<=0.4) the shift is <1 bin — the compose is near a no-op, which is
+    exactly the load-bearing statement under test: episodic timing is
+    unpredictable and the expected correction is sub-bin."""
+
+    def __init__(self, base, w_hat: float):
+        self.base = base
+        self.bump = int(round(0.02 * w_hat * w_hat * B))
+
+    @classmethod
+    def fit(cls, records, pairs, w_hat: float, lam: float = 1.0):
+        X, _, Y = featurize(pairs)
+        Xb = np.hstack([X, np.ones((len(X), 1))])
+        A = Xb.T @ Xb + lam * np.eye(Xb.shape[1])
+        W = [np.linalg.solve(A, Xb.T @ np.eye(B)[Y[:, f]])
+             for f in range(F)]
+        return cls(_RidgeWrapper(W), w_hat)
+
+    def next_bins(self, obs, a, p, ctx=None):
+        nb = self.base.next_bins(obs, a, p)
+        nb[WHALE_CHURN_FIELD] = min(B - 1, nb[WHALE_CHURN_FIELD]
+                                    + self.bump)
+        return nb
+
+
+class _RidgeWrapper:
+    def __init__(self, W):
+        self.W = W
+
+    def next_bins(self, obs, a, p):
+        x = _features_one(obs, a, p)
+        return np.array([(x @ self.W[f]).argmax() for f in range(F)])
+
+
 def validate_promote(base, candidate, records, fields=(0,),
                      ctx_fn=None, tol: float = 0.0) -> dict:
     """Held-out validation gate — the lifecycle's TEST stage.

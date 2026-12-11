@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import math
 import time
 
 RESEARCH_SCHEMA = """
@@ -119,12 +120,17 @@ class ResearchEngine:
                       parent_id: int | None = None) -> int:
         """The contract comes first: what decision this informs, what
         would falsify the hypotheses, what may be spent, when to stop."""
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError('research contract question must be non-empty text')
+        if not isinstance(decision, str) or not decision.strip():
+            raise ValueError('research contract decision must be non-empty text')
         self._authorize_write()
         tid = self.op.spawn_task(
             self.vid, "research",
             payload={"question": question, "stop_rule": stop_rule},
             budget_cap=budget_cap,
-            parent_id=self._task_of(parent_id) if parent_id else None)
+            parent_id=self._task_of(parent_id) if parent_id else None,
+            actor=self.principal_id)
         cur = self.op.db.execute(
             "INSERT INTO research_contracts(venture_id,question,"
             "decision,scope,falsifiers,allowed_sources,stop_rule,"
@@ -216,6 +222,24 @@ class ResearchEngine:
             tier = self.EVIDENCE_TIER.get(prov, "empirical")
         if tier not in self.TIER_RANK:
             raise ValueError(f"tier must be one of {list(self.TIER_RANK)}")
+        existing = self.op.db.execute(
+            "SELECT id,tier FROM claim_links WHERE hypothesis_id=? "
+            "AND report_id=? AND direction=?",
+            (hypothesis_id, report_id, direction)).fetchone()
+        if existing:
+            if existing["tier"] != tier:
+                raise ValueError(
+                    "claim link already exists with a different evidence "
+                    "tier; correct the edge instead of duplicating it")
+            return existing["id"]
+        opposite = "opposes" if direction == "supports" else "supports"
+        if self.op.db.execute(
+                "SELECT 1 FROM claim_links WHERE hypothesis_id=? "
+                "AND report_id=? AND direction=?",
+                (hypothesis_id, report_id, opposite)).fetchone():
+            raise ValueError(
+                "one report cannot both support and oppose the same "
+                "hypothesis; record the distinction as separate evidence")
         cur = self.op.db.execute(
             "INSERT INTO claim_links(hypothesis_id,report_id,direction,"
             "tier,created_at) VALUES(?,?,?,?,?)",
@@ -316,6 +340,13 @@ class ResearchEngine:
         self._owned_hypothesis(hypothesis_id)
         ids = []
         for t in self.ATTACK_TYPES:
+            existing = self.op.db.execute(
+                "SELECT id FROM attacks WHERE hypothesis_id=? "
+                "AND attack_type=? AND status='unresolved' "
+                "ORDER BY id LIMIT 1", (hypothesis_id, t)).fetchone()
+            if existing:
+                ids.append(existing["id"])
+                continue
             cur = self.op.db.execute(
                 "INSERT INTO attacks(hypothesis_id,attack_type,"
                 "created_at) VALUES(?,?,?)",
@@ -332,10 +363,14 @@ class ResearchEngine:
         self._owned_attack(attack_id)
         if status not in ("survived", "killed", "unresolved"):
             raise ValueError("status must be survived|killed|unresolved")
-        self.op.db.execute(
-            "UPDATE attacks SET status=?,description=? WHERE id=?",
-            (status, description, attack_id))
+        changed = self.op.db.execute(
+            "UPDATE attacks SET status=?,description=? WHERE id=? "
+            "AND status!='killed' AND status!=?",
+            (status, description, attack_id, status))
         self.op.db.commit()
+        if changed.rowcount != 1:
+            raise PermissionError(
+                f"attack {attack_id} cannot move to {status}")
 
     def attack_board(self, hypothesis_id: int) -> list[dict]:
         self._owned_hypothesis(hypothesis_id)
@@ -354,8 +389,9 @@ class ResearchEngine:
         count as independent evidence."""
         self._authorize_write()
         self._owned_hypothesis(hypothesis_id)
-        if not 0 <= level <= 8:
-            raise ValueError("replication level must be 0-8")
+        if isinstance(level, bool) or not isinstance(level, int) \
+                or not 0 <= level <= 8:
+            raise ValueError("replication level must be an integer 0-8")
         if outcome not in ("replicated", "failed", "partial"):
             raise ValueError("outcome must be replicated|failed|partial")
         cur = self.op.db.execute(
@@ -401,6 +437,7 @@ class ResearchEngine:
     def confidence_profile(self, hypothesis_id: int) -> dict:
         """Not TRUE/FALSE — a profile: how much evidence, at what tier,
         how many independent replications, what attacks survived."""
+        self._authorize_read()
         self._owned_hypothesis(hypothesis_id)
         links = self.op.db.execute(
             "SELECT DISTINCT c.direction,c.tier,r.id,r.status,r.provenance FROM claim_links c "
@@ -449,6 +486,13 @@ class ResearchEngine:
         and where is the largest consequential gap. consequence:
         {hypothesis_id: 0..1} is the operator's stakes estimate."""
         consequence = consequence or {}
+        for hid, stakes in consequence.items():
+            if (isinstance(stakes, bool)
+                    or not isinstance(stakes, (int, float))
+                    or not math.isfinite(stakes)
+                    or not 0 <= stakes <= 1):
+                raise ValueError(
+                    f"consequence for hypothesis {hid} must be in [0,1]")
         out = {"known_high": [], "known_low": [],
                "unknown_high_consequence": [],
                "unknown_low_consequence": [],
@@ -484,13 +528,19 @@ class ResearchEngine:
             both = {l["direction"] for l in links}
             if len(both) < 2:
                 continue
-            cid = self.open_contract(
-                f"why does evidence disagree on: {h['statement']}",
+            question = f"why does evidence disagree on: {h['statement']}"
+            existing = self.op.db.execute(
+                "SELECT id FROM research_contracts WHERE parent_id=? "
+                "AND question=? ORDER BY id LIMIT 1",
+                (contract_id, question)).fetchone()
+            cid = (existing["id"] if existing else self.open_contract(
+                question,
                 decision="resolve the contradiction",
                 falsifiers="one side's evidence is unreliable",
-                parent_id=contract_id)
+                parent_id=contract_id))
             children.append({"hypothesis_id": h["id"],
-                             "child_contract": cid})
+                             "child_contract": cid,
+                             "reused_existing": existing is not None})
         return children
 
     # ---------- staleness cascade ----------
@@ -526,6 +576,15 @@ class ResearchEngine:
                  cost: float) -> float:
         """ESTIMATED ranking only — the three inputs are judgments,
         not calibrated probabilities. Order, don't trust, the number."""
+        for name, value in (("decision_importance", decision_importance),
+                            ("change_likelihood", change_likelihood),
+                            ("cost", cost)):
+            if (isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)):
+                raise ValueError(f"{name} must be finite")
+        if decision_importance < 0 or change_likelihood < 0 or cost < 0:
+            raise ValueError("priority inputs must be nonnegative")
         return decision_importance * change_likelihood / max(cost, 1e-9)
 
     # status-derived change likelihood (explicit [EST] defaults):

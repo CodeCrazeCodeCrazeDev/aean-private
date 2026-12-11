@@ -48,6 +48,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', required=True, help='local SQLite journal, no external delivery')
     parser.add_argument('--venture', required=True)
+    parser.add_argument('--principal', default=None,
+                        help='executing principal id — required on tenant-owned ventures')
     sub = parser.add_subparsers(dest='command', required=True)
     prepare = sub.add_parser('prepare', help='create a draft; consent remains missing')
     prepare.add_argument('--currency', default='KES', choices=['KES', 'USD', 'EUR', 'GBP'])
@@ -71,7 +73,7 @@ def main(argv=None):
         if not owners and args.command != 'prepare':
             raise ValueError('unknown venture; prepare the draft first')
         vid = owners[0]['id'] if owners else op.create_venture(args.venture)
-        trial = FieldTrial(op, vid)
+        trial = FieldTrial(op, vid, principal_id=args.principal)
         if args.command == 'prepare':
             ident = trial.create(basis=args.basis, currency=args.currency, effort_cap_minutes=args.effort_minutes)
             result = dict(trial_id=ident, report=trial.report(ident))

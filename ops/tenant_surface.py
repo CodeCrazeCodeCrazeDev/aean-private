@@ -16,7 +16,9 @@ SCAN_ROOTS = ("ops", "scripts", "cockpit")
 DB_CALLS = {"execute", "executemany", "executescript"}
 GUARDS = {"require", "require_tenant_access", "require_tenant_read",
           "tenant_readable_ventures", "_authorize_read",
-          "_authorize_write", "_scope"}
+          "_authorize_write", "_scope", "_authorize_org",
+          "_authorize_operator", "_read_scope", "_gate",
+          "_read_gate"}
 
 # These are public sensitive reads that must not silently lose their guard.
 REQUIRED_GUARDED_READS = {
@@ -48,6 +50,7 @@ REQUIRED_GUARDED_READS = {
         "data:authorization:read",
     "ops/authorization.py:AuthorizationLedger.verify":
         "data:authorization:read",
+    "ops/brain_jobs.py:get": "data:model_job:read",
     "ops/tenant_contacts.py:TenantContactBook._resolve":
         "data:contact:read",
     "ops/tenant_contacts.py:TenantContactBook.eligibility":
@@ -58,6 +61,7 @@ REQUIRED_GUARDED_READS = {
         "data:contact:read",
     "ops/tenant_contacts.py:TenantContactBook.resolve_email":
         "data:contact:read",
+    "ops/customer.py:session_summary": "data:contact:read",
     "ops/entitlements.py:EntitlementService.get": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.list": "data:entitlement:read",
     "ops/entitlements.py:EntitlementService.effective_access":
@@ -78,16 +82,55 @@ REQUIRED_GUARDED_READS = {
         "data:order:read",
     "ops/outcome_orders.py:OutcomeOrderService.resolve_subject":
         "data:research:read",
+    "ops/operator_time.py:totals": "data:economic:read",
+    "ops/selection_closeout.py:closeout_report":
+        "data:selection:read",
+    "ops/selection_closeout.py:followups_due":
+        "data:selection:read",
     "ops/software_selection.py:SoftwareSelectionService.replay":
         "data:selection:read",
     "ops/software_selection_screen.py:build_selection_screen":
         "data:selection:read",
+    "ops/tenant_access.py:TenantAccess.organization_view":
+        "data:organization:read",
     "ops/evidence_guard.py:memory_snapshot": "data:research:read",
     "ops/evidence_guard.py:report_snapshot": "data:research:read",
     "ops/evidence_guard.py:review_context": "data:research:read",
     "ops/kernel.py:Operator.evidence_bundle": "data:research:read",
     "ops/kernel.py:Operator.get_artifacts": "data:research:read",
     "ops/kernel.py:Operator.read_pool": "data:research:read",
+    "ops/kernel.py:Operator.task_table": "data:task:read",
+    "ops/kernel.py:Operator.score_episode": "data:process:read",
+    "ops/agent_loop.py:AgentLoop.self_model": "data:process:read",
+    "ops/agent_loop.py:AgentLoop.memory": "data:research:read",
+    "ops/goals.py:GoalEngine.require_execution": "data:goal:read",
+    "ops/sensing.py:Sensor.pending": "data:signal:read",
+    "ops/research.py:ResearchEngine.confidence_profile":
+        "data:research:read",
+    "ops/web_research.py:web_brief": "data:research:read",
+    "ops/agentos.py:AgentOS.monitor_tick": "data:process:read",
+    "ops/controls.py:Controls.is_paused": "data:control:read",
+    "ops/venture.py:Venture.escalation_queue": "data:venture:read",
+    "ops/venture.py:Venture.balance": "data:venture:read",
+    "ops/venture.py:Venture.board": "data:venture:read",
+    "ops/commercial.py:CommercialCycle.report": "data:commercial:read",
+    "ops/commercial.py:CommercialCycle.capability_report":
+        "data:commercial:read",
+    "ops/executive.py:ExecutiveCore.goal": "data:goal:read",
+    "ops/executive.py:ExecutiveCore.stale_beliefs": "data:exec:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.pain_gate":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.burn_check":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.assess_business":
+        "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.tick": "data:venture:read",
+    "ops/entrepreneur.py:EntrepreneurEngine.commercial_cycle":
+        "data:venture:read",
+    "ops/autonomy.py:AutonomyPolicy.promotion_review":
+        "data:autonomy:read",
+    "ops/autonomy.py:AutonomyPolicy.self_funding_status":
+        "data:economic:read",
     "ops/memory.py:MemorySystem._owned_memory": "data:research:read",
     "ops/memory.py:MemorySystem._visible_rows": "data:research:read",
     "ops/memory.py:MemorySystem.due": "data:research:read",
@@ -98,6 +141,33 @@ REQUIRED_GUARDED_READS = {
     "ops/research.py:ResearchEngine.evaluate_policy":
         "data:research:read",
     "ops/research.py:ResearchEngine.is_stale": "data:research:read",
+    "scripts/sleep_cycle.py:stage_attribute": "data:research:read",
+    "scripts/sleep_cycle.py:stage_rebuild": "data:research:read",
+    "ops/field_trial.py:FieldTrial.evidence": "data:field_trial:read",
+    "ops/field_trial.py:FieldTrial.report": "data:field_trial:read",
+    "ops/hive.py:Hive.token_allows": "data:hive:read",
+    "ops/hive.py:Hive.inbox": "data:hive:read",
+    "ops/hive.py:Hive.read": "data:hive:read",
+    "ops/hive.py:Hive.history": "data:hive:read",
+    "ops/hive.py:Hive.ready_tasks": "data:hive:read",
+    "ops/hive.py:Hive.blocked_tasks": "data:hive:read",
+    "ops/hive.py:Hive.contest": "data:hive:read",
+    "ops/hive.py:Hive.verify_independence": "data:hive:read",
+    "ops/hive.py:Hive.calibration": "data:hive:read",
+    "ops/hive.py:Hive.meta_coordinate": "data:hive:read",
+    "ops/founder.py:FounderLoop.step": "data:task:read",
+    "ops/agents.py:VerifierAgent.sweep": "data:research:read",
+    "ops/metrics.py:sync_send_evidence": "data:process:read",
+    "ops/tenant_contacts.py:TenantContactBridge.verify": "data:contact:read",
+    "ops/business_gates.py:assess_business": "data:venture:read",
+    "ops/decision_spine.py:build_context": "data:venture:read",
+    "ops/adapters.py:make_analytics_snapshot": "data:venture:read",
+    "scripts/weekly_report.py:build": "data:venture:read",
+    "scripts/venture_decision_report.py:_pending_marketplace":
+        "data:process:read",
+    "scripts/commercial_readiness.py:run": "data:commercial:read",
+    "ops/long_horizon.py:LongHorizonAgentRunner._prediction_health":
+        "data:process:read",
 }
 
 # This screen contains no database query itself; it delegates to the guarded
@@ -112,6 +182,14 @@ REQUIRED_DELEGATED_READS = {
         "ops/approvals.py:Approvals._read_scope",
     "ops/outcome_order_screen.py:build_order_screen":
         "ops/outcome_orders.py:OutcomeOrderService.replay_order",
+    "scripts/approval_exec.py:main":
+        "ops/metrics.py:sync_send_evidence",
+    "scripts/research_web.py:main":
+        "ops/web_research.py:web_brief",
+    "scripts/customer_interview.py:main":
+        "ops/customer.py:session_summary",
+    "scripts/founder_tick.py:main":
+        "ops/selection_closeout.py:followups_due",
 }
 
 REQUIRED_GUARDED_MUTATIONS = {
@@ -150,16 +228,40 @@ REQUIRED_GUARDED_MUTATIONS = {
         "authorization:issue",
     "ops/authorization.py:AuthorizationLedger.revoke":
         "authorization:revoke",
+    "ops/brain_jobs.py:enqueue": "brain:enqueue",
+    "ops/brain_jobs.py:run_pending": "brain:execute",
     "ops/tenant_contacts.py:TenantContactBridge.bind": "contact:bind",
     "ops/tenant_contacts.py:TenantContactBridge.release": "contact:bind",
+    "ops/controls.py:Controls.require": "controls:intervene",
+    "ops/tool_registry.py:TrustedToolRegistry.execute": "tool:execute",
     "ops/tenant_contacts.py:TenantContactBook.add": "contact:add",
     "ops/tenant_contacts.py:TenantContactBook.import_csv": "contact:add",
     "ops/tenant_contacts.py:TenantContactBook.resolve_email":
         "contact:resolve",
     "ops/tenant_contacts.py:TenantContactBook.suppress":
         "contact:suppress",
+    "ops/customer.py:delete_session": "customer:session:delete",
     "ops/evidence_guard.py:bind_task_evidence": "research:write",
     "ops/kernel.py:Operator.commit_report": "research:write",
+    "ops/kernel.py:Operator.grant": "permission:grant",
+    "ops/kernel.py:Operator.revoke": "permission:revoke",
+    "ops/kernel.py:Operator.reconcile_tool_receipt":
+        "receipt:reconcile",
+    "ops/agent_loop.py:AgentLoop.predict": "loop:predict",
+    "ops/agent_loop.py:AgentLoop.observe_result": "loop:observe",
+    "ops/goals.py:GoalEngine.lock_contract": "goal:contract",
+    "ops/goals.py:GoalEngine.review_contract": "goal:review",
+    "ops/self_improve.py:SelfImproveLoop.freeze_release": "release:freeze",
+    "ops/capability_map.py:file_intake": "improve:intake",
+    "ops/sensing.py:Sensor._signal": "sense:emit",
+    "ops/sensing.py:Sensor.resolve_signal": "sense:resolve",
+    "ops/research_observer.py:ResearchObserver.create": "research:write",
+    "ops/web_research.py:record_source_origin": "research:write",
+    "ops/controls.py:Controls.monitor": "controls:monitor",
+    "ops/controls.py:Controls.customer_event": "controls:event",
+    "ops/cognitive_runtime.py:UnifiedCognitiveRuntime.run":
+        "cognitive:run",
+    "ops/kernel.py:Operator.spawn_task": "task:spawn",
     "ops/kernel.py:Operator.store_artifact": "research:write",
     "ops/kernel.py:Operator.submit_report": "research:write",
     "ops/kernel.py:Operator.verify_report": "research:write",
@@ -169,6 +271,11 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/memory.py:MemorySystem.delete": "research:delete",
     "ops/memory.py:MemorySystem.invalidate": "research:correct",
     "ops/memory.py:MemorySystem.link": "research:write",
+    "ops/outcome_orders.py:OutcomeOrderService.record_claim":
+        "research:write",
+    "ops/operator_time.py:record": "operator_time:record",
+    "ops/outcome_orders.py:OutcomeOrderService.withdraw_consent":
+        "order:consent:withdraw",
     "ops/research.py:ResearchEngine.add_hypothesis": "research:write",
     "ops/research.py:ResearchEngine.generate_attacks": "research:write",
     "ops/research.py:ResearchEngine.invalidate": "research:correct",
@@ -183,6 +290,65 @@ REQUIRED_GUARDED_MUTATIONS = {
     "ops/research.py:ResearchEngine.resolve_attack": "research:write",
     "ops/research.py:ResearchEngine.set_boundary": "research:write",
     "ops/research.py:ResearchEngine.synthesize": "research:export",
+    "ops/tenant_access.py:TenantAccess.bind_venture":
+        "tenant:venture:bind",
+    "ops/tenant_access.py:TenantAccess.release_venture":
+        "tenant:venture:release",
+    "ops/venture.py:Venture.add_contact": "venture:contact",
+    "ops/venture.py:Venture.add_offer": "venture:offer",
+    "ops/venture.py:Venture.open_experiment": "venture:experiment",
+    "ops/venture.py:Venture.amend_experiment": "venture:experiment",
+    "ops/venture.py:Venture.lock_experiment": "experiment:lock",
+    "ops/venture.py:Venture.add_opportunity": "venture:opportunity",
+    "ops/venture.py:Venture.corroborate_opportunity":
+        "venture:opportunity",
+    "ops/venture.py:Venture.record_pattern": "venture:pattern",
+    "ops/venture.py:Venture.escalate": "venture:escalate",
+    "ops/venture.py:Venture.drain_escalations": "venture:escalate",
+    "ops/venture.py:Venture.record_outcome": "venture:outcome",
+    "ops/venture.py:Venture.cash": "venture:cash",
+    "ops/commercial.py:CommercialCycle.create_case": "commercial:case",
+    "ops/commercial.py:CommercialCycle.draft_offer": "commercial:offer",
+    "ops/commercial.py:CommercialCycle.record": "commercial:record",
+    "ops/commercial.py:CommercialCycle.review": "commercial:review",
+    "ops/commercial.py:CommercialCycle.close": "commercial:close",
+    "ops/executive.py:ExecutiveCore.compile_goal": "exec:goal",
+    "ops/executive.py:ExecutiveCore.record_belief": "exec:belief",
+    "ops/executive.py:ExecutiveCore.tick": "exec:tick",
+    "ops/entrepreneur.py:EntrepreneurEngine.record_pain":
+        "entrepreneur:pain",
+    "ops/entrepreneur.py:EntrepreneurEngine.score_opportunity":
+        "entrepreneur:score",
+    "ops/entrepreneur.py:EntrepreneurEngine.unit_economics":
+        "entrepreneur:economics",
+    "ops/entrepreneur.py:EntrepreneurEngine.cashflow_survival":
+        "entrepreneur:cashflow",
+    "scripts/sleep_cycle.py:stage_consolidate": "research:write",
+    "ops/field_trial.py:FieldTrial.create": "field_trial:create",
+    "ops/field_trial.py:FieldTrial.consent": "field_trial:consent",
+    "ops/field_trial.py:FieldTrial.constraints": "field_trial:configure",
+    "ops/field_trial.py:FieldTrial.sampling": "field_trial:configure",
+    "ops/field_trial.py:FieldTrial.record": "field_trial:record",
+    "ops/field_trial.py:FieldTrial.followup": "field_trial:record",
+    "ops/field_trial.py:FieldTrial.freeze": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.recommend": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.start": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.stop": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.close": "field_trial:decide",
+    "ops/field_trial.py:FieldTrial.review": "field_trial:review",
+    "ops/hive.py:Hive.spawn": "hive:agent",
+    "ops/hive.py:Hive.terminate": "hive:agent",
+    "ops/hive.py:Hive.transition": "hive:agent",
+    "ops/hive.py:Hive.evaluate_agent": "hive:agent",
+    "ops/hive.py:Hive.post": "hive:message",
+    "ops/hive.py:Hive.write": "hive:write",
+    "ops/hive.py:Hive.add_task": "hive:task",
+    "ops/hive.py:Hive.assign": "hive:task",
+    "ops/hive.py:Hive.complete_task": "hive:task",
+    "ops/hive.py:Hive.reclaim_stale": "hive:task",
+    "ops/hive.py:Hive.submit": "hive:task",
+    "ops/hive.py:Hive.referee": "hive:task",
+    "ops/revenue.py:RevenueGraph.emit": "revenue:emit",
 }
 
 
@@ -320,7 +486,7 @@ def report(root: str | Path) -> dict[str, Any]:
         guarded = bool(row and any(
             guard in row["direct_guards"] for guard in
             ("require_tenant_read", "tenant_readable_ventures",
-             "_authorize_read", "_scope")))
+             "_authorize_read", "_scope", "_read_gate")))
         required.append({"surface": surface, "action": action,
                          "present": row is not None,
                          "directly_guarded": guarded})
@@ -332,7 +498,7 @@ def report(root: str | Path) -> dict[str, Any]:
     for surface, target in REQUIRED_DELEGATED_READS.items():
         path_text = surface.split(":", 1)[0]
         present = (base / path_text).is_file()
-        target_call = target.rsplit(".", 1)[-1]
+        target_call = target.split(":", 1)[-1].rsplit(".", 1)[-1]
         delegates = target_call in _surface_call_names(base, surface)
         target_guarded = any(
             row["surface"] == target and row["directly_guarded"]
@@ -352,7 +518,7 @@ def report(root: str | Path) -> dict[str, Any]:
         row = indexed.get(surface)
         guarded = bool(row and any(
             guard in row["direct_guards"] for guard in
-            ("require_tenant_access", "_authorize_write")))
+            ("require_tenant_access", "_authorize_write", "_gate")))
         mutations.append({"surface": surface, "action": action,
                           "present": row is not None,
                           "directly_guarded": guarded})

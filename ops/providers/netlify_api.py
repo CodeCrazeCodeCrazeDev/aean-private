@@ -61,7 +61,7 @@ def _request(method: str, url: str, token: str, **kw) -> dict:
     r.raise_for_status()
     try:
         return r.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         return {"raw": r.text}
 
 

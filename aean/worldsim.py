@@ -17,11 +17,14 @@ carries basis="simulated" and ground_truth=False; downstream consumers
 must propagate these flags. Never report imagined outcomes as fact.
 """
 
+import math
+
 import torch
 
 from env.economy import (with_action, N_STATE_FIELDS, BINS_PER_FIELD,
                          valuation_formula)
 from .planner import decode_state
+from .worldstate import UnmeasurableFutures  # noqa: F401  (re-export)
 
 
 # per-field sampling weight at each imagined step: slow fields evolve on
@@ -31,6 +34,57 @@ from .planner import decode_state
 from .worldstate import FIELD_SCHEMA
 _KEEP_PROB = {"fast": 0.0, "meso": 0.5, "slow": 0.85}
 FIELD_KEEP = torch.tensor([_KEEP_PROB[ts] for _, _, ts, _ in FIELD_SCHEMA])
+
+
+def _positive_int(value, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
+def _nonnegative_int(value, name: str, *, allow_none: bool = False):
+    if value is None and allow_none:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def _validate_action_params(action_idx: int, params) -> list:
+    if (isinstance(action_idx, bool) or not isinstance(action_idx, int)
+            or not 0 <= action_idx < 16):
+        raise ValueError("action_idx must be an integer in [0,16)")
+    if not isinstance(params, (list, tuple)) or len(params) > 4:
+        raise ValueError("params must be a list of at most four values")
+    clean = []
+    for value in params:
+        if (isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not 0 <= value <= 1):
+            raise ValueError("params must be finite values in [0,1]")
+        clean.append(float(value))
+    return clean
+
+
+def _validate_obs(obs: torch.Tensor) -> None:
+    if (not isinstance(obs, torch.Tensor) or obs.ndim != 2
+            or obs.shape[0] < 1 or obs.shape[1] < 1):
+        raise ValueError("obs must be a nonempty 2-D tensor")
+    if obs.is_floating_point():
+        if not torch.isfinite(obs).all():
+            raise ValueError("obs contains non-finite values")
+    elif obs.dtype == torch.bool or (obs < 0).any():
+        raise ValueError("obs token ids must be nonnegative integers")
+
+
+def _finite_temperature(temperature) -> float:
+    if (isinstance(temperature, bool)
+            or not isinstance(temperature, (int, float))
+            or not math.isfinite(temperature)
+            or temperature < 0):
+        raise ValueError("temperature must be a finite nonnegative number")
+    return float(temperature)
 
 
 def _sample_next(model, obs, action_idx, params, temperature, gen,
@@ -43,6 +97,10 @@ def _sample_next(model, obs, action_idx, params, temperature, gen,
     FIELD_KEEP[f] -- timescale-aware transitions."""
     out = model(with_action(obs, action_idx, params))
     logits = out["wm_logits"][0]                          # (F, bins)
+    if not logits.isfinite().all():
+        raise UnmeasurableFutures(
+            "non-finite wm_logits — the world model cannot imagine "
+            "a next state for this input")
     if temperature <= 0:
         bins = logits.argmax(-1)
     else:
@@ -93,12 +151,25 @@ def imagine_future(model, obs: torch.Tensor, first_action: int,
     outcome, and provenance flags. depth caps how far the learned
     transition is trusted before the value head absorbs the remainder.
     """
+    _validate_obs(obs)
+    params = _validate_action_params(first_action, params)
+    steps = _positive_int(steps, "steps")
+    horizon = _positive_int(horizon, "horizon")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    temperature = _finite_temperature(temperature)
+    if seed is not None:
+        seed = _nonnegative_int(seed, "seed")
+    if not isinstance(multiscale, bool):
+        raise ValueError("multiscale must be boolean")
     model_dev = device or next(model.parameters()).device
     obs = obs.to(model_dev)
     gen = torch.Generator(device=obs.device)   # must match tensor device
     if seed is not None:
         gen.manual_seed(seed)
-    month0 = int(decode_state(obs)[9] * horizon)
+    # decode_state(obs)[9] already un-bins to the absolute month (the
+    # FIELD_SCALES entry carries the env horizon) -- multiplying by
+    # `horizon` again mislabeled every event month by ~36x.
+    month0 = int(decode_state(obs)[9])
 
     cur = obs
     traj = [decode_state(cur)]
@@ -124,7 +195,15 @@ def imagine_future(model, obs: torch.Tensor, first_action: int,
             break
         with torch.no_grad():
             o = model(nxt)
+            if not o["action_logits"].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_logits — the world model "
+                    "cannot imagine a policy for this state")
             a = o["action_logits"].argmax(-1).item()
+            if not o["action_params"][0, a].isfinite().all():
+                raise UnmeasurableFutures(
+                    "non-finite action_params — the world model "
+                    "cannot imagine parameters for this action")
             ap = o["action_params"][0, a].tolist()
         acts.append((f"policy", a))
         cur = nxt
@@ -162,6 +241,16 @@ def simulate_futures(model, obs: torch.Tensor, action: int, params: list,
     P(death), mean/std of terminal value, and a disagreement measure that
     serves as an uncertainty estimate under model stochasticity.
     """
+    _validate_obs(obs)
+    params = _validate_action_params(action, params)
+    n_futures = _positive_int(n_futures, "n_futures")
+    steps = _positive_int(steps, "steps")
+    horizon = _positive_int(horizon, "horizon")
+    depth = _nonnegative_int(depth, "depth", allow_none=True)
+    temperature = _finite_temperature(temperature)
+    seed = _nonnegative_int(seed, "seed")
+    if not isinstance(multiscale, bool):
+        raise ValueError("multiscale must be boolean")
     futures = []
     for k in range(n_futures):
         futures.append(imagine_future(model, obs, action, params,

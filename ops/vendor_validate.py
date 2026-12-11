@@ -19,6 +19,7 @@ promoted or silently dropped. Nothing here authorizes purchase.
 from __future__ import annotations
 
 import datetime as _dt
+import math
 import re
 from typing import Any, Mapping
 
@@ -93,9 +94,16 @@ def validate_vendor(product: Mapping, requirements: Mapping,
     # --- price provenance
     price = product.get("price_monthly")
     budget = requirements.get("monthly_budget")
-    if not isinstance(price, Mapping) or _val(price) is None:
+    pv = _val(price)
+    if not isinstance(price, Mapping) or pv is None:
         checks["price"] = "missing"
         reasons.append("price_missing")
+    elif (isinstance(pv, bool) or not isinstance(pv, (int, float))
+            or not math.isfinite(pv)):
+        # a 'verified' marker on a non-numeric price is corrupted
+        # evidence, not a fact — unverifiable, never a hard violation
+        checks["price"] = "invalid"
+        uncertain.append("price_invalid")
     elif not _verified(price):
         checks["price"] = "unverified"
         uncertain.append("price_unverified")
@@ -103,8 +111,16 @@ def validate_vendor(product: Mapping, requirements: Mapping,
         checks["price"] = "verified"
         if _stale(price, today):
             uncertain.append("price_stale")
-    if isinstance(budget, (int, float)) and isinstance(
-            _val(price), (int, float)) and _val(price) > budget:
+    if budget is None:
+        pass                                        # no budget declared
+    elif (isinstance(budget, bool)
+            or not isinstance(budget, (int, float))
+            or not math.isfinite(budget)):
+        # a budget no price can be compared against means the over-
+        # budget check silently cannot fire — disclose it
+        uncertain.append("budget_invalid")
+    elif (isinstance(pv, (int, float)) and not isinstance(pv, bool)
+            and math.isfinite(pv) and pv > budget):
         reasons.append("over_budget")
         checks["price"] += ":over_budget"
 
@@ -188,6 +204,8 @@ def validate_case(requirements: Mapping, catalog: list[Mapping],
     passing = [c for c in candidates if c["verdict"] == "pass"]
     passing.sort(key=lambda c: (c["price"]
                                 if isinstance(c["price"], (int, float))
+                                and not isinstance(c["price"], bool)
+                                and math.isfinite(c["price"])
                                 else float("inf")))
     recommended = passing[0]["product_id"] if passing else None
     blocked = [c for c in candidates if c["verdict"] != "pass"]

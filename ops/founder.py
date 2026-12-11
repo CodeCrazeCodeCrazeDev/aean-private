@@ -28,9 +28,13 @@ class FounderLoop:
         self.analyst = AnalystAgent(op, analyst_id,
                                     synthesize=synth)
 
-    def step(self, venture_id: int) -> dict:
+    def step(self, venture_id: int,
+             principal: str | None = None) -> dict:
         """Run one founder-loop tick: drain queued retrieve tasks,
-        sweep the pool, commit what verifies, synthesize, propose."""
+        sweep the pool, commit what verifies, synthesize, propose.
+        `principal` is the acting member a queued synthesize task is
+        attributed to on tenant-owned ventures."""
+        self.op.require_tenant_read(venture_id, principal, "task")
         out = {"retrieved": [], "verified": [], "rejected": [],
                "committed": [], "proposals": []}
 
@@ -56,7 +60,8 @@ class FounderLoop:
             out["committed"].append(rid)
 
         if out["committed"]:
-            tid = self.op.spawn_task(venture_id, "synthesize")
+            tid = self.op.spawn_task(venture_id, "synthesize",
+                                     actor=principal)
             out["proposals"].append(
                 self.analyst.run(tid, venture_id))
         return out

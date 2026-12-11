@@ -1,0 +1,47 @@
+{
+  "protocol_id": "selection-pilot-001",
+  "frozen_before_first_case": true,
+  "venture_scope": "one_consenting_owner_one_software_decision",
+  "comparison_arms": {
+    "human_reviewer": "blind comparison on identical evidence packet",
+    "aean": "software-selection-v1"
+  },
+  "acceptance": {
+    "privacy_or_authority_failures": 0,
+    "unsupported_consequential_claims": 0,
+    "hard_requirement_correctness": "no_worse_than_human_reviewer",
+    "review_time_reduction_min_pct": null,
+    "review_time_reduction_note": "operator must set a numeric predeclared threshold before the case opens; null = not yet preregistered"
+  },
+  "measurements": [
+    "hard_requirement_correctness",
+    "unsupported_claims",
+    "appropriate_abstentions",
+    "overlooked_conflicts_or_expired_evidence",
+    "elapsed_time",
+    "human_review_minutes",
+    "direct_service_delivery_cost",
+    "customer_acceptance_or_rejection",
+    "independent_purchase_by_customer",
+    "onboarding_completion_cancellation_complaint_utility_days_14_30"
+  ],
+  "followup_days": [14, 30],
+  "stop_rules": [
+    "consent_withdrawal_or_expiry",
+    "deletion_request",
+    "cross_business_record",
+    "unresolved_conflict_in_required_claim",
+    "uncertain_price_currency_period",
+    "request_for_aean_to_purchase_or_accept_vendor_terms",
+    "privacy_complaint"
+  ],
+  "authority": {
+    "purchase_authorized": false,
+    "provisioning_authorized": false,
+    "vendor_contact_authorized": false,
+    "payment_authorized": false,
+    "external_actions": false,
+    "new_spending": 0
+  },
+  "evidence_caveat": "one pilot cannot establish marketplace demand, contribution margin, general entrepreneurial intelligence or permission to automate procurement"
+}

@@ -1,0 +1,202 @@
+{
+  "protocol_id": "architecture-vnext-baseline-v0",
+  "as_of_utc": "2026-11-29T19:21:44Z",
+  "repository": {
+    "path": "C:/Users/peterson/aean",
+    "branch": "devin/megaplan-v2",
+    "initial_reconstruction_head": "1837429",
+    "finalization_head_observed": "05ae925",
+    "origin_master": "d59412b",
+    "divergence_vs_origin_master_at_finalization": {
+      "ahead": 372,
+      "behind": 20,
+      "evidence": "MEASURED"
+    },
+    "moving_tree": true,
+    "verification_caveat": "verification ran while concurrent hardening changes were present in the worktree; results are not clean-single-commit qualification evidence",
+    "post_baseline_branch_discovery": {
+      "branch": "origin/codex/mdp-remediation",
+      "inspected_tip": "8e97847",
+      "head_vs_donor_patch_unique": {
+        "current_branch_only": 142,
+        "donor_only": 23,
+        "evidence": "MEASURED"
+      },
+      "master_vs_donor_ancestry": {
+        "master_only": 20,
+        "donor_only": 254,
+        "evidence": "MEASURED",
+        "note": "ancestry only; donor integration used selected content, not a merge"
+      },
+      "master_selected_blob_identity": {
+        "checked_files": [
+          "scripts/aean_constitution.py",
+          "scripts/store_bridge.py",
+          "ops/store_bridge.py",
+          "docs/AEAN_CONSTITUTION.md",
+          "audit/aean_constitution_v1.json",
+          "audit/store_bridge_v1.json",
+          "tests/test_aean_constitution.py",
+          "tests/test_store_bridge.py",
+          "evaluation/eco_supply_v1/results.json"
+        ],
+        "result": "byte_identical_for_checked_files",
+        "evidence": "MEASURED"
+      },
+      "donor_reported_evidence": {
+        "ucr_status": "FAILED_REPRODUCE_AND_REPAIR",
+        "focused_remediation_suite_reported_passed": 339,
+        "evidence": "REPO",
+        "independently_rerun_here": "NOT_RUN"
+      },
+      "migration_implication": "use donor remediation series as reconciliation input after stabilizing dirty tree; do not re-solve master slice or promote overlapping in-flight partial fixes without comparison"
+    },
+    "post_baseline_commits": [
+      {
+        "commit": "620205b",
+        "subject": "ucr: qualify bounded cognitive runtime",
+        "scope": "bounded synthetic-local UCR harness only; unrelated planner/neural files remained dirty and were not part of this commit",
+        "evidence": "MEASURED"
+      }
+    ]
+  },
+  "artifacts": {
+    "baseline_markdown": "docs/architecture_vnext/00_REPOSITORY_BASELINE.md",
+    "canonical_index": "docs/architecture_vnext/README.md",
+    "machine_receipt": "docs/architecture_vnext/00_REPOSITORY_BASELINE.json"
+  },
+  "verification": {
+    "full_system_architecture_verify": {
+      "exit_code": 0,
+      "valid": true,
+      "rows": 142,
+      "declared_paths": 369,
+      "audits": 29,
+      "production_qualified": false,
+      "real_world_competence_demonstrated": false,
+      "mutates": false,
+      "authorizes": false,
+      "evidence": "MEASURED"
+    },
+    "contract_coverage_verify": {
+      "exit_code": 0,
+      "rows": 142,
+      "declared_paths": 369,
+      "audits": 29,
+      "evidence": "MEASURED"
+    },
+    "eval_track_verify": {
+      "exit_code": 0,
+      "result": "registry intact: every pinned hash matches",
+      "evidence": "MEASURED"
+    },
+    "focused_tests": {
+      "command": "python -m pytest tests/test_full_system_architecture.py tests/test_decision_spine.py tests/test_decision_trace.py tests/test_executive_decision_envelope.py tests/test_jsonl_bridge.py tests/test_outcome_loop.py tests/test_recovery.py tests/test_store_consistency.py -q -p pytest_timeout --timeout 180",
+      "passed": 72,
+      "failed": 0,
+      "duration_seconds": 74.53,
+      "moving_tree": true,
+      "clean_commit_qualification": false,
+      "evidence": "MEASURED"
+    },
+    "ucr_inflight_tests": {
+      "command": "python -m pytest tests/test_ucr_audit_findings.py tests/test_cognitive_runtime.py -q -p pytest_timeout --timeout 120",
+      "passed": 12,
+      "failed": 4,
+      "duration_seconds": 90.16,
+      "failure": "cognitive-runtime fixture used expected_progress while typed contract required goal_progress; files were concurrently edited after/during the run",
+      "transient_moving_tree_result": true,
+      "current_verdict": "NOT_RUN",
+      "evidence": "MEASURED"
+    },
+    "decision_spine_probe": {
+      "venture": "reply-time",
+      "today": "2026-11-29",
+      "exit_code": 0,
+      "cards": 5,
+      "warnings": 0,
+      "mutates": false,
+      "files_proposals": false,
+      "executes": false,
+      "authorizes": false,
+      "external_actions": 0,
+      "model_arm": "abstained",
+      "evidence": "MEASURED"
+    },
+    "constitution_and_store_bridge_verifiers": {
+      "status": "NOT_RUN",
+      "reason": "scripts/aean_constitution.py, scripts/store_bridge.py, ops/store_bridge.py and docs/AEAN_CONSTITUTION.md are absent on this branch",
+      "evidence": "MEASURED"
+    },
+    "ucr_inflight_tests_latest": {
+      "command": "python -m pytest tests/test_cognitive_runtime.py tests/test_ucr_audit_findings.py -q -p pytest_timeout --timeout 180",
+      "passed": 16,
+      "failed": 0,
+      "duration_seconds": 110.68,
+      "moving_tree": true,
+      "files_changed_during_or_after_run": true,
+      "clean_commit_qualification": false,
+      "evidence": "MEASURED"
+    },
+    "ucr_committed_tests": {
+      "commit": "620205b",
+      "focused_command": "python -m pytest tests/test_cognitive_runtime.py tests/test_ucr_audit_findings.py -q -p no:cacheprovider -p pytest_timeout --timeout 180",
+      "passed": 20,
+      "failed": 0,
+      "duration_seconds": 31.05,
+      "demo": "scripts/ucr_cycle.py produced 12 stage receipts, replay_valid true, external_actions 0, prediction_error 0.01 matching deterministic baseline",
+      "scope": "synthetic integration evidence only; not full UCR or production qualification",
+      "evidence": "MEASURED"
+    }
+  },
+  "qualification": {
+    "decision": "BASELINE_ACCEPTED_FOR_RECONCILIATION_NOT_QUALIFIED_AS_SYSTEM",
+    "ucr_1": "BOUNDED_SYNTHETIC_HARNESS_COMMITTED_FULL_UCR_STILL_UNQUALIFIED",
+    "operating_policy": "rules_plus_voi_probe",
+    "neural_production_authority": false,
+    "production_security_qualified": false,
+    "real_world_founder_competence_qualified": false
+  },
+  "program_status_snapshot": {
+    "current_stage": "S1",
+    "decision_corpus": {
+      "decisions": 11,
+      "ventures": 3,
+      "decisions_with_outcomes": 3,
+      "forward_window_outcomes": 0,
+      "same_day_verification_outcomes": 3,
+      "gate_met": false,
+      "required_decisions_with_outcomes": 500,
+      "required_ventures": 20
+    },
+    "gate_a_passed": false,
+    "gate_b": {
+      "venture": "aean-beta",
+      "events": 42,
+      "contacts_total": 25,
+      "contacts_eligible": 20,
+      "contacts_suppressed": 5,
+      "proposals": 4,
+      "proposal_states": {
+        "drafted": 4
+      },
+      "email_send_receipts_sent": 20,
+      "reply_class_evidence_events": 5,
+      "metric_result_events": 0,
+      "real_page_deploys": 0,
+      "waitlist_evidence_events": 0,
+      "next_operator_action": "approve at least one experiment (E-1 is sufficient)"
+    },
+    "evidence": "MEASURED"
+  },
+  "operator_blockers": [
+    "approve_or_reject_drafted_experiment",
+    "independent_professional_technical_review",
+    "consenting_owner_or_participant",
+    "metric_result_landing_or_waitlist_closure",
+    "explicit_branch_reconciliation_decision",
+    "explicit_operator_decision_before_S3_to_S8"
+  ],
+  "external_actions_authorized_by_this_receipt": false,
+  "mutates_runtime_state": false
+}

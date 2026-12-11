@@ -332,3 +332,108 @@ def test_operator_screen_contains_required_decision_context():
     assert screen["budget"] == {"cap": 0.0, "currency": "KES"}
     assert "Evidence and corrections" in rendered
     assert "Acceptance decision" in rendered
+
+
+def test_outcome_rejected_without_delivery_and_on_terminal_orders():
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    # quoted: no delivery exists to measure
+    with pytest.raises(ValueError, match="no delivery"):
+        service.record_outcome(
+            order_id, venture_id, metric="reviewed_callback_plan",
+            baseline=0, realized=1, observed_at=time.time(),
+            evidence_ids=["capacity-1"],
+            verification_status="verified_observed")
+    # cancelled: terminal, nothing delivered
+    service.cancel_order(order_id, venture_id, reason="customer withdrew",
+                         idempotency_key="cancel-x")
+    with pytest.raises(ValueError, match="no delivery"):
+        service.record_outcome(
+            order_id, venture_id, metric="reviewed_callback_plan",
+            baseline=0, realized=1, observed_at=time.time(),
+            evidence_ids=["capacity-1"],
+            verification_status="verified_observed")
+    # deleted: tombstoned contract must not crash on customer_id
+    service.delete_order_data(order_id, venture_id,
+                              deletion_ref="customer-erasure-2")
+    with pytest.raises(ValueError, match="no delivery"):
+        service.record_outcome(
+            order_id, venture_id, metric="reviewed_callback_plan",
+            baseline=0, realized=1, observed_at=time.time(),
+            evidence_ids=["capacity-1"],
+            verification_status="verified_observed")
+    assert service.replay_order(order_id, venture_id)["outcomes"] == []
+
+
+def test_consent_withdrawal_keeps_terminal_status():
+    op, service, venture_id = setup_service()
+    order_id, outcome_id = _accepted_order(op, service, venture_id)
+    settlement = service.propose_settlement(
+        order_id, venture_id, outcome_id, amount=0)
+    service.finalize_settlement(
+        order_id, venture_id, settlement_id=settlement["settlement_id"],
+        authorization_ref="zero-value-approval",
+        idempotency_key="final-w")
+    service.record_refund(
+        order_id, venture_id, amount=0, reason="package refund rule",
+        authorization_ref="ref-approval", idempotency_key="refund-w")
+    result = service.withdraw_consent(
+        order_id, venture_id, consent_ref="consent-1", actor="customer-1")
+    # withdrawal recorded; refunded terminality is NOT overwritten
+    assert result["status"] == "refunded"
+    replay = service.replay_order(order_id, venture_id)
+    assert replay["current_status"] == "refunded"
+    assert replay["consent"]["status"] == "withdrawn"
+    assert replay["transitions"][-1]["reason"] == "customer_consent_withdrawn"
+
+
+def test_consent_withdrawal_on_deleted_order_is_clean_error():
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    service.delete_order_data(order_id, venture_id,
+                              deletion_ref="customer-erasure-3")
+    with pytest.raises(ValueError, match="deleted"):
+        service.withdraw_consent(order_id, venture_id, consent_ref="deleted",
+                                 actor="operator")
+
+
+def test_cancel_refuses_when_status_raced(monkeypatch):
+    """A status flip between the order read and the status UPDATE must
+    be refused by the conditional transition itself — the cancel can
+    never land on a row that already moved."""
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    service.authorize_order(order_id, venture_id)
+    real_order = service._order
+
+    def stale(oid, vid):
+        row = dict(real_order(oid, vid))
+        row["status"] = "executing"   # raced read — real is 'authorized'
+        return row
+    monkeypatch.setattr(service, "_order", stale)
+    with pytest.raises(ValueError, match="concurrently"):
+        service.cancel_order(order_id, venture_id, reason="r",
+                             idempotency_key="k-race")
+    assert real_order(order_id, venture_id)["status"] == "authorized"
+
+
+def test_withdraw_consent_refuses_stale_status(monkeypatch):
+    """The consent-withdrawal transition carries the same conditional
+    guard — a raced status read can never retarget a moved order."""
+    op, service, venture_id = setup_service()
+    order_id = create_order(service, venture_id)["order_id"]
+    service.authorize_order(order_id, venture_id)
+    real_order = service._order
+
+    def stale(oid, vid):
+        row = dict(real_order(oid, vid))
+        row["status"] = "review"   # raced read — real is 'authorized'
+        return row
+    monkeypatch.setattr(service, "_order", stale)
+    with pytest.raises(ValueError, match="concurrently"):
+        service.withdraw_consent(
+            order_id, venture_id, consent_ref="consent-1",
+            actor="customer-1")
+    row = real_order(order_id, venture_id)
+    assert row["status"] == "authorized"
+    assert row["consent_status"] == "active"

@@ -46,9 +46,9 @@ def attach(model: nn.Module, targets: dict) -> list:
         if not isinstance(leaf, nn.Linear):
             raise TypeError(f"{name} is {type(leaf).__name__}, "
                             "not nn.Linear")
-        alpha = targets[name] if isinstance(targets[name], dict) else 1.0
-        r = targets[name]["rank"] if isinstance(targets[name], dict) \
-            else rank
+        spec = targets[name]
+        alpha = spec.get("alpha", 1.0) if isinstance(spec, dict) else 1.0
+        r = spec["rank"] if isinstance(spec, dict) else spec
         ad = LinearAdapter(leaf, r, alpha)
         setattr(mod, parts[-1], ad)
         params += [ad.A, ad.B]
@@ -74,7 +74,8 @@ def save_adapters(model: nn.Module, path: str, meta: dict | None = None):
 
 def load_adapters(model: nn.Module, path: str):
     d = torch.load(path, weights_only=True)
-    params = attach(model, {n: s["rank"]
+    params = attach(model, {n: {"rank": s["rank"],
+                                "alpha": s.get("alpha", 1.0)}
                             for n, s in d["adapters"].items()})
     for n, m in model.named_modules():
         if isinstance(m, LinearAdapter):

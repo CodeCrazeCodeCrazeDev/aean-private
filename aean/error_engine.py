@@ -47,11 +47,16 @@ class PredictionRecord:
     """One prediction held against its realized outcome."""
     month: int
     action: int
-    pred_bins: list          # per-field predicted bin (argmax)
+    pred_bins: list          # per-field predicted bin (argmax); -1 if unmeasurable
     pred_conf: list          # per-field argmax probability (calibration input)
     realized_bins: list | None = None
     errors: dict | None = None       # field_name -> |pred - real|
     basis: str = "simulated-vs-realized"
+    # The model emitted non-finite probabilities -- no measurable
+    # prediction exists to score. The record is kept for audit pairing
+    # but excluded from error/calibration EMAs so one unmeasurable row
+    # cannot poison them permanently (EMAs never recover from NaN).
+    unmeasurable: bool = False
 
 
 class ErrorEngine:
@@ -69,11 +74,21 @@ class ErrorEngine:
     def register_prediction(self, month: int, action: int,
                             pred_probs: torch.Tensor) -> PredictionRecord:
         """Log what the model predicted BEFORE reality arrives.
-        pred_probs: (F, bins) softmax output."""
-        conf, pred = pred_probs.max(-1)
-        rec = PredictionRecord(month=month, action=action,
-                               pred_bins=pred.tolist(),
-                               pred_conf=conf.tolist())
+        pred_probs: (F, bins) softmax output. A non-finite tensor
+        registers an unmeasurable record (flagged, audit-paired) --
+        fabricating argmax bins over NaN would silently poison the
+        error and calibration EMAs."""
+        if not pred_probs.isfinite().all():
+            rec = PredictionRecord(
+                month=month, action=action,
+                pred_bins=[-1] * pred_probs.shape[0],
+                pred_conf=[float("nan")] * pred_probs.shape[0],
+                unmeasurable=True)
+        else:
+            conf, pred = pred_probs.max(-1)
+            rec = PredictionRecord(month=month, action=action,
+                                   pred_bins=pred.tolist(),
+                                   pred_conf=conf.tolist())
         self.records.append(rec)
         return rec
 
@@ -82,6 +97,19 @@ class ErrorEngine:
         """Compare the logged prediction to what happened. Returns a
         typed error report; updates calibration + novelty state."""
         from env.economy import BINS_PER_FIELD
+        if rec.unmeasurable:
+            # No measurable prediction exists to score: record the
+            # realized observation, skip error/calibration EMA updates
+            # (abs(NaN) would poison them permanently) and say so.
+            nf0 = min(len(FIELD_SCHEMA), realized_tokens.shape[1])
+            rec.realized_bins = [
+                (realized_tokens[0, f].item() - f * BINS_PER_FIELD)
+                for f in range(nf0)]
+            return {"month": rec.month, "action": rec.action,
+                    "unmeasurable_prediction": True,
+                    "field_errors": {}, "error_types": {},
+                    "basis": "realized", "ground_truth": False,
+                    "substrate": "caller_supplied"}
         nf = min(len(FIELD_SCHEMA), realized_tokens.shape[1],
                  len(rec.pred_bins))   # tolerate shorter/legacy records
         real_bins = [(realized_tokens[0, f].item() - f * BINS_PER_FIELD)
@@ -114,7 +142,14 @@ class ErrorEngine:
             "field_errors": errors, "error_types": typed,
             "worst_field": max(errors, key=errors.get),
             "mean_bin_error": mean_err,
-            "basis": "realized", "ground_truth": True,
+            # The engine compares a prediction against whatever tokens the
+            # caller realized -- it cannot verify those tokens are real-
+            # world ground truth (synthetic env output is not). Provenance
+            # of the input is the caller's claim; worldsystem.py tags its
+            # reports substrate="synthetic_economy", ground_truth=False.
+            "basis": "realized",
+            "ground_truth": False,
+            "substrate": "caller_supplied",
         }
 
     def _known_bins(self, f: int) -> set:

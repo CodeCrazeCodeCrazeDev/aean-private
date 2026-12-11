@@ -126,6 +126,27 @@ def test_waitlist_ingest_dedup_honeypot_noconsent(env):
                 if e["kind"] == "evidence"]) == n_ev
 
 
+def test_no_consent_quarantine_does_not_block_later_consent(env):
+    """Absence of consent is not a refusal: a row quarantined for a
+    missing/empty consent column must not permanently block the email —
+    a later submission that does consent ingests normally."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    r1 = waitlist.ingest({"email": "later@x.com", "consent": "",
+                          "source_id": "old-export:9"}, ctx)
+    assert r1["action"] == "quarantined"
+    # same submission id still dedupes — no re-quarantine spam
+    assert waitlist.ingest(
+        {"email": "later@x.com", "consent": "yes",
+         "source_id": "old-export:9"}, ctx)["action"] == "duplicate"
+    # a NEW submission that does consent must ingest
+    r3 = waitlist.ingest({"email": "later@x.com", "consent": "yes",
+                          "source_id": "form:42"}, ctx)
+    assert r3["action"] == "ingested"
+    ev = env["ws"].events[-1]
+    assert ev["fields"]["waitlist_signup"]["value"] is True
+
+
 def test_waitlist_csv_import(env):
     csv_path = env["tmp"] / "subs.csv"
     csv_path.write_text(
@@ -152,3 +173,138 @@ def test_forms_pull_requires_grant(env):
     # with a grant but no token -> empty, no crash
     op.grant(vid, "forms_pull", 1, "operator")
     assert waitlist.poll_netlify(ctx) == []
+
+
+def test_suppressed_submission_does_not_poison_poll(env, monkeypatch):
+    """A suppressed email resubmitting used to raise PermissionError
+    out of ingest -> the poll died mid-list and the un-marked row
+    crashed every later poll. Now it quarantines and the poll moves."""
+    op = Operator(":memory:")
+    vid = op.create_venture("v")
+    env["book"].add("v", "gone@x.com", "inbound_optin")
+    env["book"].suppress("gone@x.com", "opt_out")
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v",
+           "op": op, "vid": vid,
+           "netlify": {"site_id": "s"}}
+    op.grant(vid, "forms_pull", 1, "operator")
+    subs = [
+        {"email": "gone@x.com", "consent": "yes",
+         "source_id": "netlify-form:1"},
+        {"email": "new@x.com", "consent": "yes",
+         "source_id": "netlify-form:2"}]
+    monkeypatch.setattr(netlify_api, "list_submissions",
+                        lambda *a, **k: subs)
+    out = waitlist.poll_netlify(ctx)
+    assert [r["action"] for r in out] == ["suppressed", "ingested"]
+    # a second poll yields the same outcomes — no re-crash, no dupes
+    out2 = waitlist.poll_netlify(ctx)
+    assert [r["action"] for r in out2] == ["duplicate", "duplicate"]
+
+
+def test_known_contact_signup_records_evidence(env):
+    """An email already in the book via another path (import/outreach)
+    that consents on the form is a new signup act — evidence must be
+    recorded under the existing alias, not dropped as 'duplicate'."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    env["book"].add("v", "imported@x.com", "inbound_optin")
+    r = waitlist.ingest({"email": "imported@x.com", "consent": "yes",
+                         "source_id": "netlify-form:7"}, ctx)
+    assert r["action"] == "ingested"
+    assert r["existing_contact"] is True and r["alias"] == "contact-001"
+    ev = env["ws"].events[-1]
+    assert ev["fields"]["waitlist_signup"]["value"] is True
+    assert "contact-001" in ev["claim"]
+    # a resubmission of the same email is still deduped
+    assert waitlist.ingest({"email": "imported@x.com", "consent": "yes",
+                            "source_id": "netlify-form:8"},
+                           ctx)["action"] == "duplicate"
+
+
+def test_ingest_rejects_invalid_venture_id(tmp_path, env):
+    """ctx['venture'] names the private store file; a traversal id must
+    be a typed outcome, never a write outside the waitlist dir."""
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "../escape"}
+    r = waitlist.ingest({"email": "a@b.com", "consent": "yes",
+                         "source_id": "netlify-form:9"}, ctx)
+    assert r["action"] == "invalid_venture"
+    assert not os.path.exists(
+        os.path.join(env["private"], "escape.jsonl"))
+
+
+def test_waitlist_writes_fsync(env, monkeypatch):
+    """Waitlist jsonl + seen-state are the private record of consented
+    signups — appends fsync before returning; seen-state fsyncs the
+    tmp file before replace and the dir entry after."""
+    import os as _os
+    import ops.waitlist as wl
+    calls = {"fsync": 0, "dir": 0}
+    real = _os.fsync
+    monkeypatch.setattr(wl.os, "fsync",
+                        lambda fd: (calls.__setitem__(
+                            "fsync", calls["fsync"] + 1), real(fd))[1])
+    monkeypatch.setattr(wl, "fsync_dir",
+                        lambda d: calls.__setitem__("dir", calls["dir"] + 1))
+    r = waitlist.ingest({"email": "later@x.com", "consent": "yes",
+                         "source_id": "form:fs"}, {
+        "contact_book": env["book"], "ws": env["ws"],
+        "private_dir": env["private"], "venture": "v"})
+    assert r["action"] == "ingested"
+    assert calls["fsync"] >= 2  # ledger line + seen-state tmp
+    assert calls["dir"] >= 2    # new .jsonl entry + seen-state replace
+
+
+def test_waitlist_csv_import_malformed_bounded(env):
+    csv_path = env["tmp"] / "huge.csv"
+    csv_path.write_text(
+        "Email,Name\nh@x.com," + "x" * 200_000 + "\n", encoding="utf-8")
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    with pytest.raises(ValueError, match="malformed csv"):
+        waitlist.import_csv(str(csv_path), ctx)
+    bad = env["tmp"] / "bad.csv"
+    bad.write_bytes(b"Email,Name\n\xff\xfex@x.com,y\n")
+    with pytest.raises(ValueError, match="malformed csv"):
+        waitlist.import_csv(str(bad), ctx)
+
+
+def test_waitlist_ingest_nonstring_fields_bounded(env):
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    # remote form data can carry non-string values — reject, don't crash
+    for bad in (["a@b.com"], 12345, {"x": 1}):
+        r = waitlist.ingest({"email": bad, "consent": "yes"}, ctx)
+        assert r["action"] == "rejected" and r["reason"] == "no email"
+    # non-string name degrades to NULL instead of crashing contacts.add
+    r = waitlist.ingest({"email": "list@y.com", "consent": "yes",
+                         "name": ["Ann"], "source_id": "ns-1"}, ctx)
+    assert r["action"] == "ingested"
+    assert env["book"]._resolve("list@y.com")["name"] is None
+
+    # non-dict fields degrade to {} instead of AttributeError
+    r = waitlist.ingest({"email": "flds@y.com", "consent": "yes",
+                         "fields": ["x"], "source_id": "ns-2"}, ctx)
+    assert r["action"] == "ingested"
+
+
+def test_netlify_request_deep_json_bounded():
+    """A deeply-nested remote JSON body degrades to the raw-text record
+    instead of escaping as RecursionError."""
+    from unittest.mock import patch
+
+    class _Resp:
+        text = "deep"
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            raise RecursionError()
+
+    with patch("ops.providers.netlify_api.httpx.request",
+               return_value=_Resp()):
+        out = netlify_api._request("GET", "https://api.netlify.com/x",
+                                   "tok")
+    assert out == {"raw": "deep"}

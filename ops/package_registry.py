@@ -13,6 +13,7 @@ import os
 import re
 import time
 
+from aean.memory import file_lock, file_snapshot, fsync_dir
 from .audit_emit import emit
 from .outcome_package import (package_eligibility,
                               validate_outcome_package)
@@ -48,6 +49,7 @@ class PackageRegistry:
     def __init__(self, path: str | None = None, claims=None,
                  op=None):
         self.path = path
+        self._snap = file_snapshot(path) if path else None
         self.claims = claims
         self.op = op
         self._catalog: dict[str, dict[int, dict]] = {}
@@ -97,7 +99,13 @@ class PackageRegistry:
         version unless one is named explicitly."""
         if version is not None:
             e = self.get(package_id, version)
-            return e if e and e["state"] == "listed" else None
+            if e is None or e["state"] != "listed":
+                return None
+            # stale claims cannot authorize work — the versioned path
+            # must honor 21 §4.3 exactly like the unversioned pick
+            if self._fresh(package_id, version) is False:
+                return None
+            return e
         cands = [e for e in self.list("listed")
                  if e["package_id"] == package_id]
         pick = max(cands, key=lambda e: e["version"]) if cands else None
@@ -233,16 +241,28 @@ class PackageRegistry:
 
     # ---------- persistence ----------
 
+    def _check_fresh(self):
+        if file_snapshot(self.path) != self._snap:
+            raise RuntimeError(
+                f"{type(self).__name__} changed on disk since"
+                " load — reload before writing")
+
     def _persist(self):
         if not self.path:
             return
-        doc = {"contract": CONTRACT, "catalog": {
-            pid: {"versions": {str(v): rec for v, rec in vers.items()}}
-            for pid, vers in self._catalog.items()}}
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True, indent=1)
-        os.replace(tmp, self.path)
+        with file_lock(self.path):
+            self._check_fresh()
+            doc = {"contract": CONTRACT, "catalog": {
+                pid: {"versions": {str(v): rec for v, rec in vers.items()}}
+                for pid, vers in self._catalog.items()}}
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(doc, f, sort_keys=True, indent=1)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.path)
+            fsync_dir(os.path.dirname(self.path))
+            self._snap = file_snapshot(self.path)
 
     def save(self):
         if not self.path:
@@ -253,8 +273,11 @@ class PackageRegistry:
     def load(cls, path: str, claims=None, op=None
              ) -> "PackageRegistry":
         reg = cls(path, claims=claims, op=op)
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        data = file_snapshot(path)
+        if data is None:
+            raise FileNotFoundError(path)
+        doc = json.loads(data)
+        reg._snap = data
         if doc.get("contract") != CONTRACT:
             raise ValueError(
                 f"catalog contract {doc.get('contract')!r} != "

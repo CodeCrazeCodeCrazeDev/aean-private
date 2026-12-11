@@ -109,3 +109,66 @@ def test_closeout_report_missing_case_denied():
     op, service, vid = _setup()
     with pytest.raises(PermissionDenied):
         closeout_report(op, vid, "no-such-case")
+
+
+def _backdate_review(op, days):
+    op.db.execute(
+        "UPDATE software_selection_reviews SET created_at=? "
+        "WHERE created_at=(SELECT MAX(created_at) "
+        "FROM software_selection_reviews)",
+        (time.time() - days * 86400,))
+    op.db.commit()
+
+
+def test_followups_due_present_and_absent():
+    from ops.selection_closeout import followups_due
+    op, service, vid = _setup()
+    # no cases at all -> nothing due
+    assert followups_due(op, vid) == []
+    case_id, result_id = _reviewed(op, service, vid)
+    # fresh delivery: no checkpoint passed yet
+    assert followups_due(op, vid) == []
+    # day-14 checkpoint passed, day-30 not yet
+    _backdate_review(op, 15)
+    due = followups_due(op, vid)
+    assert len(due) == 1 and due[0]["case_id"] == case_id
+    assert [c["day"] for c in due[0]["due_checkpoints"]] == [14]
+    assert due[0]["anchor"] == "review_approved_at"
+    # record an outcome now (after the day-14 checkpoint) -> day-14
+    # satisfied, day-30 still pending until it passes
+    record_outcome(op, vid, case_id, result_id=result_id,
+                   customer_response="accepted_recommendation",
+                   actor="operator")
+    assert followups_due(op, vid) == []
+    # the day-30 checkpoint is still open: it only clears when an
+    # outcome is recorded at/after it becomes due — evaluate the clock
+    # 16 days forward (delivery was 15d ago -> day-30 due in ~15d)
+    due = followups_due(op, vid, today=time.time() + 16 * 86400)
+    assert [c["day"] for c in due[0]["due_checkpoints"]] == [30]
+
+
+def test_followup_due_card_in_tick(tmp_path):
+    import datetime
+    from aean.memory import VentureWorkspace
+    from ops import founder_tick
+    from ops.ledger_read import load
+    today = datetime.date.today().isoformat()
+    ws = VentureWorkspace(str(tmp_path / "v.jsonl"), "v",
+                          business_type="svc")
+    ws.add_evidence("prior", "src", today, today, basis="observed")
+    view = load(str(tmp_path / "v.jsonl"))
+    fups = [{"case_id": "sel-x", "customer_alias": "cust-a",
+             "delivered_at": 0.0, "anchor": "review_approved_at",
+             "due_checkpoints": [{"day": 14, "due_at": 1.0}],
+             "next_due_day": 14}]
+    out = founder_tick.tick({"ledger": view, "registry": [],
+                             "selection_followups": fups})
+    card = [c for c in out["cards"] if c["kind"] == "followup_due"]
+    assert len(card) == 1 and card[0]["priority"] == 1
+    assert card[0]["cases"] == ["sel-x"]
+    assert "day-14" in card[0]["detail"]
+    # absent/empty -> no card
+    out2 = founder_tick.tick({"ledger": view, "registry": [],
+                              "selection_followups": []})
+    assert not [c for c in out2["cards"]
+                if c["kind"] == "followup_due"]

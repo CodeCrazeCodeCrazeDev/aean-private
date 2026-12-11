@@ -71,6 +71,30 @@ def _approve_execute(op, appr, item_id, kind, payload, ctx):
     return fn(payload, ctx)
 
 
+def test_propose_with_db_path_closes_kernel_handle(tmp_path):
+    """propose_quote opens Operator(db_path) inside _world — the
+    handle must be released or Windows locks the kernel file."""
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    kdb = tmp_path / "k.sqlite"
+    propose_quote(appr, vid, dict(QUOTE_FIELDS),
+                  marketplace_dir=mdir, db_path=str(kdb))
+    kdb.unlink()
+
+
+def test_tick_marketplace_closes_kernel_handle(tmp_path):
+    """tick_marketplace opens _world for the scan AND one per
+    propose_quote — none may leak a kernel handle."""
+    from ops.marketplace_bridge import tick_marketplace
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    QuoteRegistry(os.path.join(mdir, "quotes.json"),
+                  packages=pkgs).save()
+    kdb = tmp_path / "k.sqlite"
+    out = tick_marketplace(appr, vid, ["cust-1"],
+                           marketplace_dir=mdir, db_path=str(kdb))
+    assert out["filed"] and not out["failed"]
+    kdb.unlink()
+
+
 def test_propose_files_pending_approval(tmp_path):
     mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
     item = propose_quote(appr, vid, dict(QUOTE_FIELDS),
@@ -129,6 +153,23 @@ def test_stale_claims_block_at_execute_time(tmp_path):
                          marketplace_dir=mdir)
     payload = json.loads(appr._get(item)["payload_json"])
     # evidence invalidated between proposal and approval
+    target = next(c for c in claims._claims
+                  if "authorized_budget" in c)
+    claims.transition_claim(target, "verified")
+    claims.transition_claim(target, "retracted")
+    appr.decide(item, True, "operator")
+    with pytest.raises(ValueError):
+        quote_issue_exec(payload, _ctx(mdir))
+
+
+def test_stale_claims_block_versioned_quote_at_execute_time(tmp_path):
+    """Marketplace cards pin package_version — the versioned
+    purchasable branch used to skip the staleness check entirely,
+    letting stale claims authorize work (21 §4.3)."""
+    mdir, op, vid, appr, pkgs, claims = _world(tmp_path)
+    item = propose_quote(appr, vid, dict(QUOTE_FIELDS, version=1),
+                         marketplace_dir=mdir)
+    payload = json.loads(appr._get(item)["payload_json"])
     target = next(c for c in claims._claims
                   if "authorized_budget" in c)
     claims.transition_claim(target, "verified")

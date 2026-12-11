@@ -157,6 +157,21 @@ def test_search_outcome_counts_optional(tmp_path):
         "verified_outcome_evidence"] == 0.0
 
 
+def test_search_outcome_counts_require_minimum_volume(tmp_path):
+    pkgs, _ = _listed(tmp_path, [_package("pkg-a"),
+                                _package("pkg-b", expert="e2")])
+    rep = search(pkgs, {}, outcome_counts={"pkg-a": 1, "pkg-b": 3})
+    by_id = {c["package_id"]: c for c in rep["candidates"]}
+    assert by_id["pkg-a"]["verified_observed_outcomes"] == 1
+    assert by_id["pkg-a"]["verified_outcome_volume"] == "low_volume"
+    assert by_id["pkg-a"]["components"][
+        "verified_outcome_evidence"] == 0.0
+    assert by_id["pkg-b"]["verified_observed_outcomes"] == 3
+    assert by_id["pkg-b"]["verified_outcome_volume"] == "sufficient"
+    assert by_id["pkg-b"]["components"][
+        "verified_outcome_evidence"] == 1.0
+
+
 def test_search_metric_match_and_tie(tmp_path):
     pkgs, _ = _listed(tmp_path, [
         _package("pkg-a", metric="reply_rate"),

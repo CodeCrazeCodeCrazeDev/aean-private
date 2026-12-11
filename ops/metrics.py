@@ -21,7 +21,10 @@ result, so the registry can never write around the operator.
 A null denominator is legal: E-4 (signup rate) has no visit
 denominator on the Netlify free tier — compute reports the numerator
 count with ``denominator_missing`` so the caveat is structural, not
-an afterthought.
+an afterthought. Evidence carrying a ``supersedes`` field is the
+append-only correction mechanism: the referenced earlier evidence id is
+excluded from selector counting, so corrected coding does not double
+count a contact.
 """
 from __future__ import annotations
 
@@ -38,11 +41,20 @@ def load_registry(path: str) -> list[dict]:
         for key in ("id", "proposal_id", "numerator"):
             if key not in s:
                 raise ValueError(f"registry entry missing {key}: {s}")
+        if s.get("denominator") is None and not str(
+                s.get("denominator_caveat") or "").strip():
+            raise ValueError(
+                f"registry entry has no denominator and no caveat: {s}")
     return specs
 
 
+def _event_fields(event: dict) -> dict:
+    fields = event.get("fields")
+    return fields if isinstance(fields, dict) else {}
+
+
 def match(event: dict, sel: dict | None) -> bool:
-    if sel is None:
+    if not isinstance(sel, dict):
         return False
     if event.get("kind") != sel.get("kind", "evidence"):
         return False
@@ -52,8 +64,8 @@ def match(event: dict, sel: dict | None) -> bool:
             sel["source_re"], event.get("source_id") or ""):
         return False
     if "field" in sel:
-        fv = (event.get("fields") or {}).get(sel["field"])
-        if fv is None:
+        fv = _event_fields(event).get(sel["field"])
+        if not isinstance(fv, dict):
             return False
         if "value" in sel and fv.get("value") != sel["value"]:
             return False
@@ -70,12 +82,41 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, mid - half), min(1.0, mid + half))
 
 
+def superseded_ids(events: list[dict]) -> set:
+    out = set()
+    for event in events:
+        if event.get("kind") != "evidence":
+            continue
+        sup = _event_fields(event).get("supersedes")
+        if isinstance(sup, dict) and isinstance(sup.get("value"), str):
+            out.add(sup["value"])
+    return out
+
+
 def compute(events: list[dict], spec: dict) -> dict:
-    ev = [e for e in events if e.get("kind") == "evidence"]
-    k = sum(1 for e in ev if match(e, spec["numerator"]))
+    superseded = superseded_ids(events)
+    ev = [e for e in events if e.get("kind") == "evidence"
+          and isinstance(e.get("id"), str) and e.get("id")
+          and e.get("id") not in superseded]
     denom_sel = spec.get("denominator")
-    n = (sum(1 for e in ev if match(e, denom_sel))
-         if denom_sel is not None else None)
+    denom_events = ([e for e in ev if match(e, denom_sel)]
+                    if denom_sel is not None else [])
+    n = len(denom_events) if denom_sel is not None else None
+    num_matches = [e for e in ev if match(e, spec["numerator"])]
+    orphaned = []
+    join_on = spec.get("join_on")
+    if join_on and denom_sel is not None:
+        den_keys = {_event_fields(e).get(join_on, {}).get("value")
+                    for e in denom_events
+                    if isinstance(_event_fields(e).get(join_on), dict)}
+        joined = []
+        for e in num_matches:
+            field = _event_fields(e).get(join_on)
+            key = field.get("value") if isinstance(field, dict) else None
+            (joined if key is not None and key in den_keys
+             else orphaned).append(e)
+        num_matches = joined
+    k = len(num_matches)
     lo, hi = wilson(k, n) if n else (None, None)
     return {"id": spec["id"], "proposal_id": spec["proposal_id"],
             "k": k, "n": n, "value": (k / n if n else None),
@@ -84,8 +125,8 @@ def compute(events: list[dict], spec: dict) -> dict:
             "underpowered": (n is not None
                              and n < spec.get("min_n", 0)),
             "denominator_missing": denom_sel is None,
-            "matched_evidence": [e["id"] for e in ev
-                                 if match(e, spec["numerator"])]}
+            "matched_evidence": [e["id"] for e in num_matches],
+            "orphaned_numerator": [e["id"] for e in orphaned]}
 
 
 def due(spec: dict, comp: dict, today: str) -> bool:
@@ -133,24 +174,38 @@ def record_close(ws, proposal_id: str, value: float, source_id: str,
         return {"status": "blocked", "reason": str(e)}
 
 
-def sync_send_evidence(ws, op) -> int:
+def sync_send_evidence(ws, op, principal_id=None) -> int:
     """Executed email_send receipts -> ledger evidence, idempotent by
     source_id. The receipt's status becomes the field value:
     'sent' / 'dry_run' / 'unknown' — only 'sent' feeds rate
-    denominators, so a dry run can never inflate a metric."""
+    denominators, so a dry run can never inflate a metric. Automated
+    mailbox self-test receipts are operational evidence and stay out of
+    the customer-validation ledger entirely."""
     ledger_sources = {e.get("source_id") for e in ws.events
                       if e.get("kind") == "evidence"}
+    venture = op.db.execute(
+        "SELECT id FROM ventures WHERE name=?",
+        (ws.venture_id,)).fetchone()
+    if venture is None:
+        return 0
+    op.require_tenant_read(venture["id"], principal_id, "process")
     rows = op.db.execute(
         "SELECT p.id AS item_id, p.payload_json, tr.id AS receipt_id "
         "FROM pending_items p JOIN tool_receipts tr "
         "ON tr.id=p.receipt_id WHERE p.kind='email_send' "
-        "AND p.status='executed' ORDER BY tr.id").fetchall()
+        "AND p.status='executed' AND p.venture_id=? "
+        "AND tr.venture_id=p.venture_id ORDER BY tr.id",
+        (venture["id"],)).fetchall()
     added = 0
     for r in rows:
         src = f"kernel-receipt:{r['receipt_id']}"
         if src in ledger_sources:
             continue
         payload = json.loads(r["payload_json"])
+        if (payload.get("auto_submitted")
+                or str(payload.get("template_id") or "").startswith(
+                    "mailbox-self-test-")):
+            continue
         alias = payload.get("to_alias", "unknown")
         status = op.db.execute(
             "SELECT result_json FROM tool_receipts WHERE id=?",

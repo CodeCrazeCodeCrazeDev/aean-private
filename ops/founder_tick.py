@@ -10,6 +10,8 @@ Card kinds, in priority order:
   pause_sends        harm signal (≥2 opt-outs or a complaint) — p0
   operator_decision  pending approvals are waiting — p1
   close_metric       metric has power or passed stop_after — p1
+  followup_due       pilot 14/30-day follow-up checkpoint passed with
+                     no recorded outcome — p1
   iterate_or_pivot   closed result below weaken_below — p1
   design_partner     problem-confirm + pilot-opt-in ≥ support — p2
   review_experiment  drafted proposal awaiting operator — p2
@@ -17,8 +19,21 @@ Card kinds, in priority order:
   begin_outreach     no sends yet, eligible contacts exist — p3
   advance_lifecycle  venture position + next stage gate — p2
                      (emitted only when ctx["lifecycle"] is supplied)
+  self_development   top item of the self-development-v1 agenda —
+                     p1 when the top band is p0, else p2
+                     (emitted only when ctx["self_development"] is
+                     supplied)
+  validation_uncoded operator-coded reply evidence is missing — p1
+                     (emitted only when ctx["validation_sprint"] is
+                     supplied)
+  validation_input_quality ambiguous/orphaned validation evidence — p2
+  validation_horizon the validation sprint horizon is due — p1;
+                     measurement for the operator's stop/continue
+                     decision, never the decision itself
 """
 from __future__ import annotations
+
+import math
 
 from . import metrics as _metrics
 
@@ -43,6 +58,14 @@ def tick(ctx: dict) -> dict:
       send_state   - send_guard.cap_status() dict (optional)
       lifecycle    - venture-lifecycle-v1 projection dict (optional);
                      when present emits one advance_lifecycle card
+      self_development - self-development-v1 scan dict (optional);
+                     when present emits one self_development card
+                     for the top agenda item
+      selection_followups - ops.selection_closeout.followups_due()
+                     output (optional); non-empty emits one
+                     followup_due card
+      validation_sprint - validation-sprint-v1 report dict (optional);
+                     emits measurement-quality and horizon cards
     """
     import time
     ledger = ctx["ledger"]
@@ -52,26 +75,37 @@ def tick(ctx: dict) -> dict:
     pending = ctx.get("pending")
     cards: list[dict] = []
     computed = {}
+    trusted = bool(getattr(ledger, "ok", False))
+    if not trusted:
+        cards.append(_card(
+            "ledger_untrusted", 0, "Repair venture ledger before acting",
+            "The venture history failed integrity or lifecycle validation "
+            f"(chain {ledger.chain.get('ok')}, semantics "
+            f"{ledger.semantic_verified}). Diagnostic rows are not "
+            "trusted evidence for recommendations.",
+            verification_error=ledger.verification_error))
 
-    props = {p.event["id"]: p for p in ledger.proposals()}
+    props = ({p.event.get("id"): p for p in ledger.proposals()}
+             if trusted else {})
+
+    def _is_opt_out(e):
+        rc = _metrics._event_fields(e).get("reply_class")
+        return isinstance(rc, dict) and rc.get("value") == "opt_out"
 
     # --- harm signal first: opt-outs recorded as ledger evidence ---
     opt_outs = ctx.get("opt_outs")
     if opt_outs is None:
-        opt_outs = sum(
-            1 for e in ledger.by_kind("evidence")
-            if (e.get("fields") or {}).get("reply_class", {})
-            .get("value") == "opt_out")
+        opt_outs = sum(1 for e in ledger.by_kind("evidence")
+                       if _is_opt_out(e)) if trusted else 0
     if opt_outs >= 2:
         cards.append(_card(
             "pause_sends", 0, "Pause outreach — harm signal",
             f"{opt_outs} opt-outs recorded in the ledger. Stop "
             "requesting sends until the operator reviews copy and "
             "audience.", suggested_action="pause",
-            evidence_ids=[e["id"] for e in ledger.by_kind("evidence")
-                          if (e.get("fields") or {})
-                          .get("reply_class", {})
-                          .get("value") == "opt_out"]))
+            evidence_ids=[e.get("id") for e
+                          in ledger.by_kind("evidence")
+                          if _is_opt_out(e)]))
 
     if pending:
         cards.append(_card(
@@ -81,9 +115,27 @@ def tick(ctx: dict) -> dict:
             "reject — decide or let them expire.",
             items=[p.get("id") for p in pending]))
 
+    # --- pilot follow-up obligations (selection-closeout-v1) ---
+    followups = ctx.get("selection_followups") or []
+    if followups:
+        cards.append(_card(
+            "followup_due", 1,
+            f"Pilot follow-up due: {len(followups)} case(s)",
+            "; ".join(
+                f"{f['case_id']} (day-{c['day']} checkpoint)"
+                for f in followups
+                for c in f.get("due_checkpoints", []))
+            + ". The frozen pilot protocol measures onboarding, "
+            "cancellation, complaint and utility at days 14 and 30 "
+            "after delivery. Record each window with "
+            "ops.selection_closeout.record_outcome, then run "
+            "closeout_report.",
+            cases=[f["case_id"] for f in followups],
+            anchor="review_approved_at"))
+
     # --- experiment state machine ---
     rates = {}
-    for spec in specs:
+    for spec in specs if trusted else []:
         comp = _metrics.compute(ledger.events, spec)
         computed[spec["id"]] = comp
         rates[spec["id"]] = (comp, spec)
@@ -109,12 +161,19 @@ def tick(ctx: dict) -> dict:
         if pv.state == "rejected":
             continue
         if pv.result is not None:
-            val = pv.result["metric_value"]
-            if val < spec.get("weaken_below", -1):
+            val = pv.result.get("metric_value")
+            corrupt = (isinstance(val, float)
+                       and not math.isfinite(val))
+            weak = (isinstance(val, (int, float))
+                    and not isinstance(val, bool)
+                    and (corrupt or val < spec.get("weaken_below", -1)))
+            if weak:
+                why = ("unreadable — a non-finite metric is corrupted "
+                       "evidence, not a clean closure" if corrupt else
+                       f"below weaken_below {spec.get('weaken_below')}")
                 cards.append(_card(
                     "iterate_or_pivot", 1,
-                    f"{spec['id']} closed at {val:.2f} — below "
-                    f"weaken_below {spec.get('weaken_below')}",
+                    f"{spec['id']} closed at {val} — {why}",
                     "The preregistered threshold says this evidence "
                     "weakens the premise. Options: new offer framing, "
                     "different segment, or stop this venture line.",
@@ -132,7 +191,11 @@ def tick(ctx: dict) -> dict:
                  "report count, not a rate")
                 + f" vs prediction "
                   f"{pv.event.get('predicted_value')}. "
-                  "Run the close to lock prediction-vs-outcome.",
+                  "Dry-run `PYTHONPATH=. python scripts/"
+                  "venture_metric_close.py --venture "
+                  f"{getattr(ledger, 'venture_id', None) or '<venture>'}"
+                  f" --metric {spec['id']} --dry-run`; close without "
+                  "--dry-run to lock prediction-vs-outcome.",
                 proposal_id=spec["proposal_id"], computed=comp))
         elif pv.state == "approved_pending":
             cards.append(_card(
@@ -150,9 +213,11 @@ def tick(ctx: dict) -> dict:
         if comp is None:
             return False
         pv = props.get(spec["proposal_id"])
-        val = (pv.result["metric_value"] if pv and pv.result
+        val = (pv.result.get("metric_value") if pv and pv.result
                else comp["value"])
-        return (val is not None
+        return (isinstance(val, (int, float))
+                and not isinstance(val, bool)
+                and math.isfinite(val)
                 and val >= spec.get("support_above", 1)
                 and (comp["n"] or 0) >= spec.get("min_n", 0))
     if (supported("problem_confirm_rate")
@@ -174,6 +239,109 @@ def tick(ctx: dict) -> dict:
             "falsification on the board.",
             suggested_kind="email_send"))
 
+    # --- validation sprint measurement quality / horizon ---
+    sprint = ctx.get("validation_sprint") or {}
+    if sprint:
+        counts = sprint.get("counts") or {}
+        quality = sprint.get("input_quality") or {}
+        horizon = sprint.get("horizon") or {}
+        rule = sprint.get("decision_rule") or {}
+
+        uncoded = counts.get("uncoded_replies") or 0
+        if uncoded:
+            aliases = quality.get("uncoded_reply_aliases") or []
+            cards.append(_card(
+                "validation_uncoded", 1,
+                f"Code {uncoded} validation reply/replies",
+                "Human replies are in the ledger but lack operator-coded "
+                "problem/pilot/interview/commitment fields, so the sprint "
+                "measurement cannot count them honestly. Code them through "
+                "the validation-pack ingest/correction workflow; the system "
+                "does not infer customer content."
+                + (" Aliases: " + ",".join(aliases) if aliases else ""),
+                aliases=aliases))
+
+        anomalies = []
+        if quality.get("reply_without_send_aliases"):
+            anomalies.append(
+                "reply without sent receipt: "
+                + ",".join(quality["reply_without_send_aliases"]))
+        if quality.get("bounce_without_send_aliases"):
+            anomalies.append(
+                "bounce without sent receipt: "
+                + ",".join(quality["bounce_without_send_aliases"]))
+        if quality.get("ambiguous_reply_aliases"):
+            anomalies.append(
+                "multiple active reply rows: "
+                + ",".join(quality["ambiguous_reply_aliases"]))
+        ignored = ((quality.get("ignored_send_evidence_ids") or [])
+                   + (quality.get("ignored_reply_evidence_ids") or []))
+        if ignored:
+            anomalies.append(
+                f"{len(ignored)} evidence row(s) missing a usable alias")
+        if anomalies:
+            cards.append(_card(
+                "validation_input_quality", 2,
+                "Validation evidence needs operator repair",
+                "; ".join(anomalies)
+                + ". Append-only corrections may supersede bad rows; "
+                  "the measurement layer does not edit or delete history."))
+
+        if horizon.get("due"):
+            unclear = quality.get("unclear_counts") or {}
+            unclear_txt = "; ".join(
+                f"{k}={v}" for k, v in sorted(unclear.items()) if v)
+            cards.append(_card(
+                "validation_horizon", 1,
+                "Validation horizon due — operator stop/continue review",
+                f"contacted {counts.get('contacted_aliases', 0)}/"
+                f"{horizon.get('contacted_target')}; "
+                f"{counts.get('interviews_completed', 0)} interviews, "
+                f"{counts.get('problem_confirming_interviews', 0)} "
+                "problem-positive; recommendation "
+                f"{rule.get('recommendation')}; triggered screens: "
+                f"{', '.join(rule.get('triggered_stop_screens') or []) or 'none'}"
+                + (f"; unclear fields: {unclear_txt}" if unclear_txt else "")
+                + ". This is measurement input to the operator's decision, "
+                  "not permission to continue, pivot, or claim revenue."))
+
+    # --- learning readiness: metrics approaching closure are
+    # learning events in reach. blocked_unreviewed gets NO card — the
+    # review_experiment card already covers it; duplicating is noise.
+    readiness = ctx.get("learning_readiness") or {}
+    if readiness.get("available"):
+        for m in readiness.get("metrics") or []:
+            state = m.get("state")
+            metric = m.get("metric")
+            if state == "closable_awaiting_operator":
+                err = m.get("provisional_error")
+                cards.append(_card(
+                    "learning_closable", 1,
+                    f"Metric ready to close: {metric}",
+                    f"{metric} is due (n {m.get('n')}/{m.get('min_n')}, "
+                    f"stop {m.get('stop_after') or 'n/a'}) with a reviewed "
+                    "proposal and a denominator — closing it produces a "
+                    "preregistered decision-outcome pair. Run "
+                    "venture_metric_close.py (it writes the result; this "
+                    "card only measures). Provisional error "
+                    + (f"{err:+.2f} " if err is not None else "")
+                    + "is a projection, never a result.",
+                    metric=metric))
+            elif state == "maturing" and \
+                    m.get("days_to_stop") is not None and \
+                    m["days_to_stop"] <= 7 and \
+                    (m.get("n_short_of_power") or 0) > 0:
+                cards.append(_card(
+                    "learning_window", 2,
+                    f"Metric window closing: {metric}",
+                    f"{metric} stops in {m['days_to_stop']} day(s) but is "
+                    f"{m.get('n_short_of_power')} short of power "
+                    f"(n {m.get('n')}/{m.get('min_n')}) — it will close at "
+                    "whatever evidence exists unless the denominator grows. "
+                    "Evidence collection is the operator's call; the "
+                    "measurement layer only reports the window.",
+                    metric=metric))
+
     # --- lifecycle position: the strategic frame for the cards ---
     lc = ctx.get("lifecycle")
     if lc:
@@ -183,6 +351,22 @@ def tick(ctx: dict) -> dict:
             str(lc.get("next_step") or "see lifecycle contract"),
             position=lc.get("position"),
             skipped_stages=lc.get("skipped_stages") or []))
+
+    # --- self-development agenda: the machine's own next-work view ---
+    sd = ctx.get("self_development")
+    agenda = (sd or {}).get("agenda") or []
+    if agenda:
+        top = agenda[0]
+        cards.append(_card(
+            "self_development",
+            1 if top.get("priority") == "p0" else 2,
+            f"Self-development: {top.get('summary', '')[:80]}",
+            str(top.get("what_would_change_it") or "")
+            + (f" — {len(agenda) - 1} more agenda item(s) in the "
+               "self-development scan" if len(agenda) > 1 else ""),
+            agenda_id=top.get("id"),
+            agenda_band=top.get("priority"),
+            agenda_size=len(agenda)))
 
     cards.sort(key=lambda c: (c["priority"], c["kind"]))
     return {"version": VERSION, "today": today, "cards": cards,

@@ -42,7 +42,9 @@ from aean.memory import VentureWorkspace  # noqa: E402
 def _vid(op: Operator, name: str) -> int:
     row = op.db.execute("SELECT id FROM ventures WHERE name=?",
                         (name,)).fetchone()
-    return row["id"] if row else op.create_venture(name)
+    if row is None:
+        sys.exit(f"unknown venture {name} in kernel")
+    return row["id"]
 
 
 def main(argv=None) -> int:
@@ -57,58 +59,82 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     envfile.load(args.env)
+    from ops.ledger_read import VID_RE
+    if not VID_RE.match(args.venture or ""):
+        sys.exit(f"invalid venture id: {args.venture!r}")
     op = Operator(args.db)
-    ledger = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
-    ws = VentureWorkspace(ledger, venture_id=args.venture) \
-        if os.path.exists(ledger) else None
-    vid = _vid(op, args.venture)
-    raw_book = ContactBook(
-        os.path.join(args.private, "contacts.sqlite"))
-    book = TenantContactBridge(op, raw_book).scoped_or_legacy(
-        vid, args.actor, expected_label=args.venture)
-    ctx = {"op": op, "vid": vid,
-           "venture": args.venture,
-           "contact_book": book,
-           "ws": ws, "private_dir": args.private,
-           "controls": Controls(op),
-           "state_path": os.path.join(
-               args.private, f"imap-state-{args.venture}.json")}
+    raw_book = None
+    try:
+        ledger = os.path.join(args.ventures_dir, f"{args.venture}.jsonl")
+        ws = VentureWorkspace(ledger, venture_id=args.venture) \
+            if os.path.exists(ledger) else None
+        vid = _vid(op, args.venture)
+        raw_book = ContactBook(
+            os.path.join(args.private, "contacts.sqlite"))
+        book = TenantContactBridge(op, raw_book).scoped_or_legacy(
+            vid, args.actor, expected_label=args.venture)
+        ctx = {"op": op, "vid": vid,
+               "venture": args.venture,
+               "contact_book": book,
+               "ws": ws, "private_dir": args.private,
+               "controls": Controls(op),
+               "state_path": os.path.join(
+                   args.private, f"imap-state-{args.venture}.json")}
 
-    out = {"venture": args.venture, "drop": None, "imap": None,
-           "netlify": None, "csv": None}
-    out["drop"] = poll_dropdir(ctx)
-
-    from ops.providers.mailbox_imap import imap_config_from_env
-    cfg = imap_config_from_env()
-    if cfg is None:
-        out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
-    else:
+        out = {"venture": args.venture, "drop": None, "imap": None,
+               "netlify": None, "csv": None}
         try:
-            out["imap"] = poll_imap({**ctx, "imap": cfg})
-        except PermissionDenied as e:
-            out["imap"] = {"skipped": str(e)}
-
-    site_id = os.environ.get("NETLIFY_SITE_ID", "")
-    if not site_id or not os.environ.get("NETLIFY_AUTH_TOKEN"):
-        out["netlify"] = {"skipped":
-                          "NETLIFY_SITE_ID/NETLIFY_AUTH_TOKEN "
-                          "not configured"}
-    else:
-        try:
-            out["netlify"] = poll_netlify(
-                {**ctx, "netlify": {
-                    "site_id": site_id,
-                    "form_name": os.environ.get("NETLIFY_FORM_NAME",
-                                                "waitlist")}})
-        except PermissionDenied as e:
-            out["netlify"] = {"skipped": str(e)}
+            out["drop"] = poll_dropdir(ctx)
         except Exception as e:
-            out["netlify"] = {"error": f"{type(e).__name__}: {e}"}
+            out["drop"] = {"error": f"{type(e).__name__}: {e}"}
 
-    if args.csv:
-        out["csv"] = import_csv(args.csv, ctx)
-    print(json.dumps(out, indent=1, default=str))
-    return 0
+        from ops.providers.mailbox_imap import imap_config_from_env
+        try:
+            cfg = imap_config_from_env()
+        except Exception as e:
+            # a malformed AEAN_IMAP_* (e.g. non-numeric port) must not
+            # kill the whole run before the other channels report
+            cfg = None
+            out["imap"] = {"error": f"config: {type(e).__name__}: {e}"}
+        if cfg is None:
+            if out["imap"] is None:
+                out["imap"] = {"skipped": "AEAN_IMAP_* not configured"}
+        else:
+            try:
+                out["imap"] = poll_imap({**ctx, "imap": cfg})
+            except PermissionDenied as e:
+                out["imap"] = {"skipped": str(e)}
+            except Exception as e:
+                out["imap"] = {"error": f"{type(e).__name__}: {e}"}
+
+        site_id = os.environ.get("NETLIFY_SITE_ID", "")
+        if not site_id or not os.environ.get("NETLIFY_AUTH_TOKEN"):
+            out["netlify"] = {"skipped":
+                              "NETLIFY_SITE_ID/NETLIFY_AUTH_TOKEN "
+                              "not configured"}
+        else:
+            try:
+                out["netlify"] = poll_netlify(
+                    {**ctx, "netlify": {
+                        "site_id": site_id,
+                        "form_name": os.environ.get("NETLIFY_FORM_NAME",
+                                                    "waitlist")}})
+            except PermissionDenied as e:
+                out["netlify"] = {"skipped": str(e)}
+            except Exception as e:
+                out["netlify"] = {"error": f"{type(e).__name__}: {e}"}
+
+        if args.csv:
+            try:
+                out["csv"] = import_csv(args.csv, ctx)
+            except Exception as e:
+                out["csv"] = {"error": f"{type(e).__name__}: {e}"}
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    finally:
+        if raw_book is not None:
+            raw_book.close()
+        op.db.close()
 
 
 if __name__ == "__main__":

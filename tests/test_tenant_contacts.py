@@ -39,8 +39,14 @@ def _world(tmp_path):
             access.set_policy(
                 org, action, level, data_class="contact",
                 idempotency_key=f"{org}-{action}")
-    access.bind_venture("org-a", venture_a, idempotency_key="bind-a")
-    access.bind_venture("org-b", venture_b, idempotency_key="bind-b")
+        access.set_policy(
+            org, "tenant:venture:bind", 3,
+            data_class="tenant_ownership",
+            idempotency_key=f"{org}-tenant:venture:bind")
+    access.bind_venture(
+        "org-a", venture_a, idempotency_key="bind-a", by="operator")
+    access.bind_venture(
+        "org-b", venture_b, idempotency_key="bind-b", by="bob")
 
     book = ContactBook(str(tmp_path / "contacts.sqlite"))
     contact_a = book.add(
@@ -67,7 +73,7 @@ def test_binding_is_explicit_immutable_and_contains_no_pii(tmp_path):
         bridge.bind("legacy-a", world["venture_b"], by="bob")
     with pytest.raises(PermissionDenied, match="immutable"):
         bridge.bind("new-label", world["venture_a"], by="operator")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is True
     kernel_text = json.dumps([
         dict(row) for row in world["op"].db.execute(
@@ -135,9 +141,10 @@ def test_revocation_and_binding_release_take_effect_immediately(tmp_path):
     bridge.release(world["venture_a"], by="operator")
     with pytest.raises(PermissionDenied, match="active contact"):
         bridge.scoped(world["venture_a"], "operator")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is False
     assert result["unbound_contact_ventures"] == ["legacy-a"]
+    assert result["unbound_unattributable"] == 0
 
 
 def test_tenant_mode_rejects_unbound_labels_but_legacy_mode_is_preserved(
@@ -158,13 +165,21 @@ def test_tenant_mode_rejects_unbound_labels_but_legacy_mode_is_preserved(
         access.set_policy(
             "org", action, level, data_class="contact",
             idempotency_key=action)
-    access.bind_venture("org", venture, idempotency_key="bind")
+    access.set_policy(
+        "org", "tenant:venture:bind", 3,
+        data_class="tenant_ownership",
+        idempotency_key="tenant:venture:bind")
+    access.bind_venture(
+        "org", venture, idempotency_key="bind", by="operator")
     book = ContactBook(str(tmp_path / "unbound.sqlite"))
     book.add("unbound", "unbound@example.com", "inbound_optin")
     bridge = TenantContactBridge(op, book)
     with pytest.raises(PermissionDenied, match="active contact"):
         bridge.scoped_or_legacy(
             venture, "operator", expected_label="unbound")
-    result = bridge.verify()
+    result = bridge.verify(principal_id="operator")
     assert result["valid"] is False
-    assert result["unbound_contact_ventures"] == ["unbound"]
+    # the never-bound label is unattributable to any readable
+    # venture: count-only, names withheld under the scoped audit
+    assert result["unbound_contact_ventures"] == []
+    assert result["unbound_unattributable"] == 1

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Program status — AEAN{% endblock %}
+{% block body %}
+<h1>Program status</h1>
+<p class="muted">program-status-v1 — read-only. This page reports state;
+it authorizes nothing.</p>
+<p>Stage: <strong>{{ doc.current_stage }}</strong>
+&nbsp;·&nbsp; status:
+{% if doc.stage_status == "ready_for_beta_a_release" %}<span class="badge">{{ doc.stage_status }}</span>{% else %}<span class="badge bad">{{ doc.stage_status }}</span>{% endif %}
+&nbsp;·&nbsp; generated {{ doc.generated_at }}</p>
+{% if doc.gate_b.next_operator_action %}
+<p><strong>Next operator action:</strong> {{ doc.gate_b.next_operator_action }}</p>
+{% endif %}
+
+<h2>Gate B checklist — {{ doc.gate_b.venture }}</h2>
+<table>
+<thead><tr><th></th><th>item</th><th>detail</th><th>action</th></tr></thead>
+<tbody>
+{% for c in doc.gate_b.checklist %}
+<tr>
+  <td>{% if c.done %}&#10003;{% else %}&#10007;{% endif %}</td>
+  <td>{{ c.id }}</td>
+  <td class="small">{{ c.detail }}</td>
+  <td class="small">{% if not c.done %}{{ c.action }}{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="muted">ledger chain: {% if doc.gate_b.chain_ok %}verified ({{ doc.gate_b.events }} events){% else %}<span class="badge bad">BROKEN</span>{% endif %}
+&nbsp;·&nbsp; kernel: {{ doc.gate_b.kernel.get("pending", {}) }} pending
+&nbsp;·&nbsp; orphan receipts: {{ doc.gate_b.kernel.get("orphan_receipts", []) | length }}</p>
+
+{% set rw = doc.real_world_outcome_gate %}
+{% if rw and rw.steps %}
+<h2>Real-world outcome gate</h2>
+<p class="small">{% if rw.complete %}complete{% else %}operator-dependent — no external action is authorized{% endif %}</p>
+<table>
+<thead><tr><th>step</th><th>status</th><th>detail</th><th>operator action</th></tr></thead>
+<tbody>
+{% for step in rw.steps %}
+<tr>
+  <td>{{ step.id }}</td>
+  <td><span class="badge{% if step.status != 'done' %} bad{% endif %}">{{ step.status }}</span></td>
+  <td class="small">{{ step.detail }}</td>
+  <td class="small">{% if step.status != 'done' %}{{ step.action }}{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+
+{% set ownership = doc.canonical_ownership %}
+{% if ownership and ownership.available %}
+<h2>Canonical ownership</h2>
+<p class="small"><span class="badge bad">incomplete</span>
+&nbsp;·&nbsp; boundary audit valid: {{ ownership.valid }}
+&nbsp;·&nbsp; atomic cross-store writes: {{ ownership.atomic_cross_store_writes }}
+&nbsp;·&nbsp; merges stores: {{ ownership.merges_stores }}</p>
+<ul class="small">
+{% for blocker in ownership.completion_blockers %}<li>{{ blocker }}</li>{% endfor %}
+</ul>
+{% elif ownership %}
+<p class="muted">canonical ownership audit unavailable: {{ ownership.error }}</p>
+{% endif %}
+
+{% set vs = doc.validation_sprint %}
+{% if vs and vs.protocol_id %}
+<h2>Validation sprint</h2>
+<p>{{ vs.counts.contacted_aliases }}/{{ vs.horizon.contacted_target }} contacted
+{% if vs.counts.hard_bounce_aliases %}<span class="badge bad">{{ vs.counts.hard_bounce_aliases }} hard bounce(s) excluded</span>{% endif %}
+&nbsp;·&nbsp; {{ vs.counts.replied_aliases }} replies
+&nbsp;·&nbsp; {{ vs.counts.interviews_completed }} interviews
+&nbsp;·&nbsp; {{ vs.counts.problem_confirming_interviews }} problem-positive interviews
+&nbsp;·&nbsp; horizon due: {{ vs.horizon.due }}</p>
+<p class="small">recommendation: <strong>{{ vs.decision_rule.recommendation }}</strong>
+&nbsp;·&nbsp; payment recorded: false — commitment fields are demand signals, not receipts
+{% if vs.counts.uncoded_replies %}&nbsp;·&nbsp; <span class="badge bad">{{ vs.counts.uncoded_replies }} uncoded reply(s)</span>{% endif %}</p>
+{% endif %}
+
+{% set ee = doc.economic_evidence %}
+{% if ee and ee.available %}
+<h2>Economics</h2>
+<p>{{ ee.status_counts.get('measurable_now', 0) }}/{{ ee.input_count }} inputs measurable-now
+&nbsp;·&nbsp; {{ ee.status_counts.get('blocked', 0) }} blocked
+&nbsp;·&nbsp; {{ ee.status_counts.get('partial_measurement_active', 0) }} partial measurement
+{% if ee.status_counts.get('infrastructure_gap') %}&nbsp;·&nbsp; <span class="badge bad">{{ ee.status_counts.get('infrastructure_gap') }} infrastructure gap(s)</span>{% endif %}</p>
+<p class="small">upgrades operator-gated — the scan is read-only and never rewrites inputs or receipts
+{% for gap in ee.infrastructure_gaps %}<br>gap: {{ gap }}{% endfor %}</p>
+{% endif %}
+
+<h2>Gate A</h2>
+{% if doc.gate_a.control_count %}
+<p>{{ doc.gate_a.satisfied }}/{{ doc.gate_a.control_count }} satisfied
+&nbsp;·&nbsp; {{ doc.gate_a.blocked }} blocked
+&nbsp;·&nbsp; {{ doc.gate_a.awaiting_review }} awaiting review
+&nbsp;·&nbsp; <span class="badge bad">{{ doc.gate_a.overall_status }}</span></p>
+{% else %}
+<p class="muted">gate-a status unavailable</p>
+{% endif %}
+
+<h2>Mandate</h2>
+{% if doc.mandate.mandate.valid is defined %}
+<p class="small">end_state_complete: {{ doc.mandate.mandate.end_state_complete }}
+&nbsp;·&nbsp; next gate: {{ doc.mandate.mandate.next_gate }}
+&nbsp;·&nbsp; adversarial open critical/high:
+{{ doc.mandate.adversarial.open_critical_or_high }}</p>
+{% else %}
+<p class="muted">mandate audit unavailable</p>
+{% endif %}
+
+<h2>Self-development</h2>
+{% set sd = doc.self_development %}
+{% if sd and sd.agenda %}
+<p class="small">{{ sd.agenda | length }} agenda item(s) — read-only;
+recommendations never execute.</p>
+<table>
+<thead><tr><th></th><th>band</th><th>item</th><th>what would change it</th></tr></thead>
+<tbody>
+{% for item in sd.agenda %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><span class="badge{% if item.priority == 'p0' %} bad{% endif %}">{{ item.priority }}</span></td>
+  <td class="small">{{ item.summary }}</td>
+  <td class="small">{{ item.what_would_change_it }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="muted">self-development scan unavailable</p>
+{% endif %}
+{% endblock %}

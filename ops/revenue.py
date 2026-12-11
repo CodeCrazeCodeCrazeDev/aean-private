@@ -38,12 +38,22 @@ MIN_PATTERN_SAMPLE = 20   # below this, a 'pattern' is anecdote
 
 
 class RevenueGraph:
-    def __init__(self, op):
+    def __init__(self, op, principal_id=None):
         self.op = op
+        self.principal_id = principal_id
         self._last = 0.0
         ensure_pattern_schema(op)
         op.db.executescript(SCHEMA)
         op.db.commit()
+
+    def _vid_label(self, label):
+        """Resolve a free-text venture label to exactly one venture id —
+        never auto-create; zero or multiple matches stay local."""
+        if not label:
+            return None
+        rows = self.op.db.execute(
+            'SELECT id FROM ventures WHERE name=?', (label,)).fetchall()
+        return rows[0]['id'] if len(rows) == 1 else None
 
     def _now(self) -> float:
         t = max(time.time(), self._last + 0.001)
@@ -57,6 +67,10 @@ class RevenueGraph:
         """Emit an object that cites its parents. A lead can't
         reference a narrative that doesn't exist — the chain is
         enforced at write time."""
+        vid = self._vid_label(venture)
+        if vid is not None:
+            self.op.require_tenant_access(
+                vid, self.principal_id, "revenue:emit", 1)
         refs = refs or []
         for r in refs:
             p = self.op.db.execute(

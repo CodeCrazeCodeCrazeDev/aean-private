@@ -43,8 +43,9 @@ from aean.memory import VentureWorkspace
 
 
 def _ws(args) -> VentureWorkspace:
+    from ops.ledger_read import workspace_for
     os.makedirs(args.dir, exist_ok=True)
-    return VentureWorkspace(os.path.join(args.dir, f"{args.venture}.jsonl"),
+    return VentureWorkspace(workspace_for(args.dir, args.venture),
                             venture_id=args.venture,
                             business_type=getattr(args, "business_type",
                                                   None))
@@ -118,6 +119,11 @@ def main(argv=None):
     p.add_argument("--permissions", required=True,
                    help="pipe-separated permissions the action needs "
                         "(use 'none' if none)")
+    p.add_argument("--provenance", default=None,
+                   help="pipe-separated spine arm(s) that recommended "
+                        "this proposal (e.g. 'founder_tick|belief_alerts')"
+                        " — recorded on the proposal event for outcome "
+                        "attribution")
 
     p = sub.add_parser("brief")
     p.add_argument("--venture", required=True)
@@ -133,6 +139,9 @@ def main(argv=None):
     g.add_argument("--approve", action="store_true")
     g.add_argument("--reject", action="store_true")
     p.add_argument("--budget", type=float, default=0.0)
+    p.add_argument("--acknowledge-stale", action="store_true",
+                   help="confirm you re-read the brief after premise "
+                        "evidence was corrected post-drafting")
 
     p = sub.add_parser("artifact")
     p.add_argument("--venture", required=True)
@@ -207,14 +216,17 @@ def main(argv=None):
                 what_would_change=args.what_would_change,
                 failure_modes=args.failure_modes.split("|"),
                 permissions_needed=[] if args.permissions == "none"
-                else args.permissions.split("|")))
+                else args.permissions.split("|"),
+                provenance=({"sources": args.provenance.split("|")}
+                            if args.provenance else None)))
         elif args.cmd == "brief":
             print(json.dumps(_ws(args).decision_brief(
                 args.proposal, cash=args.cash,
                 monthly_burn=args.burn), indent=2))
         elif args.cmd == "review":
             _emit(_ws(args).review_experiment(
-                args.proposal, args.reviewer, args.approve, args.budget))
+                args.proposal, args.reviewer, args.approve, args.budget,
+                acknowledge_stale=args.acknowledge_stale))
         elif args.cmd == "artifact":
             content = args.content
             if args.content_file:
@@ -238,8 +250,13 @@ def main(argv=None):
         if args.kernel_db:
             from ops import Operator
             from ops.jsonl_bridge import import_venture_workspace
-            print(json.dumps({"kernel_import": import_venture_workspace(
-                Operator(args.kernel_db), _ws(args).path)}, indent=2))
+            op = Operator(args.kernel_db)
+            try:
+                print(json.dumps({"kernel_import":
+                                  import_venture_workspace(
+                                      op, _ws(args).path)}, indent=2))
+            finally:
+                op.db.close()
     except ValueError as e:
         print(f"rejected: {e}", file=sys.stderr)
         return 1

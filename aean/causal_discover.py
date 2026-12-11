@@ -93,7 +93,7 @@ def propose_edges(pairs: list, top_pct: float = 0.75) -> dict:
             d = (x.norm() * y.norm()).item()
             corr[p][c] = (x * y).sum().item() / d if d > 0 else 0.0
     flat = sorted(abs(v) for row in corr for v in row)
-    thresh = flat[int(top_pct * len(flat))]
+    thresh = flat[min(int(top_pct * len(flat)), len(flat) - 1)]
     proposed = [(names[p], names[c], round(corr[p][c], 3))
                 for p in range(n_f) for c in range(n_f)
                 if p != c and abs(corr[p][c]) >= thresh]

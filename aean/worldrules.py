@@ -18,7 +18,12 @@ matched its neighbors — this is the 'underlying rules' layer, not a
 learned preference.
 """
 
-# obs field indices (env/economy.py field order, 19 fields)
+# obs field indices -- LEGACY private layout, NOT the env obs order.
+# The live 19-field obs layout is aean/worldstate.py FIELD_SCHEMA
+# (month=9, price=10, no 'alive' field); this map predates it and no
+# production caller feeds env obs here (only tests/test_operator.py
+# with synthetic vectors in this same private layout). Retained under
+# the no-deletion rule pending operator disposition.
 FIELD = {"cash": 0, "price": 1, "demand": 2, "demand_prev": 3,
          "customers": 4, "product": 5, "morale": 6, "runway": 7,
          "burn": 8, "revenue": 9, "expense": 10, "month": 11,
