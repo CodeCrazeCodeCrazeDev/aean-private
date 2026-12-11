@@ -1,20 +1,23 @@
 """End-to-end rehearsal of the machine's first forward-window learning
-event, run against a SCRATCH copy of the live aean-beta ledger.
+event, run against an immutable pre-close fixture of the aean-beta ledger.
 
-The real event is operator-gated and imminent: reply_rate is past
-power (n>=10) and the proposal review is the only gate. This test
-verifies the whole downstream chain BEFORE the real event, so no
-integration gap is discovered after the operator acts:
+The real event was originally operator-gated and imminent: reply_rate was
+past power (n>=10) and proposal review was the only gate. The operator has
+since reviewed and closed the live ledger. These tests therefore use the
+committed 2026-11-28 pre-close prefix rather than mutable live state:
 
   review -> close -> result event -> calibration forward_window
   -> decision corpus pair -> founder-tick iterate_or_pivot
 
-It also pins the refusal order: closing before review must fail.
-The live ledger is never touched (tmp_path copy only).
+They also pin the refusal order: closing before review must fail. Neither
+the live ledger nor the committed fixtures are ever written.
 """
 import json
 import os
 import shutil
+from datetime import date
+
+import pytest
 
 from ops.calibration import scan as cal_scan
 from ops.decision_corpus import collect as corpus_collect
@@ -26,22 +29,21 @@ from aean.memory import VentureWorkspace
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIVE_LEDGER = os.path.join(REPO_ROOT, "data", "ventures",
                            "aean-beta.jsonl")
-LIVE_REGISTRY = os.path.join(REPO_ROOT, "data", "ventures",
-                             "aean-beta-metrics.json")
-
-pytestmark = []
-import pytest
-if not os.path.exists(LIVE_LEDGER):
-    pytestmark.append(pytest.mark.skip(
-        reason="live aean-beta ledger not present"))
+FIXTURE_DIR = os.path.join(REPO_ROOT, "tests", "fixtures",
+                           "first_learning_rehearsal")
+FIXTURE_LEDGER = os.path.join(
+    FIXTURE_DIR, "aean-beta-preclose-2026-11-28.jsonl")
+FIXTURE_REGISTRY = os.path.join(
+    FIXTURE_DIR, "aean-beta-metrics-2026-11-28.json")
+PRE_CLOSE_EVENT_COUNT = 42
+REPLY_RATE_PROPOSAL = "7fa02021953d7d40"
 
 
 def _scratch(tmp_path):
     vdir = tmp_path / "ventures"
     vdir.mkdir()
-    shutil.copy(LIVE_LEDGER, vdir / "aean-beta.jsonl")
-    if os.path.exists(LIVE_REGISTRY):
-        shutil.copy(LIVE_REGISTRY, vdir / "aean-beta-metrics.json")
+    shutil.copy(FIXTURE_LEDGER, vdir / "aean-beta.jsonl")
+    shutil.copy(FIXTURE_REGISTRY, vdir / "aean-beta-metrics.json")
     return vdir
 
 
@@ -50,34 +52,53 @@ def _spec(ws, registry_path, metric="reply_rate"):
     return next(s for s in specs if s.get("id") == metric)
 
 
+def test_preclose_fixture_is_deterministic():
+    """The fixture pins the exact rehearsal premise: sufficient denominator
+    evidence exists, but the proposal has neither review nor result."""
+    ws = VentureWorkspace(FIXTURE_LEDGER, "aean-beta")
+    spec = _spec(ws, FIXTURE_REGISTRY)
+    assert spec["proposal_id"] == REPLY_RATE_PROPOSAL
+    assert len(ws.events) == PRE_CLOSE_EVENT_COUNT
+    assert not any(e.get("kind") == "review"
+                   and e.get("proposal_id") == REPLY_RATE_PROPOSAL
+                   for e in ws.events)
+    assert not any(e.get("kind") == "result"
+                   and e.get("proposal_id") == REPLY_RATE_PROPOSAL
+                   for e in ws.events)
+    comp = compute(ws.events, spec)
+    assert due(spec, comp, "2026-11-28")
+
+
 @pytest.mark.skipif(not os.path.exists(LIVE_LEDGER),
                     reason="live aean-beta ledger not present")
+def test_preclose_fixture_is_prefix_of_append_only_live_ledger():
+    """Later operator records must not invalidate the rehearsal fixture.
+
+    The live ledger is append-only. This check proves that the immutable
+    fixture is exactly its first 42 records, so subsequent operator reviews,
+    evidence or result records cannot change the state under test.
+    """
+    live_lines = open(LIVE_LEDGER, "rb").read().splitlines(keepends=True)
+    fixture = open(FIXTURE_LEDGER, "rb").read()
+    assert len(live_lines) >= PRE_CLOSE_EVENT_COUNT
+    assert b"".join(live_lines[:PRE_CLOSE_EVENT_COUNT]) == fixture
+    assert len(live_lines) > PRE_CLOSE_EVENT_COUNT, (
+        "regression coverage requires at least one later operator record")
+
+
 def test_close_before_review_is_refused(tmp_path):
-    """The refusal order is the design: an unreviewed proposal cannot
-    be closed even when the metric is due. If the live ledger ever
-    gains the review first, this test adapts instead of failing."""
+    """The refusal order is deterministic: an unreviewed proposal cannot
+    be closed even when the metric is due."""
     vdir = _scratch(tmp_path)
     ws = VentureWorkspace(str(vdir / "aean-beta.jsonl"), "aean-beta")
     spec = _spec(ws, str(vdir / "aean-beta-metrics.json"))
     comp = compute(ws.events, spec)
-    assert due(spec, comp, "2026-11-28"), (
-        "rehearsal premise broken: reply_rate should be past power")
-    reviewed = any(e.get("kind") == "review"
-                   and e.get("proposal_id") == spec["proposal_id"]
-                   for e in ws.events)
     close = close_if_due(ws, spec, comp, "2026-11-28", "2026-11-28")
-    if reviewed:
-        # operator already reviewed since this test was written —
-        # the close should succeed in scratch
-        assert close["status"] in ("closed", "blocked"), close
-    else:
-        assert close["status"] == "blocked", close
-        assert "review" in close.get("reason", "").lower() or \
-            "approval" in close.get("reason", "").lower(), close
+    assert close["status"] == "blocked", close
+    assert "review" in close.get("reason", "").lower() or \
+        "approval" in close.get("reason", "").lower(), close
 
 
-@pytest.mark.skipif(not os.path.exists(LIVE_LEDGER),
-                    reason="live aean-beta ledger not present")
 def test_full_chain_completes_in_scratch(tmp_path):
     """Review then close in scratch; every downstream measurement
     surface must reflect the machine's first forward-window pair."""
@@ -87,10 +108,7 @@ def test_full_chain_completes_in_scratch(tmp_path):
     spec = _spec(ws, registry_path)
     pid = spec["proposal_id"]
 
-    reviewed = any(e.get("kind") == "review"
-                   and e.get("proposal_id") == pid for e in ws.events)
-    if not reviewed:
-        ws.review_experiment(pid, "operator", approve=True, approved_budget=0.0)
+    ws.review_experiment(pid, "operator", approve=True, approved_budget=0.0)
 
     comp = compute(ws.events, spec)
     close = close_if_due(ws, spec, comp, "2026-11-28", "2026-11-28")
@@ -140,20 +158,40 @@ def test_full_chain_completes_in_scratch(tmp_path):
     assert len(results2) == 1
 
 
-@pytest.mark.skipif(not os.path.exists(LIVE_LEDGER),
-                    reason="live aean-beta ledger not present")
-def test_live_ledger_untouched_by_rehearsal(tmp_path):
-    """The rehearsal must never write the live ledger: byte-identical
-    before and after a scratch close."""
-    before = open(LIVE_LEDGER, "rb").read()
+def test_rehearsal_does_not_write_fixtures_or_live_ledger(tmp_path):
+    """The rehearsal writes only tmp_path: fixture and live bytes are
+    identical before and after a scratch close."""
+    fixture_before = open(FIXTURE_LEDGER, "rb").read()
+    registry_before = open(FIXTURE_REGISTRY, "rb").read()
+    live_before = (open(LIVE_LEDGER, "rb").read()
+                   if os.path.exists(LIVE_LEDGER) else None)
     vdir = _scratch(tmp_path)
     ws = VentureWorkspace(str(vdir / "aean-beta.jsonl"), "aean-beta")
     registry_path = str(vdir / "aean-beta-metrics.json")
     spec = _spec(ws, registry_path)
     pid = spec["proposal_id"]
-    if not any(e.get("kind") == "review" and e.get("proposal_id") == pid
-               for e in ws.events):
-        ws.review_experiment(pid, "operator", approve=True, approved_budget=0.0)
+    ws.review_experiment(pid, "operator", approve=True, approved_budget=0.0)
     comp = compute(ws.events, spec)
     close_if_due(ws, spec, comp, "2026-11-28", "2026-11-28")
-    assert open(LIVE_LEDGER, "rb").read() == before
+    assert open(FIXTURE_LEDGER, "rb").read() == fixture_before
+    assert open(FIXTURE_REGISTRY, "rb").read() == registry_before
+    if live_before is not None:
+        assert open(LIVE_LEDGER, "rb").read() == live_before
+
+
+def test_later_operator_records_do_not_change_rehearsal_state(tmp_path):
+    """A scratch ledger with unrelated later operator records still uses
+    the same pre-close state for the rehearsal proposal."""
+    vdir = _scratch(tmp_path)
+    ws = VentureWorkspace(str(vdir / "aean-beta.jsonl"), "aean-beta")
+    today = date.today().isoformat()
+    ws.add_evidence(
+        json.dumps({"note": "later unrelated operator record"}),
+        "test-fixture", today, today, "observed")
+    spec = _spec(ws, str(vdir / "aean-beta-metrics.json"))
+    comp = compute(ws.events, spec)
+    close = close_if_due(ws, spec, comp, "2026-11-28", "2026-11-28")
+    assert close["status"] == "blocked", close
+    assert not any(e.get("kind") == "result"
+                   and e.get("proposal_id") == spec["proposal_id"]
+                   for e in ws.events)

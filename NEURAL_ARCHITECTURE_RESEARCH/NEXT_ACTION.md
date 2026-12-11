@@ -294,6 +294,52 @@ prospective evidence protocol. A continuous cash-flow-residual endpoint may be
 predeclared as exploratory methodology only; do not train it merely to show
 activity. Program qualification remains `NO_QUALIFIED_ARCHITECTURE`.
 
+## 2026-12-11 evidence-separated acceleration update
+
+The current cycle separated the learning problem instead of selecting another
+architecture by novelty:
+
+- **Evidence-separated architecture [REPO]** —
+  `EVIDENCE_SEPARATED_ARCHITECTURE.json` and
+  `LEARNING_PROGRAM_DEPENDENCY_MATRIX.json` define eight learning programs.
+  Observational representation, probabilistic world modeling and temporal
+  forecasting do **not** require the frozen decision corpus as input, but they
+  cannot establish decision authority or qualification. Decision intelligence
+  and autonomous policy learning remain hard-gated behind 0 verified decisions /
+  0 ventures and independent qualification. A proposed non-decision research
+  amendment is explicit and **inactive**.
+- **Access package [REPO]** — `DATASET_ACCESS_CLARIFICATION_PACKAGE.json`
+  contains exact operator-ready CAUSEE/PSED/World Bank clarification requests
+  and access actions. Nothing was sent, no account was created, no terms were
+  accepted.
+- **Expanded alternatives [REPO]** — `ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json`
+  assesses process logs, intervention studies, operational records and internal
+  venture ledgers. Every entry remains at zero verified eligible decisions; BPI
+  process logs may support sequence/process modeling but are not automatically
+  venture-operator decision evidence.
+- **Prospective backend [MEASURED/REPO]** —
+  `ops/prospective_evidence_system.py` implements synthetic-fixture-only,
+  hash-chained validation workspaces. It validates consent/enrollment/decision/
+  outcome/review/withdrawal events and refuses real participant records before
+  approvals. It is infrastructure, not activated evidence collection.
+- **Candidate specifications [REPO]** — five competing neural/hybrid candidates
+  are specified in `NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json` as hypotheses only.
+  None is implemented or trained. JEPA input-integrity and hidden-lag sequence
+  negatives remain preserved.
+- **Compatibility repair [MEASURED]** — the learning rehearsal no longer depends
+  on mutable live ledger state; it uses immutable pre-close fixtures and regression
+  coverage against later operator evidence. This repairs test infrastructure only.
+- **Execution infrastructure [REPO]** — only one Devin session is available;
+  cloudflare/dockerhub MCP names are visible but tool discovery failed and neither
+  establishes authorized compute. Logical worker assignments remain sequential.
+
+Highest-value next action: the operator must choose the licensing/amendment/
+prospective-review path in `docs/OPERATOR_INBOX.md`. If the non-decision amendment
+is approved and a source is license-cleared, predeclare a leakage-controlled
+observational representation or forecasting evaluation before any training.
+Program qualification remains `NO_QUALIFIED_ARCHITECTURE`; verified eligible
+counts remain **0 decisions / 0 ventures**.
+
 ## If you are a fresh agent resuming this loop
 
 1. Read `OPERATOR_INBOX.md` top-to-bottom — the live frontier is

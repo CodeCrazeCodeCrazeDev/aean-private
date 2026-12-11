@@ -111,6 +111,33 @@ Until a re-open condition is met, the program's correct state is
 `NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
 operating baseline — not continued architecture screening.
 
+## Evidence-separated critical-path synthesis (2026-12-11) `[REPO]`
+
+The architecture search is now organized as eight evidence-separated learning
+programs rather than one undifferentiated neural re-entry decision:
+
+1. Observational representation, probabilistic world modeling and temporal
+   forecasting can methodologically advance without decision labels **only** as
+   non-qualifying observational research after license/privacy approval. They
+   cannot create decision authority or count toward the frozen gate.
+2. Causal inference, decision intelligence and autonomous policy learning depend
+   on the frozen 500-decision/20-venture evidence path for operator-decision
+   claims. Verified eligible counts remain **0 decisions / 0 ventures**.
+3. Continual learning and economic coordination currently lack a measured
+   decision-relevant bottleneck that justifies new neural complexity; only
+   methodology or benchmark infrastructure may advance.
+4. Five competing candidate specifications are preserved as hypotheses in
+   `NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json`; none is approved, implemented or
+   trained.
+5. The prospective evidence backend is implementation-ready for synthetic
+   software validation only. It is inactive for participants and personal data.
+6. The operator-facing decision is no longer generic "get data": the exact
+   prepared choices are license/access clarification, activation/rejection of
+   the inactive non-decision research amendment, approval/rejection of the
+   prospective protocol and naming an independent review process.
+
+This is a dependency correction, not a weakening of governance. The frozen gate,
+negative evidence and `NO_QUALIFIED_ARCHITECTURE` state are unchanged.
 
 
 ### Experiment result - jepa-channel-controls-v1/v2 `[MEASURED]`

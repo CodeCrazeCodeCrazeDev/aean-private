@@ -1,0 +1,343 @@
+{
+  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+  "candidate_selection_rule": "maintain competing hypotheses; select only after measured bottleneck, passing identifiability gate, legitimate evidence and matched-resource baseline comparison",
+  "candidates": [
+    {
+      "candidate_id": "candidate_a_structured_probabilistic_world_model",
+      "competitive_baselines": [
+        "persistence/EWMA/ridge forecaster",
+        "linear/hierarchical state-space model",
+        "deterministic cash-flow accounting model",
+        "survival regression",
+        "rules-plus-defer operating baseline"
+      ],
+      "computational_complexity": "O(T * H * P) filtering/rollout cost for T history, H horizon and P particles/trajectories; linear or low-rank factors preferred",
+      "current_priority": "high methodological priority because it attacks uncertainty/state bottlenecks with minimal neural complexity; not yet implementable on unresolved-license microdata",
+      "evidence_dependencies": [
+        "license/privacy-cleared training data",
+        "mandatory identifiability gate before training",
+        "frozen hypothesis, baselines, resource budget and acceptance criteria before results",
+        "no formal neural re-entry before the frozen decision-outcome evidence and governance gates",
+        "independent replication before qualification",
+        "longitudinal outcome data with censoring/reporting-delay metadata"
+      ],
+      "expected_failure_modes": [
+        "wrong structural assumptions dominate neural residual learning",
+        "measurement/censoring misspecification creates false confidence",
+        "small data makes posterior estimates unstable",
+        "neural residual overfits noise and destroys interpretability"
+      ],
+      "falsifiable_superiority_hypothesis": "On temporally valid held-out longitudinal data, the structured probabilistic model improves multistep proper score/calibration and downside-aware decision evaluation over persistence/ridge/linear state-space controls by a predeclared margin without worse tail loss; if not, neural structure is rejected.",
+      "information_flow": "ledger evidence -> typed state construction -> posterior filtering -> factorized transition rollout -> uncertainty-aware scenario evaluation -> rules/approval-gated recommendation",
+      "mathematical_formulation": {
+        "decision_use": "maximize expected utility E[U(z_{t+1:t+H}, a_{t:t+H})] subject to cash/risk/approval constraints; defer when posterior uncertainty or model mismatch is high",
+        "latent_state": "z_t = (cash, receivables, demand_state, funnel_state, operations_state, stakeholder_state)",
+        "measurement": "p_phi(y_t | z_t, m_t) models observation noise, reporting delay and missingness m_t",
+        "transition": "p_theta(z_{t+1} | z_t, a_t, x_t) factorized into accounting identities, survival/censoring processes and residual nonlinear dynamics"
+      },
+      "memory_consumption": "EST tens of MB for small state-space/neutral residual models; particle count is the dominant memory knob",
+      "name": "Candidate A \u2014 structured probabilistic economic world model",
+      "neural_components": [
+        "small residual transition network for nonlinear effects not represented by the structured model",
+        "optional neural emission/missingness model",
+        "optional amortized inference network for latent-state filtering"
+      ],
+      "non_neural_components": [
+        "typed evidence ledger and provenance labels",
+        "cash-flow accounting identities",
+        "hierarchical Bayesian/state-space estimation",
+        "survival/censoring model",
+        "deterministic approval, budget and stop-rule gates"
+      ],
+      "parameter_budget": {
+        "cpu_fit": "intended to fit CPU-only constraints",
+        "total_parameters": "EST 25k-250k neural residual/inference parameters; structured statistical parameters outside neural count"
+      },
+      "required_supervision": [
+        "observed longitudinal states/outcomes and censoring indicators",
+        "decision-conditioned outcomes only for interventional claims",
+        "no decision labels needed for observational-dynamics pretraining"
+      ],
+      "status": "hypothesis_not_approved_not_implemented",
+      "thesis": "Use explicit economic structure and uncertainty first; add small neural residuals only where linear/state-space structure demonstrably fails.",
+      "training_objectives": [
+        "proper-scored probabilistic multistep state forecasting",
+        "survival/censoring-aware likelihood",
+        "calibration of predictive intervals",
+        "neural residual objective only after structured baseline residual structure is demonstrated"
+      ]
+    },
+    {
+      "candidate_id": "candidate_b_compact_recurrent_latent_world_model",
+      "competitive_baselines": [
+        "persistence/EWMA/ridge",
+        "linear state-space model",
+        "structured probabilistic Candidate A",
+        "existing neural world model failure record as a negative control"
+      ],
+      "computational_complexity": "O(T * d^2) or O(T * d) depending recurrence/state-space form; multistep rollout adds factor H",
+      "current_priority": "conditional exploratory priority; do not implement until a new measurable temporal bottleneck is predeclared",
+      "evidence_dependencies": [
+        "license/privacy-cleared training data",
+        "mandatory identifiability gate before training",
+        "frozen hypothesis, baselines, resource budget and acceptance criteria before results",
+        "no formal neural re-entry before the frozen decision-outcome evidence and governance gates",
+        "independent replication before qualification",
+        "mandatory endpoint redesign away from the saturated exact-bin hidden-lag test"
+      ],
+      "expected_failure_modes": [
+        "repeats the hidden-lag endpoint failure under a new name",
+        "learns persistence or reporting artifacts instead of dynamics",
+        "poorly calibrated uncertainty increases automation bias",
+        "small-sample overfitting and seed instability"
+      ],
+      "falsifiable_superiority_hypothesis": "After ridge/persistence residualization and a passing identifiability gate, the recurrent model improves continuous multistep proper score on genuinely nonlinear structure by a predeclared margin across seeds and does not regress on simple fields; otherwise sequence-model work remains closed.",
+      "information_flow": "time-valid observations -> typed encoder input -> recurrent latent update -> horizon-specific predictive distributions -> calibration/defer layer -> planner input only where permitted",
+      "mathematical_formulation": {
+        "decision_use": "forecast-only input to constrained planner unless causal/decision evidence separately validates action-conditioned predictions",
+        "latent recurrence": "h_t = f_theta(h_{t-1}, x_t, a_{t-1}, delta_t)",
+        "prediction": "y_{t+k} ~ q_theta(. | h_t, k) for horizons k",
+        "uncertainty": "predictive mean/quantiles or mixture parameters are learned directly; hidden-state uncertainty is not assumed calibrated"
+      },
+      "memory_consumption": "EST tens to low hundreds of MB depending batch/history; memory-heavy lock required",
+      "name": "Candidate B \u2014 compact recurrent latent-state world model",
+      "neural_components": [
+        "compact GRU, low-rank recurrent cell or diagonal state-space recurrence",
+        "quantile/probabilistic prediction heads",
+        "optional reversible compression of typed evidence fields"
+      ],
+      "non_neural_components": [
+        "entity/time split and leakage filters",
+        "persistence/ridge residualization",
+        "calibration and defer logic",
+        "resource-capped inference wrapper"
+      ],
+      "parameter_budget": {
+        "cpu_fit": "small controlled diagnostics only",
+        "total_parameters": "EST 100k-500k for CPU diagnostics; no scale-up without demonstrated bottleneck"
+      },
+      "required_supervision": [
+        "future observed continuous or categorical outcomes",
+        "reporting/censoring metadata",
+        "action labels only when action-conditioned prediction is being evaluated"
+      ],
+      "status": "hypothesis_not_approved_not_implemented",
+      "thesis": "Test whether a bounded recurrent latent state captures nonlinear temporal dependencies that structured linear/statistical models miss.",
+      "training_objectives": [
+        "continuous multistep quantile or proper-score prediction",
+        "survival/censoring-aware horizon loss where outcomes are censored",
+        "calibration penalty evaluated but not tuned into false confidence",
+        "anti-persistence residual improvement objective"
+      ]
+    },
+    {
+      "candidate_id": "candidate_c_neuro_symbolic_economic_intelligence",
+      "competitive_baselines": [
+        "deterministic founder operating system baseline",
+        "BM25/typed retrieval plus rules",
+        "ridge/statistical outcome predictor",
+        "structured probabilistic Candidate A"
+      ],
+      "computational_complexity": "retrieval O(log N) with index or O(N) exact scan; neural residual O(d^2) small; symbolic validation linear in evidence fields",
+      "current_priority": "high architectural plausibility but implementation should follow Gate-0/Gate-1 workflow needs rather than neural novelty",
+      "evidence_dependencies": [
+        "license/privacy-cleared training data",
+        "mandatory identifiability gate before training",
+        "frozen hypothesis, baselines, resource budget and acceptance criteria before results",
+        "no formal neural re-entry before the frozen decision-outcome evidence and governance gates",
+        "independent replication before qualification",
+        "immutable fixture-based audit trail tests",
+        "protected evaluation for retrieval leakage"
+      ],
+      "expected_failure_modes": [
+        "neural component becomes an unaccountable bypass around symbolic constraints",
+        "retrieval contamination leaks future evidence",
+        "rules remain sufficient, making neural complexity unjustified",
+        "semantic compression loses provenance or uncertainty"
+      ],
+      "falsifiable_superiority_hypothesis": "The hybrid improves evidence-grounded recommendation quality or calibration over deterministic retrieval/rules under matched latency and memory while preserving zero provenance/approval violations; failure means neural components are removed.",
+      "information_flow": "evidence ingestion -> symbolic validation/grounding -> neural retrieval/compression where useful -> deterministic constraint filtering -> calibrated outcome/decision scoring -> operator approval path",
+      "mathematical_formulation": {
+        "decision": "pi(a|s_t,r_t) = constrained_decode(rules, uncertainty, neural_scores) with explicit defer/approval action",
+        "evidence_graph": "G_t = (entities, evidence, provenance, time validity, license/review labels)",
+        "neural_residual": "r_t = g_theta(E_theta(x_{1:t}), s_t)",
+        "symbolic_state": "s_t = R(G_t) where R is deterministic validation/accounting/constraint extraction"
+      },
+      "memory_consumption": "EST tens of MB plus evidence index; exact ledger storage dominates over long horizons",
+      "name": "Candidate C \u2014 neuro-symbolic economic intelligence with learned representations",
+      "neural_components": [
+        "learned retrieval/ranking encoder over evidence snippets and typed fields",
+        "small nonlinear residual reasoner",
+        "learned outcome predictor only after evidence gate"
+      ],
+      "non_neural_components": [
+        "append-only evidence ledger",
+        "schema/type validator",
+        "causal/provenance constraints",
+        "cash/risk/approval rules",
+        "symbolic retrieval and deterministic arithmetic"
+      ],
+      "parameter_budget": {
+        "cpu_fit": "plausible for bounded CPU inference; training gated",
+        "total_parameters": "EST 150k-700k depending retrieval encoder; deterministic layer has no neural parameter cost"
+      },
+      "required_supervision": [
+        "evidence relevance/support labels derived from typed records",
+        "decision-outcome labels for decision intelligence after frozen gate",
+        "negative leakage/tampering cases for robustness"
+      ],
+      "status": "hypothesis_not_approved_not_implemented",
+      "thesis": "Keep evidence, constraints and accounting symbolic/deterministic while using neural components for retrieval, compression and nonlinear residual reasoning.",
+      "training_objectives": [
+        "retrieval recall/ranking against time-valid evidence",
+        "supervised residual outcome prediction only on qualified rows",
+        "calibrated abstention/defer classification",
+        "no end-to-end objective that bypasses provenance constraints"
+      ]
+    },
+    {
+      "candidate_id": "candidate_d_memory_augmented_economic_reasoning",
+      "competitive_baselines": [
+        "append-only ledger plus deterministic retrieval",
+        "BM25/typed filtering",
+        "frozen checkpoint plus periodic revalidation",
+        "non-memory recurrent baseline"
+      ],
+      "computational_complexity": "retrieval approximately O(log N) indexed or O(N) fallback; predictor cost small; memory storage grows O(N)",
+      "current_priority": "low-to-medium priority because no surviving decision-relevant neural-memory bottleneck has been demonstrated",
+      "evidence_dependencies": [
+        "license/privacy-cleared training data",
+        "mandatory identifiability gate before training",
+        "frozen hypothesis, baselines, resource budget and acceptance criteria before results",
+        "no formal neural re-entry before the frozen decision-outcome evidence and governance gates",
+        "independent replication before qualification",
+        "measured forgetting or retrieval bottleneck",
+        "withdrawal/deletion semantics"
+      ],
+      "expected_failure_modes": [
+        "solves a database problem with unnecessary neural machinery",
+        "retrieval leaks post-decision evidence",
+        "memory deletion/withdrawal is not actually propagated",
+        "semantic compression fabricates continuity or loses contradictory evidence"
+      ],
+      "falsifiable_superiority_hypothesis": "Memory augmentation improves time-valid evidence-grounded outcomes or reduces forgetting versus exact deterministic retrieval/replay controls at matched storage/latency; if exact retrieval is sufficient, neural memory is rejected.",
+      "information_flow": "new evidence -> validated append-only memory -> time-safe retrieval -> neural/query compression only where useful -> predictor/recommender -> full provenance report",
+      "mathematical_formulation": {
+        "memory": "M_t = {(k_i, v_i, time_i, provenance_i, license_i, review_i)} exact typed records",
+        "prediction": "p(y|s_t,R_t) or decision score pi(a|s_t,R_t) with defer option",
+        "read": "q_t = q_theta(s_t); retrieved R_t = topk(sim(q_t,k_i)) subject to time/license filters",
+        "write": "append-only writes governed by evidence schema, not learned free-form overwriting"
+      },
+      "memory_consumption": "exact memory can grow unbounded; neural component EST tens/hundreds MB plus index storage",
+      "name": "Candidate D \u2014 memory-augmented economic reasoning architecture",
+      "neural_components": [
+        "query/key encoder",
+        "optional compressor for long evidence spans",
+        "small outcome/decision predictor"
+      ],
+      "non_neural_components": [
+        "append-only exact evidence store",
+        "hash chain/audit trail",
+        "time/license/privacy retrieval filters",
+        "ordinary inverted/vector indexes",
+        "versioned deletion/withdrawal handling"
+      ],
+      "parameter_budget": {
+        "cpu_fit": "inference plausible; training and large memory scans constrained",
+        "total_parameters": "EST 200k-1M; exact memory is non-neural storage"
+      },
+      "required_supervision": [
+        "exact evidence relevance and outcome labels",
+        "decision-outcome corpus for decision claims",
+        "longitudinal update stream for continual-learning claims"
+      ],
+      "status": "hypothesis_not_approved_not_implemented",
+      "thesis": "Use exact external memory for evidence and episodic outcomes, with neural components only for querying/compression if simple retrieval is insufficient.",
+      "training_objectives": [
+        "time-valid retrieval recall/precision",
+        "downstream proper score or decision outcome loss after gate",
+        "calibrated abstention",
+        "forgetting regression battery under sequential updates"
+      ]
+    },
+    {
+      "candidate_id": "candidate_e_hierarchical_world_decision_model",
+      "competitive_baselines": [
+        "rules-plus-shallow-validated rollouts",
+        "structured probabilistic Candidate A",
+        "non-hierarchical compact world model Candidate B",
+        "current deterministic operating baseline"
+      ],
+      "computational_complexity": "high/low inference O(T_hi + T_lo) plus planner O(b^H); worst cost dominated by search breadth/depth",
+      "current_priority": "low current priority despite conceptual appeal because evidence and compute prerequisites are missing",
+      "evidence_dependencies": [
+        "license/privacy-cleared training data",
+        "mandatory identifiability gate before training",
+        "frozen hypothesis, baselines, resource budget and acceptance criteria before results",
+        "no formal neural re-entry before the frozen decision-outcome evidence and governance gates",
+        "independent replication before qualification",
+        "validated long-horizon bottleneck",
+        "real decision-outcome corpus",
+        "operator compute authorization"
+      ],
+      "expected_failure_modes": [
+        "hierarchy adds complexity without measurable long-horizon bottleneck",
+        "compounding model error invalidates deep plans",
+        "reward hacking/myopic price-aggression style artifacts recur",
+        "resource use crowds out evidence acquisition"
+      ],
+      "falsifiable_superiority_hypothesis": "A hierarchical model improves long-horizon calibrated outcomes and decision quality over shallow structured/rule baselines under matched compute only where measurable long-horizon structure exists; otherwise hierarchy is rejected.",
+      "information_flow": "evidence/state -> low-level dynamics posterior -> high-level option abstraction -> bounded simulation/planning -> risk/approval filter -> action recommendation or defer",
+      "mathematical_formulation": {
+        "high_level": "g_t = f_hi(g_{t-1}, z_t, a^high_{t-1}) strategic/option state",
+        "low_level": "z_{t+1} ~ p_lo(. | z_t, a^low_t, g_t)",
+        "option_policy": "pi_hi(o|z_t,g_t) selects bounded options; pi_lo(a|z_t,o) selects operational actions",
+        "value": "V(z,g,o) estimates multi-horizon economic utility and downside with defer/approval constraints"
+      },
+      "memory_consumption": "EST hundreds of MB under nontrivial planning; violates current resource posture unless severely bounded",
+      "name": "Candidate E \u2014 hierarchical world-model and decision-model architecture",
+      "neural_components": [
+        "small recurrent or transformer encoder for high-level state",
+        "low-level transition/prediction networks",
+        "option/value/reward heads"
+      ],
+      "non_neural_components": [
+        "hierarchical constraint/approval rules",
+        "cash-flow accounting identities",
+        "planner/search wrapper with strict depth limits",
+        "statistical uncertainty/defer controls"
+      ],
+      "parameter_budget": {
+        "cpu_fit": "specification only locally; tiny diagnostic possible only after bottleneck evidence",
+        "total_parameters": "EST 300k-1.5M; not CPU-appropriate for full-scale training without authorization"
+      },
+      "required_supervision": [
+        "longitudinal states/outcomes",
+        "explicit decisions/actions for decision/policy layers",
+        "cost/constraint/harm labels"
+      ],
+      "status": "hypothesis_not_approved_not_implemented",
+      "thesis": "Separate slow strategic abstraction from fast operational dynamics so planning capacity is spent only where long-horizon structure exists.",
+      "training_objectives": [
+        "multistep world-model proper score",
+        "option/outcome prediction",
+        "offline policy evaluation only with valid propensities/identification",
+        "calibration and downside-sensitive objectives"
+      ]
+    }
+  ],
+  "generated_at_utc": "2026-12-11T21:40:00Z",
+  "implementation_boundary": {
+    "implementation_authorized": false,
+    "integration_authorized": false,
+    "reason": "formal neural re-entry remains gated; these are specifications not approved implementation targets",
+    "training_authorized": false
+  },
+  "negative_evidence_preserved": [
+    "JEPA input-integrity failure/deprioritization remains in force",
+    "hidden-lag SSM/GRU negative result remains in force",
+    "ordering-endpoint ranker advantage is artifact-scoped and not entrepreneurial intelligence"
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "neural-candidate-architecture-specs-v1"
+}

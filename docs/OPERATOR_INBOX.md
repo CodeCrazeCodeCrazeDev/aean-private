@@ -5,6 +5,36 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**NEURAL CRITICAL PATH — exact approvals now needed (2026-12-11)** `[REPO]`:
+
+The agent completed the evidence-separated architecture specification, licensing
+clarification package, expanded evidence-source registry, prospective validation
+backend and deterministic compatibility repair. The frozen count is unchanged:
+**0 verified decisions / 0 ventures**. Exact operator actions:
+
+1. **Dataset licensing/access** — open
+   `NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json` and
+   either send/authorize the prepared CAUSEE, PSED and World Bank clarification
+   requests or commission qualified legal review. The agent did not send them,
+   create accounts or accept terms. For Kenya, choose the World Bank path or the
+   separate AEA/ICPSR CC-BY replication path before any download.
+2. **Evidence-separated research amendment** — approve or reject inactive
+   proposal `AMD-2026-12-11-evidence-separated-nondecision-research` after
+   independent review. It would permit only license-cleared, non-qualifying
+   observational representation/forecasting research; causal decision
+   intelligence, policy learning and formal neural re-entry remain gated.
+3. **Prospective evidence activation** — approve or reject the protocol,
+   consent/ethics path, reviewer authority, secure storage and deletion plan.
+   The validation backend now exists but accepts synthetic fixtures only; no
+   recruitment or personal-data collection is authorized.
+4. **Independent review path** — name the reviewer/process for privacy,
+   schema, overlap, leakage and qualification review. Even license-cleared data
+   cannot count without this.
+5. **Existing operator-controlled ledgers** — decide whether the three active
+   operator-controlled venture ledgers should be matured under the prospective
+   protocol. Local scan: 12 legacy decision rows, 4 with outcomes, only 2
+   forward-window; still zero verified eligible rows pending review and scale.
+
 **NEURAL EVIDENCE ACCESS — exact blockers (2026-12-11)** `[MEASURED/REPO]`:
 
 The evidence audit is complete enough to name the critical path precisely. No

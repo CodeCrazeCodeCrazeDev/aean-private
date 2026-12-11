@@ -13,6 +13,11 @@ import sys
 from pathlib import Path
 
 from ops.decision_corpus import validate_jsonl_stream, validate_rows
+from ops.prospective_evidence_system import (
+    append_event,
+    init_workspace,
+    validate_workspace,
+)
 from ops.research_resources import atomic_write_json
 
 DRAFT_SCHEMA = "prospective-decision-record-draft-v1"
@@ -96,12 +101,46 @@ def main(argv=None):
     vp.add_argument("--input", required=True)
     vp.add_argument("--out", required=True)
     vp.add_argument("--allow-unknown-sources", action="store_true")
+    iw = sub.add_parser("init-validation-workspace",
+                        help="create a software-validation-only evidence workspace")
+    iw.add_argument("--workspace", required=True)
+    iw.add_argument("--study-id", required=True)
+    av = sub.add_parser("append-validation-event",
+                        help="append a synthetic validation event")
+    av.add_argument("--workspace", required=True)
+    av.add_argument("--event", required=True)
+    vw = sub.add_parser("validate-workspace",
+                        help="validate a local prospective evidence workspace")
+    vw.add_argument("--workspace", required=True)
+    vw.add_argument("--out")
     args = ap.parse_args(argv)
     if args.command == "template":
         digest = atomic_write_json(args.out, draft_template())
         print(json.dumps({"out": args.out, "sha256": digest,
                           "status": "template_only_not_evidence"}, indent=2))
         return 0
+    if args.command == "init-validation-workspace":
+        state = init_workspace(args.workspace, args.study_id,
+                               mode="software_validation_only")
+        print(json.dumps({"workspace": args.workspace,
+                          "mode": state["mode"],
+                          "activation": state["activation"]}, indent=2, sort_keys=True))
+        return 0
+    if args.command == "append-validation-event":
+        event = json.loads(Path(args.event).read_text(encoding="utf-8"))
+        stored = append_event(args.workspace, event)
+        print(json.dumps({"event_id": stored["event_id"],
+                          "event_hash": stored["event_hash"],
+                          "sequence": stored["sequence"]}, indent=2, sort_keys=True))
+        return 0
+    if args.command == "validate-workspace":
+        report = validate_workspace(args.workspace)
+        if args.out:
+            digest = atomic_write_json(args.out, report)
+            report = {"out": args.out, "sha256": digest, "valid": report["valid"],
+                      "errors": report["errors"], "warnings": report["warnings"]}
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0 if report.get("valid") else 1
     rows = load_rows(args.input)
     report = validate_rows(rows, registry_sources=None if args.allow_unknown_sources else {"aean-prospective-operator-ledger"})
     report["interface"] = DRAFT_SCHEMA

@@ -1,0 +1,59 @@
+{
+  "schema": "research-resource-report-v1",
+  "generated_at_utc": "2026-12-11T21:56:32Z",
+  "branch": "devin/research-swarm-jepa-controls",
+  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+  "cycle": "evidence-separated-architecture-and-critical-path-acceleration",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "current_light_snapshot": {
+    "measured_at_unix": 1797026192.5313795,
+    "ram_total_bytes": 8475332608,
+    "ram_available_bytes": 747274240,
+    "ram_used_percent": 91.2,
+    "disk_total_bytes": 127330410496,
+    "disk_free_bytes": 6241673216,
+    "disk_used_percent": 95.1,
+    "logical_cpus": 4,
+    "cuda_available": false,
+    "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import"
+  },
+  "cycle_activity_profile": {
+    "neural_training_runs": 0,
+    "model_checkpoint_downloads": 0,
+    "large_dependency_installations": 0,
+    "external_paid_services": 0,
+    "participant_data_bytes_collected": 0,
+    "row_level_restricted_microdata_committed": 0,
+    "network_use": "read-only public metadata/license investigation only; no authenticated or side-effecting remote action",
+    "largest_test_processes": "one focused pytest process at a time; no concurrent memory-heavy experiments"
+  },
+  "verification_costs_measured": {
+    "evidence_research_regression": {
+      "tests": 125,
+      "wall_seconds": 27.02,
+      "result": "passed"
+    },
+    "program_status_constitution_regression": {
+      "tests": 48,
+      "wall_seconds": 18.97,
+      "result": "passed"
+    },
+    "validators_and_compile": "seconds-scale; all listed validators exited zero"
+  },
+  "remote_execution_investigation": {
+    "available_mcp_server_names": [
+      "cloudflare",
+      "dockerhub"
+    ],
+    "tool_discovery_result": "tool discovery failed for both servers in this session",
+    "interpretation": "no authenticated/authorized compute or independent-session capability is established; Docker Hub is an image registry rather than compute",
+    "paid_credits_authorized": false
+  },
+  "infrastructure_controls": [
+    "streaming/metadata-first evidence assessment",
+    "synthetic-only prospective validation workspaces",
+    "append-only/hash-chained evidence events",
+    "no concurrent memory-heavy experiments",
+    "no paid compute or new model dependencies without operator authorization"
+  ]
+}

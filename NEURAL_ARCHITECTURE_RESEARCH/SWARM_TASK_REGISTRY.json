@@ -1,7 +1,7 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-11T22:58:00+03:00",
-  "baseline_commit": "25f3d26107717326a413aec92d0dbe82af149b52",
+  "updated_at": "2026-12-11T22:05:00Z",
+  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "evidence_labels": [
     "MEASURED",
@@ -27,6 +27,15 @@
       "sha256": "0aeb674a4c48cdc249c15dc27abe89c6c9d7f9b3c5a8d34e05d28a22ee954ed0",
       "summary": "synthetic io-like work showed worker-count-dependent speedup; cpu timing unstable and GIL-bound; not real workload evidence",
       "label": "MEASURED"
+    },
+    "authorized_remote_execution_investigation_2026_12_11": {
+      "available_mcp_servers": [
+        "cloudflare",
+        "dockerhub"
+      ],
+      "tool_discovery_result": "mcp_list_servers exposed cloudflare/dockerhub, but tool discovery for both servers failed in this session",
+      "interpretation": "Docker Hub is an image registry, not an authorized compute/session provider; Cloudflare compute/session use is unverified, unauthenticated and unauthorized. No legitimate existing remote execution capability is established.",
+      "operator_action_if_desired": "name an authorized compute/session provider and budget; the agent will not purchase credits or create accounts"
     }
   },
   "resource_posture": {
@@ -1176,9 +1185,225 @@
         "candidate_families": 9,
         "formal_neural_candidate_approved": false
       }
+    },
+    {
+      "task_id": "T-20261211-deterministic-learning-rehearsal-repair",
+      "worker_ids": [
+        "W02",
+        "W08",
+        "W11"
+      ],
+      "state": "completed_immutable_fixture_regression_green",
+      "research_hypothesis": "Compatibility rehearsals must use immutable fixtures rather than mutable operational ledger state.",
+      "candidate_architecture": "research_infrastructure.append_only_evidence_regression_fixture",
+      "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+      "dataset": {
+        "identity": "committed pre-close prefix of aean-beta ledger plus frozen metric registry",
+        "license": "repository fixture"
+      },
+      "experiment_configuration": {
+        "test": "tests/test_first_learning_rehearsal.py",
+        "result": "6 passed in focused module"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "full rehearsal chain passes in scratch, fixture is exact append-only prefix, and later operator records do not alter rehearsal state"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 5,
+        "max_runtime_minutes": 30
+      },
+      "evidence_artifacts": [
+        {
+          "path": "tests/test_first_learning_rehearsal.py",
+          "sha256": "4393d1392d629ade6f8ec0b6b8cee0516e635a010258ae26d0ee62c89a895076",
+          "state": "regression_test"
+        },
+        {
+          "path": "tests/fixtures/first_learning_rehearsal/aean-beta-preclose-2026-11-28.jsonl",
+          "sha256": "d49e70a0bc4a344f930cd08b8636ce78a24cf209bbf1953ad0fb198beddc2a35",
+          "state": "immutable_fixture"
+        },
+        {
+          "path": "tests/fixtures/first_learning_rehearsal/aean-beta-metrics-2026-11-28.json",
+          "sha256": "d41c3896c84d0931fc004ceb4b663f79e931af987269c4b54e6ff21c7cbcb7d8",
+          "state": "immutable_metric_registry"
+        }
+      ],
+      "known_limitations": [
+        "fixture tests software compatibility only",
+        "it does not change real venture evidence counts"
+      ],
+      "research_dependencies": [],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "focused_tests_passed": 6,
+        "live_ledger_writes": 0,
+        "real_evidence_count_delta": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-evidence-separated-architecture-access-package",
+      "worker_ids": [
+        "W01",
+        "W02",
+        "W04",
+        "W06",
+        "W09",
+        "W10",
+        "W11"
+      ],
+      "state": "specifications_and_access_package_complete_no_training_authorized",
+      "research_hypothesis": "Learning programs should be separated by evidence type and governance dependency rather than serialized behind one undifferentiated neural architecture decision.",
+      "candidate_architecture": "research_methodology.evidence_separated_modular_architecture",
+      "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+      "dataset": {
+        "identity": "metadata, licensing terms, existing audits and architecture specifications",
+        "license": "repository artifacts plus public metadata"
+      },
+      "experiment_configuration": {
+        "builders": [
+          "scripts/build_evidence_separated_architecture.py",
+          "scripts/build_dataset_access_package.py",
+          "scripts/build_alternative_evidence_registry.py",
+          "scripts/build_neural_candidate_specs.py"
+        ]
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "eight learning programs, dependency matrix, license clarification package, expanded source registry and five candidate specifications validate without counting evidence or weakening the frozen gate"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 5,
+        "max_runtime_minutes": 30
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/EVIDENCE_SEPARATED_ARCHITECTURE.json",
+          "sha256": "28cceadeac17f6d3f9297db7189715ad09bdda27dd23854cc4e87ee1e367c207",
+          "state": "validated"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/LEARNING_PROGRAM_DEPENDENCY_MATRIX.json",
+          "sha256": "ea7e88d231fef381359f3d66a6984162e93ca63e35712675f2661ca134181403",
+          "state": "validated"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
+          "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
+          "state": "prepared_not_sent"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json",
+          "sha256": "0ac41d6a93a9be9ffecd1374c798025692be585f57e4da96807c779cb4e103bf",
+          "state": "validated_zero_eligible"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+          "sha256": "db4bb73ba9982773b92ea3c2b36360c87a10013d7df9c0c2ce62f86fc8d3ed33",
+          "state": "hypotheses_only"
+        }
+      ],
+      "known_limitations": [
+        "specifications are not implementation approval",
+        "license requests were not sent",
+        "same-session review is not independent qualification"
+      ],
+      "research_dependencies": [
+        "T-20261211-real-world-evidence-registry",
+        "T-20261211-bottleneck-architecture-registry"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "learning_programs": 8,
+        "candidate_specifications": 5,
+        "alternative_sources_assessed": 11,
+        "verified_eligible_decisions": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-prospective-evidence-system-validation-backend",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W10"
+      ],
+      "state": "validation_backend_implemented_real_collection_inactive",
+      "research_hypothesis": "A prospective evidence system can be implementation-ready while cryptographically and procedurally refusing real participant records before approvals.",
+      "candidate_architecture": "research_infrastructure.prospective_evidence_system",
+      "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+      "dataset": {
+        "identity": "synthetic software-validation fixtures only",
+        "license": "repository-generated synthetic data"
+      },
+      "experiment_configuration": {
+        "backend": "ops/prospective_evidence_system.py",
+        "cli": "scripts/prospective_decision_log.py",
+        "focused_tests": "10 passed"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "synthetic consent/enrollment/decision/outcome/review/withdrawal chain validates; real participant events are refused; no row counts toward frozen gate"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 5,
+        "max_runtime_minutes": 30
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
+          "sha256": "fa88ca776d05179eebe714c25b795008ae38eb542ce6f06093a3af850ceff21c",
+          "state": "specification"
+        },
+        {
+          "path": "ops/prospective_evidence_system.py",
+          "sha256": "4e451c972669a7ebc59b3ad7741c98add023c2fb86c7ea94e9f28586b83503e0",
+          "state": "validation_backend"
+        }
+      ],
+      "known_limitations": [
+        "no participant-facing UI or secure restricted attachment store yet",
+        "backend is inactive for real data",
+        "synthetic fixtures never count"
+      ],
+      "research_dependencies": [
+        "T-20261211-prospective-evidence-protocol",
+        "T-20261211-decision-corpus-schema-and-field-mapping"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "focused_prospective_tests_passed": 10,
+        "real_participants": 0,
+        "personal_data_collected": 0,
+        "verified_eligible_decisions": 0
+      }
     }
   ],
   "operator_gated_inputs": [
+    "approve or reject the prospective evidence protocol/ethics/consent/reviewer path before any recruitment or personal-data collection",
+    "decide whether to activate the proposed evidence-separated non-decision research amendment AMD-2026-12-11-evidence-separated-nondecision-research after independent review; it is currently inactive",
+    "send or authorize the exact prepared CAUSEE/PSED/World Bank clarification requests, or commission qualified legal review; the package is NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
     "CAUSEE/QUT exact reuse-license determination for neural training, redistribution and commercial downstream use; agent must not treat public readability as permission",
     "PSED ICPSR 38154 authorized account/institutional access and terms review; agent must not accept terms or bypass access controls",
     "World Bank Kenya/Togo authorized registration/login and research-only license interpretation before microdata acquisition or use",
@@ -1189,31 +1414,51 @@
     "independent worker sessions or authorized remote compute if genuine parallel execution or larger replication is desired"
   ],
   "logical_worker_reassignment": {
-    "dataset_acquisition_and_licensing": [
+    "licensing_and_evidence_access": [
       "W06",
       "W10"
     ],
-    "economic_decision_outcome_schema_engineering": [
+    "corpus_engineering": [
       "W02",
       "W06"
     ],
-    "experimental_identifiability": [
+    "economic_representation_research": [
       "W01",
+      "W02"
+    ],
+    "world_model_architecture": [
+      "W02",
+      "W04"
+    ],
+    "decision_intelligence": [
+      "W04",
+      "W09"
+    ],
+    "statistical_methodology": [
+      "W08",
+      "W09"
+    ],
+    "experimental_identifiability": [
       "W08",
       "W11"
     ],
-    "baseline_and_bottleneck_analysis": [
-      "W01",
-      "W03",
-      "W04",
-      "W09"
+    "computational_efficiency": [
+      "W08"
+    ],
+    "governance": [
+      "W10"
     ],
     "independent_qualification_preparation": [
       "W10",
       "W11"
     ],
-    "resource_optimization": [
-      "W08"
+    "adversarial_auditing": [
+      "W09",
+      "W11"
+    ],
+    "architecture_integration": [
+      "W01",
+      "W03"
     ],
     "execution_limit": "logical assignment only; all work occurred sequentially in one Devin session"
   }

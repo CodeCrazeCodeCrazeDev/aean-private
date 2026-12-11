@@ -1,0 +1,156 @@
+{
+  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+  "generated_at_utc": "2026-12-11T21:15:00Z",
+  "hard_dependencies": {
+    "autonomous_policy_learning": [
+      "LP04_causal_inference",
+      "LP05_decision_intelligence",
+      "LP06_autonomous_policy_learning"
+    ],
+    "decision_intelligence": [
+      "LP05_decision_intelligence"
+    ],
+    "formal_neural_reentry": [
+      "LP05_decision_intelligence",
+      "protected_evaluation",
+      "independent_replication",
+      "operator_compute_authorization"
+    ]
+  },
+  "interpretation": "some observational learning programs can advance as non-qualifying diagnostics or methodology, but none may claim causal decision intelligence, autonomous policy authority or superior architecture qualification before the frozen evidence and governance gates",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "rows": [
+    {
+      "can_advance_before_500_20_gate": "yes_nonqualifying_observational_research_only",
+      "dependency_reason": "representation learning does not require decision labels, but it also cannot qualify decision intelligence",
+      "primary_current_blocker": "no license-cleared row-level source is currently approved for training; metadata/schema and synthetic software fixtures may advance",
+      "program_id": "LP01_observational_representation",
+      "qualification_output_allowed_before_gate": "nonqualifying diagnostic/methodology evidence only",
+      "required_evidence_summary": [
+        "timestamped or wave-stamped venture/economic observations",
+        "source identity/version, entity identifier, observation period and known-at metadata",
+        "missingness indicators and license/privacy clearance"
+      ],
+      "required_upstream_programs": [],
+      "requires_frozen_decision_corpus": false
+    },
+    {
+      "can_advance_before_500_20_gate": "yes_nonqualifying_observational_dynamics_only",
+      "dependency_reason": "observational dynamics can be learned without decision records, but interventional world-model claims cannot",
+      "primary_current_blocker": "license/access gates; only methodological design and synthetic identifiability checks are immediately executable",
+      "program_id": "LP02_probabilistic_world_model",
+      "qualification_output_allowed_before_gate": "nonqualifying diagnostic/methodology evidence only",
+      "required_evidence_summary": [
+        "longitudinal entity-level observations with timestamps or intervals",
+        "measurement method, censoring, survival/exit and reporting-delay metadata",
+        "license and privacy clearance for row-level training"
+      ],
+      "required_upstream_programs": [
+        "LP01_observational_representation"
+      ],
+      "requires_frozen_decision_corpus": false
+    },
+    {
+      "can_advance_before_500_20_gate": "yes_nonqualifying_forecasting_research_only",
+      "dependency_reason": "forecasting can use observational outcomes, but accurate forecasting alone does not establish decision superiority",
+      "primary_current_blocker": "no row-level source is both license-cleared and schema-reviewed for training",
+      "program_id": "LP03_temporal_forecasting",
+      "qualification_output_allowed_before_gate": "nonqualifying diagnostic/methodology evidence only",
+      "required_evidence_summary": [
+        "ordered entity-level observations and outcomes",
+        "horizon-specific as-of datasets",
+        "reporting lag, missingness, repeated measures and censoring metadata"
+      ],
+      "required_upstream_programs": [
+        "LP01_observational_representation"
+      ],
+      "requires_frozen_decision_corpus": false
+    },
+    {
+      "can_advance_before_500_20_gate": "limited_methodology_and_randomized_program_analysis_only",
+      "dependency_reason": "experimental program effects can be studied independently, but causal inference about operator decisions requires the frozen decision corpus or an approved amendment",
+      "primary_current_blocker": "licensed row-level access and independent review",
+      "program_id": "LP04_causal_inference",
+      "qualification_output_allowed_before_gate": "program-effect or methodology evidence only; no operator-decision architecture claim",
+      "required_evidence_summary": [
+        "documented intervention/action assignment or operator choice",
+        "pre-action covariates, alternatives/constraints and post-action outcomes",
+        "randomization or credible observational identification assumptions"
+      ],
+      "required_upstream_programs": [
+        "LP02_probabilistic_world_model"
+      ],
+      "requires_frozen_decision_corpus": "for_operator_decision_causal_claims"
+    },
+    {
+      "can_advance_before_500_20_gate": "schema_infrastructure_and_protocol_only",
+      "dependency_reason": "this is exactly the evidence domain the frozen gate protects",
+      "primary_current_blocker": "0 verified eligible decisions across 0 ventures",
+      "program_id": "LP05_decision_intelligence",
+      "qualification_output_allowed_before_gate": "none before frozen gate and independent qualification",
+      "required_evidence_summary": [
+        "the frozen decision-outcome corpus: explicit operator decisions at documented times with later outcomes",
+        "pre-decision information state, alternatives, constraints, actor and provenance",
+        "license/privacy/independent-review clearance"
+      ],
+      "required_upstream_programs": [
+        "LP02_probabilistic_world_model",
+        "LP03_temporal_forecasting",
+        "LP04_causal_inference"
+      ],
+      "requires_frozen_decision_corpus": true
+    },
+    {
+      "can_advance_before_500_20_gate": "governance_interface_and_simulator_diagnostics_only",
+      "dependency_reason": "policy claims are stronger than decision-outcome prediction and inherit the frozen corpus requirement plus additional causal/authorization gates",
+      "primary_current_blocker": "decision corpus, causal validation and operator authorization all missing",
+      "program_id": "LP06_autonomous_policy_learning",
+      "qualification_output_allowed_before_gate": "none before frozen gate and independent qualification",
+      "required_evidence_summary": [
+        "validated decision-outcome corpus",
+        "validated causal/world model or controlled experimental environment",
+        "operator authorization boundary and action risk class"
+      ],
+      "required_upstream_programs": [
+        "LP04_causal_inference",
+        "LP05_decision_intelligence"
+      ],
+      "requires_frozen_decision_corpus": true
+    },
+    {
+      "can_advance_before_500_20_gate": "yes_methodology_and_benchmark_infrastructure_nonqualifying",
+      "dependency_reason": "continual-learning methods can be benchmarked independently, but continual decision-intelligence updates require the frozen corpus",
+      "primary_current_blocker": "need a measured forgetting bottleneck before new architecture complexity",
+      "program_id": "LP07_continual_learning",
+      "qualification_output_allowed_before_gate": "nonqualifying diagnostic/methodology evidence only",
+      "required_evidence_summary": [
+        "versioned longitudinal datasets and checkpoints",
+        "time-ordered update stream with known-at metadata",
+        "outcome feedback and calibration history"
+      ],
+      "required_upstream_programs": [
+        "LP01_observational_representation",
+        "LP03_temporal_forecasting"
+      ],
+      "requires_frozen_decision_corpus": "for_decision_relevant_updates"
+    },
+    {
+      "can_advance_before_500_20_gate": "limited_observational_and_synthetic_diagnostic_research_only",
+      "dependency_reason": "observational interaction modeling can proceed separately, but coordination decisions are decision intelligence",
+      "primary_current_blocker": "no measured bottleneck justifying a new neural coordination architecture",
+      "program_id": "LP08_economic_coordination",
+      "qualification_output_allowed_before_gate": "none before frozen gate and independent qualification",
+      "required_evidence_summary": [
+        "multi-entity interactions with timestamps, roles and outcomes",
+        "market-level or network linkage and consent/privacy review",
+        "decision corpus when coordination policy is the target"
+      ],
+      "required_upstream_programs": [
+        "LP02_probabilistic_world_model",
+        "LP05_decision_intelligence"
+      ],
+      "requires_frozen_decision_corpus": "for_coordination_policy_claims"
+    }
+  ],
+  "schema": "learning-program-dependency-matrix-v1"
+}

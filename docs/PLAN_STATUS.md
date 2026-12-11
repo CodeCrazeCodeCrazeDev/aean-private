@@ -24,6 +24,20 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | focused verification | **green** | 17 passed in 15.31s for paired/control/registry tests; earlier research subset 50 passed in 1012.06s `[MEASURED]` |
 | remaining autonomous neural work | **none currently justified** | input-integrity utility needs an operator/domain cost model; neural re-entry needs >=500 real decisions/outcomes; RAM/disk/API-session limits persist `[REPO]+[MEASURED]` |
 
+## Neural evidence-separated acceleration checkpoint (2026-12-11)
+
+|| Item | Status | Evidence |
+||---|---|---|
+|| evidence-separated architecture | **specified; amendment inactive** | eight learning programs separated by evidence type; representation/world-model/forecasting may advance only as license-cleared non-qualifying observational research, while causal decision intelligence and policy learning remain frozen-gate dependent `[REPO]` |
+|| dataset access clarification | **operator-ready; nothing sent** | `DATASET_ACCESS_CLARIFICATION_PACKAGE.json` carries exact CAUSEE/PSED/World Bank questions and access actions; no accounts, terms, communications or downloads beyond prior public metadata/files `[REPO]` |
+|| alternative evidence expansion | **done; zero eligible** | 11 entries including BPI/process/project/intervention sources; none document enough venture-operator decision semantics to count `[REPO]` |
+|| prospective evidence backend | **software-validation only** | hash-chained local backend validates synthetic consent/enrollment/decision/outcome/review/withdrawal chains and refuses real participant events before approvals; no recruitment/personal data `[MEASURED]` |
+|| candidate architectures | **five specifications; hypotheses only** | none implemented or trained; JEPA/hidden-lag negative evidence preserved `[REPO]` |
+|| compatibility repair | **done** | immutable pre-close rehearsal fixture replaces mutable live-ledger premise; regression coverage included `[MEASURED]` |
+|| qualification | **NO_QUALIFIED_ARCHITECTURE unchanged** | verified eligible counts remain 0 decisions / 0 ventures; production unchanged `[REPO]` |
+|| focused verification | **green** | evidence/research selection **125 passed in 27.02s**; program/constitution selection **48 passed in 18.97s**; validators green. Full suite not run `[MEASURED]` |
+|| next operator decision | **required** | license/access clarification, inactive amendment approval/rejection, prospective protocol activation/rejection and independent-review ownership — exact items in `docs/OPERATOR_INBOX.md` `[REPO]` |
+
 ## Business-state ownership implementation checkpoint (2026-12-01)
 
 | Item | Status | Evidence |
