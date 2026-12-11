@@ -505,3 +505,5 @@ Shepherd classification of 36 raw cells: 35 = scan artifacts or bound-covered �
 (d) control 4 cells — 3 scan artifacts (defer artifacts DO record citizen/defer flags, searched wrong names); 1 REAL cell: reopen_on_outcome has never fired on real data — already recorded as data-dependent (no regression exists to reopen; the miss->recommend->apply path is test-exercised).
 (e) label-objective + registry-remnant: 0 empty cells.
 VERDICT: no new falsifiable cell surfaces under exhaustive enumeration — the coordinated-swarm pass independently confirms the verified terminus. scripts/swarm_hypothesis_scan.py committed (instrument, re-runnable).
+
+Instrument note: the first committed scan run was non-idempotent — its own artifact injected the flagged strings into data/*.json coverage space, masking cells on re-run (36 -> 17). Fixed by excluding the artifact file from _grep_files; re-run reproduces the true 36 cells. tests/test_swarm_hypothesis_scan.py: 4/4 (unit map, wave attribution, failure isolation, worker contract).

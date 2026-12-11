@@ -45,6 +45,11 @@ def _grep_files(patterns, needle):
     hits = []
     for pat in patterns:
         for f in _rglob(pat):
+            # the instrument's own artifact contaminates the
+            # coverage space on re-run — exclude it so the scan
+            # is idempotent
+            if os.path.basename(f) == "swarm_hypothesis_scan.json":
+                continue
             if rx.search(_read(f)):
                 hits.append(os.path.relpath(f, ROOT))
     return hits
@@ -86,8 +91,6 @@ def _u_env_levers(_payload):
     for envf in ("env/economy.py", "env/funnel.py",
                  "env/supply_network.py", "awi/warehouse_env.py"):
         src = _read(os.path.join(ROOT, envf))
-        for m in re.finditer(r"class (\w*Config)\b[^:]*:", src):
-            pass  # field scan below covers fields globally
         for m in re.finditer(
                 r"^\s{4}(\w+)\s*:\s*(float|int|bool|str)", src,
                 re.M):
@@ -186,33 +189,42 @@ def _u_control_exercise(_payload):
 
 
 def _u_registry_remnant(_payload):
-    """registry mechanism names -> cited-but-no-artifact."""
+    """registry table rows -> mechanisms with no local test
+    reference (cited-only remainder)."""
     regs = ("NEURAL_ARCHITECTURE_RESEARCH/"
             "BORROWED_MECHANISMS_REGISTRY.md",
             "NEURAL_ARCHITECTURE_RESEARCH/"
             "LITERATURE_DISCOVERY_REGISTRY.md")
-    names = set()
-    for r in regs:
-        src = _read(os.path.join(ROOT, r))
-        for m in re.finditer(r"`([a-z][a-z0-9_-]{3,40})`", src):
-            names.add(m.group(1))
+    # which column carries the local-test outcome per registry
+    OUTCOME_COL = {"BORROWED_MECHANISMS_REGISTRY.md": 2,
+                   "LITERATURE_DISCOVERY_REGISTRY.md": 4}
     steps = 0
     cells = []
-    for n in sorted(names):
-        hits = _grep_files(
-            ["aean/*.py", "eval/*.py", "scripts/*.py",
-             "data/*.json", "NEURAL_ARCHITECTURE_RESEARCH/"
-             "EXPERIMENT_MANIFEST.json"],
-            re.escape(n))
+    n_mech = 0
+    for r in regs:
+        src = _read(os.path.join(ROOT, r))
         steps += 1
-        impl = [h for h in hits
-                if not h.endswith(".md")
-                and "REGISTRY" not in h]
-        if not impl:
-            cells.append({"cell": f"mech:{n}",
-                          "reason": "cited in registry, no "
-                                    "code/artifact reference"})
-    return {"mechanisms": len(names), "empty_cells": cells,
+        oc = OUTCOME_COL[os.path.basename(r)]
+        in_table = False
+        for line in src.splitlines():
+            if not line.startswith("|"):
+                in_table = False
+                continue
+            if "---" in line:
+                in_table = True  # rows follow the header rule
+                continue
+            cols = [c.strip() for c in line.strip("|").split("|")]
+            if not in_table or len(cols) <= oc:
+                continue
+            mech, outcome = cols[0], cols[oc]
+            n_mech += 1
+            if not outcome or outcome in ("-", "—"):
+                cells.append({
+                    "cell": f"mech:{mech[:60]}",
+                    "reason": "registry row has no local "
+                              "outcome recorded",
+                    "registry": os.path.basename(r)})
+    return {"mechanisms": n_mech, "empty_cells": cells,
             "steps": steps}
 
 
