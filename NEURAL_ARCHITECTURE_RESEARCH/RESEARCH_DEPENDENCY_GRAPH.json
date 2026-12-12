@@ -1,377 +1,234 @@
 {
-  "graph_id": "research-dependency-graph-v1",
-  "updated_at": "2026-12-12T17:40:00Z",
-  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
-  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
-  "qualification_boundary": {
-    "formal_neural_qualification_requires": [
-      "frozen hypotheses and acceptance criteria",
-      "500 real dated decisions with outcomes across 20 ventures, time-split",
-      "small-module held-out proper-score plateau across 3 seeds",
-      "operator compute authorization",
-      "matched-resource competitive baselines",
-      "protected evaluation datasets",
-      "statistical uncertainty estimates",
-      "ablations",
-      "independent replication",
-      "adversarial evaluation"
+  "activation_critical_path_update": {
+    "activation_control_implementation": {
+      "path": "ops/prospective_activation.py",
+      "sha256": "7386e88d257c37da29ff2600e14340171aa59f5f9a52c44dbdc0599bb1560ee4",
+      "state": "implemented_authenticated_strict_boolean_workspace_bound_synthetic_validation"
+    },
+    "activation_control_tests": {
+      "path": "tests/test_prospective_activation_controls.py",
+      "sha256": "488cd132808f82cad89f613c90f190879055043c47312ae297609a027acb4b08",
+      "state": "implemented_focused_selection_green"
+    },
+    "adversarial_export_tests": {
+      "path": "tests/test_prospective_export.py",
+      "sha256": "4368cb7097724e35cc71d2b5fe9f889b980a9a6de5ace3ca58f3c65ad7ff8ffe",
+      "state": "implemented_focused_selection_green"
+    },
+    "amendment_activated": false,
+    "architecture_blueprint": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+      "sha256": "3c8cbb1191e74ec85d24f45bb441141c4a1aea5ead9aaa5e21dd198f96a97ba8",
+      "state": "versioned_blueprint_v2_no_qualification"
+    },
+    "as_of_utc": "2026-12-12T19:20:00Z",
+    "candidate_feasibility": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
+      "sha256": "0f7373ac6553ee0fe2482277eb305b4702147d6d093d3259c9ec271b018eca30",
+      "state": "analysis_only_exact_reference_dimensions_parameter_counts_shortlist_a_b"
+    },
+    "canonical_export_adapter": {
+      "path": "ops/prospective_export.py",
+      "sha256": "afca08118e240ae9af6fbcb40ee9bb8b0faf33fae43d06786150a0aabd28bd27",
+      "state": "implemented_synthetic_fail_closed"
+    },
+    "dataset_clarification_messages": {
+      "prepared_count": 4,
+      "private_record_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_record_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "responses_received": 0,
+      "state": "prepared_not_transmitted",
+      "transmitted_count": 0
+    },
+    "executable_neural_research_decision": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+      "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+      "state": "no_new_training_justified_archived_synthetic_constructor_persistence_ordering_decisive"
+    },
+    "external_dependency_register": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+      "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
+      "state": "prepared_not_transmitted"
+    },
+    "future_experiment_contracts": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
+      "sha256": "244532e90b3bf58f3fe49918654d026b29e5c4facc278a14e3ee5c09b8994ddf",
+      "state": "frozen_for_review_not_executed"
+    },
+    "independent_amendment_review_package": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+      "sha256": "5d1af6fd4c8941312eb333a3a8c54f6694350fbd064699142682a716656d28e4",
+      "state": "prepared_not_activated"
+    },
+    "independent_reviewer_recruitment": {
+      "candidate_count": 6,
+      "messages_transmitted": 0,
+      "private_record_path": "data/private/independent_review_recruitment_2026-12-12.json",
+      "private_record_sha256": "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b",
+      "state": "candidates_identified_not_contacted"
+    },
+    "neural_training_executed": false,
+    "operator_access_action_package": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+      "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
+      "state": "prepared_not_sent"
+    },
+    "real_participant_collection_activated": false,
+    "secure_payload_store": {
+      "path": "ops/prospective_secure_store.py",
+      "sha256": "628cad44f1c5b9a6cac29b22caf8871faa3c08c1fbbcfb405b7c0fc21c6f2876",
+      "state": "implemented_synthetic_validation_only"
+    },
+    "security_boundary_tests": {
+      "path": "tests/test_prospective_security_boundary.py",
+      "sha256": "25abf8b9a94a138ba9da8d99965142393216f6dea63f17becc41ae5d746a2456",
+      "state": "implemented_focused_selection_green"
+    },
+    "security_statistical_review": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+      "sha256": "db557122b23d610b873ade22fb6749b7321042c5963a55d9f02955f583e3bda9",
+      "state": "prepared_not_ready_for_real_participants"
+    },
+    "shortlisted_candidates": [
+      "candidate_a_structured_probabilistic_world_model",
+      "candidate_b_compact_recurrent_latent_world_model"
     ],
-    "exploratory_experiments_are_not_qualification": true,
-    "synthetic_success_is_not_real_world_economic_intelligence": true
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0
   },
+  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
   "blockers": [
     {
       "blocker_id": "B-real-decision-corpus",
-      "kind": "real_world_evidence",
-      "status": "operator_and_time_dependent",
-      "measured_state": "0 verified eligible decisions across 0 ventures toward the frozen 500/20 gate; CAUSEE supplies 479 ventures with at least one candidate timed activity and later numeric outcome as an upper-bound linkage, but these are not verified decision records",
+      "blocks_all_exploration": false,
       "blocks_formal_qualification": true,
-      "blocks_all_exploration": false
+      "kind": "real_world_evidence",
+      "measured_state": "0 verified eligible decisions across 0 ventures toward the frozen 500/20 gate; CAUSEE supplies 479 ventures with at least one candidate timed activity and later numeric outcome as an upper-bound linkage, but these are not verified decision records",
+      "status": "operator_and_time_dependent"
     },
     {
       "blocker_id": "B-independent-review",
-      "kind": "external_review",
-      "status": "operator_dependent",
+      "blocks_all_exploration": false,
       "blocks_formal_qualification": true,
-      "blocks_all_exploration": false
+      "kind": "external_review",
+      "status": "operator_dependent"
     },
     {
       "blocker_id": "B-compute-resource",
-      "kind": "compute_memory_disk",
-      "status": "partially_mitigable_locally",
-      "measured_state": "CPU-only, 4 logical CPUs, no CUDA; 2026-12-11 probes observed roughly 0.43-1.16 GB RAM available and 0.33-7.22 GB disk free during the evidence cycle; use streaming and preflight checks",
+      "blocks_all_exploration": false,
       "blocks_formal_qualification": true,
-      "blocks_all_exploration": false
+      "kind": "compute_memory_disk",
+      "measured_state": "CPU-only, 4 logical CPUs, no CUDA; 2026-12-11 probes observed roughly 0.43-1.16 GB RAM available and 0.33-7.22 GB disk free during the evidence cycle; use streaming and preflight checks",
+      "status": "partially_mitigable_locally"
     },
     {
       "blocker_id": "B-operator-authorization",
-      "kind": "governance",
-      "status": "operator_dependent",
+      "blocks_all_exploration": false,
       "blocks_external_actions_paid_compute_production_and_scale": true,
-      "blocks_all_exploration": false
+      "kind": "governance",
+      "status": "operator_dependent"
     },
     {
       "blocker_id": "B-independent-worker-provider",
-      "kind": "orchestration",
-      "status": "unavailable_in_current_environment",
-      "measured_state": "three attempted Devin subagent spawns failed with Permission denied: no API providers are available",
       "blocks_genuine_parallel_swarm": true,
-      "blocks_logical_sequential_research": false
+      "blocks_logical_sequential_research": false,
+      "kind": "orchestration",
+      "measured_state": "three attempted Devin subagent spawns failed with Permission denied: no API providers are available",
+      "status": "unavailable_in_current_environment"
     },
     {
       "blocker_id": "B-cost-model-input-integrity",
-      "kind": "domain_preference_evidence",
-      "status": "not_required_for_conditional_surface",
+      "blocks_conditional_scientific_analysis": false,
       "blocks_deployment_threshold_selection": true,
-      "blocks_conditional_scientific_analysis": false
+      "kind": "domain_preference_evidence",
+      "status": "not_required_for_conditional_surface"
     },
     {
       "blocker_id": "B-license-neural-use-review",
-      "kind": "license_and_downstream_use",
-      "status": "operator_transmission_or_qualified_legal_review_required",
-      "measured_state": "official CAUSEE/PSED/World Bank contact routes are verified and exact clarification messages are prepared in the private operator package, but no communication has been transmitted and no written answer has been received",
+      "blocks_all_exploration": false,
       "blocks_dataset_incorporation_and_formal_qualification": true,
       "blocks_metadata_and_local_read_only_schema_audit": false,
-      "blocks_all_exploration": false
+      "kind": "license_and_downstream_use",
+      "measured_state": "official CAUSEE/PSED/World Bank contact routes are verified and exact clarification messages are prepared in the private operator package, but no communication has been transmitted and no written answer has been received",
+      "status": "operator_transmission_or_qualified_legal_review_required"
     },
     {
       "blocker_id": "B-psed-authorized-access",
-      "kind": "external_dataset_access",
-      "status": "operator_account_or_institutional_access_required",
-      "measured_state": "ICPSR support route is verified and clarification text is prepared; no account was created, terms accepted, microdata downloaded or response received",
-      "blocks_row_level_schema_and_evidence_validation": true,
+      "blocks_all_exploration": false,
       "blocks_metadata_review": false,
-      "blocks_all_exploration": false
+      "blocks_row_level_schema_and_evidence_validation": true,
+      "kind": "external_dataset_access",
+      "measured_state": "ICPSR support route is verified and clarification text is prepared; no account was created, terms accepted, microdata downloaded or response received",
+      "status": "operator_account_or_institutional_access_required"
     },
     {
       "blocker_id": "B-decision-time-semantics",
-      "kind": "evidence_semantics",
-      "status": "measured_unresolved_for_public_startup_activity_data",
-      "measured_state": "CAUSEE activity dates indicate when startup activities occurred, not when a venture operator decided among documented alternatives; randomized treatment assignments are likewise excluded",
-      "blocks_counting_activity_rows_as_decisions": true,
+      "blocks_all_exploration": false,
       "blocks_conservative_linkage_audit": false,
-      "blocks_all_exploration": false
+      "blocks_counting_activity_rows_as_decisions": true,
+      "kind": "evidence_semantics",
+      "measured_state": "CAUSEE activity dates indicate when startup activities occurred, not when a venture operator decided among documented alternatives; randomized treatment assignments are likewise excluded",
+      "status": "measured_unresolved_for_public_startup_activity_data"
     },
     {
       "blocker_id": "B-prospective-privacy-deletion-review",
-      "kind": "privacy_security_methodology",
-      "status": "independent_review_and_operational_security_controls_required_before_real_participant_collection",
-      "measured_state": "synthetic separated encrypted payload storage, keyed pseudonymous commitments, deletion certificates, export scanning and incident quarantine are implemented, but production KMS/RBAC/ACLs, deletion propagation, scanner validation and independent security/ethics review remain unresolved",
+      "blocks_all_exploration": false,
       "blocks_real_participant_collection": true,
       "blocks_synthetic_software_validation": false,
-      "blocks_all_exploration": false
+      "kind": "privacy_security_methodology",
+      "measured_state": "synthetic separated encrypted payload storage, keyed pseudonymous commitments, deletion certificates, export scanning and incident quarantine are implemented, but production KMS/RBAC/ACLs, deletion propagation, scanner validation and independent security/ethics review remain unresolved",
+      "status": "independent_review_and_operational_security_controls_required_before_real_participant_collection"
     }
   ],
-  "hypotheses": [
-    {
-      "hypothesis_id": "H-operating-rules-statistical-control",
-      "candidate": "deterministic rules + statistical/evidence controls",
-      "research_class": "immediately_executable",
-      "status": "current_operating_baseline_qualified_with_scope",
-      "dependencies": [],
-      "blockers": [],
-      "permitted_work": "preserve as control in every comparison; improve deterministic workflow gates through existing business WPs",
-      "qualification_effect": "baseline only; not neural superiority"
+  "critical_path_acceleration_update": {
+    "alternative_decision_evidence_registry": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json",
+      "sha256": "0ac41d6a93a9be9ffecd1374c798025692be585f57e4da96807c779cb4e103bf",
+      "state": "validated_zero_eligible"
     },
-    {
-      "hypothesis_id": "H-input-integrity-costed-gate",
-      "candidate": "input-integrity detector operating-point analysis",
-      "research_class": "immediately_executable",
-      "status": "measured_conditional_decision_surface",
-      "dependencies": [
-        "D-jepa-channel-paired-raw-scores"
-      ],
-      "blockers": [],
-      "permitted_work": "use the measured conditional surface; no deployment threshold without real prevalence/cost evidence",
-      "qualification_effect": "no deployment threshold and no architecture qualification"
+    "as_of_utc": "2026-12-11T22:05:00Z",
+    "compatibility_repair": {
+      "fixture": "tests/fixtures/first_learning_rehearsal/aean-beta-preclose-2026-11-28.jsonl",
+      "fixture_sha256": "d49e70a0bc4a344f930cd08b8636ce78a24cf209bbf1953ad0fb198beddc2a35",
+      "result": "6 passed in focused rehearsal module after replacing mutable live-ledger dependency with immutable pre-close fixture",
+      "test": "tests/test_first_learning_rehearsal.py"
     },
-    {
-      "hypothesis_id": "H-jepa-input-integrity",
-      "candidate": "JEPA channel-consistency input-integrity detector",
-      "research_class": "dependent_on_operator_authorization",
-      "status": "deprioritized_no_detection_power_advantage",
-      "dependencies": [
-        "D-cost-model-input-integrity"
-      ],
-      "blockers": [
-        "B-cost-model-input-integrity"
-      ],
-      "permitted_work": "none beyond the conditional surface unless a materially different latent-prediction hypothesis is predeclared",
-      "qualification_effect": "not qualified; do not integrate"
+    "dataset_access_clarification_package": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
+      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
+      "state": "prepared_not_sent"
     },
-    {
-      "hypothesis_id": "H-lightweight-recurrent-economic-world-model",
-      "candidate": "lightweight recurrent economic world model",
-      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "forecast_baseline_negative_but_diagnostics_permitted",
-      "dependencies": [
-        "D-resource-preflight"
-      ],
-      "blockers": [
-        "B-real-decision-corpus"
-      ],
-      "permitted_work": "small synthetic nonlinear/regime-shift forecasting and calibration diagnostics against persistence/ridge; formal decision qualification remains gated",
-      "qualification_effect": "diagnostic only"
+    "evidence_separated_architecture": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/EVIDENCE_SEPARATED_ARCHITECTURE.json",
+      "sha256": "28cceadeac17f6d3f9297db7189715ad09bdda27dd23854cc4e87ee1e367c207",
+      "state": "validated"
     },
-    {
-      "hypothesis_id": "H-structured-latent-predictive",
-      "candidate": "structured latent-state predictive architecture",
-      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "untested_as_structured_latent_forecasting_hypothesis",
-      "dependencies": [
-        "D-resource-preflight"
-      ],
-      "blockers": [
-        "B-real-decision-corpus",
-        "B-compute-resource"
-      ],
-      "permitted_work": "tiny controlled latent-state diagnostic if a measurable limitation of recurrent/linear baselines is predeclared",
-      "qualification_effect": "diagnostic only"
+    "learning_program_dependency_matrix": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/LEARNING_PROGRAM_DEPENDENCY_MATRIX.json",
+      "sha256": "ea7e88d231fef381359f3d66a6984162e93ca63e35712675f2661ca134181403",
+      "state": "validated"
     },
-    {
-      "hypothesis_id": "H-hybrid-neural-symbolic",
-      "candidate": "hybrid recurrent neural + symbolic architecture",
-      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "measured_partially_retained_as_system_pattern",
-      "dependencies": [],
-      "blockers": [
-        "B-real-decision-corpus"
-      ],
-      "permitted_work": "mechanism composition and evidence-grounding diagnostics; already the strongest architecture pattern",
-      "qualification_effect": "not neural superiority by itself"
+    "neural_candidate_architecture_specs": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+      "sha256": "db4bb73ba9982773b92ea3c2b36360c87a10013d7df9c0c2ce62f86fc8d3ed33",
+      "state": "hypotheses_only"
     },
-    {
-      "hypothesis_id": "H-compact-transformer-economic-representation",
-      "candidate": "compact Transformer economic representation model",
-      "research_class": "dependent_on_additional_compute",
-      "status": "substrate_scoped_not_competitive",
-      "dependencies": [
-        "D-resource-preflight"
-      ],
-      "blockers": [
-        "B-real-decision-corpus",
-        "B-compute-resource"
-      ],
-      "permitted_work": "only small targeted mechanism diagnostics; broad substrate scale-up unjustified",
-      "qualification_effect": "no qualification"
+    "operator_controlled_venture_scan": {
+      "forward_window_outcomes": 2,
+      "ledgers_seen": 4,
+      "legacy_decision_rows": 12,
+      "legacy_decisions_with_outcomes": 4,
+      "ventures_with_legacy_decision_rows": 3,
+      "verified_eligible_decisions_toward_frozen_gate": 0
     },
-    {
-      "hypothesis_id": "H-state-space-economic-dynamics",
-      "candidate": "state-space economic dynamics model",
-      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "negative_result_archived_identifiability_audit_pass_with_warnings",
-      "dependencies": [
-        "D-resource-preflight",
-        "D-ssm-dynamics-hidden-lag",
-        "D-hidden-lag-identifiability-audit"
-      ],
-      "blockers": [
-        "B-real-decision-corpus"
-      ],
-      "permitted_work": "none by default; reopen only with a materially different bottleneck or larger evidence-justified hypothesis. Deterministic mechanism composition remains the strong control pattern.",
-      "qualification_effect": "not qualified; small synthetic diagnostic negative"
+    "prospective_evidence_system_spec": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
+      "sha256": "b6ed7f4db661ca43d7e6f0e714ceea3522a5928d8b8bf4d89c70174e877a83a5",
+      "state": "implemented_validation_only_inactive"
     },
-    {
-      "hypothesis_id": "H-memory-augmented-economic-reasoning",
-      "candidate": "memory-augmented economic reasoning architecture",
-      "research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "status": "no_surviving_decision_relevant_hypothesis",
-      "dependencies": [
-        "D-real-decision-corpus"
-      ],
-      "blockers": [
-        "B-real-decision-corpus",
-        "B-compute-resource"
-      ],
-      "permitted_work": "synthetic retention/forgetting micro-diagnostics only; no architecture qualification",
-      "qualification_effect": "diagnostic only"
-    },
-    {
-      "hypothesis_id": "H-carved-evidence-decision-substrate",
-      "candidate": "carved/gated compact substrate",
-      "research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "status": "substrate_positive_decision_negative",
-      "dependencies": [
-        "D-real-decision-corpus"
-      ],
-      "blockers": [
-        "B-real-decision-corpus"
-      ],
-      "permitted_work": "none unless a new decision-relevant mechanism hypothesis appears; prior closed-loop decision transfer failed",
-      "qualification_effect": "not qualified"
-    },
-    {
-      "hypothesis_id": "H-mechanism-composing-world-model",
-      "candidate": "mechanism-composing world model",
-      "research_class": "immediately_executable",
-      "status": "measured_positive_bounded_but_saturated",
-      "dependencies": [],
-      "blockers": [],
-      "permitted_work": "use as deterministic/statistical control and architecture-by-construction pattern; no named open mechanism family remains",
-      "qualification_effect": "not a neural superiority claim"
-    },
-    {
-      "hypothesis_id": "H-real-world-evidence-acquisition",
-      "candidate": "decision-outcome corpus acquisition pipeline",
-      "research_class": "executable_with_legitimate_public_data",
-      "status": "operator_action_package_prepared_zero_verified_decision_records",
-      "dependencies": [
-        "D-real-world-access-license-matrix",
-        "D-causee-public-schema-audit",
-        "D-decision-outcome-field-mapping",
-        "D-decision-corpus-validator",
-        "D-prospective-evidence-protocol",
-        "D-operator-evidence-access-action-package"
-      ],
-      "blockers": [
-        "B-license-neural-use-review",
-        "B-psed-authorized-access",
-        "B-decision-time-semantics",
-        "B-independent-review",
-        "B-operator-authorization"
-      ],
-      "permitted_work": "operator-facing access/license clarification and lawful acquisition preparation only; no training, redistribution or counting until legal/privacy/independent review clears rows",
-      "qualification_effect": "evidence acquisition only; does not satisfy gate without validation"
-    },
-    {
-      "hypothesis_id": "H-execution-resource-diagnostics",
-      "candidate": "resource preflight/checkpointing infrastructure",
-      "research_class": "immediately_executable",
-      "status": "implemented_preflight_locking_atomic_checkpointing",
-      "dependencies": [],
-      "blockers": [],
-      "permitted_work": "implement preflight, process locking, atomic checkpoints, resumable experiment utilities and small-scale screening discipline",
-      "qualification_effect": "infrastructure only"
-    },
-    {
-      "hypothesis_id": "H-state-space-ordering-representation",
-      "candidate": "bounded input-dependent diagonal state-space action-ordering representation",
-      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "abandoned_before_results_endpoint_bound",
-      "dependencies": [
-        "D-resource-preflight",
-        "D-ranker-arch-ordering-baseline"
-      ],
-      "blockers": [
-        "B-real-decision-corpus",
-        "B-compute-resource"
-      ],
-      "permitted_work": "none on the saturated ordering endpoint; reopen only under the registry endpoint re-open conditions",
-      "qualification_effect": "diagnostic only"
-    },
-    {
-      "hypothesis_id": "H-experimental-identifiability-gate",
-      "candidate": "mandatory pre-experiment identifiability and endpoint-validity gate",
-      "research_class": "immediately_executable",
-      "status": "implemented_and_hidden_lag_retrospective_audit_complete",
-      "dependencies": [
-        "D-hidden-lag-identifiability-audit"
-      ],
-      "blockers": [],
-      "permitted_work": "analytical inspection and minimal deterministic diagnostics before any future architecture training run",
-      "qualification_effect": "methodological gate only; it does not qualify any architecture"
-    },
-    {
-      "hypothesis_id": "H-evidence-separated-learning-programs",
-      "candidate": "evidence-separated modular learning architecture",
-      "research_class": "dependent_on_operator_authorization",
-      "status": "independent_review_package_prepared_amendment_proposed_not_activated",
-      "dependencies": [
-        "D-evidence-separated-architecture",
-        "D-learning-program-dependency-matrix",
-        "D-dataset-access-clarification-package",
-        "D-independent-amendment-review-package"
-      ],
-      "blockers": [
-        "B-license-neural-use-review",
-        "B-operator-authorization",
-        "B-independent-review"
-      ],
-      "permitted_work": "methodology, licensing clarification, schema validation and non-qualifying design; observational representation/forecasting may advance only after license/privacy approval and never as decision-intelligence evidence",
-      "qualification_effect": "does not weaken the frozen gate; causal decision intelligence and policy learning remain blocked"
-    },
-    {
-      "hypothesis_id": "H-prospective-evidence-infrastructure",
-      "candidate": "implementation-ready draft-only prospective evidence system",
-      "research_class": "dependent_on_operator_authorization",
-      "status": "canonical_export_adapter_implemented_synthetic_only_real_collection_inactive",
-      "dependencies": [
-        "D-prospective-evidence-system-spec",
-        "D-prospective-evidence-backend",
-        "D-prospective-evidence-protocol",
-        "D-decision-corpus-validator",
-        "D-canonical-export-adapter",
-        "D-prospective-export-adversarial-tests",
-        "D-prospective-security-statistical-review"
-      ],
-      "blockers": [
-        "B-operator-authorization",
-        "B-independent-review",
-        "B-prospective-privacy-deletion-review"
-      ],
-      "permitted_work": "synthetic fail-closed validation and independent security/methodology review preparation; no participant recruitment or personal data",
-      "qualification_effect": "infrastructure only; zero rows count"
-    },
-    {
-      "hypothesis_id": "H-competing-neural-candidate-specifications",
-      "candidate": "five competing bottleneck-conditioned neural/hybrid architecture specifications",
-      "research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "status": "analytical_feasibility_screen_complete_candidates_a_b_shortlisted_not_authorized",
-      "dependencies": [
-        "D-neural-candidate-architecture-specs",
-        "D-bottleneck-architecture-registry",
-        "D-neural-candidate-feasibility-elimination",
-        "D-future-neural-experiment-contracts"
-      ],
-      "blockers": [
-        "B-real-decision-corpus",
-        "B-compute-resource",
-        "B-independent-review"
-      ],
-      "permitted_work": "compare specifications, identify missing evidence and prepare falsifiable predeclarations; no training or implementation",
-      "qualification_effect": "none until evidence, resource and governance gates are satisfied"
-    }
-  ],
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0
+  },
   "dependencies": [
     {
       "dependency_id": "D-jepa-channel-paired-raw-scores",
@@ -382,9 +239,9 @@
     {
       "dependency_id": "D-real-decision-corpus",
       "kind": "external_evidence",
-      "status": "missing_zero_verified_eligible_records",
+      "measured_state": "0 verified eligible decisions across 0 ventures as of 2026-12-11",
       "requirement": "500 real dated decisions with outcomes across 20 ventures, with decision semantics, temporal linkage, license/privacy clearance and independent review",
-      "measured_state": "0 verified eligible decisions across 0 ventures as of 2026-12-11"
+      "status": "missing_zero_verified_eligible_records"
     },
     {
       "dependency_id": "D-resource-preflight",
@@ -394,8 +251,8 @@
     {
       "dependency_id": "D-cost-model-input-integrity",
       "kind": "operator_domain_preference",
-      "status": "missing",
-      "requirement": "corruption prevalence plus false-positive/missed-corruption costs"
+      "requirement": "corruption prevalence plus false-positive/missed-corruption costs",
+      "status": "missing"
     },
     {
       "dependency_id": "D-ranker-arch-ordering-baseline",
@@ -463,43 +320,43 @@
       "dependency_id": "D-evidence-separated-architecture",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EVIDENCE_SEPARATED_ARCHITECTURE.json",
-      "status": "validated_evidence_separated_learning_specification",
-      "sha256": "28cceadeac17f6d3f9297db7189715ad09bdda27dd23854cc4e87ee1e367c207"
+      "sha256": "28cceadeac17f6d3f9297db7189715ad09bdda27dd23854cc4e87ee1e367c207",
+      "status": "validated_evidence_separated_learning_specification"
     },
     {
       "dependency_id": "D-learning-program-dependency-matrix",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/LEARNING_PROGRAM_DEPENDENCY_MATRIX.json",
-      "status": "validated_learning_program_dependency_matrix",
-      "sha256": "ea7e88d231fef381359f3d66a6984162e93ca63e35712675f2661ca134181403"
+      "sha256": "ea7e88d231fef381359f3d66a6984162e93ca63e35712675f2661ca134181403",
+      "status": "validated_learning_program_dependency_matrix"
     },
     {
       "dependency_id": "D-dataset-access-clarification-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-      "status": "operator_ready_license_clarification_package_not_sent",
-      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3"
+      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
+      "status": "operator_ready_license_clarification_package_not_sent"
     },
     {
       "dependency_id": "D-alternative-decision-evidence-registry",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json",
-      "status": "expanded_metadata_first_source_registry_zero_eligible",
-      "sha256": "0ac41d6a93a9be9ffecd1374c798025692be585f57e4da96807c779cb4e103bf"
+      "sha256": "0ac41d6a93a9be9ffecd1374c798025692be585f57e4da96807c779cb4e103bf",
+      "status": "expanded_metadata_first_source_registry_zero_eligible"
     },
     {
       "dependency_id": "D-neural-candidate-architecture-specs",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
-      "status": "competing_candidate_specifications_hypotheses_only",
-      "sha256": "db4bb73ba9982773b92ea3c2b36360c87a10013d7df9c0c2ce62f86fc8d3ed33"
+      "sha256": "db4bb73ba9982773b92ea3c2b36360c87a10013d7df9c0c2ce62f86fc8d3ed33",
+      "status": "competing_candidate_specifications_hypotheses_only"
     },
     {
       "dependency_id": "D-prospective-evidence-system-spec",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
-      "status": "implementation_ready_specification_inactive",
-      "sha256": "a0796b01e464bae8620b4bd5e5c0a19409bd1369662d59881eecfc5007fc764c"
+      "sha256": "b6ed7f4db661ca43d7e6f0e714ceea3522a5928d8b8bf4d89c70174e877a83a5",
+      "status": "implementation_ready_specification_inactive"
     },
     {
       "dependency_id": "D-prospective-evidence-backend",
@@ -511,56 +368,56 @@
       "dependency_id": "D-deterministic-learning-rehearsal-fixture",
       "kind": "artifact",
       "path": "tests/fixtures/first_learning_rehearsal/aean-beta-preclose-2026-11-28.jsonl",
-      "status": "immutable_preclose_fixture_replaces_mutable_live_dependency",
-      "sha256": "d49e70a0bc4a344f930cd08b8636ce78a24cf209bbf1953ad0fb198beddc2a35"
+      "sha256": "d49e70a0bc4a344f930cd08b8636ce78a24cf209bbf1953ad0fb198beddc2a35",
+      "status": "immutable_preclose_fixture_replaces_mutable_live_dependency"
     },
     {
       "dependency_id": "D-canonical-export-adapter",
       "kind": "artifact",
       "path": "ops/prospective_export.py",
-      "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
+      "sha256": "afca08118e240ae9af6fbcb40ee9bb8b0faf33fae43d06786150a0aabd28bd27",
       "status": "implemented_fail_closed_synthetic_validation_only"
     },
     {
       "dependency_id": "D-prospective-export-adversarial-tests",
       "kind": "artifact",
       "path": "tests/test_prospective_export.py",
-      "sha256": "67bfa2fe7b433cbdb12134b09587c0a83ddaa6395c5282bc27c7899e69156aa7",
+      "sha256": "4368cb7097724e35cc71d2b5fe9f889b980a9a6de5ace3ca58f3c65ad7ff8ffe",
       "status": "implemented_adversarial_synthetic_regression"
     },
     {
       "dependency_id": "D-operator-evidence-access-action-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
+      "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
       "status": "prepared_exact_operator_actions_not_sent"
     },
     {
       "dependency_id": "D-independent-amendment-review-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-      "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
+      "sha256": "5d1af6fd4c8941312eb333a3a8c54f6694350fbd064699142682a716656d28e4",
       "status": "prepared_for_independent_review_not_activated"
     },
     {
       "dependency_id": "D-neural-candidate-feasibility-elimination",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
-      "sha256": "2f49ced4624b84a165872b443fe8373daf83c9030744e2fe7315b379ca42bf50",
+      "sha256": "0f7373ac6553ee0fe2482277eb305b4702147d6d093d3259c9ec271b018eca30",
       "status": "analytical_screen_complete_max_two_shortlisted"
     },
     {
       "dependency_id": "D-future-neural-experiment-contracts",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
-      "sha256": "d2b872eca421ebb7b6c173bd2f056798faf64ba98e99ab9b99543e893ef9dafc",
+      "sha256": "244532e90b3bf58f3fe49918654d026b29e5c4facc278a14e3ee5c09b8994ddf",
       "status": "frozen_for_future_review_not_executed"
     },
     {
       "dependency_id": "D-prospective-security-statistical-review",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
-      "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
+      "sha256": "db557122b23d610b873ade22fb6749b7321042c5963a55d9f02955f583e3bda9",
       "status": "prepared_for_security_ethics_methodology_review_not_ready"
     },
     {
@@ -581,22 +438,50 @@
       "dependency_id": "D-external-dependency-register-builder",
       "kind": "artifact",
       "path": "scripts/build_external_dependency_register.py",
-      "sha256": "737078abf3c4dac64f533f7c15e3eba3bd2bad28c79ed3aa81773cd16e3e70f6",
+      "sha256": "c6209b0604265d722412aa2cecb2f007adb602b340bd8b3d064a5854e5ed6edd",
       "status": "implemented_deterministic_dependency_register_builder"
     },
     {
       "dependency_id": "D-external-evidence-dependency-register",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-      "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
+      "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
       "status": "external_dependencies_registered_prepared_not_transmitted"
     },
     {
       "dependency_id": "D-prospective-system-security-spec-update",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
-      "sha256": "a0796b01e464bae8620b4bd5e5c0a19409bd1369662d59881eecfc5007fc764c",
+      "sha256": "b6ed7f4db661ca43d7e6f0e714ceea3522a5928d8b8bf4d89c70174e877a83a5",
       "status": "updated_security_boundary_spec_inactive"
+    },
+    {
+      "dependency_id": "D-prospective-activation-control-implementation",
+      "kind": "artifact",
+      "path": "ops/prospective_activation.py",
+      "sha256": "7386e88d257c37da29ff2600e14340171aa59f5f9a52c44dbdc0599bb1560ee4",
+      "status": "implemented_authenticated_activation_control_synthetic_validation"
+    },
+    {
+      "dependency_id": "D-prospective-activation-control-tests",
+      "kind": "artifact",
+      "path": "tests/test_prospective_activation_controls.py",
+      "sha256": "488cd132808f82cad89f613c90f190879055043c47312ae297609a027acb4b08",
+      "status": "implemented_activation_replay_revocation_strict_boolean_regression"
+    },
+    {
+      "dependency_id": "D-architecture-blueprint-v2",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+      "sha256": "3c8cbb1191e74ec85d24f45bb441141c4a1aea5ead9aaa5e21dd198f96a97ba8",
+      "status": "versioned_evidence_supported_architecture_blueprint_updated"
+    },
+    {
+      "dependency_id": "D-executable-neural-research-decision",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+      "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+      "status": "current_training_proposition_rejected_no_new_neural_training_justified"
     }
   ],
   "edges": [
@@ -854,10 +739,414 @@
       "from": "D-external-evidence-dependency-register",
       "to": "H-real-world-evidence-acquisition",
       "type": "records_exact_external_activation_dependencies"
+    },
+    {
+      "from": "D-prospective-activation-control-implementation",
+      "to": "H-prospective-evidence-infrastructure",
+      "type": "authenticates_activation_state_transition_in_synthetic_validation"
+    },
+    {
+      "from": "D-prospective-activation-control-tests",
+      "to": "H-prospective-evidence-infrastructure",
+      "type": "bounds_replay_revocation_and_strict_boolean_failure_modes"
+    },
+    {
+      "from": "D-neural-candidate-feasibility-elimination",
+      "to": "H-competing-neural-candidate-specifications",
+      "type": "supplies_exact_reference_dimensions_parameter_counts_and_archived_synthetic_controls"
+    },
+    {
+      "from": "D-executable-neural-research-decision",
+      "to": "H-competing-neural-candidate-specifications",
+      "type": "rejects_current_unjustified_training_proposition_without_permanent_candidate_falsification"
+    },
+    {
+      "from": "D-architecture-blueprint-v2",
+      "to": "H-competing-neural-candidate-specifications",
+      "type": "records_versioned_evidence_supported_architecture_and_promotion_gates"
+    }
+  ],
+  "evidence_acquisition_update": {
+    "as_of_utc": "2026-12-11T19:55:00Z",
+    "causee_conservative_linkage_upper_bound": {
+      "certainly_ordered_action_outcome_pairs_not_a_sample_count": 19886,
+      "interpretation": "dated startup activities are candidate actions only; no exact decision times, alternatives, motivations or causal relationships are inferred",
+      "nascent_filter_ventures": 731,
+      "pairs_where_outcome_measurement_precedes_action": 560,
+      "pairs_with_unresolved_order_due_to_precision_or_overlap": 973,
+      "unique_action_instances_with_any_later_numeric_outcome": 7980,
+      "unique_timed_nascent_venture_action_instances": 11054,
+      "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479
+    },
+    "causee_public_csv": {
+      "acquired": true,
+      "columns_total": 2728,
+      "duplicate_id_rows": 0,
+      "raw_file_committed": false,
+      "raw_file_reason": "gitignored microdata; only aggregate schema audit/hash is committed",
+      "rows_total": 1998,
+      "sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
+      "unique_ids": 1998
+    },
+    "reason_zero": "no source has documented decision timestamps plus alternatives plus license/privacy/schema/independent-review clearance",
+    "verified_eligible_decisions_toward_frozen_gate": 0,
+    "verified_eligible_ventures_toward_frozen_gate": 0
+  },
+  "graph_id": "research-dependency-graph-v1",
+  "hypotheses": [
+    {
+      "blockers": [],
+      "candidate": "deterministic rules + statistical/evidence controls",
+      "dependencies": [],
+      "hypothesis_id": "H-operating-rules-statistical-control",
+      "permitted_work": "preserve as control in every comparison; improve deterministic workflow gates through existing business WPs",
+      "qualification_effect": "baseline only; not neural superiority",
+      "research_class": "immediately_executable",
+      "status": "current_operating_baseline_qualified_with_scope"
+    },
+    {
+      "blockers": [],
+      "candidate": "input-integrity detector operating-point analysis",
+      "dependencies": [
+        "D-jepa-channel-paired-raw-scores"
+      ],
+      "hypothesis_id": "H-input-integrity-costed-gate",
+      "permitted_work": "use the measured conditional surface; no deployment threshold without real prevalence/cost evidence",
+      "qualification_effect": "no deployment threshold and no architecture qualification",
+      "research_class": "immediately_executable",
+      "status": "measured_conditional_decision_surface"
+    },
+    {
+      "blockers": [
+        "B-cost-model-input-integrity"
+      ],
+      "candidate": "JEPA channel-consistency input-integrity detector",
+      "dependencies": [
+        "D-cost-model-input-integrity"
+      ],
+      "hypothesis_id": "H-jepa-input-integrity",
+      "permitted_work": "none beyond the conditional surface unless a materially different latent-prediction hypothesis is predeclared",
+      "qualification_effect": "not qualified; do not integrate",
+      "research_class": "dependent_on_operator_authorization",
+      "status": "deprioritized_no_detection_power_advantage"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "candidate": "lightweight recurrent economic world model",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "hypothesis_id": "H-lightweight-recurrent-economic-world-model",
+      "permitted_work": "small synthetic nonlinear/regime-shift forecasting and calibration diagnostics against persistence/ridge; formal decision qualification remains gated",
+      "qualification_effect": "diagnostic only",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "forecast_baseline_negative_but_diagnostics_permitted"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "candidate": "structured latent-state predictive architecture",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "hypothesis_id": "H-structured-latent-predictive",
+      "permitted_work": "tiny controlled latent-state diagnostic if a measurable limitation of recurrent/linear baselines is predeclared",
+      "qualification_effect": "diagnostic only",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "untested_as_structured_latent_forecasting_hypothesis"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "candidate": "hybrid recurrent neural + symbolic architecture",
+      "dependencies": [],
+      "hypothesis_id": "H-hybrid-neural-symbolic",
+      "permitted_work": "mechanism composition and evidence-grounding diagnostics; already the strongest architecture pattern",
+      "qualification_effect": "not neural superiority by itself",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "measured_partially_retained_as_system_pattern"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "candidate": "compact Transformer economic representation model",
+      "dependencies": [
+        "D-resource-preflight"
+      ],
+      "hypothesis_id": "H-compact-transformer-economic-representation",
+      "permitted_work": "only small targeted mechanism diagnostics; broad substrate scale-up unjustified",
+      "qualification_effect": "no qualification",
+      "research_class": "dependent_on_additional_compute",
+      "status": "substrate_scoped_not_competitive"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "candidate": "state-space economic dynamics model",
+      "dependencies": [
+        "D-resource-preflight",
+        "D-ssm-dynamics-hidden-lag",
+        "D-hidden-lag-identifiability-audit"
+      ],
+      "hypothesis_id": "H-state-space-economic-dynamics",
+      "permitted_work": "none by default; reopen only with a materially different bottleneck or larger evidence-justified hypothesis. Deterministic mechanism composition remains the strong control pattern.",
+      "qualification_effect": "not qualified; small synthetic diagnostic negative",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "negative_result_archived_identifiability_audit_pass_with_warnings"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "candidate": "memory-augmented economic reasoning architecture",
+      "dependencies": [
+        "D-real-decision-corpus"
+      ],
+      "hypothesis_id": "H-memory-augmented-economic-reasoning",
+      "permitted_work": "synthetic retention/forgetting micro-diagnostics only; no architecture qualification",
+      "qualification_effect": "diagnostic only",
+      "research_class": "dependent_on_real_world_decision_outcome_evidence",
+      "status": "no_surviving_decision_relevant_hypothesis"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
+      "candidate": "carved/gated compact substrate",
+      "dependencies": [
+        "D-real-decision-corpus"
+      ],
+      "hypothesis_id": "H-carved-evidence-decision-substrate",
+      "permitted_work": "none unless a new decision-relevant mechanism hypothesis appears; prior closed-loop decision transfer failed",
+      "qualification_effect": "not qualified",
+      "research_class": "dependent_on_real_world_decision_outcome_evidence",
+      "status": "substrate_positive_decision_negative"
+    },
+    {
+      "blockers": [],
+      "candidate": "mechanism-composing world model",
+      "dependencies": [],
+      "hypothesis_id": "H-mechanism-composing-world-model",
+      "permitted_work": "use as deterministic/statistical control and architecture-by-construction pattern; no named open mechanism family remains",
+      "qualification_effect": "not a neural superiority claim",
+      "research_class": "immediately_executable",
+      "status": "measured_positive_bounded_but_saturated"
+    },
+    {
+      "blockers": [
+        "B-license-neural-use-review",
+        "B-psed-authorized-access",
+        "B-decision-time-semantics",
+        "B-independent-review",
+        "B-operator-authorization"
+      ],
+      "candidate": "decision-outcome corpus acquisition pipeline",
+      "dependencies": [
+        "D-real-world-access-license-matrix",
+        "D-causee-public-schema-audit",
+        "D-decision-outcome-field-mapping",
+        "D-decision-corpus-validator",
+        "D-prospective-evidence-protocol",
+        "D-operator-evidence-access-action-package"
+      ],
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "permitted_work": "operator-facing access/license clarification and lawful acquisition preparation only; no training, redistribution or counting until legal/privacy/independent review clears rows",
+      "qualification_effect": "evidence acquisition only; does not satisfy gate without validation",
+      "research_class": "executable_with_legitimate_public_data",
+      "status": "operator_action_package_prepared_zero_verified_decision_records"
+    },
+    {
+      "blockers": [],
+      "candidate": "resource preflight/checkpointing infrastructure",
+      "dependencies": [],
+      "hypothesis_id": "H-execution-resource-diagnostics",
+      "permitted_work": "implement preflight, process locking, atomic checkpoints, resumable experiment utilities and small-scale screening discipline",
+      "qualification_effect": "infrastructure only",
+      "research_class": "immediately_executable",
+      "status": "implemented_preflight_locking_atomic_checkpointing"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource"
+      ],
+      "candidate": "bounded input-dependent diagonal state-space action-ordering representation",
+      "dependencies": [
+        "D-resource-preflight",
+        "D-ranker-arch-ordering-baseline"
+      ],
+      "hypothesis_id": "H-state-space-ordering-representation",
+      "permitted_work": "none on the saturated ordering endpoint; reopen only under the registry endpoint re-open conditions",
+      "qualification_effect": "diagnostic only",
+      "research_class": "executable_using_small_synthetic_diagnostic_experiments",
+      "status": "abandoned_before_results_endpoint_bound"
+    },
+    {
+      "blockers": [],
+      "candidate": "mandatory pre-experiment identifiability and endpoint-validity gate",
+      "dependencies": [
+        "D-hidden-lag-identifiability-audit"
+      ],
+      "hypothesis_id": "H-experimental-identifiability-gate",
+      "permitted_work": "analytical inspection and minimal deterministic diagnostics before any future architecture training run",
+      "qualification_effect": "methodological gate only; it does not qualify any architecture",
+      "research_class": "immediately_executable",
+      "status": "implemented_and_hidden_lag_retrospective_audit_complete"
+    },
+    {
+      "blockers": [
+        "B-license-neural-use-review",
+        "B-operator-authorization",
+        "B-independent-review"
+      ],
+      "candidate": "evidence-separated modular learning architecture",
+      "dependencies": [
+        "D-evidence-separated-architecture",
+        "D-learning-program-dependency-matrix",
+        "D-dataset-access-clarification-package",
+        "D-independent-amendment-review-package"
+      ],
+      "hypothesis_id": "H-evidence-separated-learning-programs",
+      "permitted_work": "methodology, licensing clarification, schema validation and non-qualifying design; observational representation/forecasting may advance only after license/privacy approval and never as decision-intelligence evidence",
+      "qualification_effect": "does not weaken the frozen gate; causal decision intelligence and policy learning remain blocked",
+      "research_class": "dependent_on_operator_authorization",
+      "status": "independent_review_package_prepared_amendment_proposed_not_activated"
+    },
+    {
+      "blockers": [
+        "B-operator-authorization",
+        "B-independent-review",
+        "B-prospective-privacy-deletion-review"
+      ],
+      "candidate": "implementation-ready draft-only prospective evidence system",
+      "dependencies": [
+        "D-prospective-evidence-system-spec",
+        "D-prospective-evidence-backend",
+        "D-prospective-evidence-protocol",
+        "D-decision-corpus-validator",
+        "D-canonical-export-adapter",
+        "D-prospective-export-adversarial-tests",
+        "D-prospective-security-statistical-review"
+      ],
+      "hypothesis_id": "H-prospective-evidence-infrastructure",
+      "permitted_work": "synthetic fail-closed validation and independent security/methodology review preparation; no participant recruitment or personal data",
+      "qualification_effect": "infrastructure only; zero rows count",
+      "research_class": "dependent_on_operator_authorization",
+      "status": "canonical_export_adapter_implemented_synthetic_only_real_collection_inactive"
+    },
+    {
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-compute-resource",
+        "B-independent-review"
+      ],
+      "candidate": "five competing bottleneck-conditioned neural/hybrid architecture specifications",
+      "dependencies": [
+        "D-neural-candidate-architecture-specs",
+        "D-bottleneck-architecture-registry",
+        "D-neural-candidate-feasibility-elimination",
+        "D-future-neural-experiment-contracts"
+      ],
+      "hypothesis_id": "H-competing-neural-candidate-specifications",
+      "permitted_work": "compare specifications, identify missing evidence and prepare falsifiable predeclarations; no training or implementation",
+      "qualification_effect": "none until evidence, resource and governance gates are satisfied",
+      "research_class": "dependent_on_real_world_decision_outcome_evidence",
+      "status": "analytical_feasibility_screen_complete_candidates_a_b_shortlisted_not_authorized"
+    }
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "qualification_boundary": {
+    "exploratory_experiments_are_not_qualification": true,
+    "formal_neural_qualification_requires": [
+      "frozen hypotheses and acceptance criteria",
+      "500 real dated decisions with outcomes across 20 ventures, time-split",
+      "small-module held-out proper-score plateau across 3 seeds",
+      "operator compute authorization",
+      "matched-resource competitive baselines",
+      "protected evaluation datasets",
+      "statistical uncertainty estimates",
+      "ablations",
+      "independent replication",
+      "adversarial evaluation"
+    ],
+    "synthetic_success_is_not_real_world_economic_intelligence": true
+  },
+  "ranked_backlog": [
+    {
+      "class": "dependent_on_operator_authorization",
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "rank": 1,
+      "reason": "exact CAUSEE/PSED/World Bank contact routes, messages and access actions are now packaged; only the operator can send requests, create accounts, accept terms or obtain legal review",
+      "status": "blocked_external_operator_action",
+      "task_id": "T-operator-license-access-clarification"
+    },
+    {
+      "class": "dependent_on_external_reviewers",
+      "hypothesis_id": "H-evidence-separated-learning-programs",
+      "rank": 2,
+      "reason": "independent reviewer must accept/reject/require changes before the nondecision observational amendment can be operator-approved",
+      "status": "blocked_external_review_package_ready",
+      "task_id": "T-evidence-separated-amendment-independent-review"
+    },
+    {
+      "class": "dependent_on_external_reviewers",
+      "hypothesis_id": "H-prospective-evidence-infrastructure",
+      "rank": 3,
+      "reason": "real participant collection is blocked until consent, encryption, access control, retention, deletion propagation and incident-response gaps close",
+      "status": "blocked_external_review_package_ready",
+      "task_id": "T-prospective-security-ethics-methodology-review"
+    },
+    {
+      "class": "dependent_on_operator_authorization",
+      "hypothesis_id": "H-competing-neural-candidate-specifications",
+      "rank": 4,
+      "reason": "if license/privacy/amendment gates clear, only Candidates A/B may enter the frozen observational forecasting screen; no training now",
+      "status": "frozen_contracts_ready_not_authorized",
+      "task_id": "T-license-cleared-shortlisted-experiment-authorization"
+    },
+    {
+      "class": "dependent_on_external_reviewers",
+      "hypothesis_id": "H-real-world-evidence-acquisition",
+      "rank": 5,
+      "reason": "no corpus rows can count or train without privacy, schema, leakage and overlap review even if license access is solved",
+      "status": "blocked_external",
+      "task_id": "T-independent-privacy-schema-overlap-review"
+    },
+    {
+      "class": "dependent_on_operator_authorization",
+      "hypothesis_id": "H-input-integrity-costed-gate",
+      "rank": 6,
+      "reason": "the conditional surface is complete; only real prevalence and cost preferences can select an operating point",
+      "status": "blocked_external",
+      "task_id": "T-input-integrity-cost-model-elicitation"
+    },
+    {
+      "class": "executable_using_small_synthetic_diagnostic_experiments",
+      "hypothesis_id": "H-memory-augmented-economic-reasoning",
+      "rank": 7,
+      "reason": "no decision-relevant memory bottleneck survived analytical screening",
+      "status": "deprioritized",
+      "task_id": "T-memory-forgetting-microdiagnostic"
+    },
+    {
+      "class": "dependent_on_additional_compute",
+      "hypothesis_id": "H-compact-transformer-economic-representation",
+      "rank": 8,
+      "reason": "substrate evidence exists but competitive transfer failed; broad work is low value under current constraints",
+      "status": "deprioritized",
+      "task_id": "T-compact-transformer-targeted-diagnostic"
     }
   ],
   "serialization_review": {
-    "unnecessary_serialization_found": true,
     "findings": [
       "The 500-decision gate correctly blocks formal neural qualification, but it does not block non-qualifying synthetic diagnostics, metadata corpus audits, cost-sensitivity analysis, or infrastructure work.",
       "The missing input-integrity cost model blocks deployment threshold selection, but does not block a conditional decision surface because prevalence and cost ratios can be treated as independent variables.",
@@ -869,224 +1158,8 @@
       "The CAUSEE public-file audit closes a serialization mistake: public accessibility does not equal license clearance, and later numeric outcomes do not convert dated startup activities into decision records. This blocks corpus counting but not metadata audits, conservative linkage analysis, validator construction or prospective-protocol preparation.",
       "Evidence separation resolves a serialization error: observational representation/forecasting research does not need decision labels as input, but it still cannot create decision authority or formal qualification. The proposed amendment is explicit and inactive; decision intelligence, causal operator-decision claims and autonomous policy learning remain serialized behind the frozen corpus.",
       "Activation-critical artifacts now close internal preparation gaps without changing evidence rights: the canonical export adapter is synthetic-validated, operator access/amendment/security review packages are prepared, and Candidates A/B are shortlisted for frozen future observational forecasting contracts. Real training, participant collection, counting and qualification remain serialized behind license/privacy/independent/operator approvals and the frozen decision gate."
-    ]
-  },
-  "ranked_backlog": [
-    {
-      "rank": 1,
-      "task_id": "T-operator-license-access-clarification",
-      "hypothesis_id": "H-real-world-evidence-acquisition",
-      "class": "dependent_on_operator_authorization",
-      "status": "blocked_external_operator_action",
-      "reason": "exact CAUSEE/PSED/World Bank contact routes, messages and access actions are now packaged; only the operator can send requests, create accounts, accept terms or obtain legal review"
-    },
-    {
-      "rank": 2,
-      "task_id": "T-evidence-separated-amendment-independent-review",
-      "hypothesis_id": "H-evidence-separated-learning-programs",
-      "class": "dependent_on_external_reviewers",
-      "status": "blocked_external_review_package_ready",
-      "reason": "independent reviewer must accept/reject/require changes before the nondecision observational amendment can be operator-approved"
-    },
-    {
-      "rank": 3,
-      "task_id": "T-prospective-security-ethics-methodology-review",
-      "hypothesis_id": "H-prospective-evidence-infrastructure",
-      "class": "dependent_on_external_reviewers",
-      "status": "blocked_external_review_package_ready",
-      "reason": "real participant collection is blocked until consent, encryption, access control, retention, deletion propagation and incident-response gaps close"
-    },
-    {
-      "rank": 4,
-      "task_id": "T-license-cleared-shortlisted-experiment-authorization",
-      "hypothesis_id": "H-competing-neural-candidate-specifications",
-      "class": "dependent_on_operator_authorization",
-      "status": "frozen_contracts_ready_not_authorized",
-      "reason": "if license/privacy/amendment gates clear, only Candidates A/B may enter the frozen observational forecasting screen; no training now"
-    },
-    {
-      "rank": 5,
-      "task_id": "T-independent-privacy-schema-overlap-review",
-      "hypothesis_id": "H-real-world-evidence-acquisition",
-      "class": "dependent_on_external_reviewers",
-      "status": "blocked_external",
-      "reason": "no corpus rows can count or train without privacy, schema, leakage and overlap review even if license access is solved"
-    },
-    {
-      "rank": 6,
-      "task_id": "T-input-integrity-cost-model-elicitation",
-      "hypothesis_id": "H-input-integrity-costed-gate",
-      "class": "dependent_on_operator_authorization",
-      "status": "blocked_external",
-      "reason": "the conditional surface is complete; only real prevalence and cost preferences can select an operating point"
-    },
-    {
-      "rank": 7,
-      "task_id": "T-memory-forgetting-microdiagnostic",
-      "hypothesis_id": "H-memory-augmented-economic-reasoning",
-      "class": "executable_using_small_synthetic_diagnostic_experiments",
-      "status": "deprioritized",
-      "reason": "no decision-relevant memory bottleneck survived analytical screening"
-    },
-    {
-      "rank": 8,
-      "task_id": "T-compact-transformer-targeted-diagnostic",
-      "hypothesis_id": "H-compact-transformer-economic-representation",
-      "class": "dependent_on_additional_compute",
-      "status": "deprioritized",
-      "reason": "substrate evidence exists but competitive transfer failed; broad work is low value under current constraints"
-    }
-  ],
-  "evidence_acquisition_update": {
-    "as_of_utc": "2026-12-11T19:55:00Z",
-    "causee_public_csv": {
-      "acquired": true,
-      "sha256": "0bd6a0c2bcfc32a1426d7d7e840d3491c2ab628cc8e887a9b3b0de37fa528446",
-      "rows_total": 1998,
-      "columns_total": 2728,
-      "unique_ids": 1998,
-      "duplicate_id_rows": 0,
-      "raw_file_committed": false,
-      "raw_file_reason": "gitignored microdata; only aggregate schema audit/hash is committed"
-    },
-    "causee_conservative_linkage_upper_bound": {
-      "nascent_filter_ventures": 731,
-      "unique_timed_nascent_venture_action_instances": 11054,
-      "unique_action_instances_with_any_later_numeric_outcome": 7980,
-      "ventures_with_any_timed_action_and_any_later_numeric_outcome": 479,
-      "certainly_ordered_action_outcome_pairs_not_a_sample_count": 19886,
-      "pairs_with_unresolved_order_due_to_precision_or_overlap": 973,
-      "pairs_where_outcome_measurement_precedes_action": 560,
-      "interpretation": "dated startup activities are candidate actions only; no exact decision times, alternatives, motivations or causal relationships are inferred"
-    },
-    "verified_eligible_decisions_toward_frozen_gate": 0,
-    "verified_eligible_ventures_toward_frozen_gate": 0,
-    "reason_zero": "no source has documented decision timestamps plus alternatives plus license/privacy/schema/independent-review clearance"
-  },
-  "critical_path_acceleration_update": {
-    "as_of_utc": "2026-12-11T22:05:00Z",
-    "evidence_separated_architecture": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/EVIDENCE_SEPARATED_ARCHITECTURE.json",
-      "sha256": "28cceadeac17f6d3f9297db7189715ad09bdda27dd23854cc4e87ee1e367c207",
-      "state": "validated"
-    },
-    "learning_program_dependency_matrix": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/LEARNING_PROGRAM_DEPENDENCY_MATRIX.json",
-      "sha256": "ea7e88d231fef381359f3d66a6984162e93ca63e35712675f2661ca134181403",
-      "state": "validated"
-    },
-    "dataset_access_clarification_package": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
-      "state": "prepared_not_sent"
-    },
-    "alternative_decision_evidence_registry": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json",
-      "sha256": "0ac41d6a93a9be9ffecd1374c798025692be585f57e4da96807c779cb4e103bf",
-      "state": "validated_zero_eligible"
-    },
-    "neural_candidate_architecture_specs": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
-      "sha256": "db4bb73ba9982773b92ea3c2b36360c87a10013d7df9c0c2ce62f86fc8d3ed33",
-      "state": "hypotheses_only"
-    },
-    "prospective_evidence_system_spec": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
-      "sha256": "fa88ca776d05179eebe714c25b795008ae38eb542ce6f06093a3af850ceff21c",
-      "state": "implemented_validation_only_inactive"
-    },
-    "compatibility_repair": {
-      "test": "tests/test_first_learning_rehearsal.py",
-      "fixture": "tests/fixtures/first_learning_rehearsal/aean-beta-preclose-2026-11-28.jsonl",
-      "fixture_sha256": "d49e70a0bc4a344f930cd08b8636ce78a24cf209bbf1953ad0fb198beddc2a35",
-      "result": "6 passed in focused rehearsal module after replacing mutable live-ledger dependency with immutable pre-close fixture"
-    },
-    "operator_controlled_venture_scan": {
-      "ledgers_seen": 4,
-      "ventures_with_legacy_decision_rows": 3,
-      "legacy_decision_rows": 12,
-      "legacy_decisions_with_outcomes": 4,
-      "forward_window_outcomes": 2,
-      "verified_eligible_decisions_toward_frozen_gate": 0
-    },
-    "verified_eligible_decisions_toward_frozen_gate": 0,
-    "verified_eligible_ventures_toward_frozen_gate": 0
-  },
-  "activation_critical_path_update": {
-    "as_of_utc": "2026-12-12T17:40:00Z",
-    "canonical_export_adapter": {
-      "path": "ops/prospective_export.py",
-      "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
-      "state": "implemented_synthetic_fail_closed"
-    },
-    "adversarial_export_tests": {
-      "path": "tests/test_prospective_export.py",
-      "sha256": "67bfa2fe7b433cbdb12134b09587c0a83ddaa6395c5282bc27c7899e69156aa7",
-      "state": "implemented_focused_selection_green"
-    },
-    "operator_access_action_package": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
-      "state": "prepared_not_sent"
-    },
-    "independent_amendment_review_package": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-      "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
-      "state": "prepared_not_activated"
-    },
-    "candidate_feasibility": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
-      "sha256": "2f49ced4624b84a165872b443fe8373daf83c9030744e2fe7315b379ca42bf50",
-      "state": "analysis_only_shortlist_a_b"
-    },
-    "future_experiment_contracts": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
-      "sha256": "d2b872eca421ebb7b6c173bd2f056798faf64ba98e99ab9b99543e893ef9dafc",
-      "state": "frozen_for_review_not_executed"
-    },
-    "security_statistical_review": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
-      "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
-      "state": "prepared_not_ready_for_real_participants"
-    },
-    "shortlisted_candidates": [
-      "candidate_a_structured_probabilistic_world_model",
-      "candidate_b_compact_recurrent_latent_world_model"
     ],
-    "verified_eligible_decisions_toward_frozen_gate": 0,
-    "verified_eligible_ventures_toward_frozen_gate": 0,
-    "neural_training_executed": false,
-    "amendment_activated": false,
-    "real_participant_collection_activated": false,
-    "secure_payload_store": {
-      "path": "ops/prospective_secure_store.py",
-      "sha256": "628cad44f1c5b9a6cac29b22caf8871faa3c08c1fbbcfb405b7c0fc21c6f2876",
-      "state": "implemented_synthetic_validation_only"
-    },
-    "security_boundary_tests": {
-      "path": "tests/test_prospective_security_boundary.py",
-      "sha256": "25abf8b9a94a138ba9da8d99965142393216f6dea63f17becc41ae5d746a2456",
-      "state": "implemented_focused_selection_green"
-    },
-    "external_dependency_register": {
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-      "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
-      "state": "prepared_not_transmitted"
-    },
-    "dataset_clarification_messages": {
-      "prepared_count": 4,
-      "private_record_path": "data/private/external_clarification_communications_2026-12-12.json",
-      "private_record_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
-      "responses_received": 0,
-      "state": "prepared_not_transmitted",
-      "transmitted_count": 0
-    },
-    "independent_reviewer_recruitment": {
-      "candidate_count": 6,
-      "messages_transmitted": 0,
-      "private_record_path": "data/private/independent_review_recruitment_2026-12-12.json",
-      "private_record_sha256": "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b",
-      "state": "candidates_identified_not_contacted"
-    }
-  }
+    "unnecessary_serialization_found": true
+  },
+  "updated_at": "2026-12-12T20:10:00Z"
 }

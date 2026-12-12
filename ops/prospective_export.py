@@ -20,16 +20,32 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.exceptions import InvalidSignature
 
 from ops.decision_corpus import sha256_text, validate_rows, write_jsonl_atomic
+from ops.prospective_activation import (
+    ACTIVATION_CHAIN_FILE,
+    REGISTRY_SNAPSHOT_FILE,
+    activation_binding,
+    chain_head,
+    load_activation_chain,
+)
 from ops.prospective_evidence_system import (
     EVENTS_FILE,
     REQUIRED_RETENTION_FIELDS,
+    STATE_FILE,
     STORAGE_SEPARATED,
+    activation_ready,
     canonical_bytes,
     load_events,
     load_state,
     validate_workspace,
+    _parse_time,
 )
-from ops.prospective_secure_store import SecurePayloadError, SecurePayloadStore
+from ops.prospective_secure_store import (
+    CERT_DIR,
+    KEY_DIR,
+    PAYLOAD_DIR,
+    SecurePayloadError,
+    SecurePayloadStore,
+)
 from ops.research_resources import atomic_write_json
 
 EXPORT_SCHEMA = "prospective-canonical-export-v1"
@@ -211,13 +227,46 @@ def verify_authorization_signature(payload: dict, registry: dict[str, dict]) -> 
     return True
 
 
-def load_authorization(path: str | Path, study_id: str,
+def bind_authorization_to_workspace(payload: dict, state: dict,
+                                    workspace: str | Path) -> dict:
+    """Bind an export authorization to the authenticated activation state.
+
+    The binding intentionally does not include the append-only evidence-event
+    head: adding evidence must not invalidate export permission. It does bind
+    the workspace, storage/retention configuration, activation chain position
+    and activation-authority snapshot, so a reused or stale approval cannot be
+    transplanted to a differently controlled workspace.
+    """
+    workspace = Path(workspace)
+    out = copy.deepcopy(payload)
+    out["study_id"] = state.get("study_id")
+    out["workspace_id"] = state.get("workspace_id")
+    out["workspace_binding"] = activation_binding(state)
+    out["activation_chain_head"] = chain_head(load_activation_chain(workspace))
+    snapshot = workspace / REGISTRY_SNAPSHOT_FILE
+    out["activation_authority_registry_sha256"] = (
+        hashlib.sha256(snapshot.read_bytes()).hexdigest() if snapshot.exists() else None)
+    return out
+
+
+def load_authorization(path: str | Path, state: dict, workspace: str | Path,
                        registry: dict[str, dict]) -> dict:
     raw = _load_json(path)
     if raw.get("schema") != AUTHORIZATION_SCHEMA:
         raise PermissionError("export authorization schema mismatch")
-    if raw.get("study_id") != study_id:
+    if raw.get("study_id") != state.get("study_id"):
         raise PermissionError("export authorization study_id mismatch")
+    if raw.get("workspace_id") != state.get("workspace_id"):
+        raise PermissionError("export authorization workspace mismatch")
+    if raw.get("workspace_binding") != activation_binding(state):
+        raise PermissionError("export authorization is not bound to the current workspace security configuration")
+    if raw.get("activation_chain_head") != chain_head(load_activation_chain(workspace)):
+        raise PermissionError("export authorization activation chain binding is stale")
+    snapshot = Path(workspace) / REGISTRY_SNAPSHOT_FILE
+    snapshot_sha256 = (hashlib.sha256(snapshot.read_bytes()).hexdigest()
+                       if snapshot.exists() else None)
+    if raw.get("activation_authority_registry_sha256") != snapshot_sha256:
+        raise PermissionError("export authorization activation authority binding mismatch")
     approvals = raw.get("approvals") or {}
     required = [
         "operator_protocol_approval",
@@ -301,15 +350,25 @@ def _participant_for_venture(venture: str, enrollment: dict, idx: dict) -> str |
 
 def _valid_independent_review(target_event: dict, idx: dict,
                               reviewers: dict[str, dict]) -> tuple[bool, list[str]]:
-    accepted = False
     problems = []
     target_event_id = target_event.get("event_id")
     target_event_hash = target_event.get("event_hash")
+    latest_valid_by_reviewer = {}
     for review in idx["reviews_by_target"].get(target_event_id, []):
         payload = review.get("payload") or {}
         reviewer_id = payload.get("reviewer_id")
         if payload.get("target_event_hash") != target_event_hash:
             problems.append(f"review for {target_event_id} does not bind the full target event hash")
+            continue
+        target_time_text = _event_time(target_event.get("payload") or {})
+        reviewed_at_text = payload.get("reviewed_at")
+        try:
+            if target_time_text and reviewed_at_text:
+                if _parse_time(reviewed_at_text) < _parse_time(target_time_text):
+                    problems.append(f"review for {target_event_id} predates the target event timestamp")
+                    continue
+        except ValueError:
+            problems.append(f"review for {target_event_id} has temporally invalid timestamps")
             continue
         entry = reviewers.get(reviewer_id)
         if entry is None:
@@ -324,8 +383,10 @@ def _valid_independent_review(target_event: dict, idx: dict,
         if not verify_review_signature(payload, entry):
             problems.append(f"invalid reviewer signature for {reviewer_id}")
             continue
-        if payload.get("verdict") == "accepted":
-            accepted = True
+        latest_valid_by_reviewer[reviewer_id] = payload
+    accepted = bool(latest_valid_by_reviewer) and all(
+        payload.get("verdict") == "accepted"
+        for payload in latest_valid_by_reviewer.values())
     return accepted, problems
 
 
@@ -430,19 +491,40 @@ def small_cell_risk_scan(rows: list[dict]) -> dict:
     }
 
 
+def _export_decision_identity(source_id: str, key: tuple, decision_event: dict,
+                              secure_storage: bool) -> tuple[str, str]:
+    """Return non-reversing export identifiers for one decision.
+
+    Separated-storage real-evidence events already carry keyed HMAC reference
+    commitments. Reusing them avoids publishing unsalted hashes of low-entropy
+    local venture/decision identifiers. Inline software-validation fixtures do
+    not contain participant data and retain the deterministic test namespace.
+    """
+    venture_local, decision_local = key
+    if secure_storage:
+        refs = decision_event.get("reference_commitments") or {}
+        venture_id = refs.get("venture_ref")
+        decision_id = refs.get("decision_ref")
+        if not venture_id or not decision_id:
+            raise ExportError("secure decision event lacks keyed export reference commitments")
+        return venture_id, decision_id
+    return (_derived_id(source_id, "venture", venture_local),
+            _derived_id(source_id, "decision", venture_local, decision_local))
+
+
 def _canonical_row(source_id: str, source_version: str, license_info: dict,
                    privacy_status: str, synthetic: bool, key: tuple,
                    decision_event: dict, outcome_event: dict,
                    expected_events: list[dict], consent_event: dict,
-                   enrollment_event: dict, independent_review_status: str) -> dict:
+                   enrollment_event: dict, independent_review_status: str,
+                   secure_storage: bool) -> dict:
     venture_local, decision_local = key
     decision_payload = decision_event["payload"]
     outcome_payload = outcome_event["payload"]
-    venture_id = _derived_id(source_id, "venture", venture_local)
-    decision_id = _derived_id(source_id, "decision", venture_local, decision_local)
+    venture_id, decision_id = _export_decision_identity(
+        source_id, key, decision_event, secure_storage)
     outcome_event_id = outcome_event.get("event_id")
-    record_id = _derived_id(source_id, "record", venture_local, decision_local,
-                            outcome_event_id)
+    record_id = _derived_id(source_id, "record", decision_id, outcome_event_id)
     metrics = []
     for metric in outcome_payload.get("metrics") or []:
         copied = copy.deepcopy(metric)
@@ -526,16 +608,51 @@ def _canonical_row(source_id: str, source_version: str, license_info: dict,
     return row
 
 
+def _sha256_file_stream(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _events_file_sha256(workspace: str | Path) -> str:
-    return hashlib.sha256((Path(workspace) / EVENTS_FILE).read_bytes()).hexdigest()
+    return _sha256_file_stream(Path(workspace) / EVENTS_FILE)
+
+
+def _workspace_control_sha256(workspace: str | Path) -> str:
+    """Digest activation, protocol and secure-storage control state."""
+    workspace = Path(workspace)
+    digest = hashlib.sha256()
+
+    def add_file(relative: str, path: Path) -> None:
+        digest.update(relative.encode("utf-8") + b"\x00")
+        if path.exists() and path.is_file():
+            digest.update(b"present\x00")
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    digest.update(chunk)
+        else:
+            digest.update(b"absent\x00")
+
+    for relative in (STATE_FILE, ACTIVATION_CHAIN_FILE, REGISTRY_SNAPSHOT_FILE):
+        add_file(relative, workspace / relative)
+    for directory in (PAYLOAD_DIR, KEY_DIR, CERT_DIR):
+        base = workspace / directory
+        files = sorted((path for path in base.rglob("*") if path.is_file()),
+                       key=lambda path: path.relative_to(workspace).as_posix()) if base.exists() else []
+        for path in files:
+            add_file(path.relative_to(workspace).as_posix(), path)
+    return digest.hexdigest()
 
 
 def _unchanged(workspace: str | Path, sequence: int, head: str | None,
-               events_sha256: str) -> bool:
+               events_sha256: str, control_sha256: str) -> bool:
     current_events = load_events(workspace)
     current_sequence, current_head = _workspace_head(current_events)
     return (current_sequence == sequence and current_head == head and
-            _events_file_sha256(workspace) == events_sha256)
+            _events_file_sha256(workspace) == events_sha256 and
+            _workspace_control_sha256(workspace) == control_sha256)
 
 
 def export_workspace(workspace: str | Path, rows_out: str | Path,
@@ -567,10 +684,14 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         raise ExportError(f"secure payload reconstruction failed: {exc}") from exc
     sequence, head = _workspace_head(events)
     events_sha256 = _events_file_sha256(workspace)
+    control_sha256 = _workspace_control_sha256(workspace)
     study_id = state.get("study_id")
     synthetic_mode = state.get("mode") == "software_validation_only"
     classes = {event.get("evidence_class") for event in events}
     reviewers = load_reviewer_registry(reviewer_registry_path) if reviewer_registry_path else {}
+    reviewer_registry_sha256 = (hashlib.sha256(Path(reviewer_registry_path).read_bytes()).hexdigest()
+                                if reviewer_registry_path else None)
+    authorization_sha256 = None
     if synthetic_mode:
         if not allow_synthetic:
             raise PermissionError("synthetic export requires explicit allow_synthetic")
@@ -585,13 +706,14 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         privacy_status = "public_nonpersonal"
         authorization = None
     else:
-        if not allow_real_activation_ready(state):
-            raise PermissionError("real export requires complete workspace activation approvals")
+        if not activation_ready(workspace):
+            raise PermissionError("real export requires complete authenticated workspace activation approvals")
         if authorization_path is None:
             raise PermissionError("real export requires an authorization manifest")
         if reviewer_registry_path is None:
             raise PermissionError("real export requires a reviewer registry")
-        authorization = load_authorization(authorization_path, study_id, reviewers)
+        authorization = load_authorization(authorization_path, state, workspace, reviewers)
+        authorization_sha256 = hashlib.sha256(Path(authorization_path).read_bytes()).hexdigest()
         source_id = authorization["source_id"]
         source_version = authorization["source_version"]
         license_info = authorization["license"]
@@ -612,36 +734,41 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         "review_events_seen": sum(len(v) for v in idx["reviews_by_target"].values()),
         "invalid_or_unauthorized_review_events": 0,
     }
+
+    def exclusion(key: tuple, decision_event: dict, reason: str) -> dict:
+        venture_id, decision_id = _export_decision_identity(
+            source_id, key, decision_event, secure_storage)
+        return {
+            "venture_id": venture_id,
+            "decision_id": decision_id,
+            "reason": reason,
+        }
+
     for key in sorted(idx["decisions"]):
         decision_event = idx["decisions"][key]
         outcome_events = idx["outcomes"].get(key, [])
         venture = key[0]
         enrollment = idx["enrollments"].get(venture)
         if enrollment is None:
-            exclusions.append({"venture_id": venture, "decision_id": key[1],
-                               "reason": "missing enrollment"})
+            exclusions.append(exclusion(key, decision_event, "missing enrollment"))
             continue
         consent_id = (enrollment.get("payload") or {}).get("consent_id")
         consent = idx["consents"].get(consent_id)
         if consent is None:
-            exclusions.append({"venture_id": venture, "decision_id": key[1],
-                               "reason": "missing consent"})
+            exclusions.append(exclusion(key, decision_event, "missing consent"))
             continue
         consent_payload = consent.get("payload") or {}
         if consent_payload.get("status") != "consented":
-            exclusions.append({"venture_id": venture, "decision_id": key[1],
-                               "reason": "consent is not active"})
+            exclusions.append(exclusion(key, decision_event, "consent is not active"))
             continue
         participant = _participant_for_venture(venture, enrollment, idx)
         protected_local_values.update(str(value) for value in (
             participant, consent_id, venture, key[1]) if value)
         if participant in idx["withdrawals"]:
-            exclusions.append({"venture_id": venture, "decision_id": key[1],
-                               "reason": "participant withdrawal recorded before export"})
+            exclusions.append(exclusion(key, decision_event, "participant withdrawal recorded before export"))
             continue
         if not outcome_events:
-            exclusions.append({"venture_id": venture, "decision_id": key[1],
-                               "reason": "no linked outcome"})
+            exclusions.append(exclusion(key, decision_event, "no linked outcome"))
             continue
         decision_review_ok, decision_review_problems = _valid_independent_review(
             decision_event, idx, reviewers)
@@ -655,7 +782,7 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
                 source_id, source_version, license_info, privacy_status,
                 synthetic_mode, key, decision_event, outcome_event,
                 idx["expected_outcomes"].get(key, []), consent, enrollment,
-                independent))
+                independent, secure_storage))
 
     direct_identifier_findings = scan_direct_identifiers(rows, protected_local_values)
     if direct_identifier_findings:
@@ -701,6 +828,9 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         "exported_through_sequence": sequence,
         "workspace_head_event_hash": head,
         "workspace_events_file_sha256": events_sha256,
+        "workspace_control_state_sha256": control_sha256,
+        "reviewer_registry_sha256": reviewer_registry_sha256,
+        "export_authorization_sha256": authorization_sha256,
         "row_count": len(rows),
         "unique_decision_count": len(unique_decision_ids),
         "repeated_outcome_association_rows": repeated_outcome_rows,
@@ -731,10 +861,10 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
             "withdrawn_rows_in_this_export": sum(1 for x in exclusions if "withdrawal" in x.get("reason", "")),
         },
     }
-    if not _unchanged(workspace, sequence, head, events_sha256):
+    if not _unchanged(workspace, sequence, head, events_sha256, control_sha256):
         raise RuntimeError("workspace changed during export before write")
     rows_digest = write_jsonl_atomic(rows_out, rows)
-    if not _unchanged(workspace, sequence, head, events_sha256):
+    if not _unchanged(workspace, sequence, head, events_sha256, control_sha256):
         raise RuntimeError("workspace changed during export after row write")
     manifest["rows_sha256"] = rows_digest
     atomic_write_json(manifest_out, manifest)
@@ -742,12 +872,14 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
 
 
 def allow_real_activation_ready(state: dict) -> bool:
+    """Strict structural state check; cryptographic readiness requires activation_ready(root)."""
     activation = state.get("activation") or {}
     approvals = activation.get("required_approvals") or {}
     storage = state.get("storage") or {}
     retention = storage.get("retention_policy") or {}
     retention_ready = not REQUIRED_RETENTION_FIELDS - set(retention.keys())
-    return (bool(activation.get("activated")) and bool(approvals) and all(approvals.values())
+    return (activation.get("activated") is True and bool(approvals) and
+            all(value is True for value in approvals.values())
             and storage.get("mode") == STORAGE_SEPARATED and retention_ready
             and not (state.get("security_incident") or {}).get("active"))
 
@@ -779,9 +911,16 @@ def audit_export(workspace: str | Path, rows_path: str | Path,
         events = []
         sequence, head = 0, None
         events_file_sha256 = None
+    try:
+        control_sha256 = _workspace_control_sha256(workspace)
+    except OSError:
+        control_sha256 = None
+    control_changed = (manifest.get("workspace_control_state_sha256") is not None and
+                       control_sha256 != manifest.get("workspace_control_state_sha256"))
     stale = (sequence != manifest.get("exported_through_sequence") or
              head != manifest.get("workspace_head_event_hash") or
-             events_file_sha256 != manifest.get("workspace_events_file_sha256"))
+             events_file_sha256 != manifest.get("workspace_events_file_sha256") or
+             control_changed)
     if stale:
         warnings.append("workspace changed after export; export is stale")
     start = int(manifest.get("exported_through_sequence") or 0)

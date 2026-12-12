@@ -6,10 +6,14 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from ops.prospective_activation import ACTIVATION_APPROVAL_TYPES
 from ops.prospective_evidence_system import (
     STORAGE_SEPARATED,
+    activate_workspace as activate_workspace_signed,
     append_event,
     init_workspace,
+    load_state,
+    record_activation_approval,
 )
 from ops.prospective_secure_store import SecurePayloadStore, generate_master_key, key_fingerprint
 from ops.prospective_export import (
@@ -18,6 +22,7 @@ from ops.prospective_export import (
     ExportError,
     attach_authorization_signature,
     attach_review_signature,
+    bind_authorization_to_workspace,
     audit_export,
     export_workspace,
 )
@@ -76,14 +81,36 @@ def registry_entry(reviewer_id, pem, roles, active=True):
     }
 
 
-def activate_workspace(root):
-    state_path = root / "protocol_state.json"
-    state = json.loads(state_path.read_text(encoding="utf-8"))
-    state["activation"]["activated"] = True
-    for key in state["activation"]["required_approvals"]:
-        state["activation"]["required_approvals"][key] = True
-    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n",
-                          encoding="utf-8")
+def activate_workspace(root, key_sink=None):
+    registry_path = root.parent / (root.name + "-activation-registry.json")
+    approvers = []
+    keys = {}
+    for kind in ACTIVATION_APPROVAL_TYPES:
+        key, pem = keypair()
+        approver_id = "fixture-" + kind.replace("_", "-")
+        keys[kind] = (approver_id, key)
+        approvers.append({
+            "approver_id": approver_id,
+            "public_key_pem": pem,
+            "active": True,
+            "approval_types": [kind],
+        })
+    registry_path.write_text(json.dumps({
+        "schema": "prospective-activation-authority-registry-v1",
+        "approvers": approvers,
+    }), encoding="utf-8")
+    for index, kind in enumerate(ACTIVATION_APPROVAL_TYPES):
+        approver_id, key = keys[kind]
+        record_activation_approval(
+            root, approval_type=kind, approved=True,
+            approval_ref="fixture-approval-" + kind,
+            approved_at=f"2020-01-0{index + 1}T00:00:00+00:00",
+            approver_id=approver_id, private_key=key,
+            registry_path=registry_path)
+    if key_sink is not None:
+        key_sink.extend((kind, keys[kind][0], keys[kind][1], registry_path)
+                        for kind in ACTIVATION_APPROVAL_TYPES)
+    return activate_workspace_signed(root, registry_path)
 
 
 def controlled_retention_policy():
@@ -127,8 +154,12 @@ def unsigned_authorization(study_id=STUDY):
     }
 
 
-def write_authorization(path, key, signer_id="export-authority", study_id=STUDY):
-    payload = attach_authorization_signature(unsigned_authorization(study_id), key, signer_id)
+def write_authorization(path, key, signer_id="export-authority", study_id=STUDY,
+                        workspace=None):
+    payload = unsigned_authorization(study_id)
+    if workspace is not None:
+        payload = bind_authorization_to_workspace(payload, load_state(workspace), workspace)
+    payload = attach_authorization_signature(payload, key, signer_id)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
@@ -254,11 +285,11 @@ def base_workspace(tmp_path, key=None, *, sign_reviews=True):
     return root, de, oe
 
 
-def active_real_workspace(tmp_path, key):
+def active_real_workspace(tmp_path, key, key_sink=None, dirname="active-study"):
     """Controlled fabricated active-mode fixture; it contains no participant data."""
-    root = tmp_path / "active-study"
+    root = tmp_path / dirname
     store = init_secure_active_workspace(root)
-    activate_workspace(root)
+    activate_workspace(root, key_sink=key_sink)
     append_event(root, as_real(consent()), secure_store=store)
     append_event(root, as_real(enrollment()), secure_store=store)
     de = append_event(root, as_real(decision()), secure_store=store)
@@ -270,16 +301,14 @@ def active_real_workspace(tmp_path, key):
     return root, de, oe, store
 
 
-def active_registry_and_authorization(tmp_path):
+def active_registry_keys(tmp_path):
     review_key, review_pem = keypair()
     authority_key, authority_pem = keypair()
     registry = write_registry_entries(tmp_path / "active-reviewers.json", [
         registry_entry("rev-independent", review_pem, [REVIEW_ROLE]),
         registry_entry("export-authority", authority_pem, [EXPORT_AUTHORITY_ROLE]),
     ])
-    authorization = write_authorization(
-        tmp_path / "authorization.json", authority_key)
-    return review_key, registry, authorization
+    return review_key, authority_key, registry
 
 
 def export_paths(tmp_path, suffix=""):
@@ -380,6 +409,20 @@ def test_review_without_full_target_hash_binding_is_not_independent(tmp_path):
     assert out["review_security"]["invalid_or_unauthorized_review_events"] >= 2
 
 
+def test_review_predating_target_event_is_not_independent(tmp_path):
+    key, pem = keypair()
+    registry = write_registry(tmp_path / "reviewers.json", pem)
+    root, de, oe = base_workspace(tmp_path, key=None, sign_reviews=False)
+    append_event(root, review(de, key, reviewed_at="2020-01-01T00:00:00+00:00"))
+    append_event(root, review(oe, key, reviewed_at="2020-01-01T00:00:00+00:00"))
+    rows, manifest = export_paths(tmp_path)
+    out = export_workspace(root, rows, manifest, allow_synthetic=True,
+                           reviewer_registry_path=registry)
+    exported = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines()]
+    assert exported[0]["independent_review_status"] == "pending"
+    assert out["review_security"]["invalid_or_unauthorized_review_events"] >= 2
+
+
 def test_forged_reviewer_identity_does_not_count_as_independent_review(tmp_path):
     key, _pem = keypair()
     attacker, attacker_pem = keypair()
@@ -401,6 +444,46 @@ def test_forged_reviewer_identity_does_not_count_as_independent_review(tmp_path)
     exported = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines()]
     assert exported[0]["independent_review_status"] == "pending"
     assert out["review_security"]["invalid_or_unauthorized_review_events"] >= 2
+
+
+def test_later_signed_rejection_supersedes_earlier_acceptance(tmp_path):
+    key, pem = keypair()
+    registry = write_registry(tmp_path / "reviewers.json", pem)
+    root, de, _oe = base_workspace(tmp_path, key)
+    append_event(root, review(
+        de, key, verdict="rejected", reviewed_at="2020-02-03T00:00:00+00:00"))
+    rows, manifest = export_paths(tmp_path)
+    out = export_workspace(root, rows, manifest, allow_synthetic=True,
+                           reviewer_registry_path=registry)
+    assert out["dataset_eligibility_classification"] == "software_validation_only_not_eligible"
+    exported = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines()]
+    assert exported
+    assert all(row["independent_review_status"] == "pending" for row in exported)
+    assert out["eligible_rows"] == 0
+
+
+def test_reviewer_rejection_is_not_overridden_by_another_reviewer(tmp_path):
+    first_key, first_pem = keypair()
+    second_key, second_pem = keypair()
+    registry = write_registry_entries(tmp_path / "reviewers.json", [
+        registry_entry("rev-independent", first_pem, [REVIEW_ROLE]),
+        registry_entry("rev-second", second_pem, [REVIEW_ROLE]),
+    ])
+    root, de, oe = base_workspace(tmp_path / "base", first_key)
+    append_event(root, review(
+        oe, second_key, reviewer_id="rev-second",
+        reviewed_at="2020-02-02T00:02:00+00:00"))
+    append_event(root, review(
+        de, second_key, reviewer_id="rev-second", verdict="rejected",
+        reviewed_at="2020-02-03T00:00:00+00:00"))
+    rows, manifest = export_paths(tmp_path / "out")
+    out = export_workspace(root, rows, manifest, allow_synthetic=True,
+                           reviewer_registry_path=registry)
+    assert out["dataset_eligibility_classification"] == "software_validation_only_not_eligible"
+    exported = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines()]
+    assert exported
+    assert all(row["independent_review_status"] == "pending" for row in exported)
+    assert out["eligible_rows"] == 0
 
 
 def test_duplicate_decisions_fail_workspace_and_export(tmp_path):
@@ -470,6 +553,33 @@ def test_invalid_timestamp_is_refused_at_append_time(tmp_path):
         append_event(root, bad)
 
 
+def test_naive_timestamp_is_refused_as_temporally_ambiguous(tmp_path):
+    root = tmp_path / "study"
+    init_workspace(root, STUDY)
+    naive = consent()
+    naive["payload"]["recorded_at"] = "2020-01-01T00:00:00"
+    with pytest.raises(ValueError, match="timezone"):
+        append_event(root, naive)
+
+
+def test_unknown_consent_status_is_refused_at_append_time(tmp_path):
+    root = tmp_path / "study"
+    init_workspace(root, STUDY)
+    bad = consent(status="yes")
+    with pytest.raises(ValueError, match="consent status"):
+        append_event(root, bad)
+
+
+def test_duplicate_consent_identity_is_rejected_as_replay_or_state_conflict(tmp_path):
+    root = tmp_path / "study"
+    init_workspace(root, STUDY)
+    append_event(root, consent())
+    append_event(root, consent(status="refused"))
+    report = prospective_export.validate_workspace(root)
+    assert report["valid"] is False
+    assert any("duplicate consent" in error for error in report["errors"])
+
+
 def test_modified_historical_event_invalidates_export(tmp_path):
     key, _pem = keypair()
     root, _de, _oe = base_workspace(tmp_path, key)
@@ -536,6 +646,25 @@ def test_concurrent_workspace_update_aborts_export_before_manifest(tmp_path, mon
     assert not manifest.exists()
 
 
+def test_concurrent_protocol_state_update_aborts_export(tmp_path, monkeypatch):
+    key, _pem = keypair()
+    root, _de, _oe = base_workspace(tmp_path, key)
+    rows, manifest = export_paths(tmp_path)
+    original = prospective_export.write_jsonl_atomic
+
+    def mutate_state(path, exported_rows):
+        state_path = root / "protocol_state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["security_incident"] = {"active": True, "reason": "concurrent mutation drill"}
+        state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return original(path, exported_rows)
+
+    monkeypatch.setattr(prospective_export, "write_jsonl_atomic", mutate_state)
+    with pytest.raises(RuntimeError, match="workspace changed during export"):
+        export_workspace(root, rows, manifest, allow_synthetic=True)
+    assert not manifest.exists()
+
+
 def test_real_export_requires_activation_and_authorization(tmp_path):
     root = tmp_path / "study"
     store = init_secure_active_workspace(root)
@@ -547,8 +676,10 @@ def test_real_export_requires_activation_and_authorization(tmp_path):
 
 
 def test_active_export_requires_valid_signed_authorization(tmp_path):
-    review_key, registry, authorization = active_registry_and_authorization(tmp_path)
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
     root, _de, _oe, store = active_real_workspace(tmp_path, review_key)
+    authorization = write_authorization(
+        tmp_path / "authorization.json", authority_key, workspace=root)
     rows, manifest = export_paths(tmp_path)
     out = export_workspace(root, rows, manifest,
                            reviewer_registry_path=registry,
@@ -560,7 +691,8 @@ def test_active_export_requires_valid_signed_authorization(tmp_path):
     assert out["counts_toward_frozen_gate"] is True
 
     unsigned = tmp_path / "unsigned-authorization.json"
-    unsigned.write_text(json.dumps(unsigned_authorization()), encoding="utf-8")
+    unsigned.write_text(json.dumps(bind_authorization_to_workspace(
+        unsigned_authorization(), load_state(root), root)), encoding="utf-8")
     rows2, manifest2 = export_paths(tmp_path, "-unsigned")
     with pytest.raises(PermissionError, match="signature invalid"):
         export_workspace(root, rows2, manifest2,
@@ -585,9 +717,89 @@ def test_active_export_requires_valid_signed_authorization(tmp_path):
     assert not manifest3.exists()
 
 
-def test_repeated_outcomes_do_not_count_as_independent_decisions(tmp_path):
-    review_key, registry, authorization = active_registry_and_authorization(tmp_path)
+def test_active_export_uses_keyed_reference_commitments_not_unsalted_local_hashes(tmp_path):
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
     root, de, _oe, store = active_real_workspace(tmp_path, review_key)
+    authorization = write_authorization(
+        tmp_path / "authorization.json", authority_key, workspace=root)
+    rows, manifest = export_paths(tmp_path)
+    export_workspace(root, rows, manifest,
+                     reviewer_registry_path=registry,
+                     authorization_path=authorization,
+                     secure_store=store)
+    row = json.loads(rows.read_text(encoding="utf-8").splitlines()[0])
+    refs = de["reference_commitments"]
+    assert row["venture_id"] == refs["venture_ref"]
+    assert row["decision_id"] == refs["decision_ref"]
+    assert row["venture_id"] != prospective_export._derived_id(
+        "controlled-active-export-test", "venture", "v1")
+    assert row["decision_id"] != prospective_export._derived_id(
+        "controlled-active-export-test", "decision", "v1", "d1")
+    assert row["venture_id"] != "v1"
+    assert row["decision_id"] != "d1"
+
+
+def test_export_authorization_approvals_are_explicit_and_strictly_boolean(tmp_path):
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
+    root, _de, _oe, store = active_real_workspace(tmp_path, review_key)
+    rows, manifest = export_paths(tmp_path, "-truthy")
+    truthy = bind_authorization_to_workspace(
+        unsigned_authorization(), load_state(root), root)
+    truthy["approvals"]["ethics_privacy_review"] = "yes"
+    truthy_path = tmp_path / "truthy-authorization.json"
+    truthy_path.write_text(json.dumps(attach_authorization_signature(
+        truthy, authority_key, "export-authority")), encoding="utf-8")
+    with pytest.raises(PermissionError, match="approvals incomplete"):
+        export_workspace(root, rows, manifest,
+                         reviewer_registry_path=registry,
+                         authorization_path=truthy_path,
+                         secure_store=store)
+
+    missing = bind_authorization_to_workspace(
+        unsigned_authorization(), load_state(root), root)
+    del missing["approvals"]["independent_schema_review"]
+    missing_path = tmp_path / "missing-authorization.json"
+    missing_path.write_text(json.dumps(attach_authorization_signature(
+        missing, authority_key, "export-authority")), encoding="utf-8")
+    rows2, manifest2 = export_paths(tmp_path, "-missing")
+    with pytest.raises(PermissionError, match="approvals incomplete"):
+        export_workspace(root, rows2, manifest2,
+                         reviewer_registry_path=registry,
+                         authorization_path=missing_path,
+                         secure_store=store)
+    assert not rows.exists()
+    assert not rows2.exists()
+
+
+def test_export_authorization_activation_chain_binding_detects_stale_authority_state(tmp_path):
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
+    activation_keys = []
+    root, _de, _oe, store = active_real_workspace(
+        tmp_path, review_key, key_sink=activation_keys)
+    authorization = write_authorization(
+        tmp_path / "authorization.json", authority_key, workspace=root)
+    kind, approver_id, key, activation_registry = next(
+        item for item in activation_keys if item[0] == "operator_protocol_approval")
+    record_activation_approval(
+        root, approval_type=kind, approved=True,
+        approval_ref="fixture-approval-updated", approved_at="2020-01-05T00:00:00+00:00",
+        approver_id=approver_id, private_key=key, registry_path=activation_registry)
+    activate_workspace_signed(root, activation_registry)
+    rows, manifest = export_paths(tmp_path, "-stale-authorization")
+    with pytest.raises(PermissionError, match="activation chain binding is stale"):
+        export_workspace(root, rows, manifest,
+                         reviewer_registry_path=registry,
+                         authorization_path=authorization,
+                         secure_store=store)
+    assert not rows.exists()
+    assert not manifest.exists()
+
+
+def test_repeated_outcomes_do_not_count_as_independent_decisions(tmp_path):
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
+    root, de, _oe, store = active_real_workspace(tmp_path, review_key)
+    authorization = write_authorization(
+        tmp_path / "authorization.json", authority_key, workspace=root)
     second = append_event(root, as_real(outcome(
         timestamp="2020-03-01T00:00:00+00:00")), secure_store=store)
     append_event(root, as_real(review(
@@ -607,8 +819,10 @@ def test_repeated_outcomes_do_not_count_as_independent_decisions(tmp_path):
 
 
 def test_active_export_rejects_synthetic_contamination(tmp_path):
-    review_key, registry, authorization = active_registry_and_authorization(tmp_path)
+    review_key, authority_key, registry = active_registry_keys(tmp_path)
     root, _de, _oe, store = active_real_workspace(tmp_path, review_key)
+    authorization = write_authorization(
+        tmp_path / "authorization.json", authority_key, workspace=root)
     append_event(root, consent("c-contamination", "p-contamination"), secure_store=store)
     rows, manifest = export_paths(tmp_path)
     with pytest.raises(ExportError, match="synthetic contamination"):

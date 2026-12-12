@@ -1,33 +1,75 @@
 # AEAN Neural Architecture Blueprint
 
-Status: research blueprint only; no qualified entrepreneurial neural architecture.
+Version: `architecture-blueprint-2026-12-12-v2`
+Status: research blueprint only; `NO_QUALIFIED_ARCHITECTURE`; no production change.
 
 ## Scientifically defensible direction
 
-AEAN should remain a **governed hybrid evidence-decision system**:
+AEAN should remain a **governed hybrid evidence-decision system**, not a neural network in search of a use case:
 
-1. append-only evidence ledger with provenance and `known_at` semantics;
-2. typed venture/customer/market/finance/task records;
-3. statistical belief state and calibrated uncertainty;
-4. deterministic operating rules and explicit defer gates;
-5. shallow validated simulation for hypotheses;
-6. narrow learned modules only where they beat statistical baselines in decision utility;
-7. operator review and scoped permissions for external actions.
+1. append-only evidence ledger with provenance, basis and `known_at` semantics;
+2. typed venture/customer/market/finance/task/decision records;
+3. deterministic operating rules, explicit defer gates and operator permissions;
+4. statistical belief state using persistence, EWMA/ridge deltas, explicit accounting identities and calibrated uncertainty;
+5. shallow validated simulation for hypotheses, never simulated outcomes relabeled as facts;
+6. narrow learned modules only where they defeat strong simple baselines on decision-relevant held-out evidence;
+7. independent review, withdrawal/deletion propagation and scoped authorization before real participant evidence or external actions.
 
-## Neural substrate role
+## Executable components currently supported by evidence
 
-The neural substrate is replaceable and currently unproven. Carve replication succeeded at tiny byte-LM CE scale. Ordering screens isolated the mechanism, and a fresh transfer screen then showed recurrent gated writes can improve the competitive GRU at head level: +0.0521 (zero-init) and +0.0660 (0.1-init) mean sign accuracy, with independent replication on untouched seeds (+0.0546 mean gain). The provisional learned module remains the ordinary token-sequence GRU because the replicated head-level gated-write gain failed both paired decision contexts tested: raw PUCT (-0.079 pooled survival vs GRU, plus a citizen loss vs rules) and the observable defer wrapper (-0.037 pooled survival vs GRU despite perfect defer diagnostics). A subsequent factorial Inkling screen isolated embedding RMSNorm as the only supported ordering mechanism inside LoopTF (+0.0476 mean vs identical control); short convolutions alone and the combined arm failed the fixed mechanism/risk rule, and no LoopTF arm cleared the GRU challenge.
+These components exist and have regression coverage, but none qualifies AEAN as a superior entrepreneurial neural architecture:
 
-## Explicitly rejected architecture assumptions
+- **Deterministic founder/operator control plane:** typed ledgers, append-only/hash-chained events, review gates, belief summaries and outcome pairing.
+- **Statistical transition/belief controls:** persistence, EWMA/ridge deltas and residual diagnostics. These remain mandatory challengers for any learned dynamics model.
+- **Mechanism-construction library:** `awi/constructor.py` implements finite mechanism candidates such as settlement-delay detection and cash-flow identity composition. In archived synthetic settle-delay screens, explicit construction matched oracle cash prediction much more closely than implicit GRU sequence learners. This supports schema/mechanism construction as the current strongest direction; it does not validate a new neural architecture.
+- **Provisional narrow action-ranking module:** the ordinary token-sequence GRU remains the reference learned head-level baseline for the bounded competitive action-ordering endpoint. Prior gated-write, looped-deliberation and related transfer mechanisms failed paired decision-level or frozen head-level gates. This module is not a causal decision-intelligence qualification.
+- **Prospective evidence security boundary:** `ops/prospective_activation.py`, `ops/prospective_evidence_system.py`, `ops/prospective_secure_store.py` and `ops/prospective_export.py` provide synthetic-validation controls for authenticated activation approvals, encrypted erasable payloads, keyed references, signed review/authorization, fail-closed export and stale-export audit. Real collection remains inactive and unapproved.
+
+## Candidate architecture state
+
+Candidate A — structured probabilistic economic world model — and Candidate B — compact recurrent latent-state world model — remain **untrained hypotheses** preserved for possible future observational forecasting contracts. Candidates C/D/E remain eliminated from the initial screen and are not reopened.
+
+Current bottleneck logic:
+
+- Candidate A may be tested only after licensed longitudinal evidence, privacy/ethics review, amendment approval where applicable, identifiability analysis and statistical adequacy review all pass. It must beat persistence, EWMA/ridge, lag-feature regression, cash-flow/state-space constructors, reservoir or other cheap temporal controls, and compact recurrent controls under matched resources.
+- Candidate B may be tested only if a continuous, non-saturated endpoint passes the identifiability gate and demonstrates nonlinear temporal structure not already solved by Candidate A-style structured constructors and statistical baselines. Prior exact-bin and hidden-lag sequence-memory results are negative/bounded evidence, not a rationale for more tuning.
+- No synthetic or observational forecasting success may be interpreted as causal decision intelligence, autonomous policy learning or real-world economic superiority.
+
+## Explicitly rejected or closed assumptions
 
 - Do not reduce AEAN to an LLM plus tools.
-- Do not assume a universal world model is causal because it has `do()` notation.
+- Do not treat `do()` notation, a world-model loss or a simulator rollout as causal proof.
 - Do not train on simulated outcomes as observed facts.
-- Do not share weights with AlphaAlgo merely because both involve markets.
-- Do not scale parameters before evidence, state, planning, tools, and governance gates justify scale.
+- Do not count repeated outcome rows as independent decisions.
+- Do not use exact-bin cash accuracy as evidence of economic dynamics learning when persistence dominates wide bins.
+- Do not reopen ordering-endpoint architecture search merely to produce activity; delayed-return training destroyed the measured edge and the strongest replicated gated-write mechanism failed decision transfer.
+- Do not scale parameters before evidence, state, planning, tools, governance and independent replication gates justify scale.
+
+## Promotion gates
+
+A component may move from research hypothesis to candidate architecture component only when all applicable gates pass:
+
+1. lawful source/access and license permission for every training row;
+2. privacy, consent, ethics and deletion/withdrawal review;
+3. independent methodology/security review where required;
+4. predeclared frozen contract, endpoint, hypotheses, baselines, acceptance and rejection criteria;
+5. passing identifiability and leakage analysis;
+6. entity-disjoint chronological partitions and held-out mechanism/generalization tests;
+7. matched-resource comparison against persistence, ridge/lag-feature, state-space/accounting constructors and other simple controls;
+8. multiple seeds, calibration/proper scores, uncertainty, tail risk and replication;
+9. explicit negative-result registration when gates fail;
+10. independent replication and operator approval before any production or external-action use.
 
 ## Next design checkpoint
 
-After the GRU gated-write transfer and two paired decision-context falsifications: keep the ordinary GRU as the head-level baseline and close gated writes as a decision mechanism unless a genuinely new mechanism hypothesis or evidence context appears. The observable defer gate restored the rules floor but did not rescue gated-write utility. Dense connections are positive but weaker and do not add to gates under the ordering endpoint. The last borrowed-mechanism candidate, Inkling embedding RMSNorm, improved the identical LoopTF ranker but transferred only +0.0182 mean sign accuracy to the competitive GRU, failing the frozen +0.05 head-level rule. No currently measured borrowed mechanism justifies a paired decision-level architecture gate; the next progress should come from the evidence/decision workflow or a genuinely new falsifiable mechanism, not another ad-hoc neural arm.
+The next scientifically valid architecture decision is not another neural arm. It is either:
 
-The 2026-12-11 coverage audit (AUTONOMOUS_RESEARCH_REGISTRY §search-space bound) makes the "not another ad-hoc arm" clause formal: on the measured endpoint triple (economy env x 1-step counterfactual labels x survival utility) any learned arm achieves at most the artifact edge under myopic labels or nothing under delayed labels — delayed-return training destroyed the qualified edge exactly 1:1 (`ranker-delayed-reward-v1`), and the strongest replicated head-level mechanism failed decision transfer (-0.079/-0.037). The ordering-endpoint search space is saturated, not exhausted: unscreened architecture classes (SSM variants, recurrent transformers, hierarchical planners) would re-measure the label bound rather than test new hypotheses. Re-open conditions: real-decision endpoints (operator-held >=500-decision gate), non-ordering bottlenecks (integrity gating, mechanism detection, evidence grounding), or a hypothesis that predicts decision gain without relying on the myopic edge.
+- a **predeclared continuous cash-flow-residual observational diagnostic** that passes the identifiability gate and demonstrates a residual bottleneck not solved by structured/statistical constructors, or
+- archival closure of temporal neural modeling until licensed longitudinal evidence exists.
+
+Until one of those occurs, the strongest evidence-supported architecture remains the governed deterministic/statistical hybrid with narrow, bounded learned components only where previously measured edges survive frozen decision-level evaluation.
+
+## Version history
+
+- `architecture-blueprint-2026-12-12-v2`: integrated activation/security boundary, candidate A/B feasibility state, mechanism-constructor evidence and explicit promotion gates; preserved `NO_QUALIFIED_ARCHITECTURE`.
+- Prior unversioned blueprint: closed the ordering-endpoint gated-write/LoopTF search direction after measured decision-transfer failures and saturated-endpoint analysis.

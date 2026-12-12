@@ -17,7 +17,7 @@ COMMS_PRIVATE = "data/private/external_clarification_communications_2026-12-12.j
 COMMS_PRIVATE_SHA256 = "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9"
 REVIEW_PRIVATE = "data/private/independent_review_recruitment_2026-12-12.json"
 REVIEW_PRIVATE_SHA256 = "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b"
-BASELINE_COMMIT = "033d48b8b2b089fa6761736313df3ced873918d8"
+BASELINE_COMMIT = "a5dc21238f91981c81bfe3a6f38509438ec0f7d0"
 
 
 def dataset_dependency(dataset_id: str, title: str, verification_url: str,
@@ -127,12 +127,21 @@ def build_register(commit: str = BASELINE_COMMIT) -> dict:
                 "no blanket endorsement and no internal-agent self-review substitution",
             ],
         },
+        "security_boundary_software_validation_resolved": [
+            "real participant evidence append/export requires complete Ed25519-authenticated activation approvals with strict Boolean decisions",
+            "approval records are bound to study, workspace, storage mode, payload-key fingerprint, retention policy and activation-chain position",
+            "export authorization is signed, role-bound and bound to the workspace/security configuration and activation-chain head",
+            "active secure exports reuse keyed HMAC reference commitments rather than unsalted hashes of local identifiers",
+            "export staleness includes protocol state, activation chain/trust anchor and secure payload/key/certificate control-plane changes",
+            "timezone-less evidence and activation approval timestamps are rejected as temporally ambiguous",
+        ],
         "security_boundary_residual_blockers": [
-            "no production KMS/HSM key custody or rotation approval",
+            "no production KMS/HSM key custody, key separation or rotation approval",
             "no enforced role-based access control or independently verified OS ACL deployment",
+            "local file-backed trust anchors can be subverted by an attacker who can rewrite both workspace and trust roots without operational access control",
             "filesystem deletion is best effort and backup/derived-artifact propagation is procedural only",
             "direct-identifier scanner requires precision/recall review before real use",
-            "small-cell scan is heuristic and not a disclosure-risk proof",
+            "small-cell scan is heuristic and not a disclosure-risk proof; exported quasi-identifying state/outcome combinations still require expert review",
             "incident response is local quarantine only, not an approved organizational plan",
         ],
         "neural_activation_gates": {
@@ -152,11 +161,13 @@ def build_register(commit: str = BASELINE_COMMIT) -> dict:
             "verified_eligible_ventures": 0,
         },
         "neural_experiments_completed": 0,
+        "neural_experiment_count_interpretation": "zero new neural training or candidate experiments in this activation cycle; historical synthetic nonqualifying neural screens remain archived negative/mixed evidence and do not count as observational qualification",
         "candidate_state": {
             "shortlisted_hypotheses_not_approved_not_trained": [
                 "candidate_a_structured_probabilistic_world_model",
                 "candidate_b_compact_recurrent_latent_world_model",
             ],
+            "current_scientific_execution_boundary": "even where synthetic methodology is permitted, no new candidate training is justified until a continuous endpoint passes identifiability and shows a residual bottleneck not solved by cash-flow/structured statistical constructors",
             "eliminated_candidates_reopened": False,
         },
     }

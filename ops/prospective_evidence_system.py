@@ -13,9 +13,21 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ops.prospective_activation import (
+    ACTIVATION_APPROVAL_TYPES,
+    append_activation_approval,
+    attach_activation_signature,
+    activation_chain_report,
+    activation_validation_report,
+    authenticated_activation_ready,
+    load_activation_registry,
+    prepare_activation_approval,
+    write_registry_snapshot,
+)
 from ops.prospective_secure_store import (
     CERT_DIR,
     KEY_DIR,
@@ -71,6 +83,7 @@ REQUIRED_FIELDS = {
         "participant_alias", "executed_at", "deletion_scope"],
 }
 REVIEW_VERDICTS = {"accepted", "rejected", "pending", "needs_changes"}
+CONSENT_STATUSES = {"consented", "refused", "revoked", "pending", "withdrawn"}
 
 
 def canonical_bytes(value) -> bytes:
@@ -143,6 +156,7 @@ def init_workspace(root: str | os.PathLike, study_id: str,
     state = {
         "schema": SCHEMA,
         "study_id": study_id,
+        "workspace_id": "wsp_" + secrets.token_hex(16),
         "mode": mode,
         "activation": {
             "activated": False,
@@ -166,6 +180,70 @@ def init_workspace(root: str | os.PathLike, study_id: str,
     _write_json(path / STATE_FILE, state)
     (path / EVENTS_FILE).write_bytes(b"")
     return state
+
+
+def record_activation_approval(root: str | os.PathLike, *, approval_type: str,
+                               approved: bool, approval_ref: str,
+                               approved_at: str, approver_id: str,
+                               private_key, registry_path: str | os.PathLike) -> dict:
+    """Append one signed activation approval or revocation to the workspace.
+
+    The private key is used only by the caller-controlled signing path and is
+    never written to the workspace. Approval records bind the study, workspace,
+    storage mode, payload-key fingerprint and retention-policy hash, so copying
+    a record into another workspace or replaying it after a security-binding
+    change is rejected.
+    """
+    state = load_state(root)
+    registry = load_activation_registry(registry_path)
+    unsigned = prepare_activation_approval(
+        root, state, approval_type=approval_type, approved=approved,
+        approval_ref=approval_ref, approved_at=approved_at,
+        approver_id=approver_id)
+    signed = attach_activation_signature(unsigned, private_key)
+    return append_activation_approval(root, state, signed, registry)
+
+
+def activate_workspace(root: str | os.PathLike, registry_path: str | os.PathLike) -> dict:
+    """Activate an approved workspace only after complete signed approvals.
+
+    Activation is intentionally not self-authorized by this repository. This
+    function only verifies externally signed approval records already present
+    in the local activation chain. It does not determine legal, ethical or
+    scientific sufficiency.
+    """
+    root = Path(root)
+    state = load_state(root)
+    if state.get("mode") != "approved_active":
+        raise PermissionError("only approved_active workspaces can be activated")
+    registry = load_activation_registry(registry_path)
+    report = activation_chain_report(root, state, registry)
+    if not report.get("valid"):
+        raise PermissionError("activation approval chain invalid: " + "; ".join(report.get("errors") or []))
+    latest = report.get("latest_by_type") or {}
+    missing_or_negative = [
+        kind for kind in ACTIVATION_APPROVAL_TYPES
+        if kind not in latest or latest[kind].get("approved") is not True
+    ]
+    if missing_or_negative:
+        raise PermissionError("activation approvals incomplete: " + ", ".join(missing_or_negative))
+    registry_sha256 = write_registry_snapshot(root, registry_path)
+    activation = state.setdefault("activation", {})
+    activation["activated"] = True
+    activation["required_approvals"] = {kind: True for kind in ACTIVATION_APPROVAL_TYPES}
+    activation["activation_chain_head"] = report.get("head")
+    activation["authority_registry_sha256"] = registry_sha256
+    activation["activated_at"] = datetime.now(timezone.utc).isoformat()
+    activation["activation_boundary"] = (
+        "cryptographic verification of supplied approval records only; not evidence that the underlying legal, ethical or scientific approvals are sufficient")
+    _write_json(root / STATE_FILE, state)
+    return copy.deepcopy(activation)
+
+
+def activation_ready(root: str | os.PathLike) -> bool:
+    """Return whether real participant evidence may currently be appended."""
+    state = load_state(root)
+    return _activation_allows_real(state, root)
 
 
 def load_state(root: str | os.PathLike) -> dict:
@@ -215,9 +293,12 @@ def _parse_time(value: str) -> datetime:
         raise ValueError("timestamp must be a non-empty ISO string")
     text = value.replace("Z", "+00:00")
     try:
-        return datetime.fromisoformat(text)
+        parsed = datetime.fromisoformat(text)
     except ValueError as exc:
         raise ValueError(f"invalid ISO timestamp {value!r}") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"timestamp must include an explicit timezone: {value!r}")
+    return parsed
 
 
 def validate_event_payload(event: dict) -> list[str]:
@@ -260,6 +341,8 @@ def validate_event_payload(event: dict) -> list[str]:
                 errors.append(f"{optional_list} must be a list when present")
     if kind == "outcome_recorded" and not isinstance(payload.get("metrics"), list):
         errors.append("metrics must be a list")
+    if kind == "consent_recorded" and payload.get("status") not in CONSENT_STATUSES:
+        errors.append("consent status is invalid")
     if kind == "review_recorded" and payload.get("verdict") not in REVIEW_VERDICTS:
         errors.append("review verdict is invalid")
     return errors
@@ -335,14 +418,22 @@ def _hash_body(event: dict) -> dict:
         "reference_commitments", "storage_mode", "sequence", "previous_hash")}
 
 
-def _activation_allows_real(state: dict) -> bool:
+def _activation_allows_real(state: dict, root: str | os.PathLike | None = None) -> bool:
     activation = state.get("activation", {})
     approvals = activation.get("required_approvals", {})
     storage = state.get("storage") or {}
     retention = storage.get("retention_policy") or {}
     retention_ready = not REQUIRED_RETENTION_FIELDS - set(retention.keys())
-    return (bool(activation.get("activated")) and bool(approvals) and all(approvals.values())
-            and storage.get("mode") == STORAGE_SEPARATED and retention_ready)
+    strict_state = (activation.get("activated") is True and
+                    set(approvals) == set(ACTIVATION_APPROVAL_TYPES) and
+                    all(value is True for value in approvals.values()))
+    if not (strict_state and storage.get("mode") == STORAGE_SEPARATED and retention_ready):
+        return False
+    if (state.get("security_incident") or {}).get("active"):
+        return False
+    if root is None:
+        return False
+    return authenticated_activation_ready(root, state)
 
 
 def append_event(root: str | os.PathLike, event: dict,
@@ -355,8 +446,8 @@ def append_event(root: str | os.PathLike, event: dict,
         raise ValueError("; ".join(errors))
     if event.get("study_id") != state.get("study_id"):
         raise ValueError("event study_id does not match workspace")
-    if event.get("evidence_class") == "real_participant" and not _activation_allows_real(state):
-        raise PermissionError("real participant evidence is refused until activation approvals are complete")
+    if event.get("evidence_class") == "real_participant" and not _activation_allows_real(state, root):
+        raise PermissionError("real participant evidence is refused until complete authenticated activation approvals are present")
     if state.get("mode") == "software_validation_only" and event.get("evidence_class") != "synthetic_fixture":
         raise PermissionError("software validation workspaces accept synthetic fixtures only")
 
@@ -590,8 +681,12 @@ def validate_workspace(root: str | os.PathLike,
                 errors.append(f"event {index} collects or uses data after withdrawal for {participant_alias}")
 
             if kind == "consent_recorded":
-                consents[payload.get("consent_id")] = event
-                consent_aliases[payload.get("consent_id")] = payload.get("participant_alias")
+                consent_id = payload.get("consent_id")
+                if consent_id in consents:
+                    errors.append(f"duplicate consent id {consent_id}")
+                else:
+                    consents[consent_id] = event
+                consent_aliases[consent_id] = payload.get("participant_alias")
             elif kind == "venture_enrolled":
                 ventures[payload.get("venture_id")] = event
                 if payload.get("consent_id") not in consents:
@@ -646,6 +741,9 @@ def validate_workspace(root: str | os.PathLike,
     incident = state.get("security_incident") or {}
     if incident.get("active"):
         warnings.append("security incident quarantine is active")
+    activation_report = activation_validation_report(root, state)
+    errors.extend(activation_report.get("errors") or [])
+    errors.extend(activation_report.get("chain_errors") or [])
     return {
         "schema": "prospective-evidence-workspace-validation-v1",
         "study_id": state.get("study_id"),
@@ -656,7 +754,8 @@ def validate_workspace(root: str | os.PathLike,
         "valid": not errors,
         "errors": errors,
         "warnings": warnings,
-        "activation_allows_real_participants": _activation_allows_real(state),
+        "activation_allows_real_participants": _activation_allows_real(state, root),
+        "activation_control": activation_report,
         "security": {
             "storage_mode": storage_mode,
             "participant_payloads_in_immutable_events": storage_mode == STORAGE_INLINE,

@@ -16,7 +16,7 @@ from ops.research_resources import atomic_write_json
 
 OUTDIR = Path("NEURAL_ARCHITECTURE_RESEARCH")
 GENERATED_AT = "2026-12-11T23:30:00Z"
-BASELINE_COMMIT = "033d48b8b2b089fa6761736313df3ced873918d8"
+BASELINE_COMMIT = "a5dc21238f91981c81bfe3a6f38509438ec0f7d0"
 QUALIFICATION = "NO_QUALIFIED_ARCHITECTURE"
 
 ACCESS_OUT = OUTDIR / "OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json"
@@ -517,6 +517,285 @@ def amendment_review_package(commit: str) -> dict:
     return doc
 
 
+def reference_feasibility_designs() -> dict:
+    """Exact analytical reference configurations used for elimination review.
+
+    These are sizing references, not implementation approval. Parameter counts
+    are exact consequences of the stated dimensions; runtime and memory ranges
+    remain estimates until an authorized implementation is measured.
+    """
+    return {
+        "candidate_a_structured_probabilistic_world_model": {
+            "identifiable_learning_objective": "LP02/LP03 observational multistep probabilistic state forecasting with explicit measurement, censoring and reporting-delay processes; no causal or decision-intelligence claim",
+            "required_evidence_and_permissions": [
+                "license-cleared longitudinal entity-level observations with timestamps/intervals and known-at metadata",
+                "written permission for machine-learning training and derived model artifacts or a legal determination that no such permission is required",
+                "privacy/confidentiality, overlap, schema and leakage review",
+                "independent amendment approval if nondecision observational neural training is relied upon",
+                "censoring, survival, missingness and reporting-delay metadata sufficient for identifiability diagnostics",
+            ],
+            "tensor_dimensions": {
+                "batch_entities": 16,
+                "history_steps_T": 24,
+                "horizon_steps_H": 6,
+                "particles_P": 32,
+                "observed_fields_y": [16, 24, 19],
+                "missingness_mask_m": [16, 24, 19],
+                "latent_state_z": [16, 32, 24],
+                "forecast_state_rollout": [16, 32, 6, 24],
+                "predictive_observation_parameters": [16, 32, 6, 19, 2],
+                "action_inputs": "excluded from the initial observational contract",
+            },
+            "state_representation": "z_t=(cash/receivables,demand,funnel,operations,stakeholder latent factors) with explicit accounting constraints, measurement noise, missingness and censoring state",
+            "reference_parameter_count": {
+                "neural_residual_transition_parameters_exact": 7152,
+                "amortized_inference_network_parameters_exact": 7152,
+                "neural_emission_missingness_parameters_exact": 2054,
+                "neural_total_exact": 16358,
+                "structured_statistical_parameters_exact": 1622,
+                "combined_reference_total_exact": 17980,
+                "formula": "two 62->64->48 MLPs (2*7152), one 24->32->38 emission MLP (2054), plus transition matrix/intercept/covariance, measurement matrix/covariance and missingness coefficients (1622)",
+                "fp32_parameter_bytes_exact": 71920,
+            },
+            "computational_complexity": "filtering O(T*z^3 + T*P*mlp) and rollout O(H*P*mlp); exact operation count is data/model dependent, but the reference is millions rather than billions of multiply-adds per entity batch",
+            "cpu_inference_requirement": "EST practical on CPU for small batches if P<=32 and H<=6; exact latency unmeasured because implementation is not authorized",
+            "cpu_training_requirement": "EST bounded within the frozen 8 CPU-hour initial screen for small pilots; structured statistical fitting must precede any neural residual training",
+            "memory_and_storage_consumption": "EST tens of MB including batch particles, activations and Adam state; raw evidence storage dominates as entities/history grow",
+            "strong_baselines_required": [
+                "persistence",
+                "EWMA/ridge lag-feature regression",
+                "linear or hierarchical state-space model",
+                "survival/censoring-aware regression",
+                "deterministic cash-flow accounting",
+                "reservoir computing as a cheap nonlinear temporal control",
+                "compact recurrent network as the neural sequence control",
+            ],
+            "falsifiable_hypothesis": "After entity-disjoint chronological splitting, the structured probabilistic model improves proper multistep score and calibration by at least the frozen margin over the best non-neural control without material tail-loss regression",
+            "explicit_rejection_criteria": [
+                "identifiability diagnostics fail",
+                "persistence/ridge/state-space or reservoir control matches or beats it",
+                "neural residual improvement is not reproducible across seeds/entities",
+                "interval coverage or tail loss materially worsens",
+                "authorized evidence, compute or privacy gates are absent",
+            ],
+            "archived_nonqualifying_synthetic_evidence": {
+                "awi_mech_v5_basis": "MEASURED historical synthetic settlement-delay screen, not real evidence and not architecture qualification",
+                "structured_constructor_cash_mae_mean_across_3_seeds_d3_p20": 0.04656,
+                "persistence_cash_mae_mean": 0.05706,
+                "interpretation": "explicit cash-flow mechanism construction is a strong simple/structured control; no neural residual bottleneck is demonstrated by this result",
+            },
+        },
+        "candidate_b_compact_recurrent_latent_world_model": {
+            "identifiable_learning_objective": "LP02/LP03 continuous observational multistep forecasting of nonlinear temporal dependencies not represented by structured statistical models; no action-conditioned causal claim",
+            "required_evidence_and_permissions": [
+                "the same license/privacy/amendment permissions as Candidate A",
+                "continuous non-saturated endpoints with enough temporal variation to test recurrence",
+                "a passing predeclared identifiability screen demonstrating recoverable temporal dependence",
+                "reporting-delay, censoring and entity-overlap metadata adequate for leakage control",
+            ],
+            "tensor_dimensions": {
+                "batch_entities": 16,
+                "history_steps_T": 24,
+                "input_features_per_step": [16, 24, 38],
+                "hidden_state_h": [16, 128],
+                "horizon_steps_H": 6,
+                "output_mean_logvar": [16, 6, 19, 2],
+                "action_inputs": "excluded from the initial observational contract",
+            },
+            "state_representation": "fixed-width recurrent latent vector h_t summarizing observed continuous fields and missingness masks; hidden state is not interpreted as an economic causal state",
+            "reference_parameter_count": {
+                "gru_parameters_exact": 64512,
+                "horizon_head_parameters_exact": 29412,
+                "layernorm_parameters_exact": 256,
+                "neural_total_exact": 94180,
+                "formula": "GRU input38 hidden128: 3*128*38 + 3*128*128 + 2*3*128 = 64512; shared 128->228 horizon head = 29412; layernorm = 256",
+                "fp32_parameter_bytes_exact": 376720,
+            },
+            "computational_complexity": "O(B*T*(input*hidden + hidden^2) + B*H*output_width); reference is roughly 1.6 million recurrent multiply-adds per unbatched input sequence plus head cost",
+            "cpu_inference_requirement": "EST low latency on CPU for small batches; memory-heavy lock and batch caps required on the current workstation",
+            "cpu_training_requirement": "EST feasible only for small pilot screens because BPTT, multiple seeds and replication multiply cost; full training is not justified without a measured bottleneck",
+            "memory_and_storage_consumption": "EST tens of MB for reference batches plus Adam state; larger histories/batches are not currently justified",
+            "strong_baselines_required": [
+                "persistence",
+                "EWMA/ridge lag-feature regression",
+                "linear state-space model",
+                "Candidate A structured probabilistic model",
+                "reservoir computing",
+                "existing neural world-model failure record as a negative control",
+            ],
+            "falsifiable_hypothesis": "The recurrent model improves continuous multistep proper score over statistical controls and Candidate A after residualizing persistence/linear structure, with replication across seeds and no simple-field regression",
+            "explicit_rejection_criteria": [
+                "the continuous identifiability screen fails or reuses the saturated exact-bin hidden-lag endpoint",
+                "it learns persistence/reporting artifacts rather than nonlinear temporal structure",
+                "Candidate A or any simpler baseline matches it under matched resources",
+                "seed instability or calibration failure is material",
+                "evidence authorization or compute budget is absent",
+            ],
+            "archived_nonqualifying_synthetic_evidence": {
+                "awi_mech_v5_basis": "MEASURED historical synthetic settlement-delay screen, not real evidence and not architecture qualification",
+                "gru_configuration": "hid128, 1500 optimization steps, train seeds 40-42, held-out evaluation seeds 52000-52003",
+                "gru_pooled_cash_mae_mean_across_3_seeds_d3_p20": 0.06617,
+                "gru_probe_cash_mae_mean_across_3_seeds_d3_p20": 0.08338,
+                "persistence_cash_mae_mean": 0.05706,
+                "structured_constructor_cash_mae_mean": 0.04656,
+                "interpretation": "even a 10x optimization-budget GRU remained worse than persistence and much worse than explicit construction on continuous cash MAE; this closes further settlement-lag sequence tuning unless a materially different continuous residual bottleneck passes the identifiability gate",
+            },
+        },
+        "candidate_c_neuro_symbolic_economic_intelligence": {
+            "identifiable_learning_objective": "time-valid evidence retrieval/ranking and constrained residual reasoning; economically valuable decision use remains blocked until decision evidence exists",
+            "required_evidence_and_permissions": [
+                "license-cleared documents/evidence rows and permission for learned embeddings/derived artifacts",
+                "time-valid relevance labels or typed weak supervision protected from leakage",
+                "privacy review for evidence text and metadata",
+                "decision-outcome evidence and independent approval before any decision-intelligence objective",
+            ],
+            "tensor_dimensions": {
+                "batch_queries": 16,
+                "token_sequence_L": [16, 128],
+                "token_embedding_d": [16, 128, 128],
+                "evidence_candidates_E": [16, 64, 128],
+                "symbolic_state": [16, 32],
+                "retrieval_scores": [16, 64],
+                "vocab_size_reference": 1024,
+            },
+            "state_representation": "symbolic validated evidence graph plus neural query/evidence embeddings; neural vectors are retrieval aids, not authoritative facts",
+            "reference_parameter_count": {
+                "token_embedding_parameters_exact": 131072,
+                "two_transformer_layers_parameters_exact": 396544,
+                "pool_projection_parameters_exact": 16512,
+                "retrieval_scorer_parameters_exact": 129,
+                "symbolic_residual_mlp_parameters_exact": 28864,
+                "neural_total_exact": 573121,
+                "formula": "1024*128 embedding + 2*(12*128^2+13*128=198272) transformer layers + 128*128+128 projection + 128+1 scorer + 160->128->64 residual MLP",
+                "fp32_parameter_bytes_exact": 2292484,
+            },
+            "computational_complexity": "transformer encoding O(B*L^2*d + B*L*d^2) per layer plus retrieval O(E*d) with an index; exact-scan fallback is O(N*d)",
+            "cpu_inference_requirement": "EST moderate but batch/systematic corpus encoding is expensive on CPU; inference may be feasible only with caching and small candidate sets",
+            "cpu_training_requirement": "EST high because contrastive retrieval training repeatedly encodes evidence; not justified without a measured deterministic-retrieval failure",
+            "memory_and_storage_consumption": "EST hundreds of MB during batch training due attention activations and optimizer state, plus evidence index storage",
+            "strong_baselines_required": [
+                "typed deterministic retrieval",
+                "BM25/rules",
+                "exact ledger lookup",
+                "ridge/statistical outcome predictor",
+                "non-neural symbolic workflow baseline",
+            ],
+            "falsifiable_hypothesis": "Neural retrieval improves time-valid grounded recommendation quality over deterministic retrieval/rules at matched latency and memory with zero provenance or approval violations",
+            "explicit_rejection_criteria": [
+                "deterministic retrieval or rules remain sufficient",
+                "future evidence leaks into retrieval or evaluation",
+                "neural components bypass symbolic provenance/approval constraints",
+                "decision labels or licenses are unavailable",
+                "training/inference cost exceeds the value of the measured retrieval bottleneck",
+            ],
+        },
+        "candidate_d_memory_augmented_economic_reasoning": {
+            "identifiable_learning_objective": "time-valid retrieval, compression and continual-use of exact evidence memory; not a substitute for database integrity or deletion propagation",
+            "required_evidence_and_permissions": [
+                "license/privacy-cleared evidence memory with deletion and withdrawal propagation rights",
+                "time-valid retrieval/relevance labels or a measured deterministic retrieval failure",
+                "decision-outcome evidence before downstream decision claims",
+                "backup/export/model-artifact deletion procedure before real participant data",
+            ],
+            "tensor_dimensions": {
+                "batch_queries": 16,
+                "query_token_sequence_L": [16, 64],
+                "memory_entries_N_reference": 10000,
+                "memory_keys": [10000, 128],
+                "memory_values": [10000, 256],
+                "retrieved_top_k": [16, 8, 256],
+                "query_embedding": [16, 128],
+            },
+            "state_representation": "exact append-only evidence memory keyed by validated embeddings; neural query/compression is subordinate to time/license/privacy filters",
+            "reference_parameter_count": {
+                "token_embedding_parameters_exact": 131072,
+                "one_transformer_layer_parameters_exact": 198272,
+                "query_projection_parameters_exact": 16512,
+                "compressor_parameters_exact": 24768,
+                "outcome_predictor_parameters_exact": 29606,
+                "neural_total_exact": 400230,
+                "formula": "1024*128 embedding + (12*128^2+13*128=198272) transformer layer + 128*128+128 query projection + 128->128->64 compressor + 192->128->38 outcome predictor",
+                "fp32_parameter_bytes_exact": 1600920,
+                "reference_key_value_storage_fp32_bytes_exact": 15360000,
+            },
+            "computational_complexity": "indexed retrieval approximately O(log N) plus O(k*d), exact fallback O(N*d); memory storage grows O(N) independent of neural parameter count",
+            "cpu_inference_requirement": "EST feasible for small indexed retrieval; exact scans and re-encoding are not feasible as routine CPU operation at large N",
+            "cpu_training_requirement": "EST high and unjustified until exact retrieval demonstrably fails; deletion-aware continual training adds further cost",
+            "memory_and_storage_consumption": "reference neural parameters about 1.3 MB but key/value memory alone about 15.4 MB for 10k entries before raw evidence, indexes, backups and optimizer state",
+            "strong_baselines_required": [
+                "append-only exact ledger",
+                "typed deterministic retrieval",
+                "BM25/inverted index",
+                "frozen checkpoint plus periodic revalidation",
+                "non-memory recurrent baseline where temporal prediction is the endpoint",
+            ],
+            "falsifiable_hypothesis": "Memory augmentation improves time-valid evidence use or reduces forgetting versus exact deterministic retrieval/replay at matched storage and latency while preserving deletion semantics",
+            "explicit_rejection_criteria": [
+                "the problem is solved by database/index improvements",
+                "deletion or withdrawal cannot propagate",
+                "retrieval leaks post-decision evidence",
+                "no measured forgetting/retrieval bottleneck exists",
+                "compressed memory loses provenance or contradicting evidence",
+            ],
+        },
+        "candidate_e_hierarchical_world_decision_model": {
+            "identifiable_learning_objective": "long-horizon action-conditioned world modeling and bounded option/value learning; this is decision intelligence/policy research and therefore remains behind the frozen gate",
+            "required_evidence_and_permissions": [
+                "the frozen decision-outcome corpus and independent qualification path",
+                "causal or experimentally valid action/outcome identification",
+                "license/privacy/ethics approval for decision and outcome data",
+                "operator authorization for compute-intensive bounded planning experiments",
+                "measured long-horizon bottleneck not solved by shallow validated rollouts",
+            ],
+            "tensor_dimensions": {
+                "batch_entities": 8,
+                "low_level_history_steps_T": 24,
+                "low_level_input_per_step": [8, 24, 54],
+                "low_level_latent_z": [8, 64],
+                "high_level_input_features": [8, 72],
+                "high_level_input_interpretation": "64 low-level latent features plus 8 option features",
+                "high_level_state_g": [8, 128],
+                "option_logits": [8, 8],
+                "planning_branching_b": 5,
+                "planning_depth_H": 12,
+                "planner_nodes": "implementation must cap evaluated nodes; naive b^H expansion is computationally impossible",
+            },
+            "state_representation": "fast operational latent state z_t plus slower strategic/option state g_t, separated only where long-horizon structure is measurable",
+            "reference_parameter_count": {
+                "minimum_diagnostic_low_level_gru_exact": 23040,
+                "minimum_diagnostic_high_level_gru_exact": 77568,
+                "option_policy_head_exact": 1032,
+                "value_head_exact": 129,
+                "low_level_output_head_exact": 2470,
+                "minimum_diagnostic_neural_total_exact": 104239,
+                "formula": "low GRU input54 hidden64 = 23040; high GRU input72 hidden128 = 77568; 128->8 option head = 1032; 128->1 value head = 129; 64->38 output head = 2470",
+                "full_scale_parameter_requirement": "EST likely >500k once richer encoders, uncertainty ensembles and planner/value heads are included; not bounded enough for current workstation",
+                "fp32_minimum_diagnostic_parameter_bytes_exact": 416956,
+            },
+            "computational_complexity": "recurrence cost is moderate, but planning dominates: naive O(b^H) rollouts; any CPU experiment must cap depth, breadth, node count and wall-clock time",
+            "cpu_inference_requirement": "not currently practical for nontrivial closed-loop planning under the workstation memory/CPU posture",
+            "cpu_training_requirement": "not justified; decision labels, causal validation and measured long-horizon bottleneck are all absent",
+            "memory_and_storage_consumption": "EST hundreds of MB under nontrivial search even if the minimal diagnostic networks are small; search trees and replay/history storage dominate",
+            "strong_baselines_required": [
+                "rules plus shallow validated rollouts",
+                "Candidate A structured probabilistic model",
+                "Candidate B compact recurrent model",
+                "reservoir computing and state-space forecasting controls where forecasting is compared",
+                "compact non-hierarchical recurrent neural control",
+                "deterministic operating baseline",
+            ],
+            "falsifiable_hypothesis": "Hierarchy improves long-horizon calibrated outcomes and decision utility over shallow/rule/non-hierarchical controls under matched compute only when a measurable long-horizon bottleneck exists",
+            "explicit_rejection_criteria": [
+                "no valid decision corpus or causal identification exists",
+                "shallow rules/structured models match it",
+                "deep-rollout error compounds or uncertainty is miscalibrated",
+                "planner cost exceeds the frozen CPU/resource budget",
+                "reward hacking, leakage or benchmark overfitting cannot be excluded",
+            ],
+        },
+    }
+
+
 def feasibility_package(commit: str) -> dict:
     doc = _common("neural-candidate-feasibility-elimination-v1", commit)
     candidates = [
@@ -608,6 +887,12 @@ def feasibility_package(commit: str) -> dict:
             "elimination_reason": "evidence, compute and causal prerequisites are missing; hierarchy is not justified before a measured long-horizon bottleneck",
         },
     ]
+    reference_designs = reference_feasibility_designs()
+    for row in candidates:
+        reference = reference_designs[row["candidate_id"]]
+        row.update(reference)
+        row["analysis_boundary"] = (
+            "reference dimensions and parameter counts are analytical sizing assumptions, not implementation, training or authorization; no superiority is claimed")
     doc.update({
         "status": "analysis_only_no_training_no_candidate_selected_as_superior",
         "method": "analytical elimination under current CPU-only/resource/evidence constraints; no training was run",
@@ -784,13 +1069,13 @@ def readiness_package(commit: str) -> dict:
             {
                 "area": "reviewer_authorization",
                 "current_state": "partial_export_control_implemented",
-                "evidence": "ops/prospective_export.py requires Ed25519-signed export authorization and an independent reviewer registry for approved_active workspaces",
+                "evidence": "ops/prospective_export.py requires Ed25519-signed export authorization and an independent reviewer registry for approved_active workspaces; the authorization is bound to study, workspace, storage/retention configuration, activation-chain head and authority-registry snapshot",
                 "gaps": ["no real reviewer ownership", "no key custody/rotation procedure", "no reviewer conflict-of-interest process"],
             },
             {
                 "area": "data_minimization",
                 "current_state": "partial_synthetic_control_implemented",
-                "evidence": "canonical export pseudonymizes internal decision/venture identifiers, excludes withdrawn rows and now performs a fail-closed direct-identifier scan plus a heuristic small-cell risk scan before writing exports",
+                "evidence": "canonical export excludes withdrawn rows and performs fail-closed direct-identifier plus heuristic small-cell scans before writing exports; active separated-storage exports reuse keyed HMAC reference commitments rather than unsalted hashes of local identifiers",
                 "gaps": ["payload fields remain free-form", "no approved field-level minimization taxonomy", "small-cell scan is heuristic and does not measure quasi-identifier combination risk", "reviewer payload minimization is enforced only for the separated-storage schema"],
             },
             {
@@ -802,7 +1087,7 @@ def readiness_package(commit: str) -> dict:
             {
                 "area": "access_control",
                 "current_state": "not_ready",
-                "evidence": "payload files receive best-effort owner-only local permissions and export authorization is signed, but there is no enforced multi-user RBAC boundary",
+                "evidence": "payload files receive best-effort owner-only local permissions; activation and export authorization are signed, but there is no enforced multi-user RBAC boundary or operational protection of local trust anchors",
                 "gaps": ["no role-based access control", "no operator/reviewer separation enforcement", "no access logging beyond event ledger", "OS/filesystem ACL configuration must be independently verified"],
             },
             {
@@ -860,12 +1145,18 @@ def readiness_package(commit: str) -> dict:
                 "participant-bearing plaintext is separated from the commitment ledger in separated-storage mode",
                 "payloads are encrypted at rest with random AES-256-GCM content keys wrapped by an external master key",
                 "ledger references use keyed HMAC pseudonymous identifiers rather than raw participant/venture/decision identifiers",
+                "active secure exports reuse those keyed references rather than unsalted hashes of local identifiers",
+                "activation approvals are Ed25519-signed, strictly Boolean, timezone-aware and bound to the exact workspace/storage/retention/chain configuration",
+                "export authorization is signed by an active export authority and bound to the activation chain and workspace security configuration",
+                "export staleness includes protocol, activation trust-anchor and secure payload/key/certificate control-plane changes",
+                "independent review payloads are signed, target-hash-bound and rejected when they predate the reviewed event",
                 "withdrawal execution removes wrapped keys and ciphertext files and writes non-identifying deletion certificates",
                 "export performs direct-identifier and heuristic small-cell scans before writing rows",
             ],
             "required_before_real_participants": [
                 "independent privacy/security review of the separated design and implementation",
-                "approved external KMS/HSM key custody with rotation and retirement procedures",
+                "approved external KMS/HSM key custody with key separation, rotation and retirement procedures",
+                "operational protection of trust anchors and registry snapshots against replacement or rewriting",
                 "enforced role-based access control, access logging and verified OS/filesystem ACLs",
                 "approved deletion propagation to exports, backups, derived datasets and model artifacts",
                 "direct-identifier scanner precision/recall evaluation and expert small-cell/disclosure review",

@@ -1,7 +1,8 @@
 {
   "activation_state": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
   "candidate_state": {
+    "current_scientific_execution_boundary": "even where synthetic methodology is permitted, no new candidate training is justified until a continuous endpoint passes identifiability and shows a residual bottleneck not solved by cash-flow/structured statistical constructors",
     "eliminated_candidates_reopened": false,
     "shortlisted_hypotheses_not_approved_not_trained": [
       "candidate_a_structured_probabilistic_world_model",
@@ -175,16 +176,26 @@
     "statistical_adequacy": false,
     "sufficient_authorized_compute": false
   },
+  "neural_experiment_count_interpretation": "zero new neural training or candidate experiments in this activation cycle; historical synthetic nonqualifying neural screens remain archived negative/mixed evidence and do not count as observational qualification",
   "neural_experiments_completed": 0,
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "external-evidence-dependency-register-v1",
   "security_boundary_residual_blockers": [
-    "no production KMS/HSM key custody or rotation approval",
+    "no production KMS/HSM key custody, key separation or rotation approval",
     "no enforced role-based access control or independently verified OS ACL deployment",
+    "local file-backed trust anchors can be subverted by an attacker who can rewrite both workspace and trust roots without operational access control",
     "filesystem deletion is best effort and backup/derived-artifact propagation is procedural only",
     "direct-identifier scanner requires precision/recall review before real use",
-    "small-cell scan is heuristic and not a disclosure-risk proof",
+    "small-cell scan is heuristic and not a disclosure-risk proof; exported quasi-identifying state/outcome combinations still require expert review",
     "incident response is local quarantine only, not an approved organizational plan"
+  ],
+  "security_boundary_software_validation_resolved": [
+    "real participant evidence append/export requires complete Ed25519-authenticated activation approvals with strict Boolean decisions",
+    "approval records are bound to study, workspace, storage mode, payload-key fingerprint, retention policy and activation-chain position",
+    "export authorization is signed, role-bound and bound to the workspace/security configuration and activation-chain head",
+    "active secure exports reuse keyed HMAC reference commitments rather than unsalted hashes of local identifiers",
+    "export staleness includes protocol state, activation chain/trust anchor and secure payload/key/certificate control-plane changes",
+    "timezone-less evidence and activation approval timestamps are rejected as temporally ambiguous"
   ],
   "spending_limit_usd": 0
 }

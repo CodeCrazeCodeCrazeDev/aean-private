@@ -1,23 +1,27 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-12 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `033d48b8b2b089fa6761736313df3ced873918d8`).
+Updated 2026-12-12 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `a5dc21238f91981c81bfe3a6f38509438ec0f7d0`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
 ## Activation critical path (2026-12-12 UTC)
 
-External activation preparation advanced: exact dataset clarification messages
-are prepared in `data/private/external_clarification_communications_2026-12-12.json`
-but were not transmitted; six independent-reviewer candidates are identified in
-`data/private/independent_review_recruitment_2026-12-12.json` but were not contacted;
-and the prospective security boundary now separates encrypted erasable payloads
-from non-identifying commitments in synthetic validation. No neural training ran;
-no real evidence collection is active; qualification is unchanged at
-`NO_QUALIFIED_ARCHITECTURE` with 0 verified decisions / 0 ventures. Cycle state is
-**`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The hash-checked cycle report is
-`RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`; the resource report is
-`RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
+External activation preparation advanced again without external transmission:
+activation approvals are now Ed25519-signed, strictly Boolean, timezone-aware and
+bound to the exact workspace/storage/retention/chain state; active export
+authorization is bound to that activation chain and workspace control plane;
+active secure exports reuse keyed pseudonymous references; candidate feasibility
+now carries exact reference dimensions/parameter counts; and the archived
+continuous-cash synthetic evidence was reused instead of manufacturing another
+training run. The executable-research decision is **no new neural training is
+scientifically justified or authorized**: pooled 10x-budget GRU remains worse
+than persistence and explicit construction on the archived continuous endpoint.
+No neural training ran; no real evidence collection is active; qualification is
+unchanged at `NO_QUALIFIED_ARCHITECTURE` with 0 verified decisions / 0 ventures.
+Cycle state is **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The
+hash-checked cycle report is `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`;
+the resource report is `RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
 
 **Next highest-value action:** operator/independent external activation —
 transmit or legally resolve the prepared license/access clarifications (CAUSEE first),

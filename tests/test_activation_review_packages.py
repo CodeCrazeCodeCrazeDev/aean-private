@@ -78,6 +78,27 @@ def test_candidate_elimination_shortlists_at_most_two_and_preserves_simple_contr
     assert all(row["not_superior_without_evidence"] is True for row in pkg["candidates"]
                if row["initial_screening_status"].startswith("shortlisted"))
     assert "persistence" in pkg["mandatory_control"]["required_controls"]
+    for row in pkg["candidates"]:
+        assert row["identifiable_learning_objective"]
+        assert row["required_evidence_and_permissions"]
+        assert row["tensor_dimensions"]
+        assert row["state_representation"]
+        assert row["reference_parameter_count"]
+        assert row["computational_complexity"]
+        assert row["cpu_inference_requirement"]
+        assert row["cpu_training_requirement"]
+        assert row["memory_and_storage_consumption"]
+        assert row["strong_baselines_required"]
+        assert row["falsifiable_hypothesis"]
+        assert row["explicit_rejection_criteria"]
+    by_id = {row["candidate_id"]: row for row in pkg["candidates"]}
+    assert by_id["candidate_a_structured_probabilistic_world_model"]["reference_parameter_count"]["combined_reference_total_exact"] == 17980
+    assert by_id["candidate_b_compact_recurrent_latent_world_model"]["reference_parameter_count"]["neural_total_exact"] == 94180
+    assert by_id["candidate_c_neuro_symbolic_economic_intelligence"]["reference_parameter_count"]["neural_total_exact"] == 573121
+    assert by_id["candidate_d_memory_augmented_economic_reasoning"]["reference_parameter_count"]["neural_total_exact"] == 400230
+    assert by_id["candidate_e_hierarchical_world_decision_model"]["reference_parameter_count"]["minimum_diagnostic_neural_total_exact"] == 104239
+    assert by_id["candidate_b_compact_recurrent_latent_world_model"]["archived_nonqualifying_synthetic_evidence"]["gru_pooled_cash_mae_mean_across_3_seeds_d3_p20"] == 0.06617
+    assert by_id["candidate_a_structured_probabilistic_world_model"]["archived_nonqualifying_synthetic_evidence"]["structured_constructor_cash_mae_mean_across_3_seeds_d3_p20"] == 0.04656
 
 
 def test_future_contracts_are_frozen_unexecuted_and_leakage_controlled():

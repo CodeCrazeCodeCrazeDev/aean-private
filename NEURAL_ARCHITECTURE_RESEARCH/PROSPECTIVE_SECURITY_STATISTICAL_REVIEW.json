@@ -1,6 +1,6 @@
 {
   "activation_decision": "do_not_activate_collection_or_recruitment_before_all_security_ethics_methodology_gaps_are_resolved",
-  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
   "generated_at_utc": "2026-12-11T23:30:00Z",
   "hash_chained_ledger_privacy_assessment": {
     "deletion_obligation_assessment": "An immutable hash-chained ledger is not compatible with storing erasable personal data directly as payload. The software-validation backend now implements a separated mode in which encrypted participant-bearing payloads and their wrapped keys are erasable while the ledger stores only random payload references, ciphertext commitments and keyed pseudonymous identifiers. This is a mitigation, not proof of compliance: filesystem deletion is best effort, backups/derived artifacts are outside the local ledger, and independent privacy/security review is required before real collection.",
@@ -8,12 +8,18 @@
       "participant-bearing plaintext is separated from the commitment ledger in separated-storage mode",
       "payloads are encrypted at rest with random AES-256-GCM content keys wrapped by an external master key",
       "ledger references use keyed HMAC pseudonymous identifiers rather than raw participant/venture/decision identifiers",
+      "active secure exports reuse those keyed references rather than unsalted hashes of local identifiers",
+      "activation approvals are Ed25519-signed, strictly Boolean, timezone-aware and bound to the exact workspace/storage/retention/chain configuration",
+      "export authorization is signed by an active export authority and bound to the activation chain and workspace security configuration",
+      "export staleness includes protocol, activation trust-anchor and secure payload/key/certificate control-plane changes",
+      "independent review payloads are signed, target-hash-bound and rejected when they predate the reviewed event",
       "withdrawal execution removes wrapped keys and ciphertext files and writes non-identifying deletion certificates",
       "export performs direct-identifier and heuristic small-cell scans before writing rows"
     ],
     "required_before_real_participants": [
       "independent privacy/security review of the separated design and implementation",
-      "approved external KMS/HSM key custody with rotation and retirement procedures",
+      "approved external KMS/HSM key custody with key separation, rotation and retirement procedures",
+      "operational protection of trust anchors and registry snapshots against replacement or rewriting",
       "enforced role-based access control, access logging and verified OS/filesystem ACLs",
       "approved deletion propagation to exports, backups, derived datasets and model artifacts",
       "direct-identifier scanner precision/recall evaluation and expert small-cell/disclosure review",
@@ -49,7 +55,7 @@
     {
       "area": "reviewer_authorization",
       "current_state": "partial_export_control_implemented",
-      "evidence": "ops/prospective_export.py requires Ed25519-signed export authorization and an independent reviewer registry for approved_active workspaces",
+      "evidence": "ops/prospective_export.py requires Ed25519-signed export authorization and an independent reviewer registry for approved_active workspaces; the authorization is bound to study, workspace, storage/retention configuration, activation-chain head and authority-registry snapshot",
       "gaps": [
         "no real reviewer ownership",
         "no key custody/rotation procedure",
@@ -59,7 +65,7 @@
     {
       "area": "data_minimization",
       "current_state": "partial_synthetic_control_implemented",
-      "evidence": "canonical export pseudonymizes internal decision/venture identifiers, excludes withdrawn rows and now performs a fail-closed direct-identifier scan plus a heuristic small-cell risk scan before writing exports",
+      "evidence": "canonical export excludes withdrawn rows and performs fail-closed direct-identifier plus heuristic small-cell scans before writing exports; active separated-storage exports reuse keyed HMAC reference commitments rather than unsalted hashes of local identifiers",
       "gaps": [
         "payload fields remain free-form",
         "no approved field-level minimization taxonomy",
@@ -81,7 +87,7 @@
     {
       "area": "access_control",
       "current_state": "not_ready",
-      "evidence": "payload files receive best-effort owner-only local permissions and export authorization is signed, but there is no enforced multi-user RBAC boundary",
+      "evidence": "payload files receive best-effort owner-only local permissions; activation and export authorization are signed, but there is no enforced multi-user RBAC boundary or operational protection of local trust anchors",
       "gaps": [
         "no role-based access control",
         "no operator/reviewer separation enforcement",

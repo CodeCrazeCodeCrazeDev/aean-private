@@ -8,13 +8,16 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 **NEURAL ACTIVATION CRITICAL PATH — exact approvals now needed (2026-12-12 UTC)** `[REPO]`:
 
 The agent has now prepared exact external clarification communications,
-identified independent-reviewer candidates without contacting them, and
-implemented the synthetic-only prospective security boundary (encrypted erasable
-payloads separated from non-identifying commitments). The frozen count is unchanged:
-**0 verified decisions / 0 ventures**. No training, recruitment, personal-data
-collection, external communication, account creation, terms acceptance, payment or
-restricted download occurred. The scientific activation state remains
-**`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external gates below are resolved.
+identified independent-reviewer candidates without contacting them, implemented
+the synthetic-only prospective security boundary, and hardened activation/export
+authorization: mandatory approvals are explicit, authenticated and strictly
+Boolean; activation is bound to the exact workspace/storage/retention state; and
+active export authorization is bound to that activation chain and control plane.
+The frozen count is unchanged: **0 verified decisions / 0 ventures**. No training,
+recruitment, personal-data collection, external communication, account creation,
+terms acceptance, payment or restricted download occurred. The scientific activation
+state remains **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external
+gates below are resolved.
 Exact operator actions:
 
 1. **Dataset licensing/access** — review and transmit the exact messages in

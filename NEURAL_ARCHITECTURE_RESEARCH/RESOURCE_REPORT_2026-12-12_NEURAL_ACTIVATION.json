@@ -1,17 +1,17 @@
 {
-  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
   "branch": "devin/research-swarm-jepa-controls",
   "current_light_snapshot": {
     "cuda_available": false,
     "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
-    "disk_free_bytes": 1054339072,
+    "disk_free_bytes": 978886656,
     "disk_total_bytes": 127330410496,
     "disk_used_percent": 99.2,
     "logical_cpus": 4,
-    "measured_at_unix": 1797098505.2189615,
-    "ram_available_bytes": 309579776,
+    "measured_at_unix": 1797103693.3047438,
+    "ram_available_bytes": 1105072128,
     "ram_total_bytes": 8475332608,
-    "ram_used_percent": 96.3
+    "ram_used_percent": 87.0
   },
   "cycle": "neural-activation-and-evidence-critical-path-closure",
   "cycle_activity_profile": {
@@ -24,11 +24,12 @@
     "participant_data_bytes_collected": 0,
     "row_level_restricted_microdata_committed": 0
   },
-  "generated_at_utc": "2026-12-12T18:01:45Z",
+  "generated_at_utc": "2026-12-12T19:28:13Z",
   "infrastructure_controls": [
     "synthetic-only prospective validation workspaces",
-    "signed reviewer and export-authorization verification for active-mode export fixtures",
-    "append-only/hash-chained evidence events with workspace-head and event-file digest binding",
+    "signed reviewer, activation-approval and export-authorization verification for active-mode export fixtures",
+    "strictly Boolean, explicitly present mandatory approvals and timezone-aware temporal validation",
+    "append-only/hash-chained evidence events with workspace-head, event-file digest and workspace-control-state binding",
     "atomic canonical row writes and post-export withdrawal audit",
     "encrypted erasable payload separation, non-identifying commitments and deletion certificates in synthetic validation",
     "fail-closed direct-identifier scan and heuristic small-cell scan before export writes",
@@ -50,18 +51,18 @@
   "verification_costs_measured": {
     "evidence_research_broad_regression": {
       "result": "passed",
-      "tests": 168,
-      "wall_seconds": 100.37
+      "tests": 187,
+      "wall_seconds": 75.82
     },
     "export_prospective_corpus_focused_regression": {
       "result": "passed",
-      "tests": 59,
-      "wall_seconds": 49.74
+      "tests": 78,
+      "wall_seconds": 48.56
     },
     "program_status_constitution_regression": {
       "result": "passed",
       "tests": 48,
-      "wall_seconds": 22.64
+      "wall_seconds": 16.75
     },
     "validators_and_compile": "seconds-scale; dependency graph, swarm registry, bottleneck registry, real-world evidence registry, constitution and changed-Python compile checks exited zero"
   }

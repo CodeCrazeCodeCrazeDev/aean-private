@@ -16,13 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = ROOT / "NEURAL_ARCHITECTURE_RESEARCH"
 RESOURCE_PATH = RESEARCH / "RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json"
 CYCLE_PATH = RESEARCH / "RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json"
-BASELINE_COMMIT = "033d48b8b2b089fa6761736313df3ced873918d8"
+BASELINE_COMMIT = "a5dc21238f91981c81bfe3a6f38509438ec0f7d0"
 BRANCH = "devin/research-swarm-jepa-controls"
 
 FOCUSED_COMMAND = (
     "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 "
     "MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout "
     "--timeout 900 tests/test_prospective_export.py tests/test_prospective_security_boundary.py "
+    "tests/test_prospective_activation_controls.py "
     "tests/test_prospective_decision_log.py tests/test_decision_corpus.py"
 )
 BROAD_COMMAND = (
@@ -35,7 +36,7 @@ BROAD_COMMAND = (
     "tests/test_research_dependency_graph.py tests/test_research_swarm_registry.py "
     "tests/test_neural_research_program_specs.py tests/test_prospective_decision_log.py "
     "tests/test_prospective_export.py tests/test_prospective_security_boundary.py "
-    "tests/test_activation_review_packages.py "
+    "tests/test_prospective_activation_controls.py tests/test_activation_review_packages.py "
     "tests/test_corpus_gate.py tests/test_venture_metric_close.py tests/test_workspace_review.py "
     "tests/test_outcome_loop.py tests/test_audit_replay.py"
 )
@@ -123,8 +124,9 @@ def build_resource(args, generated_at: str) -> dict:
         },
         "infrastructure_controls": [
             "synthetic-only prospective validation workspaces",
-            "signed reviewer and export-authorization verification for active-mode export fixtures",
-            "append-only/hash-chained evidence events with workspace-head and event-file digest binding",
+            "signed reviewer, activation-approval and export-authorization verification for active-mode export fixtures",
+            "strictly Boolean, explicitly present mandatory approvals and timezone-aware temporal validation",
+            "append-only/hash-chained evidence events with workspace-head, event-file digest and workspace-control-state binding",
             "atomic canonical row writes and post-export withdrawal audit",
             "encrypted erasable payload separation, non-identifying commitments and deletion certificates in synthetic validation",
             "fail-closed direct-identifier scan and heuristic small-cell scan before export writes",
@@ -140,18 +142,23 @@ def build_cycle(args, generated_at: str) -> dict:
         artifact("ops/prospective_export.py", "implemented_fail_closed_export_adapter"),
         artifact("ops/prospective_evidence_system.py", "synthetic_validation_backend_real_collection_inactive"),
         artifact("ops/prospective_secure_store.py", "encrypted_erasable_payload_store_synthetic_validation_only"),
+        artifact("ops/prospective_activation.py", "authenticated_activation_control_synthetic_validation_only"),
         artifact("ops/decision_corpus.py", "canonical_validator_complete_ledger_mode"),
         artifact("scripts/prospective_decision_log.py", "cli_export_and_audit_integration"),
         artifact("tests/test_prospective_export.py", "adversarial_export_regression"),
         artifact("tests/test_prospective_security_boundary.py", "secure_boundary_regression"),
+        artifact("tests/test_prospective_activation_controls.py", "activation_authorization_regression"),
         artifact("tests/test_prospective_decision_log.py", "prospective_backend_and_cli_regression"),
         artifact("scripts/build_activation_review_packages.py", "deterministic_review_package_builder"),
         artifact("scripts/build_external_dependency_register.py", "deterministic_external_dependency_register_builder"),
         artifact("scripts/build_activation_cycle_report.py", "deterministic_activation_cycle_report_builder"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json", "prepared_not_sent"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json", "prepared_for_independent_review_inactive"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json", "analysis_only_max_two_conditional_shortlist"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json", "analysis_only_exact_reference_dimensions_max_two_conditional_shortlist"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json", "contracts_frozen_not_executable"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md", "versioned_evidence_supported_architecture_blueprint"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md", "rejected_hypothesis_and_executable_research_decision_register"),
+        artifact("data/awi_mech_v5.json", "archived_synthetic_continuous_cash_recurrent_control_measurement_not_qualifying"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json", "security_methodology_review_prepared_not_ready_for_real_participants"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json", "updated_security_boundary_spec_inactive"),
         artifact("NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json", "external_dependencies_register_prepared_not_transmitted"),
@@ -188,19 +195,23 @@ def build_cycle(args, generated_at: str) -> dict:
             "restricted_microdata_downloaded": 0,
         },
         "program_results": {
-            "A_canonical_corpus_export_adapter": {
-                "status": "implemented_and_focus_regression_green_synthetic_validation_only",
-                "implementation": "ops/prospective_export.py plus export-canonical/audit-export CLI integration",
+            "A_independent_style_implementation_verification": {
+                "status": "hardened_and_focus_regression_green_synthetic_validation_only",
+                "implementation": "ops/prospective_activation.py plus ops/prospective_export.py, ops/prospective_evidence_system.py, ops/prospective_secure_store.py and canonical corpus integration",
                 "controls": [
                     "consent/enrollment verification",
                     "decision/venture identity derivation and duplicate enrollment rejection",
                     "pre-decision state, alternatives, constraints and rationale preservation",
                     "registered and embedded expected-outcome preservation",
                     "outcome linkage and temporal ordering through workspace validation",
-                    "Ed25519-signed independent reviews bound to full target event hashes",
-                    "signed active-workspace export authorization bound to registry keys",
+                    "explicit timezone-aware timestamps and outcome-after-decision ordering",
+                    "Ed25519-signed independent reviews bound to full target event hashes, active registered reviewer identities/roles and target-after-review temporal ordering",
+                    "Ed25519-signed activation approvals with latest-approved, exact strict-Boolean coverage of every mandatory approval type",
+                    "activation approvals bound to the exact workspace head, payload storage mode and retention-policy state",
+                    "export authorization signed by a registered export authority and bound to study, workspace, storage/retention state, activation-chain head and authority-registry snapshot",
+                    "authorization approvals explicitly present and strictly Boolean; truthy strings and missing keys rejected",
                     "withdrawal exclusion and post-export invalidation audit",
-                    "workspace head/event-file digest binding against stale exports and concurrent mutation",
+                    "workspace head/event-file digest and control-plane digest binding against stale exports and concurrent mutation",
                     "atomic writes, reproducible manifests and canonical corpus validation",
                     "unique-decision counting so repeated outcome rows are not independent samples",
                     "separated encrypted payload reconstruction for secure workspaces",
@@ -208,28 +219,10 @@ def build_cycle(args, generated_at: str) -> dict:
                     "security-incident quarantine enforcement",
                 ],
                 "synthetic_rows_count_toward_gate": False,
+                "real_participant_collection_activated": False,
             },
-            "B_external_evidence_activation_package": {
-                "status": "final_operator_transmission_messages_prepared_not_sent",
-                "priority_source": "CAUSEE because public observations were already acquired and audited",
-                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-                "dependency_register": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-                "exact_private_communication_record": "data/private/external_clarification_communications_2026-12-12.json",
-                "communications_sent": 0,
-                "responses_received": 0,
-                "agent_transmission_boundary": "repository guardrails require operator execution of external communications",
-            },
-            "C_independent_amendment_review": {
-                "status": "prepared_not_activated_not_self_authorized_reviewer_candidates_identified_not_contacted",
-                "amendment": "AMD-2026-12-11-evidence-separated-nondecision-research",
-                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-                "reviewer_recruitment_record": "data/private/independent_review_recruitment_2026-12-12.json",
-                "independent_reviewer_candidates_identified": 6,
-                "reviewer_messages_sent": 0,
-                "frozen_gate_preserved": True,
-            },
-            "D_candidate_elimination": {
-                "status": "analysis_only_no_training",
+            "B_neural_architecture_feasibility_elimination": {
+                "status": "analysis_only_exact_reference_dimensions_and_parameter_counts_no_training",
                 "shortlisted_candidates": [
                     "Candidate A structured probabilistic economic world model",
                     "Candidate B compact recurrent latent-state world model",
@@ -239,19 +232,71 @@ def build_cycle(args, generated_at: str) -> dict:
                     "Candidate D memory-augmented economic reasoning architecture",
                     "Candidate E hierarchical world-model and decision-model architecture",
                 ],
+                "exact_reference_parameter_counts": {
+                    "candidate_a_combined_reference": 17980,
+                    "candidate_b_reference": 94180,
+                    "candidate_c_reference": 573121,
+                    "candidate_d_reference": 400230,
+                    "candidate_e_minimum_diagnostic": 104239,
+                },
+                "required_dimensions_and_rejection_criteria_recorded": True,
                 "superiority_claimed": False,
                 "mandatory_control": "strong simple persistence/statistical/non-neural baselines",
             },
-            "E_prospective_readiness": {
+            "C_executable_neural_research": {
+                "status": "no_new_training_scientifically_justified_current_training_proposition_rejected",
+                "archived_synthetic_measurement_reused": "data/awi_mech_v5.json",
+                "d3_p20_continuous_cash_mae_means": {
+                    "explicit_structured_constructor": 0.04656,
+                    "persistence": 0.05706,
+                    "pooled_ridge": 0.05675,
+                    "lag_feature_constructed_ridge": 0.06673,
+                    "pooled_gru_hid128_steps1500": 0.06617,
+                    "probe_only_gru_hid128_steps1500": 0.08338,
+                },
+                "decision": "do not manufacture another settlement-lag recurrent experiment; redesign a continuous multistep identifiability endpoint before any authorized Candidate B training",
+                "new_neural_training_runs": 0,
+                "synthetic_or_observational_success_is_causal_decision_intelligence": False,
+            },
+            "D_external_dependency_resolution": {
+                "status": "exact_operator_actions_prepared_nothing_sent_no_dependencies_resolved",
+                "priority_source": "CAUSEE because public observations were already acquired and audited",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+                "dependency_register": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+                "exact_private_communication_record": "data/private/external_clarification_communications_2026-12-12.json",
+                "communications_sent": 0,
+                "responses_received": 0,
+                "reviewer_messages_sent": 0,
+                "agent_transmission_boundary": "repository guardrails require operator execution of external communications",
+            },
+            "independent_amendment_review": {
+                "status": "prepared_not_activated_not_self_authorized_reviewer_candidates_identified_not_contacted",
+                "amendment": "AMD-2026-12-11-evidence-separated-nondecision-research",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+                "reviewer_recruitment_record": "data/private/independent_review_recruitment_2026-12-12.json",
+                "independent_reviewer_candidates_identified": 6,
+                "reviewer_messages_sent": 0,
+                "frozen_gate_preserved": True,
+            },
+            "E_architecture_delivery": {
+                "status": "versioned_blueprint_and_rejected_hypothesis_register_updated_no_architecture_qualified",
+                "blueprint": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+                "rejected_hypothesis_register": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+                "architecture_direction": "governed hybrid evidence/decision system first; neural substrate replaceable and unproven",
+                "promotion_gates_preserved": True,
+                "production_changed": False,
+            },
+            "prospective_security_readiness": {
                 "status": "synthetic_security_boundary_implemented_real_collection_not_ready_independent_review_required",
                 "artifact": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
                 "implemented_controls": [
                     "encrypted erasable payloads separated from non-identifying commitments",
-                    "keyed pseudonymous ledger references",
+                    "keyed pseudonymous ledger references and active secure-export identifiers",
                     "best-effort cryptographic erasure and deletion certificates",
-                    "stale-export invalidation after withdrawal",
+                    "stale-export invalidation after withdrawal and control-plane changes",
                     "direct-identifier and heuristic small-cell scans",
                     "incident quarantine blocking export",
+                    "authenticated activation and workspace-bound export authorization",
                 ],
                 "remaining_blockers": [
                     "production KMS/HSM key custody and rotation",

@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
   "cross_source_operator_actions": [
     {
       "action": "choose the exact access path for each source and record the choice before accounts or downloads",

@@ -111,6 +111,47 @@ Until a re-open condition is met, the program's correct state is
 `NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
 operating baseline — not continued architecture screening.
 
+## Executable neural-research decision (2026-12-12) `[MEASURED]`/`[REPO]`
+
+Program C review recovered the archived synthetic settlement-lag evidence
+rather than repeating it. In `awi-mech-v5` (`data/awi_mech_v5.json`, train
+seeds 40-42, D=3, probe 20), continuous cash MAE means across three training
+seeds were:
+
+- explicit structured constructor: **0.04656**;
+- persistence: **0.05706**;
+- pooled ridge: **0.05675**;
+- lag-feature constructed ridge: **0.06673**;
+- pooled GRU (hidden 128, 1500 optimization steps): **0.06617**;
+- probe-only GRU: **0.08338**.
+
+Thus even a 10x optimization-budget recurrent sequence model remained worse
+than trivial persistence and materially worse than explicit cash-flow
+mechanism construction on the continuous endpoint. The original artifact is
+simulated and non-qualifying; it does not falsify all recurrent temporal
+models. It does close further settlement-lag sequence tuning as a justified
+use of compute.
+
+Decision for the current activation cycle:
+
+1. **No new neural training run is authorized or scientifically justified.**
+   Real observational licenses/privacy/amendment gates are closed, and the
+   synthetic bottleneck does not show a residual nonlinear temporal structure
+   that recurrence is needed to solve.
+2. Candidate A's useful direction is currently the **non-neural structured
+   mechanism constructor**, not a trained neural residual. A neural residual
+   prototype requires a passing continuous identifiability gate plus a
+   measured residual bottleneck after structured/statistical controls.
+3. Candidate B remains a preserved hypothesis only for a materially different
+   continuous multistep endpoint. It must not be retuned on the saturated
+   exact-bin or settlement-lag diagnostic.
+4. Reservoir computing, state-space and lag-feature controls remain mandatory
+   challengers in any future contract, but running them now would not alter
+   the already decisive constructor/persistence ordering on this endpoint.
+
+This is a rejection of the current training proposition, not a claim that the
+broad candidate classes are permanently impossible.
+
 ## Evidence-separated critical-path synthesis (2026-12-11) `[REPO]`
 
 The architecture search is now organized as eight evidence-separated learning
