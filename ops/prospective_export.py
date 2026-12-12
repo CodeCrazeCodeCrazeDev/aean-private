@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -21,11 +22,14 @@ from cryptography.exceptions import InvalidSignature
 from ops.decision_corpus import sha256_text, validate_rows, write_jsonl_atomic
 from ops.prospective_evidence_system import (
     EVENTS_FILE,
+    REQUIRED_RETENTION_FIELDS,
+    STORAGE_SEPARATED,
     canonical_bytes,
     load_events,
     load_state,
     validate_workspace,
 )
+from ops.prospective_secure_store import SecurePayloadError, SecurePayloadStore
 from ops.research_resources import atomic_write_json
 
 EXPORT_SCHEMA = "prospective-canonical-export-v1"
@@ -357,6 +361,75 @@ def _source_refs(*payloads: dict) -> list[str]:
     return sorted(set(refs))
 
 
+EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+PHONE_CANDIDATE_PATTERN = re.compile(r"(?<![A-Za-z0-9])(?:\+?\d[\d\s().-]{8,}\d)(?![A-Za-z0-9])")
+IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+
+
+def _walk_strings(value, path="$"):
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, sub in value.items():
+            yield from _walk_strings(sub, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, sub in enumerate(value):
+            yield from _walk_strings(sub, f"{path}[{index}]")
+
+
+def _finding(kind, row_id, path, matched):
+    return {
+        "type": kind,
+        "record_id": row_id,
+        "json_path": path,
+        "matched_value_sha256": hashlib.sha256(matched.encode("utf-8")).hexdigest(),
+    }
+
+
+def scan_direct_identifiers(rows: list[dict], protected_local_values: set[str]) -> list[dict]:
+    """Conservative export scan; findings are hashed, never copied raw."""
+    findings = []
+    protected = {str(value) for value in protected_local_values if value}
+    for row in rows:
+        row_id = row.get("record_id")
+        for path, text in _walk_strings(row):
+            for match in EMAIL_PATTERN.finditer(text):
+                findings.append(_finding("email_like_identifier", row_id, path, match.group(0)))
+            for match in IP_PATTERN.finditer(text):
+                findings.append(_finding("ip_like_identifier", row_id, path, match.group(0)))
+            for match in PHONE_CANDIDATE_PATTERN.finditer(text):
+                digits = re.sub(r"\D", "", match.group(0))
+                if 10 <= len(digits) <= 15:
+                    findings.append(_finding("phone_like_identifier", row_id, path, match.group(0)))
+            for local in protected:
+                if len(local) < 2:
+                    continue
+                token = re.compile(r"(?<![A-Za-z0-9_-])" + re.escape(local) + r"(?![A-Za-z0-9_-])")
+                for match in token.finditer(text):
+                    findings.append(_finding("raw_workspace_identifier", row_id, path, match.group(0)))
+    dedup = {}
+    for item in findings:
+        key = (item["type"], item["record_id"], item["json_path"], item["matched_value_sha256"])
+        dedup[key] = item
+    return sorted(dedup.values(), key=lambda item: (
+        item["record_id"] or "", item["json_path"], item["type"]))
+
+
+def small_cell_risk_scan(rows: list[dict]) -> dict:
+    venture_counts = {}
+    for row in rows:
+        venture_counts[row.get("venture_id")] = venture_counts.get(row.get("venture_id"), 0) + 1
+    sparse = {sha256_text(str(venture)): count
+              for venture, count in venture_counts.items() if count < 5}
+    return {
+        "schema": "prospective-export-small-cell-scan-v1",
+        "unique_ventures": len(venture_counts),
+        "ventures_with_fewer_than_5_rows_hashed": sparse,
+        "manual_small_cell_review_required_before_publication": bool(sparse) or len(venture_counts) < 20,
+        "automated_scan_limitations": "heuristic only; it does not measure re-identification risk from combinations of quasi-identifiers or external auxiliary data",
+    }
+
+
 def _canonical_row(source_id: str, source_version: str, license_info: dict,
                    privacy_status: str, synthetic: bool, key: tuple,
                    decision_event: dict, outcome_event: dict,
@@ -413,7 +486,7 @@ def _canonical_row(source_id: str, source_version: str, license_info: dict,
         "outcome_interval": outcome_payload.get("outcome_interval"),
         "outcome": {
             "description": outcome_payload.get("description") or
-                           f"realized outcome recorded for decision {decision_local}",
+                           f"realized outcome recorded for decision {decision_id}",
             "metrics": metrics,
             "measurement_method": outcome_payload.get("measurement_method"),
             "basis": outcome_payload.get("basis"),
@@ -468,7 +541,8 @@ def _unchanged(workspace: str | Path, sequence: int, head: str | None,
 def export_workspace(workspace: str | Path, rows_out: str | Path,
                      manifest_out: str | Path, *, allow_synthetic: bool = False,
                      reviewer_registry_path: str | Path | None = None,
-                     authorization_path: str | Path | None = None) -> dict:
+                     authorization_path: str | Path | None = None,
+                     secure_store: SecurePayloadStore | None = None) -> dict:
     """Export a validated workspace to canonical rows plus a reproducible manifest.
 
     Integrity/authorization failures raise before output. Row-level scientific
@@ -476,11 +550,21 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
     because the canonical schema is satisfied.
     """
     workspace = Path(workspace)
-    validation = validate_workspace(workspace)
+    state = load_state(workspace)
+    secure_storage = (state.get("storage") or {}).get("mode") == STORAGE_SEPARATED
+    if secure_storage and secure_store is None:
+        raise ExportError("separated encrypted workspace export requires the external payload key")
+    if (state.get("security_incident") or {}).get("active"):
+        raise PermissionError("workspace is quarantined by an active security incident")
+    validation = validate_workspace(workspace, secure_store=secure_store)
     if not validation["valid"]:
         raise ExportError("workspace validation failed: " + "; ".join(validation["errors"]))
-    state = load_state(workspace)
-    events = load_events(workspace)
+    if secure_storage and not validation.get("security", {}).get("semantic_validation_performed"):
+        raise ExportError("secure workspace semantic validation was not performed")
+    try:
+        events = load_events(workspace, secure_store=secure_store)
+    except SecurePayloadError as exc:
+        raise ExportError(f"secure payload reconstruction failed: {exc}") from exc
     sequence, head = _workspace_head(events)
     events_sha256 = _events_file_sha256(workspace)
     study_id = state.get("study_id")
@@ -523,6 +607,7 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
 
     rows = []
     exclusions = []
+    protected_local_values = set()
     review_security = {
         "review_events_seen": sum(len(v) for v in idx["reviews_by_target"].values()),
         "invalid_or_unauthorized_review_events": 0,
@@ -548,6 +633,8 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
                                "reason": "consent is not active"})
             continue
         participant = _participant_for_venture(venture, enrollment, idx)
+        protected_local_values.update(str(value) for value in (
+            participant, consent_id, venture, key[1]) if value)
         if participant in idx["withdrawals"]:
             exclusions.append({"venture_id": venture, "decision_id": key[1],
                                "reason": "participant withdrawal recorded before export"})
@@ -570,6 +657,12 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
                 idx["expected_outcomes"].get(key, []), consent, enrollment,
                 independent))
 
+    direct_identifier_findings = scan_direct_identifiers(rows, protected_local_values)
+    if direct_identifier_findings:
+        raise ExportError(
+            "direct identifier scan failed; export aborted before write: " +
+            json.dumps(direct_identifier_findings, sort_keys=True))
+    small_cell_scan = small_cell_risk_scan(rows)
     validation_report = validate_rows(rows, registry_sources={source_id},
                                       ledger_limit=None)
     row_results = {
@@ -618,6 +711,12 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         "row_results": row_results,
         "validation_report": validation_report,
         "review_security": review_security,
+        "direct_identifier_scan": {
+            "performed": True,
+            "finding_count": len(direct_identifier_findings),
+            "findings_are_hashed_not_raw": True,
+        },
+        "small_cell_risk_scan": small_cell_scan,
         "dataset_eligibility_classification": classification,
         "eligible_rows": validation_report["row_counts"]["accepted"],
         "counts_toward_frozen_gate": False if synthetic_mode else classification.startswith("eligible_subject"),
@@ -626,6 +725,8 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
         "privacy_deletion_model": {
             "hash_chain_role": "integrity commitment only; not confidentiality, authenticity or erasure",
             "participant_data_in_immutable_events_allowed": False,
+            "workspace_storage_mode": (state.get("storage") or {}).get("mode"),
+            "participant_payloads_in_immutable_events": (state.get("storage") or {}).get("mode") != STORAGE_SEPARATED,
             "real_use_requirement": "erasable participant-bearing payloads must be separated from non-identifying commitments before activation",
             "withdrawn_rows_in_this_export": sum(1 for x in exclusions if "withdrawal" in x.get("reason", "")),
         },
@@ -643,7 +744,12 @@ def export_workspace(workspace: str | Path, rows_out: str | Path,
 def allow_real_activation_ready(state: dict) -> bool:
     activation = state.get("activation") or {}
     approvals = activation.get("required_approvals") or {}
-    return bool(activation.get("activated")) and bool(approvals) and all(approvals.values())
+    storage = state.get("storage") or {}
+    retention = storage.get("retention_policy") or {}
+    retention_ready = not REQUIRED_RETENTION_FIELDS - set(retention.keys())
+    return (bool(activation.get("activated")) and bool(approvals) and all(approvals.values())
+            and storage.get("mode") == STORAGE_SEPARATED and retention_ready
+            and not (state.get("security_incident") or {}).get("active"))
 
 
 def audit_export(workspace: str | Path, rows_path: str | Path,
@@ -682,11 +788,16 @@ def audit_export(workspace: str | Path, rows_path: str | Path,
     later_withdrawals = []
     for event in events[start:]:
         if event.get("kind") in {"withdrawal_requested", "withdrawal_executed"}:
-            later_withdrawals.append({
+            refs = event.get("reference_commitments") or {}
+            item = {
                 "event_id": event.get("event_id"),
                 "kind": event.get("kind"),
-                "participant_alias": (event.get("payload") or {}).get("participant_alias"),
-            })
+            }
+            if (event.get("payload") or {}).get("participant_alias"):
+                item["participant_alias"] = event["payload"]["participant_alias"]
+            if refs.get("participant_ref"):
+                item["participant_ref"] = refs["participant_ref"]
+            later_withdrawals.append(item)
     if later_withdrawals:
         warnings.append("withdrawal recorded after export; exported rows require deletion or regeneration review")
     validation = validate_workspace(workspace) if events else {"valid": False, "errors": ["workspace unavailable"]}

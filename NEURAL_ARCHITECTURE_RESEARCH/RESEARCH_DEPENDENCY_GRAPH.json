@@ -1,7 +1,7 @@
 {
   "graph_id": "research-dependency-graph-v1",
-  "updated_at": "2026-12-12T05:04:46Z",
-  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "updated_at": "2026-12-12T17:40:00Z",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
     "formal_neural_qualification_requires": [
@@ -68,8 +68,8 @@
     {
       "blocker_id": "B-license-neural-use-review",
       "kind": "license_and_downstream_use",
-      "status": "operator_or_qualified_legal_review_required",
-      "measured_state": "CAUSEE is publicly readable but exact neural-training, redistribution and commercial downstream-use rights are unresolved; World Bank sources are research-only/conditional; PSED terms are gated",
+      "status": "operator_transmission_or_qualified_legal_review_required",
+      "measured_state": "official CAUSEE/PSED/World Bank contact routes are verified and exact clarification messages are prepared in the private operator package, but no communication has been transmitted and no written answer has been received",
       "blocks_dataset_incorporation_and_formal_qualification": true,
       "blocks_metadata_and_local_read_only_schema_audit": false,
       "blocks_all_exploration": false
@@ -78,7 +78,7 @@
       "blocker_id": "B-psed-authorized-access",
       "kind": "external_dataset_access",
       "status": "operator_account_or_institutional_access_required",
-      "measured_state": "ICPSR 38154 public metadata verifies the study, but microdata and full variable schema are not locally available; no account terms were accepted by the agent",
+      "measured_state": "ICPSR support route is verified and clarification text is prepared; no account was created, terms accepted, microdata downloaded or response received",
       "blocks_row_level_schema_and_evidence_validation": true,
       "blocks_metadata_review": false,
       "blocks_all_exploration": false
@@ -95,8 +95,8 @@
     {
       "blocker_id": "B-prospective-privacy-deletion-review",
       "kind": "privacy_security_methodology",
-      "status": "independent_review_required_before_real_participant_collection",
-      "measured_state": "synthetic backend/export controls exist, but secure storage, encryption, role-based access, retention, incident response and erasable-participant-payload separation are not ready",
+      "status": "independent_review_and_operational_security_controls_required_before_real_participant_collection",
+      "measured_state": "synthetic separated encrypted payload storage, keyed pseudonymous commitments, deletion certificates, export scanning and incident quarantine are implemented, but production KMS/RBAC/ACLs, deletion propagation, scanner validation and independent security/ethics review remain unresolved",
       "blocks_real_participant_collection": true,
       "blocks_synthetic_software_validation": false,
       "blocks_all_exploration": false
@@ -499,7 +499,7 @@
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
       "status": "implementation_ready_specification_inactive",
-      "sha256": "fa88ca776d05179eebe714c25b795008ae38eb542ce6f06093a3af850ceff21c"
+      "sha256": "a0796b01e464bae8620b4bd5e5c0a19409bd1369662d59881eecfc5007fc764c"
     },
     {
       "dependency_id": "D-prospective-evidence-backend",
@@ -518,50 +518,85 @@
       "dependency_id": "D-canonical-export-adapter",
       "kind": "artifact",
       "path": "ops/prospective_export.py",
-      "sha256": "dd5d2b695e92dc5fe1d367c60f1d80ace01056e074145073721823496d4e99f5",
+      "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
       "status": "implemented_fail_closed_synthetic_validation_only"
     },
     {
       "dependency_id": "D-prospective-export-adversarial-tests",
       "kind": "artifact",
       "path": "tests/test_prospective_export.py",
-      "sha256": "c0848367bea35801182f8bc828fa3978a8409ae8e039fc6e9ddaebe08dfec126",
+      "sha256": "67bfa2fe7b433cbdb12134b09587c0a83ddaa6395c5282bc27c7899e69156aa7",
       "status": "implemented_adversarial_synthetic_regression"
     },
     {
       "dependency_id": "D-operator-evidence-access-action-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "6f146fd72fa0a81708f685ce0347f595dd817b700f590502c62478da3fcdf17b",
+      "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
       "status": "prepared_exact_operator_actions_not_sent"
     },
     {
       "dependency_id": "D-independent-amendment-review-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-      "sha256": "9cb2ce5c1f9f6289e4548d8fe25d51ff356a95c6a50c14b338f78a5151453e09",
+      "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
       "status": "prepared_for_independent_review_not_activated"
     },
     {
       "dependency_id": "D-neural-candidate-feasibility-elimination",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
-      "sha256": "2d17c7b83d5176be10c01fb89c76389808becb9604cab3ddea1a7715fd40b602",
+      "sha256": "2f49ced4624b84a165872b443fe8373daf83c9030744e2fe7315b379ca42bf50",
       "status": "analytical_screen_complete_max_two_shortlisted"
     },
     {
       "dependency_id": "D-future-neural-experiment-contracts",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
-      "sha256": "278a378ba064a94c594aee498fdb148c64d148b5e723b7d227b41679c6ee0ec6",
+      "sha256": "d2b872eca421ebb7b6c173bd2f056798faf64ba98e99ab9b99543e893ef9dafc",
       "status": "frozen_for_future_review_not_executed"
     },
     {
       "dependency_id": "D-prospective-security-statistical-review",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
-      "sha256": "2da62e4f5b7f0d940995f7c104bbf1ee6642e38d1e9c728bc20543269921d743",
+      "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
       "status": "prepared_for_security_ethics_methodology_review_not_ready"
+    },
+    {
+      "dependency_id": "D-prospective-secure-payload-store",
+      "kind": "artifact",
+      "path": "ops/prospective_secure_store.py",
+      "sha256": "628cad44f1c5b9a6cac29b22caf8871faa3c08c1fbbcfb405b7c0fc21c6f2876",
+      "status": "implemented_synthetic_encrypted_erasable_payload_store"
+    },
+    {
+      "dependency_id": "D-prospective-security-boundary-tests",
+      "kind": "artifact",
+      "path": "tests/test_prospective_security_boundary.py",
+      "sha256": "25abf8b9a94a138ba9da8d99965142393216f6dea63f17becc41ae5d746a2456",
+      "status": "implemented_secure_boundary_regression"
+    },
+    {
+      "dependency_id": "D-external-dependency-register-builder",
+      "kind": "artifact",
+      "path": "scripts/build_external_dependency_register.py",
+      "sha256": "737078abf3c4dac64f533f7c15e3eba3bd2bad28c79ed3aa81773cd16e3e70f6",
+      "status": "implemented_deterministic_dependency_register_builder"
+    },
+    {
+      "dependency_id": "D-external-evidence-dependency-register",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+      "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
+      "status": "external_dependencies_registered_prepared_not_transmitted"
+    },
+    {
+      "dependency_id": "D-prospective-system-security-spec-update",
+      "kind": "artifact",
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
+      "sha256": "a0796b01e464bae8620b4bd5e5c0a19409bd1369662d59881eecfc5007fc764c",
+      "status": "updated_security_boundary_spec_inactive"
     }
   ],
   "edges": [
@@ -804,6 +839,21 @@
       "from": "B-prospective-privacy-deletion-review",
       "to": "H-prospective-evidence-infrastructure",
       "type": "blocks_real_collection"
+    },
+    {
+      "from": "D-prospective-secure-payload-store",
+      "to": "H-prospective-evidence-infrastructure",
+      "type": "mitigates_payload_erasure_defect_in_synthetic_validation_only"
+    },
+    {
+      "from": "D-prospective-security-boundary-tests",
+      "to": "H-prospective-evidence-infrastructure",
+      "type": "regression_evidence_for_security_boundary"
+    },
+    {
+      "from": "D-external-evidence-dependency-register",
+      "to": "H-real-world-evidence-acquisition",
+      "type": "records_exact_external_activation_dependencies"
     }
   ],
   "serialization_review": {
@@ -963,40 +1013,40 @@
     "verified_eligible_ventures_toward_frozen_gate": 0
   },
   "activation_critical_path_update": {
-    "as_of_utc": "2026-12-12T05:04:46Z",
+    "as_of_utc": "2026-12-12T17:40:00Z",
     "canonical_export_adapter": {
       "path": "ops/prospective_export.py",
-      "sha256": "dd5d2b695e92dc5fe1d367c60f1d80ace01056e074145073721823496d4e99f5",
+      "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
       "state": "implemented_synthetic_fail_closed"
     },
     "adversarial_export_tests": {
       "path": "tests/test_prospective_export.py",
-      "sha256": "c0848367bea35801182f8bc828fa3978a8409ae8e039fc6e9ddaebe08dfec126",
+      "sha256": "67bfa2fe7b433cbdb12134b09587c0a83ddaa6395c5282bc27c7899e69156aa7",
       "state": "implemented_focused_selection_green"
     },
     "operator_access_action_package": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "6f146fd72fa0a81708f685ce0347f595dd817b700f590502c62478da3fcdf17b",
+      "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
       "state": "prepared_not_sent"
     },
     "independent_amendment_review_package": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-      "sha256": "9cb2ce5c1f9f6289e4548d8fe25d51ff356a95c6a50c14b338f78a5151453e09",
+      "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
       "state": "prepared_not_activated"
     },
     "candidate_feasibility": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
-      "sha256": "2d17c7b83d5176be10c01fb89c76389808becb9604cab3ddea1a7715fd40b602",
+      "sha256": "2f49ced4624b84a165872b443fe8373daf83c9030744e2fe7315b379ca42bf50",
       "state": "analysis_only_shortlist_a_b"
     },
     "future_experiment_contracts": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
-      "sha256": "278a378ba064a94c594aee498fdb148c64d148b5e723b7d227b41679c6ee0ec6",
+      "sha256": "d2b872eca421ebb7b6c173bd2f056798faf64ba98e99ab9b99543e893ef9dafc",
       "state": "frozen_for_review_not_executed"
     },
     "security_statistical_review": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
-      "sha256": "2da62e4f5b7f0d940995f7c104bbf1ee6642e38d1e9c728bc20543269921d743",
+      "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
       "state": "prepared_not_ready_for_real_participants"
     },
     "shortlisted_candidates": [
@@ -1007,6 +1057,36 @@
     "verified_eligible_ventures_toward_frozen_gate": 0,
     "neural_training_executed": false,
     "amendment_activated": false,
-    "real_participant_collection_activated": false
+    "real_participant_collection_activated": false,
+    "secure_payload_store": {
+      "path": "ops/prospective_secure_store.py",
+      "sha256": "628cad44f1c5b9a6cac29b22caf8871faa3c08c1fbbcfb405b7c0fc21c6f2876",
+      "state": "implemented_synthetic_validation_only"
+    },
+    "security_boundary_tests": {
+      "path": "tests/test_prospective_security_boundary.py",
+      "sha256": "25abf8b9a94a138ba9da8d99965142393216f6dea63f17becc41ae5d746a2456",
+      "state": "implemented_focused_selection_green"
+    },
+    "external_dependency_register": {
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+      "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
+      "state": "prepared_not_transmitted"
+    },
+    "dataset_clarification_messages": {
+      "prepared_count": 4,
+      "private_record_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_record_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "responses_received": 0,
+      "state": "prepared_not_transmitted",
+      "transmitted_count": 0
+    },
+    "independent_reviewer_recruitment": {
+      "candidate_count": 6,
+      "messages_transmitted": 0,
+      "private_record_path": "data/private/independent_review_recruitment_2026-12-12.json",
+      "private_record_sha256": "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b",
+      "state": "candidates_identified_not_contacted"
+    }
   }
 }

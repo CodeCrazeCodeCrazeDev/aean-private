@@ -1,0 +1,175 @@
+"""Build the external dependency register for neural-research activation.
+
+The committed register intentionally omits personal professional contact details.
+Exact operator-transmission packages remain in gitignored data/private files.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from ops.research_resources import atomic_write_json
+
+OUT = Path("NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json")
+COMMS_PRIVATE = "data/private/external_clarification_communications_2026-12-12.json"
+COMMS_PRIVATE_SHA256 = "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9"
+REVIEW_PRIVATE = "data/private/independent_review_recruitment_2026-12-12.json"
+REVIEW_PRIVATE_SHA256 = "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b"
+BASELINE_COMMIT = "033d48b8b2b089fa6761736313df3ced873918d8"
+
+
+def dataset_dependency(dataset_id: str, title: str, verification_url: str,
+                       body_sha256: str, operator_action: str,
+                       research_value: str, caveats: list[str]) -> dict:
+    return {
+        "dependency_id": dataset_id,
+        "type": "dataset_access_and_license_clarification",
+        "title": title,
+        "status": "clarification_prepared_not_transmitted_no_response",
+        "verified_official_route_url": verification_url,
+        "recipient_handling": "exact recipient address and message body are in the gitignored private operator package; committed artifacts omit professional contact details",
+        "private_package_path": COMMS_PRIVATE,
+        "private_package_sha256": COMMS_PRIVATE_SHA256,
+        "message_body_sha256": body_sha256,
+        "operator_action_required": operator_action,
+        "communications_transmitted": 0,
+        "responses_received": 0,
+        "accounts_created": 0,
+        "terms_accepted": 0,
+        "restricted_downloads": 0,
+        "expected_research_value": research_value,
+        "unresolved_uncertainties": [
+            "academic/independent-researcher access eligibility",
+            "machine-learning and neural-model training permission",
+            "derived model ownership and distribution",
+            "commercial downstream use",
+            "aggregate publication permission",
+            "redistribution/caching/backup/deletion restrictions",
+            "privacy/confidentiality and re-identification obligations",
+            "institutional/ethics/IRB approval requirements",
+        ] + caveats,
+    }
+
+
+def build_register(commit: str = BASELINE_COMMIT) -> dict:
+    return {
+        "schema": "external-evidence-dependency-register-v1",
+        "generated_at_utc": "2026-12-12T17:10:00Z",
+        "baseline_commit": commit,
+        "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+        "activation_state": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+        "spending_limit_usd": 0,
+        "communications_summary": {
+            "transmitted": 0,
+            "prepared_not_transmitted": 4,
+            "responses_received": 0,
+            "reviewer_recruitment_transmitted": 0,
+            "reviewer_candidates_identified_not_contacted": 6,
+            "agent_transmission_boundary": "repository guardrails require operator execution of external communications; no live-send approval item was executed",
+        },
+        "dataset_dependencies": [
+            dataset_dependency(
+                "causee-qut-access-license",
+                "CAUSEE Interview Data, DOI 10.4225/09/585751d5c4c87",
+                "https://researchdatafinder.qut.edu.au/display/q62",
+                "a53f5c9bf6e0712802143de1db2b2c400165d63b7242d0688e22fb5624266ae9",
+                "review and transmit the prepared CAUSEE clarification from an operator-controlled mailbox; file the sent copy and any reply beside the private record",
+                "highest priority because a local copy has already been acquired and schema-audited; longitudinal nascent/young-firm observations may support observational world-model evaluation if licensed",
+                ["collaborative-access terms are unclear", "the correct remediation for the already acquired local copy is unresolved if permission is denied"],
+            ),
+            dataset_dependency(
+                "psed-icpsr-access-license",
+                "PSED I/II and harmonized transitions/outcomes data",
+                "https://www.icpsr.umich.edu/sites/icpsr/about/contact-us",
+                "91a696ce9dff46b180f38013f2c50c17989399ffaac5e564dd655015042e6335",
+                "review and transmit the prepared ICPSR clarification from an operator-controlled mailbox; do not create an account or accept terms before written clarification",
+                "longitudinal business-creation panel evidence with public and restricted components; potentially complementary to CAUSEE if access is legally available",
+                ["restricted-use data may require IRB approval/exemption and institutional eligibility", "membership or independent-researcher eligibility is unresolved"],
+            ),
+            dataset_dependency(
+                "worldbank-kenya-get-ahead-access-license",
+                "Kenya GET Ahead Business Impact Evaluation 2013-2017, DOI 10.48529/z7z6-bp29",
+                "https://microdata.worldbank.org/catalog/1985",
+                "0ed293bca5b8c0cfec85be351e5d8398e93fc15061cdddca0dee3c73f7532502",
+                "review and transmit the prepared Kenya clarification from an operator-controlled mailbox; do not register, accept terms or download before written clarification",
+                "randomized enterprise-training impact evidence may support explicitly causal or covariate-adjusted forecasting evaluation if licensed",
+                ["randomized intervention assignment must not be misrepresented as venture-operator decision evidence", "research-only confidentiality declaration may prohibit commercial downstream use"],
+            ),
+            dataset_dependency(
+                "worldbank-togo-personal-initiative-access-license",
+                "Togo entrepreneurship Personal Initiative Training data, DOI 10.48529/bj14-jj83",
+                "https://microdata.worldbank.org/catalog/2860",
+                "eac9330647a5016996888984f7c268e9818fa19a366f20ce4e3d869117393c07",
+                "review and transmit the prepared Togo clarification from an operator-controlled mailbox; do not register, accept terms or download before written clarification",
+                "enterprise panel/intervention evidence may complement Kenya for probabilistic forecasting and controlled evaluation if licensed",
+                ["randomized intervention assignment must not be misrepresented as venture-operator decision evidence", "anonymization and research-only obligations need exact interpretation for derived models"],
+            ),
+        ],
+        "independent_review_dependencies": {
+            "status": "candidates_identified_not_contacted_no_review_completed",
+            "private_recruitment_package_path": REVIEW_PRIVATE,
+            "private_recruitment_package_sha256": REVIEW_PRIVATE_SHA256,
+            "candidate_count": 6,
+            "committed_candidate_handling": "names and professional contact details are confined to the gitignored private package; public register records only roles and counts",
+            "required_review_areas": [
+                "evidence-separated research amendment",
+                "economic research methodology",
+                "statistical evidence adequacy",
+                "dataset qualification",
+                "privacy and research ethics",
+                "prospective evidence system security",
+            ],
+            "acceptance_requirements": [
+                "written independence and conflict-of-interest disclosure",
+                "scope-specific accept/reject/concerns output",
+                "no blanket endorsement and no internal-agent self-review substitution",
+            ],
+        },
+        "security_boundary_residual_blockers": [
+            "no production KMS/HSM key custody or rotation approval",
+            "no enforced role-based access control or independently verified OS ACL deployment",
+            "filesystem deletion is best effort and backup/derived-artifact propagation is procedural only",
+            "direct-identifier scanner requires precision/recall review before real use",
+            "small-cell scan is heuristic and not a disclosure-risk proof",
+            "incident response is local quarantine only, not an approved organizational plan",
+        ],
+        "neural_activation_gates": {
+            "dataset_access_authorization": False,
+            "permitted_neural_training_use": False,
+            "applicable_amendment_approval": False,
+            "privacy_ethics_requirements": False,
+            "scientific_identifiability": False,
+            "statistical_adequacy": False,
+            "competitive_baseline_availability": False,
+            "reproducible_evaluation_partitions": False,
+            "sufficient_authorized_compute": False,
+            "all_required_gates_passed": False,
+        },
+        "eligible_evidence_counts": {
+            "verified_eligible_decisions": 0,
+            "verified_eligible_ventures": 0,
+        },
+        "neural_experiments_completed": 0,
+        "candidate_state": {
+            "shortlisted_hypotheses_not_approved_not_trained": [
+                "candidate_a_structured_probabilistic_world_model",
+                "candidate_b_compact_recurrent_latent_world_model",
+            ],
+            "eliminated_candidates_reopened": False,
+        },
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--commit", default=BASELINE_COMMIT)
+    args = ap.parse_args(argv)
+    digest = atomic_write_json(OUT, build_register(args.commit))
+    print(json.dumps({"out": str(OUT), "sha256": digest}, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

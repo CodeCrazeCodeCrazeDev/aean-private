@@ -1,7 +1,7 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-12T05:04:46Z",
-  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "updated_at": "2026-12-12T17:40:00Z",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "evidence_labels": [
     "MEASURED",
@@ -1373,12 +1373,12 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json",
-          "sha256": "fa88ca776d05179eebe714c25b795008ae38eb542ce6f06093a3af850ceff21c",
+          "sha256": "a0796b01e464bae8620b4bd5e5c0a19409bd1369662d59881eecfc5007fc764c",
           "state": "specification"
         },
         {
           "path": "ops/prospective_evidence_system.py",
-          "sha256": "111b91372b556db9493f47f8c7ed5e781450d761e146b4f2d01cb9b132f3da77",
+          "sha256": "2b607750c51ec302a28c03154ce1e02f9d5420ccd9a1361a5f8564e7eeeeabdb",
           "state": "validation_backend"
         }
       ],
@@ -1438,12 +1438,12 @@
       "evidence_artifacts": [
         {
           "path": "ops/prospective_export.py",
-          "sha256": "dd5d2b695e92dc5fe1d367c60f1d80ace01056e074145073721823496d4e99f5",
+          "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
           "state": "export_adapter"
         },
         {
           "path": "tests/test_prospective_export.py",
-          "sha256": "c0848367bea35801182f8bc828fa3978a8409ae8e039fc6e9ddaebe08dfec126",
+          "sha256": "67bfa2fe7b433cbdb12134b09587c0a83ddaa6395c5282bc27c7899e69156aa7",
           "state": "adversarial_tests"
         },
         {
@@ -1504,12 +1504,12 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-          "sha256": "6f146fd72fa0a81708f685ce0347f595dd817b700f590502c62478da3fcdf17b",
+          "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
           "state": "operator_action_package"
         },
         {
           "path": "scripts/build_activation_review_packages.py",
-          "sha256": "0068c547b9acf250b120bf0e57594bddd97bc4627d5abe054fdaa6c66a6c8808",
+          "sha256": "2adbfacb90bfd541ac0903e844595c3f818e10a0a1ea58a6e2bc8b9ab2c8e0b1",
           "state": "reproducible_builder"
         }
       ],
@@ -1565,7 +1565,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
-          "sha256": "9cb2ce5c1f9f6289e4548d8fe25d51ff356a95c6a50c14b338f78a5151453e09",
+          "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
           "state": "independent_review_package"
         }
       ],
@@ -1621,12 +1621,12 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
-          "sha256": "2d17c7b83d5176be10c01fb89c76389808becb9604cab3ddea1a7715fd40b602",
+          "sha256": "2f49ced4624b84a165872b443fe8373daf83c9030744e2fe7315b379ca42bf50",
           "state": "candidate_feasibility"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
-          "sha256": "278a378ba064a94c594aee498fdb148c64d148b5e723b7d227b41679c6ee0ec6",
+          "sha256": "d2b872eca421ebb7b6c173bd2f056798faf64ba98e99ab9b99543e893ef9dafc",
           "state": "future_experiment_contracts"
         }
       ],
@@ -1682,7 +1682,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
-          "sha256": "2da62e4f5b7f0d940995f7c104bbf1ee6642e38d1e9c728bc20543269921d743",
+          "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
           "state": "security_statistical_review"
         }
       ],
@@ -1698,6 +1698,186 @@
         "real_participant_collection_activated": false,
         "minimum_gate_treated_as_statistical_proof": false
       }
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "artifact produced without external transmission, account creation, terms acceptance, restricted download, spending, recruitment or neural training"
+      },
+      "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+      "candidate_architecture": "research_methodology.external_evidence_activation",
+      "dataset": {
+        "identity": "synthetic fixtures and public institutional metadata only; no restricted microdata or real participant evidence",
+        "license": "repository artifacts and public web metadata; dataset permissions remain unresolved"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+          "sha256": "6e6b6bf9994e708a84820e9e1dca87b8b553180d53c0996c8c20bf104997781a",
+          "state": "updated_public_operator_package"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+          "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
+          "state": "dependency_register"
+        }
+      ],
+      "experiment_configuration": {
+        "private_record": "data/private/external_clarification_communications_2026-12-12.json"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "known_limitations": [
+        "no messages transmitted because repository guardrails require operator execution",
+        "no responses received",
+        "legal/license uncertainty unchanged"
+      ],
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "research_dependencies": [
+        "T-20261211-operator-evidence-access-action-package"
+      ],
+      "research_hypothesis": "Verified institutional clarification messages can resolve dataset access/license uncertainty only if the operator transmits them and written replies are preserved.",
+      "resource_budget": {
+        "expected_runtime_minutes": 30,
+        "external_actions": false,
+        "max_runtime_minutes": 90,
+        "network": true,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_prepared_not_transmitted_operator_action_required",
+      "task_id": "T-20261212-external-clarification-communications",
+      "worker_ids": [
+        "W06",
+        "W10"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "artifact produced without external transmission, account creation, terms acceptance, restricted download, spending, recruitment or neural training"
+      },
+      "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+      "candidate_architecture": "research_methodology.independent_review_coordination",
+      "dataset": {
+        "identity": "synthetic fixtures and public institutional metadata only; no restricted microdata or real participant evidence",
+        "license": "repository artifacts and public web metadata; dataset permissions remain unresolved"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+          "sha256": "031392cc9ebf2de6bfb231b0a477cd3e4d69cbe3748647935f3fe481ae27b3d9",
+          "state": "review_package_inactive"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+          "sha256": "79b8f5fdbfb14b7c2a6b2ec656d44bdb119e3ff7305ca73603045575c1e70ffa",
+          "state": "review_dependency_register"
+        }
+      ],
+      "experiment_configuration": {
+        "private_record": "data/private/independent_review_recruitment_2026-12-12.json"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "known_limitations": [
+        "candidates not contacted",
+        "independence and conflicts unconfirmed",
+        "$0 review budget may cause declines"
+      ],
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "research_dependencies": [
+        "T-20261211-independent-amendment-review-package"
+      ],
+      "research_hypothesis": "Suitable independent academic and technical reviewer candidates can be identified from public institutional profiles without representing internal checks as independent review.",
+      "resource_budget": {
+        "expected_runtime_minutes": 30,
+        "external_actions": false,
+        "max_runtime_minutes": 90,
+        "network": true,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_candidates_identified_not_contacted",
+      "task_id": "T-20261212-independent-reviewer-recruitment-preparation",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "artifact produced without external transmission, account creation, terms acceptance, restricted download, spending, recruitment or neural training"
+      },
+      "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+      "candidate_architecture": "research_methodology.prospective_security_boundary",
+      "dataset": {
+        "identity": "synthetic fixtures and public institutional metadata only; no restricted microdata or real participant evidence",
+        "license": "repository artifacts and public web metadata; dataset permissions remain unresolved"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "ops/prospective_secure_store.py",
+          "sha256": "628cad44f1c5b9a6cac29b22caf8871faa3c08c1fbbcfb405b7c0fc21c6f2876",
+          "state": "secure_payload_store"
+        },
+        {
+          "path": "ops/prospective_evidence_system.py",
+          "sha256": "2b607750c51ec302a28c03154ce1e02f9d5420ccd9a1361a5f8564e7eeeeabdb",
+          "state": "secure_workspace_integration"
+        },
+        {
+          "path": "ops/prospective_export.py",
+          "sha256": "964d4c7d3e5159b6c53806f586cc69d4487290f552f265d0a6c6da09b7dce37d",
+          "state": "secure_export_scanning"
+        },
+        {
+          "path": "tests/test_prospective_security_boundary.py",
+          "sha256": "25abf8b9a94a138ba9da8d99965142393216f6dea63f17becc41ae5d746a2456",
+          "state": "security_boundary_regression"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+          "sha256": "9c9b24e390d9ddfbf477df4326ac0b89c7ff20d70f2c2bde0153d0d4c7760792",
+          "state": "updated_residual_gap_review"
+        }
+      ],
+      "experiment_configuration": {
+        "implementation": "ops/prospective_secure_store.py plus ops/prospective_evidence_system.py and ops/prospective_export.py"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "known_limitations": [
+        "synthetic fixtures only",
+        "no production KMS/RBAC/ACL deployment",
+        "backup and derived-artifact deletion propagation unresolved",
+        "independent security/ethics review absent"
+      ],
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "research_dependencies": [
+        "T-20261211-security-statistical-readiness-review",
+        "T-20261211-canonical-export-adapter"
+      ],
+      "research_hypothesis": "Separating encrypted erasable payloads from non-identifying commitments can mitigate the immutable-ledger deletion defect without claiming regulatory compliance.",
+      "resource_budget": {
+        "expected_runtime_minutes": 30,
+        "external_actions": false,
+        "max_runtime_minutes": 90,
+        "network": true,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_synthetic_validation_implemented_real_collection_not_ready",
+      "task_id": "T-20261212-prospective-security-boundary",
+      "worker_ids": [
+        "W02",
+        "W10",
+        "W11"
+      ]
     }
   ],
   "operator_gated_inputs": [

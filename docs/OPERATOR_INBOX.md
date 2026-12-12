@@ -7,40 +7,41 @@ Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 
 **NEURAL ACTIVATION CRITICAL PATH — exact approvals now needed (2026-12-12 UTC)** `[REPO]`:
 
-The agent has now completed the synthetic-only canonical corpus export adapter,
-operator evidence-access action package, independent amendment review package,
-candidate feasibility screen, frozen future experiment contracts and prospective
-security/statistical readiness review. The frozen count is unchanged:
+The agent has now prepared exact external clarification communications,
+identified independent-reviewer candidates without contacting them, and
+implemented the synthetic-only prospective security boundary (encrypted erasable
+payloads separated from non-identifying commitments). The frozen count is unchanged:
 **0 verified decisions / 0 ventures**. No training, recruitment, personal-data
-collection, external communication, account creation or terms acceptance occurred.
-Internal activation preparation is complete; the current scientific activation state is
+collection, external communication, account creation, terms acceptance, payment or
+restricted download occurred. The scientific activation state remains
 **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external gates below are resolved.
 Exact operator actions:
 
-1. **Dataset licensing/access** — use
-   `NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json`.
-   CAUSEE is first priority. Send or authorize the ready-to-send clarification
-   through the official QUT contact route shown on the cited record; use the
-   ICPSR shared support mailbox for PSED and the World Bank Microdata Library
-   access/licensing path for Kenya/Togo, or commission qualified legal review.
+1. **Dataset licensing/access** — review and transmit the exact messages in
+   `data/private/external_clarification_communications_2026-12-12.json` from an
+   authorized operator-controlled mailbox. CAUSEE is first priority. The public
+   package is `NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json`;
+   the dependency register is
+   `NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json`.
    For Kenya, choose the World Bank path or the separate AEA/ICPSR CC-BY
-   replication path before any download. Preserve complete written answers.
-2. **Evidence-separated research amendment** — arrange independent review of
+   replication path before any download. Preserve complete sent copies and written answers.
+   The agent did not send them because repository guardrails require operator execution.
+2. **Independent reviewer recruitment** — review candidate suitability/priority in
+   `data/private/independent_review_recruitment_2026-12-12.json`, transmit appropriate
+   recruitment messages yourself, and obtain written independence/conflict disclosures.
+   Six candidates were identified across economic methodology, causal ML, security,
+   privacy/ethics, entrepreneurship statistics and statistical confidentiality; none
+   has been contacted and none is yet independent review evidence.
+3. **Evidence-separated research amendment** — arrange independent review of
    `AMD-2026-12-11-evidence-separated-nondecision-research` using
    `NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json`,
-   then approve or reject it explicitly. It remains inactive. It would permit
-   only license-cleared non-qualifying observational representation/forecasting
-   research; causal decision intelligence, policy learning and formal neural
-   re-entry remain gated.
-3. **Prospective evidence activation** — arrange independent security, ethics
+   then approve or reject it explicitly. It remains inactive.
+4. **Prospective evidence activation** — arrange independent security, ethics
    and methodology review using
    `NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json`.
    Then approve or reject the protocol, consent path, reviewer authority,
-   encrypted storage/access-control design, retention/deletion plan and
-   incident-response plan. Real collection remains inactive.
-4. **Independent review path** — name the reviewer/process for privacy,
-   schema, overlap, leakage and qualification review. Even license-cleared data
-   cannot count without this.
+   KMS/key-rotation design, RBAC/ACL deployment, retention/deletion propagation,
+   scanner validation and incident-response plan. Real collection remains inactive.
 5. **Existing operator-controlled ledgers** — decide whether the three active
    operator-controlled venture ledgers should be matured under the prospective
    protocol. Local scan: 12 legacy decision rows, 4 with outcomes, only 2

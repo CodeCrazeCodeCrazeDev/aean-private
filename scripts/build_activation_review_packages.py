@@ -16,7 +16,7 @@ from ops.research_resources import atomic_write_json
 
 OUTDIR = Path("NEURAL_ARCHITECTURE_RESEARCH")
 GENERATED_AT = "2026-12-11T23:30:00Z"
-BASELINE_COMMIT = "05cce9fa8dd97ddbf36bb8c9aa335ce895957445"
+BASELINE_COMMIT = "033d48b8b2b089fa6761736313df3ced873918d8"
 QUALIFICATION = "NO_QUALIFIED_ARCHITECTURE"
 
 ACCESS_OUT = OUTDIR / "OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json"
@@ -117,9 +117,11 @@ def access_action_package(commit: str) -> dict:
                 ],
                 "ready_to_send_message": (
                     "Hello,\n\n"
-                    "I am preparing a research-use compliance review for the public CAUSEE dataset at "
-                    "https://eprints.qut.edu.au/49327/. Before using the data beyond local schema inspection, "
-                    "could you please clarify the exact reuse terms?\n\n"
+                    "I am the operator of AEAN, an independent economic intelligence research project. AEAN is not "
+                    "affiliated with QUT, has no institutional sponsorship or ethics approval for this use, and has not "
+                    "trained neural models on CAUSEE. I am preparing a research-use compliance review for the public "
+                    "CAUSEE dataset at https://eprints.qut.edu.au/49327/. Before using the data beyond local schema "
+                    "inspection, could you please clarify the exact reuse terms?\n\n"
                     "Specifically: (1) Is the dataset released under a named copyright/database license or an "
                     "actual public-domain dedication? (2) Does permitted use include training machine-learning "
                     "or neural-network models? (3) May model weights, embeddings, benchmarks or other derived "
@@ -153,7 +155,7 @@ def access_action_package(commit: str) -> dict:
                 },
                 "verified_contact_route": {
                     "route_type": "shared institutional user-support mailbox",
-                    "mailbox": "icpsr-help@umich.edu",
+                    "mailbox_handling": "exact shared institutional user-support address is in the operator's gitignored private communication package and on the official verification page",
                     "official_verification_url": "https://www.icpsr.umich.edu/sites/icpsr/about/contact-us",
                     "verification_observation": "The official ICPSR contact page lists this mailbox for data questions and user support.",
                 },
@@ -177,9 +179,12 @@ def access_action_package(commit: str) -> dict:
                 ],
                 "ready_to_send_message": (
                     "Hello ICPSR support,\n\n"
-                    "I am evaluating authorized access to ICPSR 38154, the PSED Five-Cohort Outcomes Harmonized Data Set. "
-                    "Before accepting terms or downloading microdata, could you clarify how the ICPSR terms apply to "
-                    "machine-learning research?\n\n"
+                    "I am the operator of AEAN, an independent economic intelligence research project. AEAN is not "
+                    "affiliated with ICPSR or the University of Michigan, has no institutional sponsorship or ethics "
+                    "approval for this use, and has not created an account, accepted terms or downloaded microdata for "
+                    "this purpose. I am evaluating authorized access to ICPSR 38154, the PSED Five-Cohort Outcomes "
+                    "Harmonized Data Set. Before accepting terms or downloading microdata, could you clarify how the "
+                    "ICPSR terms apply to machine-learning research?\n\n"
                     "The intended use is privacy-preserving economic research: local schema validation, temporal linkage analysis "
                     "and potentially training/evaluating machine-learning or neural representation/forecasting/decision-support models. "
                     "No subjects would be investigated or reidentified, no row-level data would be published or redistributed, and outputs "
@@ -212,7 +217,7 @@ def access_action_package(commit: str) -> dict:
                 },
                 "verified_contact_route": {
                     "route_type": "catalog-listed contact channel plus shared Microdata Library mailbox for access/license questions",
-                    "shared_mailbox": "microdata@worldbank.org",
+                    "shared_mailbox_handling": "exact shared institutional Microdata Library address is in the operator's gitignored private communication package; the catalog and official Microdata contact evidence verify the route",
                     "official_verification_url": "https://microdata.worldbank.org/catalog/1985",
                     "verification_observation": (
                         "The official catalog has a Contacts section for the study and lists access-policy metadata; "
@@ -239,7 +244,10 @@ def access_action_package(commit: str) -> dict:
                 ],
                 "ready_to_send_message": (
                     "Hello,\n\n"
-                    "I am evaluating the Kenya GET Ahead / Growing Markets through Business Training datasets before requesting access. "
+                    "I am the operator of AEAN, an independent economic intelligence research project. AEAN is not "
+                    "affiliated with the World Bank, has no institutional sponsorship or ethics approval for this use, "
+                    "and has not registered, accepted terms or downloaded these microdata. I am evaluating the Kenya "
+                    "GET Ahead / Growing Markets through Business Training datasets before requesting access. "
                     "Could you clarify how the applicable license treats machine-learning research?\n\n"
                     "Intended use is local, privacy-preserving statistical/schema analysis and potentially training neural or machine-learning "
                     "economic models. No participant reidentification, row-level publication or redistribution would occur.\n\n"
@@ -271,7 +279,7 @@ def access_action_package(commit: str) -> dict:
                 },
                 "verified_contact_route": {
                     "route_type": "catalog-listed contact channel plus shared Microdata Library mailbox for access/license questions",
-                    "shared_mailbox": "microdata@worldbank.org",
+                    "shared_mailbox_handling": "exact shared institutional Microdata Library address is in the operator's gitignored private communication package; the catalog and official Microdata contact evidence verify the route",
                     "official_verification_url": "https://microdata.worldbank.org/catalog/2860",
                     "verification_observation": (
                         "The official catalog states direct data access, public access for research purposes only, "
@@ -296,7 +304,10 @@ def access_action_package(commit: str) -> dict:
                 ],
                 "ready_to_send_message": (
                     "Hello World Bank Microdata Library team,\n\n"
-                    "I am evaluating authorized use of catalog 2860, Firm Surveys for Comparing Personal Initiative Training to Traditional "
+                    "I am the operator of AEAN, an independent economic intelligence research project. AEAN is not "
+                    "affiliated with the World Bank, has no institutional sponsorship or ethics approval for this use, "
+                    "and has not registered, accepted terms or downloaded these microdata. I am evaluating authorized "
+                    "use of catalog 2860, Firm Surveys for Comparing Personal Initiative Training to Traditional "
                     "Business Training 2013-2021. Could you clarify how the license applies to machine-learning research?\n\n"
                     "Intended use is local privacy-preserving statistical/schema analysis and potentially training/evaluating neural or "
                     "machine-learning economic models. No business or participant would be reidentified, no row-level data would be published "
@@ -778,45 +789,45 @@ def readiness_package(commit: str) -> dict:
             },
             {
                 "area": "data_minimization",
-                "current_state": "partial",
-                "evidence": "canonical export pseudonymizes internal decision/venture identifiers and excludes withdrawn rows",
-                "gaps": ["payload fields are free-form", "no enforced field-level minimization taxonomy", "no automated direct-identifier scanner in the export path"],
+                "current_state": "partial_synthetic_control_implemented",
+                "evidence": "canonical export pseudonymizes internal decision/venture identifiers, excludes withdrawn rows and now performs a fail-closed direct-identifier scan plus a heuristic small-cell risk scan before writing exports",
+                "gaps": ["payload fields remain free-form", "no approved field-level minimization taxonomy", "small-cell scan is heuristic and does not measure quasi-identifier combination risk", "reviewer payload minimization is enforced only for the separated-storage schema"],
             },
             {
                 "area": "secure_storage",
-                "current_state": "not_ready",
-                "evidence": "local JSONL fixtures are software-validation artifacts only",
-                "gaps": ["no encrypted at-rest participant store", "no key management", "no hardened server/storage location"],
+                "current_state": "partial_synthetic_security_boundary_implemented",
+                "evidence": "ops/prospective_secure_store.py separates encrypted erasable payloads from non-identifying ledger commitments; random per-payload AES-256-GCM content keys are wrapped by an externally supplied master key and stored separately from ciphertext",
+                "gaps": ["no production KMS/HSM or key-custody approval", "no key rotation/retirement procedure", "no hardened server/storage location", "filesystem deletion is best effort and does not erase backups/copies"],
             },
             {
                 "area": "access_control",
                 "current_state": "not_ready",
-                "evidence": "export authorization is signed, but workspace file permissions are ordinary local files",
-                "gaps": ["no role-based access control", "no operator/reviewer separation enforcement", "no access logging beyond event ledger"],
+                "evidence": "payload files receive best-effort owner-only local permissions and export authorization is signed, but there is no enforced multi-user RBAC boundary",
+                "gaps": ["no role-based access control", "no operator/reviewer separation enforcement", "no access logging beyond event ledger", "OS/filesystem ACL configuration must be independently verified"],
             },
             {
                 "area": "encryption_requirements",
-                "current_state": "not_ready",
-                "evidence": "no transport or at-rest encryption design has been approved",
-                "gaps": ["threat model", "key custody", "backup encryption", "secure deletion mechanism"],
+                "current_state": "partial_design_and_synthetic_validation",
+                "evidence": "separated-storage synthetic tests verify ciphertext commitments, wrong-key failure, tamper detection and master-key non-storage in the workspace",
+                "gaps": ["approved threat model", "operational key custody/rotation", "transport encryption", "backup encryption", "independent cryptographic review"],
             },
             {
                 "area": "data_retention",
-                "current_state": "not_ready",
-                "evidence": "no retention schedule exists",
-                "gaps": ["retention periods", "review cadence", "deletion certificates", "backup expiry"],
+                "current_state": "partial_schema_control_only",
+                "evidence": "approved_active workspaces now require explicit retention-policy fields before activation readiness can evaluate true",
+                "gaps": ["approved retention periods", "review cadence", "legally required-retention analysis", "backup expiry", "independent retention review"],
             },
             {
                 "area": "participant_withdrawal",
-                "current_state": "partial_synthetic_backend_only",
-                "evidence": "withdrawal events invalidate downstream exports and rows are excluded after withdrawal",
-                "gaps": ["erasure of participant payload copies/backups not implemented", "no deadline/confirmation procedure", "no propagation to derived artifacts"],
+                "current_state": "partial_synthetic_cryptographic_erasure_implemented",
+                "evidence": "withdrawal execution deletes wrapped content keys and ciphertext files, writes non-identifying deletion certificates, leaves only commitments and makes existing exports stale/unusable",
+                "gaps": ["physical deletion is not guaranteed", "exports/backups/derived datasets/model artifacts require external propagation", "no participant-facing deadline/confirmation procedure", "no independent verification"],
             },
             {
                 "area": "incident_response",
-                "current_state": "missing",
-                "evidence": "no approved incident plan exists",
-                "gaps": ["breach detection", "containment", "participant/custodian notification", "artifact quarantine", "post-incident review"],
+                "current_state": "partial_local_quarantine_only",
+                "evidence": "workspace quarantine blocks exports until a referenced recovery review is recorded in local state",
+                "gaps": ["breach detection", "containment authority", "participant/custodian notification", "artifact quarantine outside the local workspace", "post-incident independent review", "state-file tamper resistance"],
             },
             {
                 "area": "outcome_verification",
@@ -840,17 +851,25 @@ def readiness_package(commit: str) -> dict:
             ],
             "deletion_obligation_assessment": (
                 "An immutable hash-chained ledger is not compatible with storing erasable personal data directly as payload. "
-                "If personal data must be deletable/withdrawable, the design must separate an erasable encrypted participant-data store "
-                "from a non-identifying commitment ledger. The ledger may store salted/keyed pseudonymous identifiers and hashes of state transitions, "
-                "but not reversible personal payloads. Deletion then erases payload keys/records and leaves only commitments that cannot reasonably "
-                "re-identify a participant. This design requires independent privacy/security review before real collection."
+                "The software-validation backend now implements a separated mode in which encrypted participant-bearing payloads and their wrapped keys "
+                "are erasable while the ledger stores only random payload references, ciphertext commitments and keyed pseudonymous identifiers. "
+                "This is a mitigation, not proof of compliance: filesystem deletion is best effort, backups/derived artifacts are outside the local ledger, "
+                "and independent privacy/security review is required before real collection."
             ),
-            "required_redesign_before_real_participants": [
-                "split participant payload store from commitment ledger",
-                "encrypt payload at rest with separately managed keys",
-                "use keyed pseudonymous identifiers with secret rotation/retirement",
-                "define deletion propagation to exports, backups, derived datasets and model artifacts",
-                "run direct-identifier and small-cell scans before any export or publication",
+            "implemented_in_software_validation": [
+                "participant-bearing plaintext is separated from the commitment ledger in separated-storage mode",
+                "payloads are encrypted at rest with random AES-256-GCM content keys wrapped by an external master key",
+                "ledger references use keyed HMAC pseudonymous identifiers rather than raw participant/venture/decision identifiers",
+                "withdrawal execution removes wrapped keys and ciphertext files and writes non-identifying deletion certificates",
+                "export performs direct-identifier and heuristic small-cell scans before writing rows",
+            ],
+            "required_before_real_participants": [
+                "independent privacy/security review of the separated design and implementation",
+                "approved external KMS/HSM key custody with rotation and retirement procedures",
+                "enforced role-based access control, access logging and verified OS/filesystem ACLs",
+                "approved deletion propagation to exports, backups, derived datasets and model artifacts",
+                "direct-identifier scanner precision/recall evaluation and expert small-cell/disclosure review",
+                "approved transport encryption, backup encryption and incident-response plan",
             ],
         },
         "statistical_adequacy_assessment": {

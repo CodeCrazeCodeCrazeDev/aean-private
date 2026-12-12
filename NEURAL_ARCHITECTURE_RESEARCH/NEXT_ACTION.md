@@ -1,29 +1,32 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-11 afternoon (branch `devin/research-swarm-jepa-controls`; baseline `1698862`).
+Updated 2026-12-12 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `033d48b8b2b089fa6761736313df3ced873918d8`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
 ## Activation critical path (2026-12-12 UTC)
 
-Internal activation preparation is complete for this cycle: canonical export
-adapter + adversarial tests, exact operator evidence-access action package,
-independent amendment review package, maximum-two candidate feasibility screen,
-frozen future experiment contracts, and security/statistical readiness review.
-No neural training ran; no real evidence collection is active; qualification is
-unchanged at `NO_QUALIFIED_ARCHITECTURE` with 0 verified decisions / 0 ventures.
-Cycle state is **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The hash-checked
-cycle report is `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`; the resource
-report is `RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
+External activation preparation advanced: exact dataset clarification messages
+are prepared in `data/private/external_clarification_communications_2026-12-12.json`
+but were not transmitted; six independent-reviewer candidates are identified in
+`data/private/independent_review_recruitment_2026-12-12.json` but were not contacted;
+and the prospective security boundary now separates encrypted erasable payloads
+from non-identifying commitments in synthetic validation. No neural training ran;
+no real evidence collection is active; qualification is unchanged at
+`NO_QUALIFIED_ARCHITECTURE` with 0 verified decisions / 0 ventures. Cycle state is
+**`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The hash-checked cycle report is
+`RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`; the resource report is
+`RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
 
 **Next highest-value action:** operator/independent external activation —
-license/access clarification (CAUSEE first), independent review of
-`AMD-2026-12-11-evidence-separated-nondecision-research`, and independent
-security/ethics/methodology review of the prospective system. Do not start
-neural training on unresolved-license data. If those external gates remain
-unresolved, the correct program state is evidence/authorization blocked rather
-than manufactured synthetic experimentation.
+transmit or legally resolve the prepared license/access clarifications (CAUSEE first),
+recruit independent reviewers, review
+`AMD-2026-12-11-evidence-separated-nondecision-research`, and complete independent
+security/ethics/methodology review of the prospective system. Do not start neural
+training on unresolved-license data. If those external gates remain unresolved,
+the correct program state is evidence/authorization blocked rather than manufactured
+synthetic experimentation.
 
 ## Loop status
 

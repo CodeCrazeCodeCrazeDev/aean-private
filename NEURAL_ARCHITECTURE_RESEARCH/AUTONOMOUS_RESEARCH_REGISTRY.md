@@ -139,39 +139,44 @@ programs rather than one undifferentiated neural re-entry decision:
 This is a dependency correction, not a weakening of governance. The frozen gate,
 negative evidence and `NO_QUALIFIED_ARCHITECTURE` state are unchanged.
 
-## Activation critical-path synthesis (2026-12-11) `[REPO]`
+## External activation and security-boundary synthesis (2026-12-12 UTC) `[REPO]+[MEASURED]`
 
-The program has shifted from infrastructure expansion to activation readiness:
+The program has shifted from infrastructure expansion to external activation readiness:
 
-1. `ops/prospective_export.py` now implements the synthetic-only prospective-event
+1. `ops/prospective_export.py` implements the synthetic-only prospective-event
    to canonical-corpus export adapter with fail-closed consent, enrollment,
    temporal-ordering, duplicate, withdrawal, reviewer-registry and signed-export
    controls. Synthetic rows remain non-counting by construction.
-2. `OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json` reduces external acquisition
-   to exact operator actions for CAUSEE, PSED, Kenya and Togo. Nothing was sent,
-   no accounts were created and no terms were accepted.
-3. `AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json` prepares the inactive
+2. `ops/prospective_secure_store.py` now implements a synthetic-validation security
+   boundary separating encrypted erasable participant payloads and wrapped keys from
+   non-identifying ledger commitments. Withdrawal execution writes deletion
+   certificates and makes prior exports stale; incident quarantine blocks exports.
+   Production KMS/RBAC/ACLs, backup/derived-artifact deletion propagation, scanner
+   validation and independent security/ethics review remain unresolved.
+3. Exact CAUSEE/PSED/World Bank clarification communications are prepared in the
+   gitignored operator file `data/private/external_clarification_communications_2026-12-12.json`.
+   Communications transmitted: **0**; responses received: **0**. The committed public
+   package and dependency register omit personal contact details.
+4. Six independent-reviewer candidates are identified in the gitignored operator file
+   `data/private/independent_review_recruitment_2026-12-12.json`. None has been
+   contacted; no independent review exists and internal agent checks are not a substitute.
+5. `AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json` prepares the inactive
    evidence-separated nondecision amendment for genuine independent review. It
    does not weaken the frozen gate.
-4. `NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json` analytically removes Candidates
-   C/D/E from the initial experimental screen and conditionally shortlists only
-   Candidate A (structured probabilistic world model) and Candidate B (compact
-   recurrent latent model). Neither is superior without experimental evidence.
-5. `FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json` freezes future observational
-   forecasting screens for those two hypotheses; no training is authorized.
-6. `PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json` records that hash chaining is
-   not confidentiality, authenticity of facts, compliance or deletion. Real
-   participant collection remains not ready. The 500/20 gate is a governance
-   floor, not statistical adequacy proof.
+6. Candidate A (structured probabilistic world model) and Candidate B (compact
+   recurrent latent model) remain conditional hypotheses only. No training is
+   authorized or completed, and neither is superior without experimental evidence.
 
 Current state remains `NO_QUALIFIED_ARCHITECTURE`, 0 verified decisions /
-0 ventures. Final regression state on 2026-12-12 UTC: focused export/prospective/corpus
-selection **50 passed in 54.26s**, broad evidence/research selection **158 passed in
-56.98s**, and program/status/constitution selection **48 passed in 20.24s**; the full
-repository suite was not run and is not claimed. `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`
+0 ventures. Final regression state on 2026-12-12 UTC: focused export/security/prospective/corpus
+selection **59 passed in 49.74s**, broad evidence/research selection **168 passed in
+100.37s**, program/status/constitution selection **48 passed in 22.64s**, and activation
+artifact reproducibility/hash tests **8 passed in 0.72s**; the full repository suite was
+not run and is not claimed. `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`
 records the state as **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The next
-highest-value action is external: license/access written clarification plus independent
-amendment/security/ethics/methodology review ownership. No meaningful internal neural
+highest-value action is external operator action: transmit or legally resolve the
+prepared license/access clarifications, recruit independent reviewers, and complete
+independent amendment/security/ethics/methodology review. No meaningful internal neural
 training is justified before those gates.
 
 

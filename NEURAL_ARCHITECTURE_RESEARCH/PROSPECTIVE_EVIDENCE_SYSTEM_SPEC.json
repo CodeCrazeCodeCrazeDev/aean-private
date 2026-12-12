@@ -12,13 +12,15 @@
       "secure storage and deletion approvals"
     ]
   },
-  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
   "data_quality_validation": [
     "event schema and required-field checks",
     "hash-chain integrity and duplicate detection",
+    "encrypted payload ciphertext commitment verification in separated-storage mode",
     "venture/consent/decision reference checks",
     "outcome-after-decision temporal checks",
     "synthetic/real evidence-class separation",
+    "fail-closed direct-identifier scan and heuristic small-cell risk scan before export writes",
     "canonical downstream validator checks source registry, licensing, privacy, independence, leakage, randomized-assignment separation and time splits"
   ],
   "event_interface": {
@@ -106,13 +108,15 @@
       ]
     }
   },
-  "generated_at_utc": "2026-12-11T21:50:00Z",
+  "generated_at_utc": "2026-12-12T17:20:00Z",
   "implementation_gaps_before_real_use": [
     "operator-approved consent documents and ethics/privacy review",
-    "secure restricted attachment store and identity-linkage key management",
-    "reviewer identity/authority model",
-    "export adapter from validated event stream to canonical decision-outcome rows",
-    "retention/deletion schedule and backup propagation procedure",
+    "production KMS/HSM key custody, rotation and retirement approvals",
+    "enforced role-based access control, access logging and independently verified OS ACL deployment",
+    "reviewer identity/authority ownership and conflict-of-interest process",
+    "retention/deletion schedule plus backup, export, derived-dataset and model-artifact propagation procedure",
+    "direct-identifier scanner precision/recall review and expert small-cell/disclosure review",
+    "approved incident-response plan beyond local workspace quarantine",
     "participant-facing interface or operator-mediated data-entry workflow"
   ],
   "implemented_components": {
@@ -125,15 +129,19 @@
       "append-validation-event",
       "validate-workspace"
     ],
+    "export_adapter": "ops/prospective_export.py implements fail-closed canonical export, signed authorization/reviewer verification, stale-export audit and reproducible manifests",
     "hash_chain": "sequence/previous_hash/event_id/event_hash chaining detects accidental edits in local JSONL evidence workspaces",
-    "software_validation_mode": "synthetic_fixture events only; real_participant events are refused without complete activation approvals"
+    "incident_quarantine": "local security incident quarantine blocks exports until a referenced recovery review is recorded; it is not an approved organizational incident plan",
+    "secure_payload_store": "ops/prospective_secure_store.py separates encrypted erasable payloads from non-identifying commitments using random AES-256-GCM content keys wrapped by an external master key",
+    "software_validation_mode": "synthetic_fixture events only; real_participant events are refused without complete activation approvals",
+    "withdrawal_execution": "execute_withdrawal removes wrapped keys/ciphertext in synthetic validation and writes non-identifying deletion certificates without claiming physical deletion or backup propagation"
   },
   "integration_with_frozen_corpus": {
     "current_verified_eligible_counts": {
       "decisions": 0,
       "ventures": 0
     },
-    "export_path": "approved reviewed events may be transformed into prospective-decision-record rows and validated by ops/decision_corpus.py validate_jsonl_stream",
+    "export_path": "approved reviewed events may be exported by ops/prospective_export.py into prospective-decision-record rows and validated by ops/decision_corpus.py validate_rows; synthetic exports never count",
     "synthetic_fixture_rule": "synthetic fixtures test software only and never count"
   },
   "operator_controlled_venture_assessment": {
@@ -148,13 +156,16 @@
     }
   },
   "privacy_and_security_design": {
-    "access_control": "operator-defined encryption/access control before activation",
+    "access_control": "not operationally approved; best-effort owner-only payload file permissions only, with RBAC/OS ACL verification still required",
     "attachments": "content hashes and storage references only; restricted artifacts live outside git",
-    "audit": "append-only hash-chained local event log plus reviewer events",
-    "direct_identifiers": "never stored in committed files or evidence workspace",
+    "audit": "append-only hash-chained commitment ledger; in separated-storage mode it stores ciphertext commitments and keyed pseudonymous references rather than participant-bearing plaintext",
+    "direct_identifiers": "never stored in committed files; secure ledger avoids raw participant/venture/decision identifiers and export aborts on conservative direct-identifier scan findings",
+    "encryption_at_rest": "separated-storage mode encrypts payloads with random AES-256-GCM content keys wrapped by an externally supplied 256-bit master key; the module never writes the master key",
+    "key_rotation": "not implemented operationally; requires external KMS/HSM design and independent approval",
     "model_erasure_limit": "if a model has trained on withdrawn rows, weight erasure is not claimed without evidence",
     "pseudonymous_ids": "keyed HMAC-SHA256 derivation helper; identity-linking secret must remain outside the repository",
-    "withdrawal": "deletion/de-linking procedure recorded as its own auditable event"
+    "small_cell_scan": "heuristic export scan only; not disclosure-risk proof and not publication approval",
+    "withdrawal": "best-effort cryptographic erasure of wrapped keys/ciphertext with non-identifying deletion certificates; backups, exports, derived datasets and model artifacts require separate propagation"
   },
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "prospective-evidence-system-spec-v1",

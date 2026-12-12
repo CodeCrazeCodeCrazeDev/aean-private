@@ -1,17 +1,17 @@
 {
-  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
   "branch": "devin/research-swarm-jepa-controls",
   "current_light_snapshot": {
     "cuda_available": false,
     "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
-    "disk_free_bytes": 2292129792,
+    "disk_free_bytes": 1054339072,
     "disk_total_bytes": 127330410496,
-    "disk_used_percent": 98.2,
+    "disk_used_percent": 99.2,
     "logical_cpus": 4,
-    "measured_at_unix": 1797051897.8898764,
-    "ram_available_bytes": 1002217472,
+    "measured_at_unix": 1797098505.2189615,
+    "ram_available_bytes": 309579776,
     "ram_total_bytes": 8475332608,
-    "ram_used_percent": 88.2
+    "ram_used_percent": 96.3
   },
   "cycle": "neural-activation-and-evidence-critical-path-closure",
   "cycle_activity_profile": {
@@ -19,17 +19,20 @@
     "large_dependency_installations": 0,
     "largest_test_processes": "one focused pytest process at a time; no concurrent memory-heavy experiments",
     "model_checkpoint_downloads": 0,
-    "network_use": "none required for the export-adapter hardening and report generation; prior custodian contact research remains read-only public metadata/license investigation",
+    "network_use": "read-only public web verification of official dataset contact routes and reviewer profile pages; no accounts, restricted downloads, paid services or message transmission",
     "neural_training_runs": 0,
     "participant_data_bytes_collected": 0,
     "row_level_restricted_microdata_committed": 0
   },
-  "generated_at_utc": "2026-12-12T05:04:57Z",
+  "generated_at_utc": "2026-12-12T18:01:45Z",
   "infrastructure_controls": [
     "synthetic-only prospective validation workspaces",
     "signed reviewer and export-authorization verification for active-mode export fixtures",
     "append-only/hash-chained evidence events with workspace-head and event-file digest binding",
     "atomic canonical row writes and post-export withdrawal audit",
+    "encrypted erasable payload separation, non-identifying commitments and deletion certificates in synthetic validation",
+    "fail-closed direct-identifier scan and heuristic small-cell scan before export writes",
+    "local incident quarantine blocking exports until reviewed resolution",
     "no concurrent memory-heavy experiments",
     "no paid compute or new model dependencies without operator authorization"
   ],
@@ -47,18 +50,18 @@
   "verification_costs_measured": {
     "evidence_research_broad_regression": {
       "result": "passed",
-      "tests": 158,
-      "wall_seconds": 56.98
+      "tests": 168,
+      "wall_seconds": 100.37
     },
     "export_prospective_corpus_focused_regression": {
       "result": "passed",
-      "tests": 50,
-      "wall_seconds": 54.26
+      "tests": 59,
+      "wall_seconds": 49.74
     },
     "program_status_constitution_regression": {
       "result": "passed",
       "tests": 48,
-      "wall_seconds": 20.24
+      "wall_seconds": 22.64
     },
     "validators_and_compile": "seconds-scale; dependency graph, swarm registry, bottleneck registry, real-world evidence registry, constitution and changed-Python compile checks exited zero"
   }

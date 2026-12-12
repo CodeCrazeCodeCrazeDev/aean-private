@@ -1,15 +1,23 @@
 {
   "activation_decision": "do_not_activate_collection_or_recruitment_before_all_security_ethics_methodology_gaps_are_resolved",
-  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
   "generated_at_utc": "2026-12-11T23:30:00Z",
   "hash_chained_ledger_privacy_assessment": {
-    "deletion_obligation_assessment": "An immutable hash-chained ledger is not compatible with storing erasable personal data directly as payload. If personal data must be deletable/withdrawable, the design must separate an erasable encrypted participant-data store from a non-identifying commitment ledger. The ledger may store salted/keyed pseudonymous identifiers and hashes of state transitions, but not reversible personal payloads. Deletion then erases payload keys/records and leaves only commitments that cannot reasonably re-identify a participant. This design requires independent privacy/security review before real collection.",
-    "required_redesign_before_real_participants": [
-      "split participant payload store from commitment ledger",
-      "encrypt payload at rest with separately managed keys",
-      "use keyed pseudonymous identifiers with secret rotation/retirement",
-      "define deletion propagation to exports, backups, derived datasets and model artifacts",
-      "run direct-identifier and small-cell scans before any export or publication"
+    "deletion_obligation_assessment": "An immutable hash-chained ledger is not compatible with storing erasable personal data directly as payload. The software-validation backend now implements a separated mode in which encrypted participant-bearing payloads and their wrapped keys are erasable while the ledger stores only random payload references, ciphertext commitments and keyed pseudonymous identifiers. This is a mitigation, not proof of compliance: filesystem deletion is best effort, backups/derived artifacts are outside the local ledger, and independent privacy/security review is required before real collection.",
+    "implemented_in_software_validation": [
+      "participant-bearing plaintext is separated from the commitment ledger in separated-storage mode",
+      "payloads are encrypted at rest with random AES-256-GCM content keys wrapped by an external master key",
+      "ledger references use keyed HMAC pseudonymous identifiers rather than raw participant/venture/decision identifiers",
+      "withdrawal execution removes wrapped keys and ciphertext files and writes non-identifying deletion certificates",
+      "export performs direct-identifier and heuristic small-cell scans before writing rows"
+    ],
+    "required_before_real_participants": [
+      "independent privacy/security review of the separated design and implementation",
+      "approved external KMS/HSM key custody with rotation and retirement procedures",
+      "enforced role-based access control, access logging and verified OS/filesystem ACLs",
+      "approved deletion propagation to exports, backups, derived datasets and model artifacts",
+      "direct-identifier scanner precision/recall evaluation and expert small-cell/disclosure review",
+      "approved transport encryption, backup encryption and incident-response plan"
     ],
     "what_hash_chaining_can_establish": [
       "tamper evidence for the local event sequence when verification is performed",
@@ -50,76 +58,83 @@
     },
     {
       "area": "data_minimization",
-      "current_state": "partial",
-      "evidence": "canonical export pseudonymizes internal decision/venture identifiers and excludes withdrawn rows",
+      "current_state": "partial_synthetic_control_implemented",
+      "evidence": "canonical export pseudonymizes internal decision/venture identifiers, excludes withdrawn rows and now performs a fail-closed direct-identifier scan plus a heuristic small-cell risk scan before writing exports",
       "gaps": [
-        "payload fields are free-form",
-        "no enforced field-level minimization taxonomy",
-        "no automated direct-identifier scanner in the export path"
+        "payload fields remain free-form",
+        "no approved field-level minimization taxonomy",
+        "small-cell scan is heuristic and does not measure quasi-identifier combination risk",
+        "reviewer payload minimization is enforced only for the separated-storage schema"
       ]
     },
     {
       "area": "secure_storage",
-      "current_state": "not_ready",
-      "evidence": "local JSONL fixtures are software-validation artifacts only",
+      "current_state": "partial_synthetic_security_boundary_implemented",
+      "evidence": "ops/prospective_secure_store.py separates encrypted erasable payloads from non-identifying ledger commitments; random per-payload AES-256-GCM content keys are wrapped by an externally supplied master key and stored separately from ciphertext",
       "gaps": [
-        "no encrypted at-rest participant store",
-        "no key management",
-        "no hardened server/storage location"
+        "no production KMS/HSM or key-custody approval",
+        "no key rotation/retirement procedure",
+        "no hardened server/storage location",
+        "filesystem deletion is best effort and does not erase backups/copies"
       ]
     },
     {
       "area": "access_control",
       "current_state": "not_ready",
-      "evidence": "export authorization is signed, but workspace file permissions are ordinary local files",
+      "evidence": "payload files receive best-effort owner-only local permissions and export authorization is signed, but there is no enforced multi-user RBAC boundary",
       "gaps": [
         "no role-based access control",
         "no operator/reviewer separation enforcement",
-        "no access logging beyond event ledger"
+        "no access logging beyond event ledger",
+        "OS/filesystem ACL configuration must be independently verified"
       ]
     },
     {
       "area": "encryption_requirements",
-      "current_state": "not_ready",
-      "evidence": "no transport or at-rest encryption design has been approved",
+      "current_state": "partial_design_and_synthetic_validation",
+      "evidence": "separated-storage synthetic tests verify ciphertext commitments, wrong-key failure, tamper detection and master-key non-storage in the workspace",
       "gaps": [
-        "threat model",
-        "key custody",
+        "approved threat model",
+        "operational key custody/rotation",
+        "transport encryption",
         "backup encryption",
-        "secure deletion mechanism"
+        "independent cryptographic review"
       ]
     },
     {
       "area": "data_retention",
-      "current_state": "not_ready",
-      "evidence": "no retention schedule exists",
+      "current_state": "partial_schema_control_only",
+      "evidence": "approved_active workspaces now require explicit retention-policy fields before activation readiness can evaluate true",
       "gaps": [
-        "retention periods",
+        "approved retention periods",
         "review cadence",
-        "deletion certificates",
-        "backup expiry"
+        "legally required-retention analysis",
+        "backup expiry",
+        "independent retention review"
       ]
     },
     {
       "area": "participant_withdrawal",
-      "current_state": "partial_synthetic_backend_only",
-      "evidence": "withdrawal events invalidate downstream exports and rows are excluded after withdrawal",
+      "current_state": "partial_synthetic_cryptographic_erasure_implemented",
+      "evidence": "withdrawal execution deletes wrapped content keys and ciphertext files, writes non-identifying deletion certificates, leaves only commitments and makes existing exports stale/unusable",
       "gaps": [
-        "erasure of participant payload copies/backups not implemented",
-        "no deadline/confirmation procedure",
-        "no propagation to derived artifacts"
+        "physical deletion is not guaranteed",
+        "exports/backups/derived datasets/model artifacts require external propagation",
+        "no participant-facing deadline/confirmation procedure",
+        "no independent verification"
       ]
     },
     {
       "area": "incident_response",
-      "current_state": "missing",
-      "evidence": "no approved incident plan exists",
+      "current_state": "partial_local_quarantine_only",
+      "evidence": "workspace quarantine blocks exports until a referenced recovery review is recorded in local state",
       "gaps": [
         "breach detection",
-        "containment",
+        "containment authority",
         "participant/custodian notification",
-        "artifact quarantine",
-        "post-incident review"
+        "artifact quarantine outside the local workspace",
+        "post-incident independent review",
+        "state-file tamper resistance"
       ]
     },
     {

@@ -1,0 +1,190 @@
+{
+  "activation_state": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+  "baseline_commit": "033d48b8b2b089fa6761736313df3ced873918d8",
+  "candidate_state": {
+    "eliminated_candidates_reopened": false,
+    "shortlisted_hypotheses_not_approved_not_trained": [
+      "candidate_a_structured_probabilistic_world_model",
+      "candidate_b_compact_recurrent_latent_world_model"
+    ]
+  },
+  "communications_summary": {
+    "agent_transmission_boundary": "repository guardrails require operator execution of external communications; no live-send approval item was executed",
+    "prepared_not_transmitted": 4,
+    "responses_received": 0,
+    "reviewer_candidates_identified_not_contacted": 6,
+    "reviewer_recruitment_transmitted": 0,
+    "transmitted": 0
+  },
+  "dataset_dependencies": [
+    {
+      "accounts_created": 0,
+      "communications_transmitted": 0,
+      "dependency_id": "causee-qut-access-license",
+      "expected_research_value": "highest priority because a local copy has already been acquired and schema-audited; longitudinal nascent/young-firm observations may support observational world-model evaluation if licensed",
+      "message_body_sha256": "a53f5c9bf6e0712802143de1db2b2c400165d63b7242d0688e22fb5624266ae9",
+      "operator_action_required": "review and transmit the prepared CAUSEE clarification from an operator-controlled mailbox; file the sent copy and any reply beside the private record",
+      "private_package_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_package_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "recipient_handling": "exact recipient address and message body are in the gitignored private operator package; committed artifacts omit professional contact details",
+      "responses_received": 0,
+      "restricted_downloads": 0,
+      "status": "clarification_prepared_not_transmitted_no_response",
+      "terms_accepted": 0,
+      "title": "CAUSEE Interview Data, DOI 10.4225/09/585751d5c4c87",
+      "type": "dataset_access_and_license_clarification",
+      "unresolved_uncertainties": [
+        "academic/independent-researcher access eligibility",
+        "machine-learning and neural-model training permission",
+        "derived model ownership and distribution",
+        "commercial downstream use",
+        "aggregate publication permission",
+        "redistribution/caching/backup/deletion restrictions",
+        "privacy/confidentiality and re-identification obligations",
+        "institutional/ethics/IRB approval requirements",
+        "collaborative-access terms are unclear",
+        "the correct remediation for the already acquired local copy is unresolved if permission is denied"
+      ],
+      "verified_official_route_url": "https://researchdatafinder.qut.edu.au/display/q62"
+    },
+    {
+      "accounts_created": 0,
+      "communications_transmitted": 0,
+      "dependency_id": "psed-icpsr-access-license",
+      "expected_research_value": "longitudinal business-creation panel evidence with public and restricted components; potentially complementary to CAUSEE if access is legally available",
+      "message_body_sha256": "91a696ce9dff46b180f38013f2c50c17989399ffaac5e564dd655015042e6335",
+      "operator_action_required": "review and transmit the prepared ICPSR clarification from an operator-controlled mailbox; do not create an account or accept terms before written clarification",
+      "private_package_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_package_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "recipient_handling": "exact recipient address and message body are in the gitignored private operator package; committed artifacts omit professional contact details",
+      "responses_received": 0,
+      "restricted_downloads": 0,
+      "status": "clarification_prepared_not_transmitted_no_response",
+      "terms_accepted": 0,
+      "title": "PSED I/II and harmonized transitions/outcomes data",
+      "type": "dataset_access_and_license_clarification",
+      "unresolved_uncertainties": [
+        "academic/independent-researcher access eligibility",
+        "machine-learning and neural-model training permission",
+        "derived model ownership and distribution",
+        "commercial downstream use",
+        "aggregate publication permission",
+        "redistribution/caching/backup/deletion restrictions",
+        "privacy/confidentiality and re-identification obligations",
+        "institutional/ethics/IRB approval requirements",
+        "restricted-use data may require IRB approval/exemption and institutional eligibility",
+        "membership or independent-researcher eligibility is unresolved"
+      ],
+      "verified_official_route_url": "https://www.icpsr.umich.edu/sites/icpsr/about/contact-us"
+    },
+    {
+      "accounts_created": 0,
+      "communications_transmitted": 0,
+      "dependency_id": "worldbank-kenya-get-ahead-access-license",
+      "expected_research_value": "randomized enterprise-training impact evidence may support explicitly causal or covariate-adjusted forecasting evaluation if licensed",
+      "message_body_sha256": "0ed293bca5b8c0cfec85be351e5d8398e93fc15061cdddca0dee3c73f7532502",
+      "operator_action_required": "review and transmit the prepared Kenya clarification from an operator-controlled mailbox; do not register, accept terms or download before written clarification",
+      "private_package_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_package_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "recipient_handling": "exact recipient address and message body are in the gitignored private operator package; committed artifacts omit professional contact details",
+      "responses_received": 0,
+      "restricted_downloads": 0,
+      "status": "clarification_prepared_not_transmitted_no_response",
+      "terms_accepted": 0,
+      "title": "Kenya GET Ahead Business Impact Evaluation 2013-2017, DOI 10.48529/z7z6-bp29",
+      "type": "dataset_access_and_license_clarification",
+      "unresolved_uncertainties": [
+        "academic/independent-researcher access eligibility",
+        "machine-learning and neural-model training permission",
+        "derived model ownership and distribution",
+        "commercial downstream use",
+        "aggregate publication permission",
+        "redistribution/caching/backup/deletion restrictions",
+        "privacy/confidentiality and re-identification obligations",
+        "institutional/ethics/IRB approval requirements",
+        "randomized intervention assignment must not be misrepresented as venture-operator decision evidence",
+        "research-only confidentiality declaration may prohibit commercial downstream use"
+      ],
+      "verified_official_route_url": "https://microdata.worldbank.org/catalog/1985"
+    },
+    {
+      "accounts_created": 0,
+      "communications_transmitted": 0,
+      "dependency_id": "worldbank-togo-personal-initiative-access-license",
+      "expected_research_value": "enterprise panel/intervention evidence may complement Kenya for probabilistic forecasting and controlled evaluation if licensed",
+      "message_body_sha256": "eac9330647a5016996888984f7c268e9818fa19a366f20ce4e3d869117393c07",
+      "operator_action_required": "review and transmit the prepared Togo clarification from an operator-controlled mailbox; do not register, accept terms or download before written clarification",
+      "private_package_path": "data/private/external_clarification_communications_2026-12-12.json",
+      "private_package_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
+      "recipient_handling": "exact recipient address and message body are in the gitignored private operator package; committed artifacts omit professional contact details",
+      "responses_received": 0,
+      "restricted_downloads": 0,
+      "status": "clarification_prepared_not_transmitted_no_response",
+      "terms_accepted": 0,
+      "title": "Togo entrepreneurship Personal Initiative Training data, DOI 10.48529/bj14-jj83",
+      "type": "dataset_access_and_license_clarification",
+      "unresolved_uncertainties": [
+        "academic/independent-researcher access eligibility",
+        "machine-learning and neural-model training permission",
+        "derived model ownership and distribution",
+        "commercial downstream use",
+        "aggregate publication permission",
+        "redistribution/caching/backup/deletion restrictions",
+        "privacy/confidentiality and re-identification obligations",
+        "institutional/ethics/IRB approval requirements",
+        "randomized intervention assignment must not be misrepresented as venture-operator decision evidence",
+        "anonymization and research-only obligations need exact interpretation for derived models"
+      ],
+      "verified_official_route_url": "https://microdata.worldbank.org/catalog/2860"
+    }
+  ],
+  "eligible_evidence_counts": {
+    "verified_eligible_decisions": 0,
+    "verified_eligible_ventures": 0
+  },
+  "generated_at_utc": "2026-12-12T17:10:00Z",
+  "independent_review_dependencies": {
+    "acceptance_requirements": [
+      "written independence and conflict-of-interest disclosure",
+      "scope-specific accept/reject/concerns output",
+      "no blanket endorsement and no internal-agent self-review substitution"
+    ],
+    "candidate_count": 6,
+    "committed_candidate_handling": "names and professional contact details are confined to the gitignored private package; public register records only roles and counts",
+    "private_recruitment_package_path": "data/private/independent_review_recruitment_2026-12-12.json",
+    "private_recruitment_package_sha256": "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b",
+    "required_review_areas": [
+      "evidence-separated research amendment",
+      "economic research methodology",
+      "statistical evidence adequacy",
+      "dataset qualification",
+      "privacy and research ethics",
+      "prospective evidence system security"
+    ],
+    "status": "candidates_identified_not_contacted_no_review_completed"
+  },
+  "neural_activation_gates": {
+    "all_required_gates_passed": false,
+    "applicable_amendment_approval": false,
+    "competitive_baseline_availability": false,
+    "dataset_access_authorization": false,
+    "permitted_neural_training_use": false,
+    "privacy_ethics_requirements": false,
+    "reproducible_evaluation_partitions": false,
+    "scientific_identifiability": false,
+    "statistical_adequacy": false,
+    "sufficient_authorized_compute": false
+  },
+  "neural_experiments_completed": 0,
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "external-evidence-dependency-register-v1",
+  "security_boundary_residual_blockers": [
+    "no production KMS/HSM key custody or rotation approval",
+    "no enforced role-based access control or independently verified OS ACL deployment",
+    "filesystem deletion is best effort and backup/derived-artifact propagation is procedural only",
+    "direct-identifier scanner requires precision/recall review before real use",
+    "small-cell scan is heuristic and not a disclosure-risk proof",
+    "incident response is local quarantine only, not an approved organizational plan"
+  ],
+  "spending_limit_usd": 0
+}

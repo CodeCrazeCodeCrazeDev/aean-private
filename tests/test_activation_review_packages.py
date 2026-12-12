@@ -11,6 +11,8 @@ from scripts.build_activation_review_packages import (
     READINESS_OUT,
     all_packages,
 )
+from scripts.build_external_dependency_register import OUT as DEPENDENCY_OUT
+from scripts.build_external_dependency_register import build_register
 
 
 def load(path):
@@ -96,8 +98,10 @@ def test_readiness_review_does_not_overclaim_hash_chain_or_statistical_adequacy(
     ledger = pkg["hash_chained_ledger_privacy_assessment"]
     assert "confidentiality" in ledger["what_hash_chaining_does_not_establish"]
     assert "secure deletion" in ledger["what_hash_chaining_does_not_establish"]
-    assert any("split participant payload store" in item
-               for item in ledger["required_redesign_before_real_participants"])
+    assert any("separated from the commitment ledger" in item
+               for item in ledger["implemented_in_software_validation"])
+    assert any("independent privacy/security review" in item
+               for item in ledger["required_before_real_participants"])
     stats = pkg["statistical_adequacy_assessment"]
     assert stats["minimum_gate_is_not_statistical_proof"] is True
     eff = stats["illustrative_balanced_case"]["effective_independent_decisions_by_intraventure_correlation"]
@@ -105,6 +109,21 @@ def test_readiness_review_does_not_overclaim_hash_chain_or_statistical_adequacy(
     assert eff["0.2"] == 86.2
     assert eff["0.5"] == 38.5
     assert pkg["activation_decision"].startswith("do_not_activate")
+
+
+def test_external_dependency_register_is_reproducible_and_preserves_zero_activation():
+    assert load(DEPENDENCY_OUT) == build_register()
+    register = load(DEPENDENCY_OUT)
+    assert register["communications_summary"]["transmitted"] == 0
+    assert register["communications_summary"]["prepared_not_transmitted"] == 4
+    assert register["communications_summary"]["responses_received"] == 0
+    assert register["neural_activation_gates"]["all_required_gates_passed"] is False
+    assert register["eligible_evidence_counts"] == {
+        "verified_eligible_decisions": 0,
+        "verified_eligible_ventures": 0,
+    }
+    text = Path(DEPENDENCY_OUT).read_text(encoding="utf-8")
+    assert "@" not in text
 
 
 def test_activation_cycle_report_hashes_current_artifacts_and_preserves_blocker_state():

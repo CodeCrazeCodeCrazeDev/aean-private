@@ -6,7 +6,12 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from ops.prospective_evidence_system import append_event, init_workspace
+from ops.prospective_evidence_system import (
+    STORAGE_SEPARATED,
+    append_event,
+    init_workspace,
+)
+from ops.prospective_secure_store import SecurePayloadStore, generate_master_key, key_fingerprint
 from ops.prospective_export import (
     EXPORT_AUTHORITY_ROLE,
     REVIEW_ROLE,
@@ -79,6 +84,27 @@ def activate_workspace(root):
         state["activation"]["required_approvals"][key] = True
     state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n",
                           encoding="utf-8")
+
+
+def controlled_retention_policy():
+    return {
+        "participant_payload_retention": "controlled fabricated security fixture only; retention review required before real use",
+        "commitment_retention": "non-identifying commitments only",
+        "deletion_propagation": "exports, backups and derived artifacts require revocation/deletion review",
+        "backup_policy": "no real-participant backup authorized in fixture",
+        "access_control_review": "fixture access-control placeholder, not operational approval",
+    }
+
+
+def init_secure_active_workspace(root):
+    master_key = generate_master_key()
+    store = SecurePayloadStore(root, master_key)
+    init_workspace(
+        root, STUDY, mode="approved_active",
+        storage_mode=STORAGE_SEPARATED,
+        payload_key_fingerprint=key_fingerprint(master_key),
+        retention_policy=controlled_retention_policy())
+    return store
 
 
 def unsigned_authorization(study_id=STUDY):
@@ -231,17 +257,17 @@ def base_workspace(tmp_path, key=None, *, sign_reviews=True):
 def active_real_workspace(tmp_path, key):
     """Controlled fabricated active-mode fixture; it contains no participant data."""
     root = tmp_path / "active-study"
-    init_workspace(root, STUDY, mode="approved_active")
+    store = init_secure_active_workspace(root)
     activate_workspace(root)
-    append_event(root, as_real(consent()))
-    append_event(root, as_real(enrollment()))
-    de = append_event(root, as_real(decision()))
-    append_event(root, as_real(expected()))
-    oe = append_event(root, as_real(outcome()))
-    append_event(root, as_real(review(de, key)))
+    append_event(root, as_real(consent()), secure_store=store)
+    append_event(root, as_real(enrollment()), secure_store=store)
+    de = append_event(root, as_real(decision()), secure_store=store)
+    append_event(root, as_real(expected()), secure_store=store)
+    oe = append_event(root, as_real(outcome()), secure_store=store)
+    append_event(root, as_real(review(de, key)), secure_store=store)
     append_event(root, as_real(review(
-        oe, key, reviewed_at="2020-02-02T00:01:00+00:00")))
-    return root, de, oe
+        oe, key, reviewed_at="2020-02-02T00:01:00+00:00")), secure_store=store)
+    return root, de, oe, store
 
 
 def active_registry_and_authorization(tmp_path):
@@ -512,21 +538,22 @@ def test_concurrent_workspace_update_aborts_export_before_manifest(tmp_path, mon
 
 def test_real_export_requires_activation_and_authorization(tmp_path):
     root = tmp_path / "study"
-    init_workspace(root, STUDY, mode="approved_active")
+    store = init_secure_active_workspace(root)
     rows, manifest = export_paths(tmp_path)
     with pytest.raises(PermissionError, match="activation"):
-        export_workspace(root, rows, manifest)
+        export_workspace(root, rows, manifest, secure_store=store)
     assert not rows.exists()
     assert not manifest.exists()
 
 
 def test_active_export_requires_valid_signed_authorization(tmp_path):
     review_key, registry, authorization = active_registry_and_authorization(tmp_path)
-    root, _de, _oe = active_real_workspace(tmp_path, review_key)
+    root, _de, _oe, store = active_real_workspace(tmp_path, review_key)
     rows, manifest = export_paths(tmp_path)
     out = export_workspace(root, rows, manifest,
                            reviewer_registry_path=registry,
-                           authorization_path=authorization)
+                           authorization_path=authorization,
+                           secure_store=store)
     assert out["dataset_eligibility_classification"] == \
         "eligible_subject_to_frozen_gate_and_independent_qualification"
     assert out["eligible_rows"] == 1
@@ -538,7 +565,8 @@ def test_active_export_requires_valid_signed_authorization(tmp_path):
     with pytest.raises(PermissionError, match="signature invalid"):
         export_workspace(root, rows2, manifest2,
                          reviewer_registry_path=registry,
-                         authorization_path=unsigned)
+                         authorization_path=unsigned,
+                         secure_store=store)
     assert not rows2.exists()
     assert not manifest2.exists()
 
@@ -551,23 +579,25 @@ def test_active_export_requires_valid_signed_authorization(tmp_path):
     with pytest.raises(PermissionError, match="signature invalid"):
         export_workspace(root, rows3, manifest3,
                          reviewer_registry_path=registry,
-                         authorization_path=tampered)
+                         authorization_path=tampered,
+                         secure_store=store)
     assert not rows3.exists()
     assert not manifest3.exists()
 
 
 def test_repeated_outcomes_do_not_count_as_independent_decisions(tmp_path):
     review_key, registry, authorization = active_registry_and_authorization(tmp_path)
-    root, de, _oe = active_real_workspace(tmp_path, review_key)
+    root, de, _oe, store = active_real_workspace(tmp_path, review_key)
     second = append_event(root, as_real(outcome(
-        timestamp="2020-03-01T00:00:00+00:00")))
+        timestamp="2020-03-01T00:00:00+00:00")), secure_store=store)
     append_event(root, as_real(review(
         second, review_key,
-        reviewed_at="2020-03-02T00:00:00+00:00")))
+        reviewed_at="2020-03-02T00:00:00+00:00")), secure_store=store)
     rows, manifest = export_paths(tmp_path)
     out = export_workspace(root, rows, manifest,
                            reviewer_registry_path=registry,
-                           authorization_path=authorization)
+                           authorization_path=authorization,
+                           secure_store=store)
     assert out["row_count"] == 2
     assert out["unique_decision_count"] == 1
     assert out["repeated_outcome_association_rows"] == 1
@@ -578,13 +608,14 @@ def test_repeated_outcomes_do_not_count_as_independent_decisions(tmp_path):
 
 def test_active_export_rejects_synthetic_contamination(tmp_path):
     review_key, registry, authorization = active_registry_and_authorization(tmp_path)
-    root, _de, _oe = active_real_workspace(tmp_path, review_key)
-    append_event(root, consent("c-contamination", "p-contamination"))
+    root, _de, _oe, store = active_real_workspace(tmp_path, review_key)
+    append_event(root, consent("c-contamination", "p-contamination"), secure_store=store)
     rows, manifest = export_paths(tmp_path)
     with pytest.raises(ExportError, match="synthetic contamination"):
         export_workspace(root, rows, manifest,
                          reviewer_registry_path=registry,
-                         authorization_path=authorization)
+                         authorization_path=authorization,
+                         secure_store=store)
     assert not rows.exists()
     assert not manifest.exists()
 
