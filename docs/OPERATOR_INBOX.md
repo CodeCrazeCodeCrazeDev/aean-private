@@ -5,28 +5,39 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
-**NEURAL CRITICAL PATH — exact approvals now needed (2026-12-11)** `[REPO]`:
+**NEURAL ACTIVATION CRITICAL PATH — exact approvals now needed (2026-12-12 UTC)** `[REPO]`:
 
-The agent completed the evidence-separated architecture specification, licensing
-clarification package, expanded evidence-source registry, prospective validation
-backend and deterministic compatibility repair. The frozen count is unchanged:
-**0 verified decisions / 0 ventures**. Exact operator actions:
+The agent has now completed the synthetic-only canonical corpus export adapter,
+operator evidence-access action package, independent amendment review package,
+candidate feasibility screen, frozen future experiment contracts and prospective
+security/statistical readiness review. The frozen count is unchanged:
+**0 verified decisions / 0 ventures**. No training, recruitment, personal-data
+collection, external communication, account creation or terms acceptance occurred.
+Internal activation preparation is complete; the current scientific activation state is
+**`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external gates below are resolved.
+Exact operator actions:
 
-1. **Dataset licensing/access** — open
-   `NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json` and
-   either send/authorize the prepared CAUSEE, PSED and World Bank clarification
-   requests or commission qualified legal review. The agent did not send them,
-   create accounts or accept terms. For Kenya, choose the World Bank path or the
-   separate AEA/ICPSR CC-BY replication path before any download.
-2. **Evidence-separated research amendment** — approve or reject inactive
-   proposal `AMD-2026-12-11-evidence-separated-nondecision-research` after
-   independent review. It would permit only license-cleared, non-qualifying
-   observational representation/forecasting research; causal decision
-   intelligence, policy learning and formal neural re-entry remain gated.
-3. **Prospective evidence activation** — approve or reject the protocol,
-   consent/ethics path, reviewer authority, secure storage and deletion plan.
-   The validation backend now exists but accepts synthetic fixtures only; no
-   recruitment or personal-data collection is authorized.
+1. **Dataset licensing/access** — use
+   `NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json`.
+   CAUSEE is first priority. Send or authorize the ready-to-send clarification
+   through the official QUT contact route shown on the cited record; use the
+   ICPSR shared support mailbox for PSED and the World Bank Microdata Library
+   access/licensing path for Kenya/Togo, or commission qualified legal review.
+   For Kenya, choose the World Bank path or the separate AEA/ICPSR CC-BY
+   replication path before any download. Preserve complete written answers.
+2. **Evidence-separated research amendment** — arrange independent review of
+   `AMD-2026-12-11-evidence-separated-nondecision-research` using
+   `NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json`,
+   then approve or reject it explicitly. It remains inactive. It would permit
+   only license-cleared non-qualifying observational representation/forecasting
+   research; causal decision intelligence, policy learning and formal neural
+   re-entry remain gated.
+3. **Prospective evidence activation** — arrange independent security, ethics
+   and methodology review using
+   `NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json`.
+   Then approve or reject the protocol, consent path, reviewer authority,
+   encrypted storage/access-control design, retention/deletion plan and
+   incident-response plan. Real collection remains inactive.
 4. **Independent review path** — name the reviewer/process for privacy,
    schema, overlap, leakage and qualification review. Even license-cleared data
    cannot count without this.
@@ -34,6 +45,9 @@ backend and deterministic compatibility repair. The frozen count is unchanged:
    operator-controlled venture ledgers should be matured under the prospective
    protocol. Local scan: 12 legacy decision rows, 4 with outcomes, only 2
    forward-window; still zero verified eligible rows pending review and scale.
+6. **Compute/session provider** — only if genuine parallel execution or larger
+   replication is desired, name an authorized provider and budget. The agent will
+   not purchase compute or consume unauthorized credits.
 
 **NEURAL EVIDENCE ACCESS — exact blockers (2026-12-11)** `[MEASURED/REPO]`:
 

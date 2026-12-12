@@ -1,0 +1,65 @@
+{
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "branch": "devin/research-swarm-jepa-controls",
+  "current_light_snapshot": {
+    "cuda_available": false,
+    "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
+    "disk_free_bytes": 2292129792,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 98.2,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797051897.8898764,
+    "ram_available_bytes": 1002217472,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 88.2
+  },
+  "cycle": "neural-activation-and-evidence-critical-path-closure",
+  "cycle_activity_profile": {
+    "external_paid_services": 0,
+    "large_dependency_installations": 0,
+    "largest_test_processes": "one focused pytest process at a time; no concurrent memory-heavy experiments",
+    "model_checkpoint_downloads": 0,
+    "network_use": "none required for the export-adapter hardening and report generation; prior custodian contact research remains read-only public metadata/license investigation",
+    "neural_training_runs": 0,
+    "participant_data_bytes_collected": 0,
+    "row_level_restricted_microdata_committed": 0
+  },
+  "generated_at_utc": "2026-12-12T05:04:57Z",
+  "infrastructure_controls": [
+    "synthetic-only prospective validation workspaces",
+    "signed reviewer and export-authorization verification for active-mode export fixtures",
+    "append-only/hash-chained evidence events with workspace-head and event-file digest binding",
+    "atomic canonical row writes and post-export withdrawal audit",
+    "no concurrent memory-heavy experiments",
+    "no paid compute or new model dependencies without operator authorization"
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "remote_execution_investigation": {
+    "available_mcp_server_names": [
+      "cloudflare",
+      "dockerhub"
+    ],
+    "interpretation": "no authenticated/authorized compute or independent-session capability is established; Docker Hub is an image registry rather than compute",
+    "paid_credits_authorized": false,
+    "tool_discovery_result": "tool discovery failed for both servers in this session"
+  },
+  "schema": "research-resource-report-v1",
+  "verification_costs_measured": {
+    "evidence_research_broad_regression": {
+      "result": "passed",
+      "tests": 158,
+      "wall_seconds": 56.98
+    },
+    "export_prospective_corpus_focused_regression": {
+      "result": "passed",
+      "tests": 50,
+      "wall_seconds": 54.26
+    },
+    "program_status_constitution_regression": {
+      "result": "passed",
+      "tests": 48,
+      "wall_seconds": 20.24
+    },
+    "validators_and_compile": "seconds-scale; dependency graph, swarm registry, bottleneck registry, real-world evidence registry, constitution and changed-Python compile checks exited zero"
+  }
+}

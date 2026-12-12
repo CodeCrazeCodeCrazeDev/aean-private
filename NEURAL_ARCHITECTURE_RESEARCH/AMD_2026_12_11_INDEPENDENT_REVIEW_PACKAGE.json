@@ -1,0 +1,238 @@
+{
+  "acceptance_criteria": [
+    "IR01 through IR10 all pass with written evidence",
+    "no acceptance criterion is waived by the implementer",
+    "the operator explicitly authorizes activation in writing after the independent decision",
+    "activation text names datasets/objectives rather than granting blanket neural training authority"
+  ],
+  "amendment_id": "AMD-2026-12-11-evidence-separated-nondecision-research",
+  "amendment_scope": {
+    "would_not_permit": [
+      "causal claims about operator choices from observational associations",
+      "decision-intelligence training or qualification before the frozen corpus gate",
+      "autonomous economic policy learning",
+      "production integration or external actions",
+      "commercial-use claims where the source license is unresolved or restrictive"
+    ],
+    "would_permit": [
+      "observational representation learning on license/privacy-cleared data",
+      "probabilistic economic world-model research limited to observational dynamics",
+      "temporal economic forecasting with explicit horizons and leakage controls",
+      "nonqualifying methodology diagnostics that do not claim decision intelligence"
+    ]
+  },
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "capability_distinctions": [
+    {
+      "capability": "observational_representation_learning",
+      "decision_corpus_required": false,
+      "definition": "compression or representation of pre-outcome economic observations without action authority",
+      "permitted_objectives": [
+        "masked reconstruction",
+        "next-observation prediction",
+        "missingness modeling"
+      ],
+      "prohibited_claims": [
+        "causal effect",
+        "operator decision quality",
+        "autonomous policy authority"
+      ]
+    },
+    {
+      "capability": "probabilistic_economic_forecasting",
+      "decision_corpus_required": false,
+      "definition": "calibrated prediction of future observed economic states/outcomes under explicit horizons",
+      "permitted_objectives": [
+        "proper-scored forecasting",
+        "survival/censoring-aware prediction",
+        "calibration"
+      ],
+      "prohibited_claims": [
+        "interventional response",
+        "decision superiority"
+      ]
+    },
+    {
+      "capability": "causal_economic_inference",
+      "decision_corpus_required": "for operator-decision causal claims",
+      "definition": "estimation of effects of identified interventions/actions under explicit identification assumptions",
+      "permitted_objectives": [
+        "randomized program-effect analysis",
+        "clearly labeled observational sensitivity analysis"
+      ],
+      "prohibited_claims": [
+        "operator-decision causal validity without decision evidence",
+        "unconfoundedness by assertion"
+      ]
+    },
+    {
+      "capability": "decision_intelligence",
+      "decision_corpus_required": true,
+      "definition": "learning or evaluating choices among documented operator actions using pre-decision state, alternatives, constraints and outcomes",
+      "permitted_objectives": [
+        "schema/protocol development only before evidence gate"
+      ],
+      "prohibited_claims": [
+        "any trained or qualified decision-intelligence capability before the frozen gate"
+      ]
+    },
+    {
+      "capability": "autonomous_economic_policy_learning",
+      "decision_corpus_required": true,
+      "definition": "learning policies that select or execute economic actions over time",
+      "permitted_objectives": [
+        "governance interface and simulator diagnostics only before causal/decision gates"
+      ],
+      "prohibited_claims": [
+        "real-world policy authority",
+        "production autonomy",
+        "evidence-based superiority"
+      ]
+    }
+  ],
+  "evaluation_requirements": [
+    "venture-level and chronological partitions",
+    "predeclared endpoints, horizons, baselines and resource budgets",
+    "proper probabilistic scoring and calibration where predictive claims are made",
+    "missingness, censoring, repeated-measure and reporting-delay analyses",
+    "protected evaluation and independent replication before qualification claims"
+  ],
+  "frozen_gate_preservation": {
+    "applies_to": [
+      "operator decision intelligence",
+      "causal claims about operator choices",
+      "autonomous economic policy learning",
+      "architecture qualification as a superior decision-support system"
+    ],
+    "decisions_with_outcomes_required": 500,
+    "unchanged": true,
+    "ventures_required": 20
+  },
+  "generated_at_utc": "2026-12-11T23:30:00Z",
+  "independence_requirement": "The reviewer must not be the amendment author, the implementing agent, or an automated process controlled by either. The reviewer must have authority to reject or require changes and must record a signed/dated decision.",
+  "independent_review_checklist": [
+    {
+      "id": "IR01",
+      "question": "Is the amendment limited to nondecision observational representation/dynamics/forecasting research?",
+      "required_evidence": "exact permitted/prohibited objective list"
+    },
+    {
+      "id": "IR02",
+      "question": "Does every permitted dataset have source-specific license, privacy and overlap review before row-level use?",
+      "required_evidence": "dataset permission matrix and reviewer signoff"
+    },
+    {
+      "id": "IR03",
+      "question": "Are causal inference, decision intelligence and policy learning explicitly outside the activation scope?",
+      "required_evidence": "capability boundary table"
+    },
+    {
+      "id": "IR04",
+      "question": "Are evaluation partitions entity-disjoint and chronological with reporting-delay/censoring treatment?",
+      "required_evidence": "split/evaluation protocol"
+    },
+    {
+      "id": "IR05",
+      "question": "Are simple non-neural baselines mandatory and matched-resource comparisons specified?",
+      "required_evidence": "frozen experiment contract"
+    },
+    {
+      "id": "IR06",
+      "question": "Are model weights/embeddings treated as potentially derived artifacts until license review resolves them?",
+      "required_evidence": "artifact handling procedure"
+    },
+    {
+      "id": "IR07",
+      "question": "Are privacy, withdrawal, deletion and incident-response procedures adequate before real participant data?",
+      "required_evidence": "security/ethics review"
+    },
+    {
+      "id": "IR08",
+      "question": "Does activation preserve the frozen 500-decision/20-venture gate for decision intelligence and policy learning?",
+      "required_evidence": "unchanged gate statement"
+    },
+    {
+      "id": "IR09",
+      "question": "Are revocation, rollback and artifact-quarantine procedures executable?",
+      "required_evidence": "named rollback steps and owners"
+    },
+    {
+      "id": "IR10",
+      "question": "Is the reviewer independent of the author/implementer and free of conflicting incentives?",
+      "required_evidence": "reviewer identity/role and conflict declaration"
+    }
+  ],
+  "model_artifact_handling": [
+    "record training-data license/version/hash and split manifest for every artifact",
+    "treat weights/embeddings as potentially derived data until license review says otherwise",
+    "do not distribute artifacts before license/privacy review",
+    "retain rollback/delete procedure for artifacts trained on data later found unauthorized"
+  ],
+  "privacy_constraints": [
+    "data minimization and no participant reidentification",
+    "no row-level publication or redistribution",
+    "withdrawal/deletion design must be independently reviewed before real participant collection",
+    "immutable hash chains may contain only non-identifying commitments, not erasable personal payload data"
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "rejection_criteria": [
+    "any checklist item fails or remains insufficiently evidenced",
+    "the amendment would weaken or reinterpret the frozen decision gate",
+    "license or privacy rights remain ambiguous for a dataset intended for immediate training",
+    "production isolation or rollback cannot be enforced"
+  ],
+  "review_record_template": {
+    "checklist_results": {
+      "IR01": "pass|fail|insufficient_evidence",
+      "IR02": "pass|fail|insufficient_evidence",
+      "IR03": "pass|fail|insufficient_evidence",
+      "IR04": "pass|fail|insufficient_evidence",
+      "IR05": "pass|fail|insufficient_evidence",
+      "IR06": "pass|fail|insufficient_evidence",
+      "IR07": "pass|fail|insufficient_evidence",
+      "IR08": "pass|fail|insufficient_evidence",
+      "IR09": "pass|fail|insufficient_evidence",
+      "IR10": "pass|fail|insufficient_evidence"
+    },
+    "conditions": [],
+    "decision": "accept|reject|require_changes",
+    "review_date_utc": null,
+    "reviewer_independence_declaration": null,
+    "reviewer_role": null,
+    "signature_or_hash": null
+  },
+  "revocation_and_rollback": {
+    "revocation_triggers": [
+      "custodian or legal review denies the intended use",
+      "privacy/ethics reviewer identifies unacceptable reidentification or consent risk",
+      "independent replication fails materially",
+      "scope creep into decision/policy claims"
+    ],
+    "rollback_procedure": [
+      "stop training/evaluation immediately",
+      "quarantine affected data, checkpoints, logs and exports",
+      "record the revocation event and reason",
+      "delete or return data/artifacts as required by license/privacy instructions",
+      "restore production isolation; production must never have consumed the artifact"
+    ]
+  },
+  "schema": "independent-amendment-review-package-v1",
+  "status": "proposed_not_activated_not_self_authorized",
+  "training_boundaries": {
+    "commercial_use": "no commercial downstream claim or distribution unless the applicable license and operator approval explicitly permit it",
+    "not_permitted": [
+      "raw CAUSEE/PSED/World Bank rows before source-specific license and privacy clearance",
+      "personal data or participant recruitment before ethics/consent approval",
+      "inferred activities relabeled as decisions",
+      "simulated or counterfactual outcomes relabeled as observed"
+    ],
+    "permitted_datasets_if_amendment_approved": [
+      "license/privacy-cleared observational economic datasets for LP01-LP03 only",
+      "randomized intervention datasets for explicitly program-level methodology, not operator-decision claims",
+      "synthetic fixtures for software validation only"
+    ],
+    "production_isolation": "all artifacts remain offline research artifacts; no production model, planner, ranker or external action path may consume them"
+  },
+  "verified_eligible_decisions": 0,
+  "verified_eligible_ventures": 0
+}

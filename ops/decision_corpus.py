@@ -315,7 +315,8 @@ def validate_record(row: dict, *, seen_record_ids: set, seen_source_rows: set,
             "duplicate_key": canon, "outcome_key": out_key}
 
 
-def validate_rows(rows, *, registry_sources: set[str] | None = None) -> dict:
+def validate_rows(rows, *, registry_sources: set[str] | None = None,
+                  ledger_limit: int | None = MAX_LEDGER_EXAMPLES) -> dict:
     seen_record_ids: set = set()
     seen_source_rows: set = set()
     seen_canonical: set = set()
@@ -344,7 +345,7 @@ def validate_rows(rows, *, registry_sources: set[str] | None = None) -> dict:
                 status = result["status"] = "rejected"
         if row.get("venture_id"):
             ventures[status].add(row.get("venture_id"))
-        if len(ledger_rows) < MAX_LEDGER_EXAMPLES:
+        if ledger_limit is None or len(ledger_rows) < ledger_limit:
             ledger_rows.append({
                 "schema": LEDGER_SCHEMA,
                 "index": index,
@@ -362,7 +363,7 @@ def validate_rows(rows, *, registry_sources: set[str] | None = None) -> dict:
         "venture_counts": {k: len(v) for k, v in ventures.items()},
         "unknown_registry_sources": sorted(unknown_sources),
         "qualification_ledger_examples": ledger_rows,
-        "ledger_examples_truncated": total_rows > MAX_LEDGER_EXAMPLES,
+        "ledger_examples_truncated": ledger_limit is not None and total_rows > ledger_limit,
         "total_rows": total_rows,
     }
 

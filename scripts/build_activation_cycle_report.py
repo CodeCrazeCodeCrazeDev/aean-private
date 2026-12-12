@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Build the neural-activation critical-path resource and cycle reports."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+
+import psutil
+
+from ops.research_resources import atomic_write_json
+
+ROOT = Path(__file__).resolve().parents[1]
+RESEARCH = ROOT / "NEURAL_ARCHITECTURE_RESEARCH"
+RESOURCE_PATH = RESEARCH / "RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json"
+CYCLE_PATH = RESEARCH / "RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json"
+BASELINE_COMMIT = "05cce9fa8dd97ddbf36bb8c9aa335ce895957445"
+BRANCH = "devin/research-swarm-jepa-controls"
+
+FOCUSED_COMMAND = (
+    "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 "
+    "MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout "
+    "--timeout 900 tests/test_prospective_export.py tests/test_prospective_decision_log.py "
+    "tests/test_decision_corpus.py"
+)
+BROAD_COMMAND = (
+    "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 "
+    "MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout "
+    "--timeout 900 tests/test_decision_corpus.py tests/test_first_learning_rehearsal.py "
+    "tests/test_maps_close_rehearsal.py tests/test_decision_outcome_field_mapping.py "
+    "tests/test_experiment_identifiability.py tests/test_bottleneck_architecture_registry.py "
+    "tests/test_causee_schema.py tests/test_real_world_evidence.py "
+    "tests/test_research_dependency_graph.py tests/test_research_swarm_registry.py "
+    "tests/test_neural_research_program_specs.py tests/test_prospective_decision_log.py "
+    "tests/test_prospective_export.py tests/test_activation_review_packages.py "
+    "tests/test_corpus_gate.py tests/test_venture_metric_close.py tests/test_workspace_review.py "
+    "tests/test_outcome_loop.py tests/test_audit_replay.py"
+)
+PROGRAM_COMMAND = (
+    "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 "
+    "MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout "
+    "--timeout 900 tests/test_program_status.py tests/test_cockpit_program.py "
+    "tests/test_aean_constitution.py"
+)
+
+
+def sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def artifact(path: str, state: str) -> dict:
+    full = ROOT / path
+    return {
+        "path": path,
+        "sha256": sha256_path(full),
+        "bytes": full.stat().st_size,
+        "state": state,
+    }
+
+
+def resource_snapshot() -> dict:
+    memory = psutil.virtual_memory()
+    disk = psutil.disk_usage(str(ROOT))
+    return {
+        "measured_at_unix": time.time(),
+        "ram_total_bytes": memory.total,
+        "ram_available_bytes": memory.available,
+        "ram_used_percent": memory.percent,
+        "disk_total_bytes": disk.total,
+        "disk_free_bytes": disk.free,
+        "disk_used_percent": disk.percent,
+        "logical_cpus": os.cpu_count(),
+        "cuda_available": False,
+        "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
+    }
+
+
+def build_resource(args, generated_at: str) -> dict:
+    return {
+        "schema": "research-resource-report-v1",
+        "generated_at_utc": generated_at,
+        "branch": BRANCH,
+        "baseline_commit": BASELINE_COMMIT,
+        "cycle": "neural-activation-and-evidence-critical-path-closure",
+        "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+        "current_light_snapshot": resource_snapshot(),
+        "cycle_activity_profile": {
+            "neural_training_runs": 0,
+            "model_checkpoint_downloads": 0,
+            "large_dependency_installations": 0,
+            "external_paid_services": 0,
+            "participant_data_bytes_collected": 0,
+            "row_level_restricted_microdata_committed": 0,
+            "network_use": "none required for the export-adapter hardening and report generation; prior custodian contact research remains read-only public metadata/license investigation",
+            "largest_test_processes": "one focused pytest process at a time; no concurrent memory-heavy experiments",
+        },
+        "verification_costs_measured": {
+            "export_prospective_corpus_focused_regression": {
+                "tests": args.focused_tests,
+                "wall_seconds": args.focused_seconds,
+                "result": "passed",
+            },
+            "evidence_research_broad_regression": {
+                "tests": args.broad_tests,
+                "wall_seconds": args.broad_seconds,
+                "result": "passed",
+            },
+            "program_status_constitution_regression": {
+                "tests": args.program_tests,
+                "wall_seconds": args.program_seconds,
+                "result": "passed",
+            },
+            "validators_and_compile": "seconds-scale; dependency graph, swarm registry, bottleneck registry, real-world evidence registry, constitution and changed-Python compile checks exited zero",
+        },
+        "remote_execution_investigation": {
+            "available_mcp_server_names": ["cloudflare", "dockerhub"],
+            "tool_discovery_result": "tool discovery failed for both servers in this session",
+            "interpretation": "no authenticated/authorized compute or independent-session capability is established; Docker Hub is an image registry rather than compute",
+            "paid_credits_authorized": False,
+        },
+        "infrastructure_controls": [
+            "synthetic-only prospective validation workspaces",
+            "signed reviewer and export-authorization verification for active-mode export fixtures",
+            "append-only/hash-chained evidence events with workspace-head and event-file digest binding",
+            "atomic canonical row writes and post-export withdrawal audit",
+            "no concurrent memory-heavy experiments",
+            "no paid compute or new model dependencies without operator authorization",
+        ],
+    }
+
+
+def build_cycle(args, generated_at: str) -> dict:
+    artifacts = [
+        artifact("ops/prospective_export.py", "implemented_fail_closed_export_adapter"),
+        artifact("ops/prospective_evidence_system.py", "synthetic_validation_backend_real_collection_inactive"),
+        artifact("ops/decision_corpus.py", "canonical_validator_complete_ledger_mode"),
+        artifact("scripts/prospective_decision_log.py", "cli_export_and_audit_integration"),
+        artifact("tests/test_prospective_export.py", "adversarial_export_regression"),
+        artifact("tests/test_prospective_decision_log.py", "prospective_backend_and_cli_regression"),
+        artifact("scripts/build_activation_review_packages.py", "deterministic_review_package_builder"),
+        artifact("scripts/build_activation_cycle_report.py", "deterministic_activation_cycle_report_builder"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json", "prepared_not_sent"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json", "prepared_for_independent_review_inactive"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json", "analysis_only_max_two_conditional_shortlist"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json", "contracts_frozen_not_executable"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json", "security_methodology_review_prepared_not_ready_for_real_participants"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json", "updated_validated"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json", "updated_validated"),
+        artifact("NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json", "resource_report"),
+    ]
+    return {
+        "schema": "research-cycle-report-v1",
+        "cycle_id": "2026-12-12-neural-activation-critical-path",
+        "generated_at_utc": generated_at,
+        "repository": "https://github.com/CodeCrazeCodeCrazeDev/aean-private.git",
+        "branch": BRANCH,
+        "baseline_commit": BASELINE_COMMIT,
+        "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+        "frozen_gate": {
+            "required_decisions_with_outcomes": 500,
+            "required_ventures": 20,
+            "verified_eligible_decisions": 0,
+            "verified_eligible_ventures": 0,
+            "changed_by_this_cycle": False,
+            "production_changed": False,
+        },
+        "governance_boundaries_preserved": {
+            "external_communications_sent": 0,
+            "accounts_created": 0,
+            "agreements_accepted": 0,
+            "payments_or_paid_credits": 0,
+            "participants_recruited": 0,
+            "personal_data_collected": 0,
+            "neural_training_runs": 0,
+            "candidate_architectures_implemented_or_trained": 0,
+            "proposed_amendment_activated": False,
+            "restricted_microdata_downloaded": 0,
+        },
+        "program_results": {
+            "A_canonical_corpus_export_adapter": {
+                "status": "implemented_and_focus_regression_green_synthetic_validation_only",
+                "implementation": "ops/prospective_export.py plus export-canonical/audit-export CLI integration",
+                "controls": [
+                    "consent/enrollment verification",
+                    "decision/venture identity derivation and duplicate enrollment rejection",
+                    "pre-decision state, alternatives, constraints and rationale preservation",
+                    "registered and embedded expected-outcome preservation",
+                    "outcome linkage and temporal ordering through workspace validation",
+                    "Ed25519-signed independent reviews bound to full target event hashes",
+                    "signed active-workspace export authorization bound to registry keys",
+                    "withdrawal exclusion and post-export invalidation audit",
+                    "workspace head/event-file digest binding against stale exports and concurrent mutation",
+                    "atomic writes, reproducible manifests and canonical corpus validation",
+                    "unique-decision counting so repeated outcome rows are not independent samples",
+                ],
+                "synthetic_rows_count_toward_gate": False,
+            },
+            "B_external_evidence_activation_package": {
+                "status": "prepared_not_sent",
+                "priority_source": "CAUSEE because public observations were already acquired and audited",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+                "communications_sent": 0,
+            },
+            "C_independent_amendment_review": {
+                "status": "prepared_not_activated_not_self_authorized",
+                "amendment": "AMD-2026-12-11-evidence-separated-nondecision-research",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+                "frozen_gate_preserved": True,
+            },
+            "D_candidate_elimination": {
+                "status": "analysis_only_no_training",
+                "shortlisted_candidates": [
+                    "Candidate A structured probabilistic economic world model",
+                    "Candidate B compact recurrent latent-state world model",
+                ],
+                "eliminated_from_initial_screen": [
+                    "Candidate C neuro-symbolic economic intelligence",
+                    "Candidate D memory-augmented economic reasoning architecture",
+                    "Candidate E hierarchical world-model and decision-model architecture",
+                ],
+                "superiority_claimed": False,
+                "mandatory_control": "strong simple persistence/statistical/non-neural baselines",
+            },
+            "E_prospective_readiness": {
+                "status": "security_statistical_review_prepared_real_collection_not_ready",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+                "hash_chain_limit": "integrity evidence only; not confidentiality, authenticity of facts, regulatory compliance or deletion",
+                "statistical_conclusion": "500 decisions across 20 ventures is a governance floor, not statistical adequacy proof",
+            },
+            "F_swarm_optimization": {
+                "status": "four_critical_path_logical_workers_recorded_sequential_only",
+                "independent_sessions_verified": False,
+                "parallelism_misrepresented": False,
+            },
+            "G_future_experiment_contracts": {
+                "status": "contracts_frozen_for_review_not_executable",
+                "artifact": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
+                "training_authorized": False,
+            },
+            "H_regression_security_qualification": {
+                "status": "focused_and_broad_relevant_regressions_green_full_suite_not_run",
+                "production_changed": False,
+            },
+        },
+        "artifact_hashes": artifacts,
+        "verification": {
+            "export_prospective_corpus_focused_regression": {
+                "command": FOCUSED_COMMAND,
+                "result": f"{args.focused_tests} passed in {args.focused_seconds:.2f}s",
+            },
+            "evidence_research_broad_regression": {
+                "command": BROAD_COMMAND,
+                "result": f"{args.broad_tests} passed in {args.broad_seconds:.2f}s",
+            },
+            "program_status_constitution_regression": {
+                "command": PROGRAM_COMMAND,
+                "result": f"{args.program_tests} passed in {args.program_seconds:.2f}s",
+            },
+            "validators": {
+                "research_dependency_graph": "valid true, errors []",
+                "research_swarm_registry": "valid true, errors []",
+                "bottleneck_architecture_registry": "valid true, errors []",
+                "real_world_evidence_registry": "valid true, errors []",
+                "program_status": "exited 0",
+                "aean_constitution": "valid true, errors []",
+                "python_compile": "changed Python files compile cleanly",
+            },
+        },
+        "unexecuted_tests_explicitly": [
+            "the full repository pytest suite was not run in this cycle; no full-suite pass is claimed",
+            "operator-only live tests were not run",
+            "network/live external-service tests were not run",
+            "neural training, canonical ranker, substrate or long-running benchmark protocols were not run because no candidate training was authorized or justified",
+            "no real prospective participant export exists to test because collection is inactive and unauthorized",
+        ],
+        "exact_operator_blockers": [
+            "send or authorize the prepared CAUSEE/PSED/World Bank clarification requests through the official routes, or commission qualified legal review; preserve complete written answers",
+            "choose the World Bank versus AEA/ICPSR access path for Kenya before any download",
+            "arrange independent review and then approve or reject inactive amendment AMD-2026-12-11-evidence-separated-nondecision-research",
+            "arrange independent security, ethics and methodology review of the prospective system, including encrypted storage, access control, retention/deletion and incident response",
+            "approve or reject the prospective evidence protocol, consent path, reviewer authority and deletion/withdrawal plan before recruitment or personal-data collection",
+            "name the independent reviewer/process for privacy, schema, overlap, leakage and qualification review",
+            "decide whether existing operator-controlled venture ledgers should be matured under the prospective protocol",
+            "name an authorized compute/session provider and budget only if genuine parallel execution or larger replication is desired",
+        ],
+        "activation_blocker_state": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+        "next_highest_value_actions": {
+            "highest_operator_action": "resolve license/access written clarification and independent amendment/security review ownership using the prepared packages",
+            "highest_unblocked_agent_action": "no further neural architecture training or speculative infrastructure expansion is currently justified; maintain regression integrity and respond to independent review findings",
+            "do_not_do": "do not train observational models on unresolved licenses, implement shortlisted candidates, reinterpret activities as decisions, recruit participants or weaken the frozen gate",
+        },
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--focused-tests", type=int, required=True)
+    parser.add_argument("--focused-seconds", type=float, required=True)
+    parser.add_argument("--broad-tests", type=int, required=True)
+    parser.add_argument("--broad-seconds", type=float, required=True)
+    parser.add_argument("--program-tests", type=int, required=True)
+    parser.add_argument("--program-seconds", type=float, required=True)
+    args = parser.parse_args(argv)
+    generated_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    resource = build_resource(args, generated_at)
+    resource_hash = atomic_write_json(RESOURCE_PATH, resource)
+    cycle = build_cycle(args, generated_at)
+    cycle_hash = atomic_write_json(CYCLE_PATH, cycle)
+    print(json.dumps({
+        "resource_report": str(RESOURCE_PATH.relative_to(ROOT)),
+        "resource_sha256": resource_hash,
+        "cycle_report": str(CYCLE_PATH.relative_to(ROOT)),
+        "cycle_sha256": cycle_hash,
+    }, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

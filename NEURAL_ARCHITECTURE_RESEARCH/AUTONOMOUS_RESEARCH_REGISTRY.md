@@ -139,6 +139,41 @@ programs rather than one undifferentiated neural re-entry decision:
 This is a dependency correction, not a weakening of governance. The frozen gate,
 negative evidence and `NO_QUALIFIED_ARCHITECTURE` state are unchanged.
 
+## Activation critical-path synthesis (2026-12-11) `[REPO]`
+
+The program has shifted from infrastructure expansion to activation readiness:
+
+1. `ops/prospective_export.py` now implements the synthetic-only prospective-event
+   to canonical-corpus export adapter with fail-closed consent, enrollment,
+   temporal-ordering, duplicate, withdrawal, reviewer-registry and signed-export
+   controls. Synthetic rows remain non-counting by construction.
+2. `OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json` reduces external acquisition
+   to exact operator actions for CAUSEE, PSED, Kenya and Togo. Nothing was sent,
+   no accounts were created and no terms were accepted.
+3. `AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json` prepares the inactive
+   evidence-separated nondecision amendment for genuine independent review. It
+   does not weaken the frozen gate.
+4. `NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json` analytically removes Candidates
+   C/D/E from the initial experimental screen and conditionally shortlists only
+   Candidate A (structured probabilistic world model) and Candidate B (compact
+   recurrent latent model). Neither is superior without experimental evidence.
+5. `FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json` freezes future observational
+   forecasting screens for those two hypotheses; no training is authorized.
+6. `PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json` records that hash chaining is
+   not confidentiality, authenticity of facts, compliance or deletion. Real
+   participant collection remains not ready. The 500/20 gate is a governance
+   floor, not statistical adequacy proof.
+
+Current state remains `NO_QUALIFIED_ARCHITECTURE`, 0 verified decisions /
+0 ventures. Final regression state on 2026-12-12 UTC: focused export/prospective/corpus
+selection **50 passed in 54.26s**, broad evidence/research selection **158 passed in
+56.98s**, and program/status/constitution selection **48 passed in 20.24s**; the full
+repository suite was not run and is not claimed. `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`
+records the state as **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The next
+highest-value action is external: license/access written clarification plus independent
+amendment/security/ethics/methodology review ownership. No meaningful internal neural
+training is justified before those gates.
+
 
 ### Experiment result - jepa-channel-controls-v1/v2 `[MEASURED]`
 

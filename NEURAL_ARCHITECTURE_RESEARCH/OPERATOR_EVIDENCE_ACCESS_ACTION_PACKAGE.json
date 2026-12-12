@@ -1,0 +1,223 @@
+{
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "cross_source_operator_actions": [
+    {
+      "action": "choose the exact access path for each source and record the choice before accounts or downloads",
+      "action_id": "OA1",
+      "reason": "legal rights differ by path, especially Kenya World Bank versus AEA/ICPSR replication files"
+    },
+    {
+      "action": "send or authorize the clarification messages through the official routes, or commission qualified legal review instead",
+      "action_id": "OA2",
+      "reason": "the agent cannot send communications, accept terms or determine legal rights"
+    },
+    {
+      "action": "preserve complete written answers with dates, respondent roles and official URLs",
+      "action_id": "OA3",
+      "reason": "license permission must be auditable and versioned"
+    },
+    {
+      "action": "arrange privacy, schema, overlap, leakage and independent qualification reviews after lawful acquisition",
+      "action_id": "OA4",
+      "reason": "lawful access alone does not make observations eligible for training or the frozen corpus"
+    }
+  ],
+  "generated_at_utc": "2026-12-11T23:30:00Z",
+  "legal_notice": "Preparation artifact only; not legal advice. No neural training, commercial downstream use, redistribution or derived-model use is authorized by this package.",
+  "not_performed": [
+    "no communications sent",
+    "no accounts created",
+    "no terms accepted",
+    "no restricted downloads performed",
+    "no training authorized"
+  ],
+  "pii_minimization_note": "Publicly listed personal contact details are not copied into this repository. Use the exact official record or shared institutional mailbox cited below. This keeps committed artifacts free of unnecessary personal contact data while still giving the operator a deterministic contact path.",
+  "priority_order": [
+    "causee-qut-2012",
+    "psed-five-cohort-icpsr38154",
+    "worldbank-kenya-get-ahead-1985",
+    "worldbank-togo-personal-initiative-2860"
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "operator-evidence-access-action-package-v1",
+  "sources": [
+    {
+      "access_requirements": "public download already performed read-only; no account or terms acceptance was required in this environment",
+      "account_or_institutional_access": "none for the public download; clarification route is through the official record",
+      "exact_operator_action": "Open the official q62 record, use the primary-contact or repository contact channel shown there, send the ready-to-send clarification below, and preserve the complete reply with date/respondent role in the evidence registry. Do not authorize training until the reply or qualified legal review resolves the questions.",
+      "exact_unanswered_legal_questions": [
+        "Is the public-domain wording a copyright/database waiver or merely a description of free access?",
+        "Does permitted use include machine-learning or neural-network training?",
+        "May model weights, embeddings, benchmarks or other derived artifacts be used or distributed?",
+        "May downstream commercial decision-support systems use models trained on CAUSEE?",
+        "May aggregate schema statistics, hashes and benchmark results be published without row-level data?",
+        "Are there attribution, confidentiality, publication-review or notice-back obligations?"
+      ],
+      "expected_research_value": {
+        "audited_upper_bound": {
+          "activities_with_later_numeric_outcomes": 7980,
+          "certainly_ordered_activity_outcome_pairs_not_sample_count": 19886,
+          "timed_activity_instances": 11054,
+          "ventures_with_activity_and_later_numeric_outcome": 479
+        },
+        "not_usable_for": [
+          "counting toward the frozen decision gate",
+          "causal claims about venture-operator decisions",
+          "commercial downstream use without explicit permission"
+        ],
+        "usable_for": [
+          "economic state representation after license/privacy clearance",
+          "startup activity sequence modeling as activities rather than decisions",
+          "survival, sales, profit/loss and trajectory forecasting after censoring review"
+        ]
+      },
+      "official_access_locations": [
+        "https://eprints.qut.edu.au/49327/",
+        "https://researchdatafinder.qut.edu.au/display/q62",
+        "https://research.qut.edu.au/ace/projects/comprehensive-australian-study-of-entrepreneurial-emergence/"
+      ],
+      "permission_status": {
+        "commercial_use": "unresolved_not_authorized",
+        "derived_models": "unresolved_not_authorized",
+        "neural_training": "unresolved_not_authorized",
+        "redistribution": "not_authorized"
+      },
+      "priority": 1,
+      "ready_to_send_message": "Hello,\n\nI am preparing a research-use compliance review for the public CAUSEE dataset at https://eprints.qut.edu.au/49327/. Before using the data beyond local schema inspection, could you please clarify the exact reuse terms?\n\nSpecifically: (1) Is the dataset released under a named copyright/database license or an actual public-domain dedication? (2) Does permitted use include training machine-learning or neural-network models? (3) May model weights, embeddings, benchmarks or other derived artifacts be used or distributed, including in downstream commercial decision-support systems? (4) May aggregate schema statistics and validation results be published if no row-level data are redistributed? (5) Are there attribution, confidentiality, publication-review, notice-back or other obligations we should follow?\n\nWe will not train on, redistribute or commercialize the data until these points are clear.\n\nThank you.",
+      "source_id": "causee-qut-2012",
+      "verified_contact_route": {
+        "fallback": "use the QUT ePrints/repository contact route linked from the same record",
+        "official_verification_url": "https://researchdatafinder.qut.edu.au/display/q62",
+        "personal_contact_details_copied": false,
+        "route_type": "official primary-contact channel shown on the QUT Research Data Finder record",
+        "verification_observation": "The official q62 record has a Contacts section identifying the primary contact and states that collaborative-access questions should go to the Primary Contact."
+      },
+      "why_first": "The public CSV has already been publicly acquired as a local read-only file and audited without counting it. Resolving its reuse terms is the shortest path to legitimate observational representation/forecasting research."
+    },
+    {
+      "access_requirements": "authorized ICPSR account; member-institution or nonmember path must be determined before download",
+      "exact_operator_action": "Determine whether the operator has member-institution access. If membership or permitted use is unclear, send the ready-to-send clarification to the shared support mailbox before creating an account, accepting terms or downloading microdata.",
+      "exact_unanswered_legal_questions": [
+        "Is machine-learning/neural training a permitted research or statistical use for this project?",
+        "Are trained weights or embeddings restricted derived materials?",
+        "Is downstream commercial decision-support use prohibited even without row-level disclosure?",
+        "What nonmember access route applies?",
+        "Are there dataset-specific restrictions beyond the general ICPSR terms?"
+      ],
+      "expected_research_value": {
+        "not_usable_for": [
+          "counting as venture-operator decisions without documented decision time/context",
+          "commercial downstream use under ordinary research-only terms"
+        ],
+        "usable_for": [
+          "longitudinal nascent/young-firm representation and forecasting after authorized access and review",
+          "cross-checking CAUSEE schema/overlap hypotheses"
+        ]
+      },
+      "official_access_locations": [
+        "https://www.icpsr.umich.edu/web/ICPSR/studies/38154",
+        "https://doi.org/10.3886/ICPSR38154.v1",
+        "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
+      ],
+      "permission_status": {
+        "commercial_use": "not_expected_without_explicit_permission",
+        "derived_models": "unresolved_requires_written_clarification",
+        "neural_training": "unresolved_requires_written_clarification",
+        "redistribution": "prohibited_without_written_agreement"
+      },
+      "priority": 2,
+      "ready_to_send_message": "Hello ICPSR support,\n\nI am evaluating authorized access to ICPSR 38154, the PSED Five-Cohort Outcomes Harmonized Data Set. Before accepting terms or downloading microdata, could you clarify how the ICPSR terms apply to machine-learning research?\n\nThe intended use is privacy-preserving economic research: local schema validation, temporal linkage analysis and potentially training/evaluating machine-learning or neural representation/forecasting/decision-support models. No subjects would be investigated or reidentified, no row-level data would be published or redistributed, and outputs would be aggregate or model-based.\n\nSpecifically: (1) Is neural/machine-learning training a permitted research or statistical use? (2) Are trained model weights or embeddings treated as derived data subject to redistribution limits? (3) Is downstream commercial decision-support use prohibited even if no microdata are disclosed? (4) May aggregate schema statistics or benchmark results be published after disclosure review? (5) What access path applies for a researcher outside a member institution?\n\nThank you.",
+      "source_id": "psed-five-cohort-icpsr38154",
+      "verified_contact_route": {
+        "mailbox": "icpsr-help@umich.edu",
+        "official_verification_url": "https://www.icpsr.umich.edu/sites/icpsr/about/contact-us",
+        "route_type": "shared institutional user-support mailbox",
+        "verification_observation": "The official ICPSR contact page lists this mailbox for data questions and user support."
+      }
+    },
+    {
+      "access_requirements": "World Bank registration/login/terms for the catalog path, or a separately reviewed AEA/ICPSR replication path",
+      "exact_operator_action": "Choose either the World Bank catalog path or the AEA/ICPSR CC-BY replication path before any download. If using the World Bank path, personally complete registration/terms only after deciding that the research-only terms permit the intended use or after written clarification. Do not mix overlapping copies.",
+      "exact_unanswered_legal_questions": [
+        "Is neural/machine-learning training within the World Bank research license?",
+        "Does research-only licensing prohibit downstream commercial use of trained weights when no rows are disclosed?",
+        "Does the CC-BY AEA replication package contain the same unit-level data and which terms control overlap?",
+        "Are derived models restricted as materials derived from the dataset?"
+      ],
+      "expected_research_value": {
+        "not_usable_for": [
+          "treatment assignments counted as operator decisions",
+          "the frozen venture decision gate without explicit operator-choice evidence"
+        ],
+        "usable_for": [
+          "female-enterprise business-practice/outcome forecasting after lawful access",
+          "randomized program-effect methodology separately from operator-decision claims"
+        ]
+      },
+      "official_access_locations": [
+        "https://microdata.worldbank.org/catalog/1985",
+        "https://microdata.worldbank.org/terms-of-use",
+        "https://datacatalog.worldbank.org/public-licenses",
+        "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0"
+      ],
+      "permission_status": {
+        "commercial_use": "worldbank_path_not_permitted_without_permission; aea_path_requires_privacy_and_provenance_review",
+        "derived_models": "unresolved",
+        "neural_training": "unresolved_requires_path_choice_and_review",
+        "redistribution": "restricted_not_authorized"
+      },
+      "priority": 3,
+      "ready_to_send_message": "Hello,\n\nI am evaluating the Kenya GET Ahead / Growing Markets through Business Training datasets before requesting access. Could you clarify how the applicable license treats machine-learning research?\n\nIntended use is local, privacy-preserving statistical/schema analysis and potentially training neural or machine-learning economic models. No participant reidentification, row-level publication or redistribution would occur.\n\nPlease clarify: (1) whether neural/machine-learning training is permitted under the World Bank research license; (2) whether downstream commercial use of trained model weights or embeddings is prohibited when no row-level data are distributed; (3) whether derived models count as redistributeable derived materials; (4) whether the CC BY 4.0 AEA replication package is the same unit-level data and which terms control overlapping copies; and (5) any additional confidentiality or ethics obligations.\n\nThank you.",
+      "source_id": "worldbank-kenya-get-ahead-1985",
+      "verified_contact_route": {
+        "official_verification_url": "https://microdata.worldbank.org/catalog/1985",
+        "route_type": "catalog-listed contact channel plus shared Microdata Library mailbox for access/license questions",
+        "shared_mailbox": "microdata@worldbank.org",
+        "verification_observation": "The official catalog has a Contacts section for the study and lists access-policy metadata; the shared Microdata Library mailbox is the license/access route. Personal contact details are not duplicated."
+      }
+    },
+    {
+      "access_requirements": "World Bank registration/login/terms before direct microdata access",
+      "exact_operator_action": "Personally complete registration/terms only after deciding the research-only terms permit the intended use or after sending the clarification below and receiving written confirmation.",
+      "exact_unanswered_legal_questions": [
+        "Is neural/machine-learning training a permitted statistical/scientific research use?",
+        "May trained weights or embeddings be used downstream commercially if no microdata are disclosed?",
+        "Are derived models restricted materials?",
+        "May aggregate validation statistics and benchmark outcomes be published?"
+      ],
+      "expected_research_value": {
+        "not_usable_for": [
+          "counting randomized training assignment as venture-operator decision evidence",
+          "commercial downstream use under ordinary research-only terms"
+        ],
+        "usable_for": [
+          "microenterprise forecasting and intervention-program methodology after lawful access",
+          "long-term outcome/censoring methodology"
+        ]
+      },
+      "official_access_locations": [
+        "https://microdata.worldbank.org/catalog/2860",
+        "https://microdata.worldbank.org/terms-of-use",
+        "https://datacatalog.worldbank.org/public-licenses"
+      ],
+      "permission_status": {
+        "commercial_use": "not_permitted_by_research_only_terms_without_permission",
+        "derived_models": "unresolved",
+        "neural_training": "unresolved_requires_written_clarification",
+        "redistribution": "restricted_not_authorized"
+      },
+      "priority": 4,
+      "ready_to_send_message": "Hello World Bank Microdata Library team,\n\nI am evaluating authorized use of catalog 2860, Firm Surveys for Comparing Personal Initiative Training to Traditional Business Training 2013-2021. Could you clarify how the license applies to machine-learning research?\n\nIntended use is local privacy-preserving statistical/schema analysis and potentially training/evaluating neural or machine-learning economic models. No business or participant would be reidentified, no row-level data would be published or redistributed, and only aggregate or model-based outputs would be reported.\n\nPlease clarify: (1) whether neural/machine-learning training is within the permitted statistical/scientific research use; (2) whether downstream commercial use of trained weights or embeddings is prohibited if no microdata are disclosed; (3) whether derived models are treated as restricted derived materials; (4) whether aggregate validation statistics may be published; and (5) whether any dataset-specific restrictions apply beyond the general Microdata Research License.\n\nThank you.",
+      "source_id": "worldbank-togo-personal-initiative-2860",
+      "verified_contact_route": {
+        "official_verification_url": "https://microdata.worldbank.org/catalog/2860",
+        "route_type": "catalog-listed contact channel plus shared Microdata Library mailbox for access/license questions",
+        "shared_mailbox": "microdata@worldbank.org",
+        "verification_observation": "The official catalog states direct data access, public access for research purposes only, and a Contacts section. The shared Microdata Library mailbox is the license/access route; personal details are not duplicated."
+      }
+    }
+  ],
+  "status": "prepared_not_sent_no_accounts_no_terms_accepted",
+  "verified_eligible_decisions": 0,
+  "verified_eligible_ventures": 0
+}

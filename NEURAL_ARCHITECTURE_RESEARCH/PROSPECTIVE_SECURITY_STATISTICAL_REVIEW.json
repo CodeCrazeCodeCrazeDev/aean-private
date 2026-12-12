@@ -1,0 +1,203 @@
+{
+  "activation_decision": "do_not_activate_collection_or_recruitment_before_all_security_ethics_methodology_gaps_are_resolved",
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "generated_at_utc": "2026-12-11T23:30:00Z",
+  "hash_chained_ledger_privacy_assessment": {
+    "deletion_obligation_assessment": "An immutable hash-chained ledger is not compatible with storing erasable personal data directly as payload. If personal data must be deletable/withdrawable, the design must separate an erasable encrypted participant-data store from a non-identifying commitment ledger. The ledger may store salted/keyed pseudonymous identifiers and hashes of state transitions, but not reversible personal payloads. Deletion then erases payload keys/records and leaves only commitments that cannot reasonably re-identify a participant. This design requires independent privacy/security review before real collection.",
+    "required_redesign_before_real_participants": [
+      "split participant payload store from commitment ledger",
+      "encrypt payload at rest with separately managed keys",
+      "use keyed pseudonymous identifiers with secret rotation/retirement",
+      "define deletion propagation to exports, backups, derived datasets and model artifacts",
+      "run direct-identifier and small-cell scans before any export or publication"
+    ],
+    "what_hash_chaining_can_establish": [
+      "tamper evidence for the local event sequence when verification is performed",
+      "ordering and replay detection for committed event hashes",
+      "non-identifying integrity commitments if payloads are properly separated"
+    ],
+    "what_hash_chaining_does_not_establish": [
+      "authenticity of the original facts",
+      "confidentiality",
+      "lawful basis or regulatory compliance",
+      "correct reviewer identity or authorization by itself",
+      "secure deletion"
+    ]
+  },
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "prospective-security-statistical-review-v1",
+  "security_ethics_methodology_checklist": [
+    {
+      "area": "participant_consent_lifecycle",
+      "current_state": "partial_synthetic_backend_only",
+      "evidence": "ops/prospective_evidence_system.py records consent/enrollment/withdrawal events and refuses real participants before approvals",
+      "gaps": [
+        "no approved consent text",
+        "no ethics approval",
+        "no identity/authority verification",
+        "no re-consent or protocol-version procedure"
+      ]
+    },
+    {
+      "area": "reviewer_authorization",
+      "current_state": "partial_export_control_implemented",
+      "evidence": "ops/prospective_export.py requires Ed25519-signed export authorization and an independent reviewer registry for approved_active workspaces",
+      "gaps": [
+        "no real reviewer ownership",
+        "no key custody/rotation procedure",
+        "no reviewer conflict-of-interest process"
+      ]
+    },
+    {
+      "area": "data_minimization",
+      "current_state": "partial",
+      "evidence": "canonical export pseudonymizes internal decision/venture identifiers and excludes withdrawn rows",
+      "gaps": [
+        "payload fields are free-form",
+        "no enforced field-level minimization taxonomy",
+        "no automated direct-identifier scanner in the export path"
+      ]
+    },
+    {
+      "area": "secure_storage",
+      "current_state": "not_ready",
+      "evidence": "local JSONL fixtures are software-validation artifacts only",
+      "gaps": [
+        "no encrypted at-rest participant store",
+        "no key management",
+        "no hardened server/storage location"
+      ]
+    },
+    {
+      "area": "access_control",
+      "current_state": "not_ready",
+      "evidence": "export authorization is signed, but workspace file permissions are ordinary local files",
+      "gaps": [
+        "no role-based access control",
+        "no operator/reviewer separation enforcement",
+        "no access logging beyond event ledger"
+      ]
+    },
+    {
+      "area": "encryption_requirements",
+      "current_state": "not_ready",
+      "evidence": "no transport or at-rest encryption design has been approved",
+      "gaps": [
+        "threat model",
+        "key custody",
+        "backup encryption",
+        "secure deletion mechanism"
+      ]
+    },
+    {
+      "area": "data_retention",
+      "current_state": "not_ready",
+      "evidence": "no retention schedule exists",
+      "gaps": [
+        "retention periods",
+        "review cadence",
+        "deletion certificates",
+        "backup expiry"
+      ]
+    },
+    {
+      "area": "participant_withdrawal",
+      "current_state": "partial_synthetic_backend_only",
+      "evidence": "withdrawal events invalidate downstream exports and rows are excluded after withdrawal",
+      "gaps": [
+        "erasure of participant payload copies/backups not implemented",
+        "no deadline/confirmation procedure",
+        "no propagation to derived artifacts"
+      ]
+    },
+    {
+      "area": "incident_response",
+      "current_state": "missing",
+      "evidence": "no approved incident plan exists",
+      "gaps": [
+        "breach detection",
+        "containment",
+        "participant/custodian notification",
+        "artifact quarantine",
+        "post-incident review"
+      ]
+    },
+    {
+      "area": "outcome_verification",
+      "current_state": "partial_schema_only",
+      "evidence": "outcome events can carry provenance references and independent review status",
+      "gaps": [
+        "no verifier protocol",
+        "no source hierarchy",
+        "no discrepancy resolution"
+      ]
+    }
+  ],
+  "statistical_adequacy_assessment": {
+    "additional_variance_reductions": [
+      "repeated outcomes for the same decision/venture",
+      "temporal autocorrelation across waves",
+      "selection and survivorship bias",
+      "missing or delayed outcomes",
+      "heterogeneous venture quality and context",
+      "multiple comparisons across architectures/endpoints"
+    ],
+    "illustrative_balanced_case": {
+      "assumed_decisions_per_venture": 25,
+      "effective_independent_decisions_by_intraventure_correlation": {
+        "0.1": 147.1,
+        "0.2": 86.2,
+        "0.5": 38.5
+      },
+      "formula": "n_eff = N / (1 + (N/K - 1) * rho), before additional losses for repeated outcomes, autocorrelation, missingness and censoring",
+      "total_decisions": 500,
+      "ventures": 20,
+      "warning": "these are illustrative values, not measured correlations"
+    },
+    "minimum_gate_is_not_statistical_proof": true,
+    "objective_assessments": [
+      {
+        "assessment": "potentially useful for low-dimensional representation diagnostics if license-cleared, but adequacy depends on feature dimensionality and missingness; the minimum gate is irrelevant because decision labels are not required",
+        "objective": "LP01 observational representation"
+      },
+      {
+        "assessment": "500/20 may support simple structured low-parameter models but is unlikely to establish complex neural dynamics without strong priors or external data",
+        "objective": "LP02 probabilistic world model"
+      },
+      {
+        "assessment": "may support narrow horizon/simple outcome forecasting after clustering corrections; complex sequence models are likely underpowered",
+        "objective": "LP03 temporal forecasting"
+      },
+      {
+        "assessment": "500 observational decisions do not establish causal adequacy; identification design and treatment variation matter more than count",
+        "objective": "LP04 causal inference"
+      },
+      {
+        "assessment": "the frozen minimum is a governance floor, not proof of training adequacy; effective sample may be far below 500 after clustering and missingness",
+        "objective": "LP05 decision intelligence"
+      },
+      {
+        "assessment": "not adequate by itself; requires causal validation, safety constraints and substantially stronger evidence",
+        "objective": "LP06 autonomous policy learning"
+      },
+      {
+        "assessment": "cannot be established from one static minimum corpus; requires longitudinal update streams and forgetting/calibration batteries",
+        "objective": "LP07 continual learning"
+      },
+      {
+        "assessment": "not adequate; requires multi-entity interaction evidence not represented by the minimum decision count",
+        "objective": "LP08 economic coordination"
+      }
+    ],
+    "required_prospective_design_measurements": [
+      "pilot-estimated intraventure correlation",
+      "outcome missingness/censoring rates",
+      "decision-type distribution and treatment variation",
+      "venture heterogeneity and clustering structure",
+      "power/precision analysis for the exact endpoint before collection scale-up"
+    ]
+  },
+  "status": "prepared_for_independent_review_not_activated",
+  "verified_eligible_decisions": 0,
+  "verified_eligible_ventures": 0
+}

@@ -24,6 +24,22 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | focused verification | **green** | 17 passed in 15.31s for paired/control/registry tests; earlier research subset 50 passed in 1012.06s `[MEASURED]` |
 | remaining autonomous neural work | **none currently justified** | input-integrity utility needs an operator/domain cost model; neural re-entry needs >=500 real decisions/outcomes; RAM/disk/API-session limits persist `[REPO]+[MEASURED]` |
 
+## Neural activation critical-path checkpoint (2026-12-12 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| canonical corpus export adapter | **implemented; synthetic validation only** | `ops/prospective_export.py` plus CLI wiring in `scripts/prospective_decision_log.py`; fail-closed consent/enrollment/review/withdrawal/tamper/concurrency controls, reproducible manifests, atomic writes and signed authorization for active workspaces `[REPO]+[MEASURED]` |
+| adversarial export regression | **green focused selection** | `tests/test_prospective_export.py` covers consent revocation/refusal, forged reviewer identity and missing target-hash binding, duplicates, cross-venture collisions, leakage, invalid timestamps, modified history, interrupted writes, concurrent updates, unauthorized exports, synthetic contamination and post-export withdrawal; combined export/prospective/corpus selection **50 passed in 54.26s** `[MEASURED]` |
+| operator access activation package | **prepared; nothing sent** | `OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json` prioritizes CAUSEE and gives exact actions/messages/official routes for CAUSEE/PSED/Kenya/Togo; no accounts, communications, terms or restricted downloads `[REPO]` |
+| independent amendment review package | **prepared; amendment inactive** | `AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json` separates representation/forecasting/causal/decision/policy capabilities, preserves the frozen gate and supplies acceptance/rejection criteria `[REPO]` |
+| candidate feasibility screen | **analysis-only; max two shortlisted** | Candidate A structured probabilistic world model and Candidate B compact recurrent latent model shortlisted conditionally; C/D/E removed from the initial screen for missing bottleneck/evidence/compute justification. No candidate is superior without evidence `[REPO]` |
+| future experiment contracts | **frozen for review; not executable** | `FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json` requires authorized evidence, identifiability, strong baselines, entity/chronological partitions, matched resources, calibration, OOD evaluation, uncertainty, replication, ablations and termination criteria `[REPO]` |
+| prospective security/statistical readiness | **review prepared; not ready for real participants** | hash chaining is integrity evidence only, not confidentiality/authenticity/compliance/deletion; immutable ledgers require separation of erasable encrypted participant payloads from non-identifying commitments. 500/20 remains a governance floor, not statistical proof `[REPO]` |
+| qualification | **NO_QUALIFIED_ARCHITECTURE unchanged** | verified eligible counts remain **0 decisions / 0 ventures**; production unchanged `[REPO]` |
+| activation blocker state | **BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION** | internal activation preparation is complete; scientific progress now requires license/access clarification plus independent amendment/security/ethics/methodology review `[REPO]` |
+| activation cycle/resource reports | **generated and hash-checked** | `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json` and `RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`; artifact hashes are executable-tested `[REPO]+[MEASURED]` |
+| verification scope | **broad relevant regression green; full suite not run** | broad evidence/research selection **158 passed in 56.98s**; program/status/constitution selection **48 passed in 20.24s**; full repository suite not claimed `[MEASURED]` |
+
 ## Neural evidence-separated acceleration checkpoint (2026-12-11)
 
 || Item | Status | Evidence |

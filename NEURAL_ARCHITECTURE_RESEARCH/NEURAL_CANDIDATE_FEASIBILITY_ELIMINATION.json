@@ -1,0 +1,174 @@
+{
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "candidates": [
+    {
+      "candidate_id": "candidate_a_structured_probabilistic_world_model",
+      "compatibility_with_approved_datasets": "highest after license clearance because it can use longitudinal observations without decision labels",
+      "competitive_baseline_requirements": [
+        "persistence",
+        "EWMA/ridge",
+        "linear/hierarchical state-space",
+        "survival regression",
+        "deterministic cash accounting"
+      ],
+      "dependence_on_unavailable_labels": "low for observational dynamics; high only for interventional decision claims, which are excluded initially",
+      "identifiability": "moderate if observation/censoring/measurement processes are explicit; must pass predeclared diagnostics",
+      "inference_complexity": "low_to_moderate on CPU for small horizons/particles",
+      "initial_screening_status": "shortlisted_conditional_not_authorized_not_implemented",
+      "likely_failure_modes": [
+        "structural misspecification",
+        "small-sample posterior instability",
+        "neural residual overfit",
+        "false calibrated confidence"
+      ],
+      "memory_requirement": "low tens of MB expected for bounded models",
+      "not_superior_without_evidence": true,
+      "parameter_requirement": "EST 25k-250k neural residual/inference parameters plus structured statistical parameters",
+      "potential_economic_utility": "useful forecasting/uncertainty aid if it beats strong baselines; not decision authority",
+      "rank": 1,
+      "sample_complexity_assumption": "lowest among candidates because economic structure and uncertainty are explicit; still vulnerable to small samples",
+      "training_complexity": "low_to_moderate; structured estimation first, neural residual only after baseline residuals justify it",
+      "why_shortlisted": "attacks measured uncertainty/state bottleneck with the least unnecessary neural complexity and can use observational evidence if license-cleared"
+    },
+    {
+      "candidate_id": "candidate_b_compact_recurrent_latent_world_model",
+      "compatibility_with_approved_datasets": "potentially compatible with observational longitudinal data after license/privacy clearance",
+      "competitive_baseline_requirements": [
+        "persistence",
+        "EWMA/ridge",
+        "linear state-space",
+        "Candidate A",
+        "existing neural failure record as negative control"
+      ],
+      "dependence_on_unavailable_labels": "low for forecasting; high for action-conditioned causal use, which is excluded initially",
+      "identifiability": "uncertain; prior exact-bin hidden-lag result is negative evidence and requires a redesigned continuous endpoint",
+      "inference_complexity": "low_to_moderate for compact recurrence",
+      "initial_screening_status": "shortlisted_conditional_not_authorized_not_implemented",
+      "likely_failure_modes": [
+        "learns persistence/reporting artifacts",
+        "repeats hidden-lag failure",
+        "seed instability",
+        "uncertainty miscalibration"
+      ],
+      "memory_requirement": "tens to low hundreds of MB depending history/batch",
+      "not_superior_without_evidence": true,
+      "parameter_requirement": "EST 100k-500k for bounded CPU diagnostics",
+      "potential_economic_utility": "only useful if it captures nonlinear structure missed by Candidate A/statistical baselines",
+      "rank": 2,
+      "sample_complexity_assumption": "higher than Candidate A because temporal structure is learned rather than encoded",
+      "training_complexity": "moderate; sequence training, multistep calibration and seed replication required",
+      "why_shortlisted": "it is the simplest learned temporal challenger and can be tested against the same observational endpoint as Candidate A"
+    },
+    {
+      "candidate_id": "candidate_c_neuro_symbolic_economic_intelligence",
+      "compatibility_with_approved_datasets": "weak under current evidence because no measured retrieval bottleneck and no decision corpus exist",
+      "competitive_baseline_requirements": [
+        "typed deterministic retrieval",
+        "BM25/rules",
+        "existing founder operating-system baseline"
+      ],
+      "dependence_on_unavailable_labels": "high for its economically valuable claims",
+      "elimination_reason": "the immediate bottleneck is legitimate temporal evidence/forecasting, not neural retrieval; deterministic symbolic controls have not been shown insufficient",
+      "identifiability": "moderate for retrieval, poor for decision utility before decision evidence",
+      "inference_complexity": "moderate",
+      "initial_screening_status": "eliminated_from_initial_experimental_screen_not_permanently_falsified",
+      "likely_failure_modes": [
+        "neural bypass of symbolic constraints",
+        "retrieval leakage",
+        "rules remain sufficient"
+      ],
+      "memory_requirement": "moderate plus evidence index",
+      "parameter_requirement": "EST 150k-700k depending retrieval encoder",
+      "potential_economic_utility": "high later, but currently unjustified by bottleneck evidence",
+      "rank": 3,
+      "sample_complexity_assumption": "high for learned retrieval/reasoning; labels are scarce",
+      "training_complexity": "high because retrieval/relevance leakage controls and decision labels are difficult"
+    },
+    {
+      "candidate_id": "candidate_d_memory_augmented_economic_reasoning",
+      "compatibility_with_approved_datasets": "not currently justified",
+      "competitive_baseline_requirements": [
+        "exact append-only ledger",
+        "BM25/typed retrieval",
+        "frozen checkpoint plus revalidation"
+      ],
+      "dependence_on_unavailable_labels": "high",
+      "elimination_reason": "no measured memory/forgetting bottleneck justifies neural memory now; exact retrieval is the mandatory control and likely sufficient",
+      "identifiability": "unclear because exact retrieval already solves much of the memory problem",
+      "inference_complexity": "moderate; exact index is often sufficient",
+      "initial_screening_status": "eliminated_from_initial_experimental_screen_not_permanently_falsified",
+      "likely_failure_modes": [
+        "solving a database problem with neural machinery",
+        "future leakage",
+        "withdrawal propagation failure"
+      ],
+      "memory_requirement": "grows with evidence store; neural component is not the dominant cost",
+      "parameter_requirement": "EST 200k-1M plus exact memory storage",
+      "potential_economic_utility": "unclear until deterministic retrieval/replay fails",
+      "rank": 4,
+      "sample_complexity_assumption": "high and dependent on outcome/retrieval labels",
+      "training_complexity": "high; retrieval and deletion semantics dominate"
+    },
+    {
+      "candidate_id": "candidate_e_hierarchical_world_decision_model",
+      "compatibility_with_approved_datasets": "low; no authorized decision corpus exists",
+      "competitive_baseline_requirements": [
+        "rules plus shallow validated rollouts",
+        "Candidate A",
+        "Candidate B",
+        "deterministic operating baseline"
+      ],
+      "dependence_on_unavailable_labels": "very high; directly depends on the frozen decision corpus",
+      "elimination_reason": "evidence, compute and causal prerequisites are missing; hierarchy is not justified before a measured long-horizon bottleneck",
+      "identifiability": "poor at current data scale",
+      "inference_complexity": "high due hierarchical rollout/search",
+      "initial_screening_status": "eliminated_from_initial_experimental_screen_not_permanently_falsified",
+      "likely_failure_modes": [
+        "complexity without bottleneck",
+        "compounding deep-rollout error",
+        "reward hacking",
+        "resource crowding out evidence acquisition"
+      ],
+      "memory_requirement": "hundreds of MB under nontrivial planning; exceeds prudent current posture",
+      "parameter_requirement": "likely >500k plus planner/search memory; not bounded enough for current workstation",
+      "potential_economic_utility": "potential but speculative",
+      "rank": 5,
+      "sample_complexity_assumption": "highest; requires decision/outcome evidence and long-horizon structure",
+      "training_complexity": "very high"
+    }
+  ],
+  "current_compute_context": {
+    "hardware": "operator workstation, CPU-only posture observed in prior resource reports",
+    "memory_pressure": "high; bounded experiments only",
+    "paid_compute": "not authorized"
+  },
+  "eliminated_unjustified_components": [
+    "action-conditioned decision heads are removed from initial Candidate A/B experiments until the frozen decision gate is satisfied",
+    "end-to-end neural bypasses around symbolic provenance/approval constraints are disallowed in Candidate C",
+    "learned memory compression is deferred in Candidate D until exact deterministic retrieval demonstrably fails",
+    "deep hierarchy/planning in Candidate E is deferred until a measured long-horizon bottleneck and adequate evidence/compute exist"
+  ],
+  "generated_at_utc": "2026-12-11T23:30:00Z",
+  "mandatory_control": {
+    "name": "strongest simple baseline",
+    "required_controls": [
+      "persistence",
+      "EWMA/ridge",
+      "linear or hierarchical state-space model",
+      "survival/censoring-aware non-neural model where applicable",
+      "typed deterministic evidence/rules operating baseline"
+    ],
+    "rule": "a neural candidate that cannot beat the best simple baseline under matched resources is rejected regardless of architecture novelty"
+  },
+  "method": "analytical elimination under current CPU-only/resource/evidence constraints; no training was run",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "neural-candidate-feasibility-elimination-v1",
+  "shortlist_limit": 2,
+  "shortlisted_candidates": [
+    "candidate_a_structured_probabilistic_world_model",
+    "candidate_b_compact_recurrent_latent_world_model"
+  ],
+  "status": "analysis_only_no_training_no_candidate_selected_as_superior",
+  "verified_eligible_decisions": 0,
+  "verified_eligible_ventures": 0
+}

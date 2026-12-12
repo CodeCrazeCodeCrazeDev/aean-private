@@ -1,0 +1,239 @@
+{
+  "activation_blocker_state": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+  "artifact_hashes": [
+    {
+      "bytes": 33204,
+      "path": "ops/prospective_export.py",
+      "sha256": "dd5d2b695e92dc5fe1d367c60f1d80ace01056e074145073721823496d4e99f5",
+      "state": "implemented_fail_closed_export_adapter"
+    },
+    {
+      "bytes": 17336,
+      "path": "ops/prospective_evidence_system.py",
+      "sha256": "111b91372b556db9493f47f8c7ed5e781450d761e146b4f2d01cb9b132f3da77",
+      "state": "synthetic_validation_backend_real_collection_inactive"
+    },
+    {
+      "bytes": 27556,
+      "path": "ops/decision_corpus.py",
+      "sha256": "5f0fa8bf8864e466c7da15f0f84f2fbe137e25e702b7ad3c31d5c8aa35704108",
+      "state": "canonical_validator_complete_ledger_mode"
+    },
+    {
+      "bytes": 9012,
+      "path": "scripts/prospective_decision_log.py",
+      "sha256": "17e9de8a5e92e8dd5df4a9113ead055c475ce10551f03944ef215483aa53215b",
+      "state": "cli_export_and_audit_integration"
+    },
+    {
+      "bytes": 27658,
+      "path": "tests/test_prospective_export.py",
+      "sha256": "c0848367bea35801182f8bc828fa3978a8409ae8e039fc6e9ddaebe08dfec126",
+      "state": "adversarial_export_regression"
+    },
+    {
+      "bytes": 8796,
+      "path": "tests/test_prospective_decision_log.py",
+      "sha256": "9c8c091d5b11657376caefbc6c4430c4be09973c09bf54d197bc6f882f162b99",
+      "state": "prospective_backend_and_cli_regression"
+    },
+    {
+      "bytes": 63314,
+      "path": "scripts/build_activation_review_packages.py",
+      "sha256": "0068c547b9acf250b120bf0e57594bddd97bc4627d5abe054fdaa6c66a6c8808",
+      "state": "deterministic_review_package_builder"
+    },
+    {
+      "bytes": 18540,
+      "path": "scripts/build_activation_cycle_report.py",
+      "sha256": "551e0fcf571c96e147ec1bae13c79ab76d97b73c89d1801d09ed166b2a30c212",
+      "state": "deterministic_activation_cycle_report_builder"
+    },
+    {
+      "bytes": 17285,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+      "sha256": "6f146fd72fa0a81708f685ce0347f595dd817b700f590502c62478da3fcdf17b",
+      "state": "prepared_not_sent"
+    },
+    {
+      "bytes": 10762,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+      "sha256": "9cb2ce5c1f9f6289e4548d8fe25d51ff356a95c6a50c14b338f78a5151453e09",
+      "state": "prepared_for_independent_review_inactive"
+    },
+    {
+      "bytes": 10197,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
+      "sha256": "2d17c7b83d5176be10c01fb89c76389808becb9604cab3ddea1a7715fd40b602",
+      "state": "analysis_only_max_two_conditional_shortlist"
+    },
+    {
+      "bytes": 10997,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
+      "sha256": "278a378ba064a94c594aee498fdb148c64d148b5e723b7d227b41679c6ee0ec6",
+      "state": "contracts_frozen_not_executable"
+    },
+    {
+      "bytes": 8959,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+      "sha256": "2da62e4f5b7f0d940995f7c104bbf1ee6642e38d1e9c728bc20543269921d743",
+      "state": "security_methodology_review_prepared_not_ready_for_real_participants"
+    },
+    {
+      "bytes": 47079,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json",
+      "sha256": "8a78d04a241e2b2e9a310e04a33979eeba08468690e3994022d9ea0395285cd5",
+      "state": "updated_validated"
+    },
+    {
+      "bytes": 72706,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
+      "sha256": "09871599343af196be3db7c92e63a2214f41130ab234f5d5892b990c1e1def4c",
+      "state": "updated_validated"
+    },
+    {
+      "bytes": 2906,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json",
+      "sha256": "99fdc551f8b8b9d7df70ee89be49ae4a2477d9107fdf34ab456f6947859824d2",
+      "state": "resource_report"
+    }
+  ],
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "branch": "devin/research-swarm-jepa-controls",
+  "cycle_id": "2026-12-12-neural-activation-critical-path",
+  "exact_operator_blockers": [
+    "send or authorize the prepared CAUSEE/PSED/World Bank clarification requests through the official routes, or commission qualified legal review; preserve complete written answers",
+    "choose the World Bank versus AEA/ICPSR access path for Kenya before any download",
+    "arrange independent review and then approve or reject inactive amendment AMD-2026-12-11-evidence-separated-nondecision-research",
+    "arrange independent security, ethics and methodology review of the prospective system, including encrypted storage, access control, retention/deletion and incident response",
+    "approve or reject the prospective evidence protocol, consent path, reviewer authority and deletion/withdrawal plan before recruitment or personal-data collection",
+    "name the independent reviewer/process for privacy, schema, overlap, leakage and qualification review",
+    "decide whether existing operator-controlled venture ledgers should be matured under the prospective protocol",
+    "name an authorized compute/session provider and budget only if genuine parallel execution or larger replication is desired"
+  ],
+  "frozen_gate": {
+    "changed_by_this_cycle": false,
+    "production_changed": false,
+    "required_decisions_with_outcomes": 500,
+    "required_ventures": 20,
+    "verified_eligible_decisions": 0,
+    "verified_eligible_ventures": 0
+  },
+  "generated_at_utc": "2026-12-12T05:04:57Z",
+  "governance_boundaries_preserved": {
+    "accounts_created": 0,
+    "agreements_accepted": 0,
+    "candidate_architectures_implemented_or_trained": 0,
+    "external_communications_sent": 0,
+    "neural_training_runs": 0,
+    "participants_recruited": 0,
+    "payments_or_paid_credits": 0,
+    "personal_data_collected": 0,
+    "proposed_amendment_activated": false,
+    "restricted_microdata_downloaded": 0
+  },
+  "next_highest_value_actions": {
+    "do_not_do": "do not train observational models on unresolved licenses, implement shortlisted candidates, reinterpret activities as decisions, recruit participants or weaken the frozen gate",
+    "highest_operator_action": "resolve license/access written clarification and independent amendment/security review ownership using the prepared packages",
+    "highest_unblocked_agent_action": "no further neural architecture training or speculative infrastructure expansion is currently justified; maintain regression integrity and respond to independent review findings"
+  },
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "program_results": {
+    "A_canonical_corpus_export_adapter": {
+      "controls": [
+        "consent/enrollment verification",
+        "decision/venture identity derivation and duplicate enrollment rejection",
+        "pre-decision state, alternatives, constraints and rationale preservation",
+        "registered and embedded expected-outcome preservation",
+        "outcome linkage and temporal ordering through workspace validation",
+        "Ed25519-signed independent reviews bound to full target event hashes",
+        "signed active-workspace export authorization bound to registry keys",
+        "withdrawal exclusion and post-export invalidation audit",
+        "workspace head/event-file digest binding against stale exports and concurrent mutation",
+        "atomic writes, reproducible manifests and canonical corpus validation",
+        "unique-decision counting so repeated outcome rows are not independent samples"
+      ],
+      "implementation": "ops/prospective_export.py plus export-canonical/audit-export CLI integration",
+      "status": "implemented_and_focus_regression_green_synthetic_validation_only",
+      "synthetic_rows_count_toward_gate": false
+    },
+    "B_external_evidence_activation_package": {
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+      "communications_sent": 0,
+      "priority_source": "CAUSEE because public observations were already acquired and audited",
+      "status": "prepared_not_sent"
+    },
+    "C_independent_amendment_review": {
+      "amendment": "AMD-2026-12-11-evidence-separated-nondecision-research",
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+      "frozen_gate_preserved": true,
+      "status": "prepared_not_activated_not_self_authorized"
+    },
+    "D_candidate_elimination": {
+      "eliminated_from_initial_screen": [
+        "Candidate C neuro-symbolic economic intelligence",
+        "Candidate D memory-augmented economic reasoning architecture",
+        "Candidate E hierarchical world-model and decision-model architecture"
+      ],
+      "mandatory_control": "strong simple persistence/statistical/non-neural baselines",
+      "shortlisted_candidates": [
+        "Candidate A structured probabilistic economic world model",
+        "Candidate B compact recurrent latent-state world model"
+      ],
+      "status": "analysis_only_no_training",
+      "superiority_claimed": false
+    },
+    "E_prospective_readiness": {
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+      "hash_chain_limit": "integrity evidence only; not confidentiality, authenticity of facts, regulatory compliance or deletion",
+      "statistical_conclusion": "500 decisions across 20 ventures is a governance floor, not statistical adequacy proof",
+      "status": "security_statistical_review_prepared_real_collection_not_ready"
+    },
+    "F_swarm_optimization": {
+      "independent_sessions_verified": false,
+      "parallelism_misrepresented": false,
+      "status": "four_critical_path_logical_workers_recorded_sequential_only"
+    },
+    "G_future_experiment_contracts": {
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
+      "status": "contracts_frozen_for_review_not_executable",
+      "training_authorized": false
+    },
+    "H_regression_security_qualification": {
+      "production_changed": false,
+      "status": "focused_and_broad_relevant_regressions_green_full_suite_not_run"
+    }
+  },
+  "repository": "https://github.com/CodeCrazeCodeCrazeDev/aean-private.git",
+  "schema": "research-cycle-report-v1",
+  "unexecuted_tests_explicitly": [
+    "the full repository pytest suite was not run in this cycle; no full-suite pass is claimed",
+    "operator-only live tests were not run",
+    "network/live external-service tests were not run",
+    "neural training, canonical ranker, substrate or long-running benchmark protocols were not run because no candidate training was authorized or justified",
+    "no real prospective participant export exists to test because collection is inactive and unauthorized"
+  ],
+  "verification": {
+    "evidence_research_broad_regression": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_decision_corpus.py tests/test_first_learning_rehearsal.py tests/test_maps_close_rehearsal.py tests/test_decision_outcome_field_mapping.py tests/test_experiment_identifiability.py tests/test_bottleneck_architecture_registry.py tests/test_causee_schema.py tests/test_real_world_evidence.py tests/test_research_dependency_graph.py tests/test_research_swarm_registry.py tests/test_neural_research_program_specs.py tests/test_prospective_decision_log.py tests/test_prospective_export.py tests/test_activation_review_packages.py tests/test_corpus_gate.py tests/test_venture_metric_close.py tests/test_workspace_review.py tests/test_outcome_loop.py tests/test_audit_replay.py",
+      "result": "158 passed in 56.98s"
+    },
+    "export_prospective_corpus_focused_regression": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_prospective_export.py tests/test_prospective_decision_log.py tests/test_decision_corpus.py",
+      "result": "50 passed in 54.26s"
+    },
+    "program_status_constitution_regression": {
+      "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_program_status.py tests/test_cockpit_program.py tests/test_aean_constitution.py",
+      "result": "48 passed in 20.24s"
+    },
+    "validators": {
+      "aean_constitution": "valid true, errors []",
+      "bottleneck_architecture_registry": "valid true, errors []",
+      "program_status": "exited 0",
+      "python_compile": "changed Python files compile cleanly",
+      "real_world_evidence_registry": "valid true, errors []",
+      "research_dependency_graph": "valid true, errors []",
+      "research_swarm_registry": "valid true, errors []"
+    }
+  }
+}

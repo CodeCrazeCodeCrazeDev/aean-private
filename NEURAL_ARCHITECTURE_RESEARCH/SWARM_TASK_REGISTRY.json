@@ -1,7 +1,7 @@
 {
   "registry_id": "research-swarm-registry-v1",
-  "updated_at": "2026-12-11T22:05:00Z",
-  "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
+  "updated_at": "2026-12-12T05:04:46Z",
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "evidence_labels": [
     "MEASURED",
@@ -105,7 +105,7 @@
         "probabilistic dynamics",
         "structured world representations"
       ],
-      "status": "decision_outcome_schema_engineering_complete_awaiting_licensed_rows",
+      "status": "critical_path_canonical_export_adapter_implemented",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w02",
@@ -134,7 +134,7 @@
         "consolidation",
         "forgetting prevention"
       ],
-      "status": "not_opened_no_surviving_hypothesis",
+      "status": "not_opened_no_surviving_hypothesis_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w03",
@@ -160,7 +160,7 @@
         "counterfactual planning",
         "adaptive test-time computation"
       ],
-      "status": "endpoint_saturated",
+      "status": "endpoint_saturated_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w04",
@@ -188,7 +188,7 @@
         "selective updates",
         "governed recursive improvement"
       ],
-      "status": "operator_gated",
+      "status": "operator_gated_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w05",
@@ -214,7 +214,7 @@
         "risk-aware optimization",
         "stakeholder-aware decisions"
       ],
-      "status": "dataset_acquisition_license_matrix_complete_operator_review_required",
+      "status": "critical_path_evidence_acquisition_operator_package_ready",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w06",
@@ -240,7 +240,7 @@
         "decentralized planning",
         "marketplace intelligence"
       ],
-      "status": "orchestration_measured_neural_coordination_unjustified",
+      "status": "orchestration_measured_neural_coordination_unjustified_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w07",
@@ -268,7 +268,7 @@
         "distillation",
         "resource-normalized evaluation"
       ],
-      "status": "resource_preflight_streaming_controls_maintained",
+      "status": "resource_preflight_streaming_controls_maintained_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w08",
@@ -295,7 +295,7 @@
         "causal computation",
         "non-transformer hypotheses"
       ],
-      "status": "bottleneck_candidate_registry_validated_hypotheses_only",
+      "status": "critical_path_candidate_feasibility_screen_complete",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w09",
@@ -323,7 +323,7 @@
         "OOD tests",
         "resource-normalized comparisons"
       ],
-      "status": "qualification_preparation_zero_eligible_decisions_not_independent",
+      "status": "critical_path_security_qualification_review_packages_ready",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w10",
@@ -354,7 +354,7 @@
         "unsafe autonomy",
         "failure propagation"
       ],
-      "status": "identifiability_leakage_duplicate_audit_controls_complete",
+      "status": "critical_path_adversarial_export_regression_implemented",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w11",
@@ -383,7 +383,7 @@
         "complexity cost",
         "emergent failure modes"
       ],
-      "status": "closed_until_components_qualify",
+      "status": "closed_until_components_qualify_dormant_for_activation_cycle",
       "active_task": null,
       "isolation": {
         "logical_scope": "research/w12",
@@ -1378,7 +1378,7 @@
         },
         {
           "path": "ops/prospective_evidence_system.py",
-          "sha256": "4e451c972669a7ebc59b3ad7741c98add023c2fb86c7ea94e9f28586b83503e0",
+          "sha256": "111b91372b556db9493f47f8c7ed5e781450d761e146b4f2d01cb9b132f3da77",
           "state": "validation_backend"
         }
       ],
@@ -1398,68 +1398,382 @@
         "personal_data_collected": 0,
         "verified_eligible_decisions": 0
       }
+    },
+    {
+      "task_id": "T-20261211-canonical-export-adapter",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W10",
+        "W11"
+      ],
+      "state": "completed_fail_closed_synthetic_regression_green",
+      "research_hypothesis": "A prospective-event-to-canonical-corpus export adapter can validate schema, provenance, temporal ordering, consent, withdrawal, reviewer authorization and duplicate semantics without making synthetic rows eligible.",
+      "candidate_architecture": "research_infrastructure.prospective_canonical_export_adapter",
+      "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+      "dataset": {
+        "identity": "repository-generated synthetic software-validation fixtures only",
+        "license": "synthetic; never counts"
+      },
+      "experiment_configuration": {
+        "backend": "ops/prospective_export.py",
+        "cli": "scripts/prospective_decision_log.py",
+        "focused_tests": "18 export tests before cross-module run; 42 combined export/prospective/corpus tests green after validator fix"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "fail-closed export, reproducible manifests, atomic writes, signed active-workspace authorization, withdrawal audit and adversarial tests; zero synthetic rows count"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 15,
+        "max_runtime_minutes": 60
+      },
+      "evidence_artifacts": [
+        {
+          "path": "ops/prospective_export.py",
+          "sha256": "dd5d2b695e92dc5fe1d367c60f1d80ace01056e074145073721823496d4e99f5",
+          "state": "export_adapter"
+        },
+        {
+          "path": "tests/test_prospective_export.py",
+          "sha256": "c0848367bea35801182f8bc828fa3978a8409ae8e039fc6e9ddaebe08dfec126",
+          "state": "adversarial_tests"
+        },
+        {
+          "path": "scripts/prospective_decision_log.py",
+          "sha256": "17e9de8a5e92e8dd5df4a9113ead055c475ce10551f03944ef215483aa53215b",
+          "state": "cli"
+        }
+      ],
+      "known_limitations": [
+        "synthetic fixtures never count",
+        "real approved_active export requires independent reviewer registry and signed authorization",
+        "payload minimization/deletion redesign still pending before real participants"
+      ],
+      "research_dependencies": [
+        "T-20261211-prospective-evidence-system-validation-backend",
+        "T-20261211-decision-corpus-schema-and-field-mapping"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "verified_eligible_decisions": 0,
+        "synthetic_rows_counted": 0,
+        "combined_focused_tests_passed": 42
+      }
+    },
+    {
+      "task_id": "T-20261211-operator-evidence-access-action-package",
+      "worker_ids": [
+        "W06",
+        "W10"
+      ],
+      "state": "completed_operator_action_package_prepared_not_sent",
+      "research_hypothesis": "Exact source-specific operator actions can reduce license/access ambiguity faster than additional metadata research.",
+      "candidate_architecture": "research_methodology.operator_evidence_access_activation",
+      "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+      "dataset": {
+        "identity": "public official metadata/contact routes only",
+        "license": "no restricted data accessed"
+      },
+      "experiment_configuration": {
+        "builder": "scripts/build_activation_review_packages.py",
+        "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "CAUSEE prioritized; exact actions/messages/routes for CAUSEE/PSED/Kenya/Togo; no communications/accounts/terms/restricted downloads"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 15,
+        "max_runtime_minutes": 60
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
+          "sha256": "6f146fd72fa0a81708f685ce0347f595dd817b700f590502c62478da3fcdf17b",
+          "state": "operator_action_package"
+        },
+        {
+          "path": "scripts/build_activation_review_packages.py",
+          "sha256": "0068c547b9acf250b120bf0e57594bddd97bc4627d5abe054fdaa6c66a6c8808",
+          "state": "reproducible_builder"
+        }
+      ],
+      "known_limitations": [
+        "personal contact details are not duplicated into committed artifacts; operator uses official contact records",
+        "not legal advice",
+        "no permission granted"
+      ],
+      "research_dependencies": [
+        "T-20261211-real-world-evidence-registry"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "communications_sent": 0,
+        "accounts_created": 0,
+        "terms_accepted": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-independent-amendment-review-package",
+      "worker_ids": [
+        "W06",
+        "W10",
+        "W11"
+      ],
+      "state": "completed_review_package_prepared_amendment_inactive",
+      "research_hypothesis": "The evidence-separated nondecision amendment can be independently accepted or rejected without weakening the frozen decision gate.",
+      "candidate_architecture": "research_governance.independent_amendment_review",
+      "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+      "dataset": {
+        "identity": "governance specification only",
+        "license": "not applicable"
+      },
+      "experiment_configuration": {
+        "builder": "scripts/build_activation_review_packages.py",
+        "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "capability boundaries, checklist, acceptance/rejection criteria, rollback and frozen-gate preservation explicit"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 15,
+        "max_runtime_minutes": 60
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
+          "sha256": "9cb2ce5c1f9f6289e4548d8fe25d51ff356a95c6a50c14b338f78a5151453e09",
+          "state": "independent_review_package"
+        }
+      ],
+      "known_limitations": [
+        "review not yet performed",
+        "amendment remains inactive",
+        "no self-authorization"
+      ],
+      "research_dependencies": [
+        "T-20261211-evidence-separated-architecture-access-package"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "amendment_activated": false,
+        "frozen_gate_changed": false
+      }
+    },
+    {
+      "task_id": "T-20261211-neural-candidate-feasibility-contracts",
+      "worker_ids": [
+        "W01",
+        "W09",
+        "W10"
+      ],
+      "state": "completed_analysis_only_candidates_a_b_shortlisted_no_training",
+      "research_hypothesis": "Analytical evidence/compute screening can eliminate unjustified neural complexity before any training is considered.",
+      "candidate_architecture": "research_methodology.neural_candidate_feasibility_screen",
+      "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+      "dataset": {
+        "identity": "existing candidate specifications and resource posture",
+        "license": "repository artifacts"
+      },
+      "experiment_configuration": {
+        "builder": "scripts/build_activation_review_packages.py",
+        "feasibility": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
+        "contracts": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "five candidates compared; no more than two shortlisted; frozen future experiment contracts include baselines, leakage controls, uncertainty, replication and termination criteria"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 15,
+        "max_runtime_minutes": 60
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
+          "sha256": "2d17c7b83d5176be10c01fb89c76389808becb9604cab3ddea1a7715fd40b602",
+          "state": "candidate_feasibility"
+        },
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
+          "sha256": "278a378ba064a94c594aee498fdb148c64d148b5e723b7d227b41679c6ee0ec6",
+          "state": "future_experiment_contracts"
+        }
+      ],
+      "known_limitations": [
+        "no candidate is declared superior",
+        "no training authorized or executed",
+        "Candidates A/B are conditional hypotheses only"
+      ],
+      "research_dependencies": [
+        "T-20261211-bottleneck-architecture-registry",
+        "T-20261211-evidence-separated-architecture-access-package"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "shortlisted_candidates": 2,
+        "neural_training_runs": 0
+      }
+    },
+    {
+      "task_id": "T-20261211-security-statistical-readiness-review",
+      "worker_ids": [
+        "W02",
+        "W10",
+        "W11"
+      ],
+      "state": "completed_review_prepared_real_collection_not_ready",
+      "research_hypothesis": "Security, deletion and statistical-adequacy review can distinguish implementable software controls from unresolved ethics/privacy/methodology obligations.",
+      "candidate_architecture": "research_methodology.prospective_security_statistical_readiness",
+      "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+      "dataset": {
+        "identity": "synthetic backend review and statistical design analysis",
+        "license": "repository artifacts"
+      },
+      "experiment_configuration": {
+        "builder": "scripts/build_activation_review_packages.py",
+        "artifact": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "acceptance_criteria": {
+        "completion": "hash-chain/deletion limits explicit, security gaps named, effective-sample illustration computed, no activation"
+      },
+      "resource_budget": {
+        "network": false,
+        "paid_credits": false,
+        "external_actions": false,
+        "production_changes": false,
+        "training": "none",
+        "expected_runtime_minutes": 15,
+        "max_runtime_minutes": 60
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
+          "sha256": "2da62e4f5b7f0d940995f7c104bbf1ee6642e38d1e9c728bc20543269921d743",
+          "state": "security_statistical_review"
+        }
+      ],
+      "known_limitations": [
+        "secure storage/encryption/access control/retention/incident response not ready",
+        "500/20 is a governance floor, not proof of statistical adequacy"
+      ],
+      "research_dependencies": [
+        "T-20261211-prospective-evidence-system-validation-backend"
+      ],
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
+      "measured_result": {
+        "real_participant_collection_activated": false,
+        "minimum_gate_treated_as_statistical_proof": false
+      }
     }
   ],
   "operator_gated_inputs": [
-    "approve or reject the prospective evidence protocol/ethics/consent/reviewer path before any recruitment or personal-data collection",
-    "decide whether to activate the proposed evidence-separated non-decision research amendment AMD-2026-12-11-evidence-separated-nondecision-research after independent review; it is currently inactive",
-    "send or authorize the exact prepared CAUSEE/PSED/World Bank clarification requests, or commission qualified legal review; the package is NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-    "CAUSEE/QUT exact reuse-license determination for neural training, redistribution and commercial downstream use; agent must not treat public readability as permission",
-    "PSED ICPSR 38154 authorized account/institutional access and terms review; agent must not accept terms or bypass access controls",
-    "World Bank Kenya/Togo authorized registration/login and research-only license interpretation before microdata acquisition or use",
-    "privacy/confidentiality review and independent qualification reviewer for any admitted decision-outcome corpus",
-    "decision on whether startup activity timestamps satisfy the frozen decision-time requirement; absent explicit decision timestamps/alternatives they do not",
-    "approval of prospective evidence protocol, participant consent/ethics path and reviewer procedure before any recruitment or personal-data collection",
-    "real corruption prevalence and false-positive/missed-corruption cost preferences for input-integrity operating-point selection",
-    "independent worker sessions or authorized remote compute if genuine parallel execution or larger replication is desired"
+    "use NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json: send or authorize the exact CAUSEE/PSED/World Bank clarification messages through official routes, or commission qualified legal review; choose the Kenya access path before any download",
+    "arrange independent review of AMD-2026-12-11-evidence-separated-nondecision-research using NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json, then approve or reject it explicitly; it remains inactive",
+    "arrange independent security/ethics/methodology review of the prospective evidence system using NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json before any recruitment or personal-data collection",
+    "name the independent reviewer/process for privacy, schema, overlap, leakage and qualification review before any external rows count",
+    "approve or reject the prospective protocol, consent path, reviewer authority, encrypted storage/access-control design, retention/deletion plan and incident-response plan",
+    "decide whether existing operator-controlled venture ledgers should be matured prospectively under the approved protocol",
+    "name an authorized compute/session provider and budget only if genuine parallel execution or larger replication is desired"
   ],
   "logical_worker_reassignment": {
-    "licensing_and_evidence_access": [
+    "evidence_acquisition_and_licensing": [
       "W06",
       "W10"
     ],
-    "corpus_engineering": [
+    "canonical_corpus_engineering": [
       "W02",
       "W06"
     ],
-    "economic_representation_research": [
+    "neural_candidate_feasibility_and_experimental_design": [
       "W01",
-      "W02"
-    ],
-    "world_model_architecture": [
-      "W02",
-      "W04"
-    ],
-    "decision_intelligence": [
-      "W04",
       "W09"
     ],
-    "statistical_methodology": [
-      "W08",
-      "W09"
-    ],
-    "experimental_identifiability": [
-      "W08",
-      "W11"
-    ],
-    "computational_efficiency": [
-      "W08"
-    ],
-    "governance": [
-      "W10"
-    ],
-    "independent_qualification_preparation": [
+    "security_and_scientific_qualification_checks": [
       "W10",
       "W11"
     ],
-    "adversarial_auditing": [
-      "W09",
-      "W11"
+    "execution_limit": "four critical-path logical assignments only; all work occurred sequentially in one Devin session",
+    "dormant_broad_workstreams": [
+      "W03",
+      "W04",
+      "W05",
+      "W07",
+      "W08",
+      "W12"
+    ]
+  },
+  "critical_path_worker_allocation": {
+    "effective_at_utc": "2026-12-12T05:04:46Z",
+    "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
+    "simultaneous_active_workstreams": 4,
+    "workers": [
+      {
+        "label": "Worker 1 \u2014 Evidence acquisition and licensing",
+        "logical_worker_ids": [
+          "W06",
+          "W10"
+        ],
+        "critical_path_role": "operator access/licensing evidence package"
+      },
+      {
+        "label": "Worker 2 \u2014 Canonical corpus engineering",
+        "logical_worker_ids": [
+          "W02",
+          "W06"
+        ],
+        "critical_path_role": "prospective export adapter and canonical validation"
+      },
+      {
+        "label": "Worker 3 \u2014 Neural candidate feasibility and experimental design",
+        "logical_worker_ids": [
+          "W01",
+          "W09"
+        ],
+        "critical_path_role": "candidate elimination and frozen future contracts"
+      },
+      {
+        "label": "Worker 4 \u2014 Security and scientific qualification checks",
+        "logical_worker_ids": [
+          "W10",
+          "W11"
+        ],
+        "critical_path_role": "privacy, statistical adequacy, adversarial and qualification review"
+      }
     ],
-    "architecture_integration": [
-      "W01",
-      "W03"
-    ],
-    "execution_limit": "logical assignment only; all work occurred sequentially in one Devin session"
+    "noncritical_workers": "W03/W04/W05/W07/W08/W12 remain dormant for this activation cycle; no simultaneous broad architecture search is active"
   }
 }

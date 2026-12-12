@@ -1,0 +1,121 @@
+"""Executable checks for activation-critical review artifacts."""
+import hashlib
+import json
+from pathlib import Path
+
+from scripts.build_activation_review_packages import (
+    ACCESS_OUT,
+    AMENDMENT_OUT,
+    CONTRACTS_OUT,
+    FEASIBILITY_OUT,
+    READINESS_OUT,
+    all_packages,
+)
+
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def built_by_schema():
+    return {payload["schema"]: payload for payload in all_packages().values()}
+
+
+def test_committed_artifacts_match_reproducible_builder_payloads():
+    built = built_by_schema()
+    for path in (ACCESS_OUT, AMENDMENT_OUT, FEASIBILITY_OUT, CONTRACTS_OUT, READINESS_OUT):
+        disk = load(path)
+        assert disk == built[disk["schema"]]
+
+
+def test_access_package_is_operator_ready_without_self_activation():
+    pkg = load(ACCESS_OUT)
+    assert pkg["status"] == "prepared_not_sent_no_accounts_no_terms_accepted"
+    assert pkg["priority_order"][0] == "causee-qut-2012"
+    assert len(pkg["sources"]) == 4
+    for source in pkg["sources"]:
+        assert source["exact_operator_action"]
+        assert source["ready_to_send_message"]
+        assert source["verified_contact_route"]["official_verification_url"].startswith("https://")
+        assert source["permission_status"]["neural_training"].startswith("unresolved")
+    assert pkg["not_performed"] == [
+        "no communications sent",
+        "no accounts created",
+        "no terms accepted",
+        "no restricted downloads performed",
+        "no training authorized",
+    ]
+
+
+def test_amendment_review_preserves_decision_gate_and_requires_independence():
+    pkg = load(AMENDMENT_OUT)
+    assert pkg["status"] == "proposed_not_activated_not_self_authorized"
+    assert pkg["frozen_gate_preservation"]["decisions_with_outcomes_required"] == 500
+    assert pkg["frozen_gate_preservation"]["ventures_required"] == 20
+    assert pkg["frozen_gate_preservation"]["unchanged"] is True
+    capabilities = {row["capability"] for row in pkg["capability_distinctions"]}
+    assert capabilities == {
+        "observational_representation_learning",
+        "probabilistic_economic_forecasting",
+        "causal_economic_inference",
+        "decision_intelligence",
+        "autonomous_economic_policy_learning",
+    }
+    assert len(pkg["independent_review_checklist"]) == 10
+    assert "not be the amendment author" in pkg["independence_requirement"]
+
+
+def test_candidate_elimination_shortlists_at_most_two_and_preserves_simple_control():
+    pkg = load(FEASIBILITY_OUT)
+    assert len(pkg["candidates"]) == 5
+    assert len(pkg["shortlisted_candidates"]) <= 2
+    assert pkg["shortlisted_candidates"] == [
+        "candidate_a_structured_probabilistic_world_model",
+        "candidate_b_compact_recurrent_latent_world_model",
+    ]
+    assert all(row["not_superior_without_evidence"] is True for row in pkg["candidates"]
+               if row["initial_screening_status"].startswith("shortlisted"))
+    assert "persistence" in pkg["mandatory_control"]["required_controls"]
+
+
+def test_future_contracts_are_frozen_unexecuted_and_leakage_controlled():
+    pkg = load(CONTRACTS_OUT)
+    assert pkg["status"] == "contracts_frozen_for_review_no_training_authorized"
+    assert len(pkg["contracts"]) == 2
+    for contract in pkg["contracts"]:
+        assert contract["status"] == "frozen_for_future_review_not_authorized_not_executed"
+        assert contract["identifiability_assessment_required"] is True
+        assert contract["independent_replication_required"] is True
+        assert contract["partitions"]["entity_level"].startswith("zero venture")
+        assert any("proper probabilistic" in m for m in contract["primary_metrics"])
+        assert contract["termination_criteria"]
+
+
+def test_readiness_review_does_not_overclaim_hash_chain_or_statistical_adequacy():
+    pkg = load(READINESS_OUT)
+    ledger = pkg["hash_chained_ledger_privacy_assessment"]
+    assert "confidentiality" in ledger["what_hash_chaining_does_not_establish"]
+    assert "secure deletion" in ledger["what_hash_chaining_does_not_establish"]
+    assert any("split participant payload store" in item
+               for item in ledger["required_redesign_before_real_participants"])
+    stats = pkg["statistical_adequacy_assessment"]
+    assert stats["minimum_gate_is_not_statistical_proof"] is True
+    eff = stats["illustrative_balanced_case"]["effective_independent_decisions_by_intraventure_correlation"]
+    assert eff["0.1"] == 147.1
+    assert eff["0.2"] == 86.2
+    assert eff["0.5"] == 38.5
+    assert pkg["activation_decision"].startswith("do_not_activate")
+
+
+def test_activation_cycle_report_hashes_current_artifacts_and_preserves_blocker_state():
+    report = load("NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json")
+    assert report["program_qualification_status"] == "NO_QUALIFIED_ARCHITECTURE"
+    assert report["frozen_gate"]["verified_eligible_decisions"] == 0
+    assert report["frozen_gate"]["verified_eligible_ventures"] == 0
+    assert report["activation_blocker_state"] == "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION"
+    assert report["governance_boundaries_preserved"]["neural_training_runs"] == 0
+    for item in report["artifact_hashes"]:
+        path = Path(item["path"])
+        assert path.exists(), item["path"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"]
+        assert path.stat().st_size == item["bytes"]

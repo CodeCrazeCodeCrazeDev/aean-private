@@ -1,0 +1,204 @@
+{
+  "baseline_commit": "05cce9fa8dd97ddbf36bb8c9aa335ce895957445",
+  "benchmark_overfitting_controls": [
+    "protected evaluation split not used for model selection",
+    "predeclared metrics and acceptance thresholds",
+    "no repeated test-set inspection/tuning",
+    "independent replication partition"
+  ],
+  "contracts": [
+    {
+      "ablation_requirements": [
+        "neural component removed or replaced by linear/simple component",
+        "missingness indicators removed/disabled to test artifact exploitation",
+        "history-length sensitivity",
+        "uncertainty head/calibration ablation"
+      ],
+      "acceptance_criteria": [
+        "at least 5 percent relative improvement in the primary proper score over the best non-neural baseline on protected held-out ventures",
+        "lower one-sided 95 percent confidence bound for improvement is greater than zero using clustered/bootstrap uncertainty",
+        "no regression greater than 2 percent on simple/persistence-dominated fields",
+        "interval coverage within 3 percentage points of nominal on the primary horizon or explicit recalibration without test-set tuning",
+        "independent replication on fresh seeds and a held-out replication partition"
+      ],
+      "architecture_scope": "structured state-space/accounting model with optional small neural residual only after structured residuals justify it",
+      "candidate_id": "candidate_a_structured_probabilistic_world_model",
+      "compute_budget": {
+        "max_cpu_hours_initial_screen": 8,
+        "max_memory_gb": 4,
+        "paid_compute": false
+      },
+      "contract_id": "obsforecast-structured-world-model-v1",
+      "explicit_exclusions": [
+        "no decision-intelligence claim",
+        "no causal action-conditioned claim",
+        "no production use"
+      ],
+      "identifiability_assessment_required": true,
+      "independent_replication_required": true,
+      "mandatory_baselines": [
+        "persistence",
+        "EWMA/ridge",
+        "linear or hierarchical state-space baseline",
+        "survival/censoring-aware non-neural baseline where applicable",
+        "the other shortlisted candidate as a competitor after both are authorized"
+      ],
+      "matched_resources": {
+        "memory_reported": true,
+        "no_extra_compute_advantage": true,
+        "parameter_budget_reported": true,
+        "training_time_reported": true
+      },
+      "out_of_distribution_evaluation": [
+        "held-out ventures from later periods where available",
+        "sector/context shift evaluation where metadata permits",
+        "reporting-delay/missingness stress evaluation"
+      ],
+      "parameter_budget": {
+        "maximum_neural_parameters": 250000,
+        "structured_statistical_parameters_reported": true
+      },
+      "partitions": {
+        "entity_level": "zero venture/entity overlap across train/validation/test",
+        "repeated_observations": "cluster or hierarchical uncertainty handling; no independent-sample claim",
+        "reporting_delay": "known_at/availability timestamps rather than event end dates alone",
+        "temporal": "all features must be known before the forecast origin; forward outcomes use explicit horizons only"
+      },
+      "predeclared_hypothesis": "Structured probabilistic world models will improve calibrated multistep economic forecasting over strong non-neural controls without using decision labels.",
+      "primary_metrics": [
+        "proper probabilistic score at predeclared horizons (CRPS or negative log predictive density as appropriate)",
+        "interval calibration/coverage",
+        "continuous outcome error after persistence/ridge residualization where applicable"
+      ],
+      "rejection_criteria": [
+        "improvement is explained by leakage, entity overlap, reporting delay misuse or benchmark overfitting",
+        "simple baselines match or beat the candidate",
+        "calibration failure or tail loss worsens materially",
+        "resource use exceeds the frozen budget",
+        "identifiability diagnostics fail"
+      ],
+      "secondary_metrics": [
+        "survival/censoring-aware discrimination or calibration where applicable",
+        "tail error/downside risk",
+        "defer/abstention behavior",
+        "seed stability"
+      ],
+      "status": "frozen_for_future_review_not_authorized_not_executed",
+      "termination_criteria": [
+        "stop if evidence access authorization is missing",
+        "stop if identifiability fails before training",
+        "stop after frozen compute budget even if results are incomplete",
+        "stop and reject if leakage or license/privacy violation is detected"
+      ],
+      "title": "Structured probabilistic world models will improve calibrated multistep economic forecasting over strong non-neural controls without using decision labels.",
+      "training_evidence_gate": [
+        "lawful acquisition and license permission for the exact intended use",
+        "privacy/confidentiality review",
+        "schema/overlap/leakage review",
+        "independent approval of the amendment if nondecision observational training is relied upon",
+        "operator authorization"
+      ],
+      "versioning_rule": "any material change requires a new contract_id before results are inspected"
+    },
+    {
+      "ablation_requirements": [
+        "neural component removed or replaced by linear/simple component",
+        "missingness indicators removed/disabled to test artifact exploitation",
+        "history-length sensitivity",
+        "uncertainty head/calibration ablation"
+      ],
+      "acceptance_criteria": [
+        "at least 5 percent relative improvement in the primary proper score over the best non-neural baseline on protected held-out ventures",
+        "lower one-sided 95 percent confidence bound for improvement is greater than zero using clustered/bootstrap uncertainty",
+        "no regression greater than 2 percent on simple/persistence-dominated fields",
+        "interval coverage within 3 percentage points of nominal on the primary horizon or explicit recalibration without test-set tuning",
+        "independent replication on fresh seeds and a held-out replication partition"
+      ],
+      "additional_identifiability_requirement": "continuous/non-saturated endpoint must demonstrate that the temporal dependency targeted by the recurrence is recoverable before training",
+      "architecture_scope": "compact recurrent or low-rank state recurrence with probabilistic horizon heads and persistence/ridge residual comparison",
+      "candidate_id": "candidate_b_compact_recurrent_latent_world_model",
+      "compute_budget": {
+        "max_cpu_hours_initial_screen": 8,
+        "max_memory_gb": 4,
+        "paid_compute": false
+      },
+      "contract_id": "obsforecast-compact-recurrent-latent-v1",
+      "explicit_exclusions": [
+        "no decision-intelligence claim",
+        "no causal action-conditioned claim",
+        "no exact-bin hidden-lag endpoint reuse as sole validation"
+      ],
+      "identifiability_assessment_required": true,
+      "independent_replication_required": true,
+      "mandatory_baselines": [
+        "persistence",
+        "EWMA/ridge",
+        "linear or hierarchical state-space baseline",
+        "survival/censoring-aware non-neural baseline where applicable",
+        "the other shortlisted candidate as a competitor after both are authorized"
+      ],
+      "matched_resources": {
+        "memory_reported": true,
+        "no_extra_compute_advantage": true,
+        "parameter_budget_reported": true,
+        "training_time_reported": true
+      },
+      "out_of_distribution_evaluation": [
+        "held-out ventures from later periods where available",
+        "sector/context shift evaluation where metadata permits",
+        "reporting-delay/missingness stress evaluation"
+      ],
+      "parameter_budget": {
+        "maximum_neural_parameters": 500000
+      },
+      "partitions": {
+        "entity_level": "zero venture/entity overlap across train/validation/test",
+        "repeated_observations": "cluster or hierarchical uncertainty handling; no independent-sample claim",
+        "reporting_delay": "known_at/availability timestamps rather than event end dates alone",
+        "temporal": "all features must be known before the forecast origin; forward outcomes use explicit horizons only"
+      },
+      "predeclared_hypothesis": "A compact recurrent latent-state model will improve continuous multistep economic forecasting over statistical controls and Candidate A after passing a redesigned identifiability gate.",
+      "primary_metrics": [
+        "proper probabilistic score at predeclared horizons (CRPS or negative log predictive density as appropriate)",
+        "interval calibration/coverage",
+        "continuous outcome error after persistence/ridge residualization where applicable"
+      ],
+      "rejection_criteria": [
+        "improvement is explained by leakage, entity overlap, reporting delay misuse or benchmark overfitting",
+        "simple baselines match or beat the candidate",
+        "calibration failure or tail loss worsens materially",
+        "resource use exceeds the frozen budget",
+        "identifiability diagnostics fail"
+      ],
+      "secondary_metrics": [
+        "survival/censoring-aware discrimination or calibration where applicable",
+        "tail error/downside risk",
+        "defer/abstention behavior",
+        "seed stability"
+      ],
+      "status": "frozen_for_future_review_not_authorized_not_executed",
+      "termination_criteria": [
+        "stop if evidence access authorization is missing",
+        "stop if identifiability fails before training",
+        "stop after frozen compute budget even if results are incomplete",
+        "stop and reject if leakage or license/privacy violation is detected"
+      ],
+      "title": "A compact recurrent latent-state model will improve continuous multistep economic forecasting over statistical controls and Candidate A after passing a redesigned identifiability gate.",
+      "training_evidence_gate": [
+        "lawful acquisition and license permission for the exact intended use",
+        "privacy/confidentiality review",
+        "schema/overlap/leakage review",
+        "independent approval of the amendment if nondecision observational training is relied upon",
+        "operator authorization"
+      ],
+      "versioning_rule": "any material change requires a new contract_id before results are inspected"
+    }
+  ],
+  "generated_at_utc": "2026-12-11T23:30:00Z",
+  "global_execution_rule": "do not execute neural training before every applicable authorization gate passes; violating results are invalid and must be discarded/quarantined",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "future-neural-experiment-contracts-v1",
+  "status": "contracts_frozen_for_review_no_training_authorized",
+  "verified_eligible_decisions": 0,
+  "verified_eligible_ventures": 0
+}

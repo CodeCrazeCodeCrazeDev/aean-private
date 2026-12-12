@@ -244,6 +244,7 @@ def validate_workspace(root: str | os.PathLike) -> dict:
     previous = None
     ids = set()
     decisions = {}
+    outcomes = {}
     ventures = {}
     consents = {}
     consent_aliases = {}
@@ -310,6 +311,12 @@ def validate_workspace(root: str | os.PathLike) -> dict:
             if payload.get("venture_id") not in ventures:
                 errors.append(f"decision {payload.get('decision_id')} references unenrolled venture")
             decisions[key] = event
+        elif kind == "expected_outcome_registered":
+            key = (payload.get("venture_id"), payload.get("decision_id"))
+            if key not in decisions:
+                errors.append(f"expected outcome references unregistered decision {key}")
+            elif key in outcomes:
+                errors.append(f"expected outcome for {key} registered after a realized outcome")
         elif kind == "outcome_recorded":
             key = (payload.get("venture_id"), payload.get("decision_id"))
             decision = decisions.get(key)
@@ -320,12 +327,17 @@ def validate_workspace(root: str | os.PathLike) -> dict:
                 outcome_time = _parse_time(payload["outcome_timestamp"])
                 if outcome_time <= decision_time:
                     errors.append(f"outcome for {key} is not after decision time")
+            outcomes.setdefault(key, []).append(event)
         elif kind == "review_recorded":
             if payload.get("target_event_id") not in prior_ids:
                 errors.append("review target must refer to an earlier event")
-        elif kind == "withdrawal_executed":
+        elif kind in {"withdrawal_requested", "withdrawal_executed"}:
+            time_field = "requested_at" if kind == "withdrawal_requested" else "executed_at"
             try:
-                withdrawn_aliases[payload.get("participant_alias")] = _parse_time(payload["executed_at"])
+                withdrawn_at = _parse_time(payload[time_field])
+                previous_withdrawal = withdrawn_aliases.get(payload.get("participant_alias"))
+                if previous_withdrawal is None or withdrawn_at < previous_withdrawal:
+                    withdrawn_aliases[payload.get("participant_alias")] = withdrawn_at
             except ValueError:
                 pass
     activation = state.get("activation", {})

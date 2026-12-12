@@ -88,6 +88,35 @@ def test_validation_workspace_refuses_real_participant_without_approvals(tmp_pat
         append_event(root, event)
 
 
+def test_workspace_validation_expected_outcome_must_precede_realized_outcome(tmp_path):
+    root = _valid_workspace(tmp_path)
+    append_event(root, synthetic_decision_event("study-test", "v1", "d1"))
+    append_event(root, _event("study-test", "outcome_recorded", {
+        "venture_id": "v1", "decision_id": "d1",
+        "outcome_timestamp": "2020-02-01T00:00:00+00:00",
+        "metrics": [{"name": "cash", "value": 1100, "unit": "usd"}],
+        "measurement_method": "synthetic-test",
+    }))
+    append_event(root, _event("study-test", "expected_outcome_registered", {
+        "venture_id": "v1", "decision_id": "d1", "metric": "cash",
+        "expected_value": 1100, "horizon": "2020-02-01",
+    }))
+    report = validate_workspace(root)
+    assert report["valid"] is False
+    assert any("after a realized outcome" in error for error in report["errors"])
+
+
+def test_workspace_validation_expected_outcome_requires_registered_decision(tmp_path):
+    root = _valid_workspace(tmp_path)
+    append_event(root, _event("study-test", "expected_outcome_registered", {
+        "venture_id": "v1", "decision_id": "missing", "metric": "cash",
+        "expected_value": 1100, "horizon": "2020-02-01",
+    }))
+    report = validate_workspace(root)
+    assert report["valid"] is False
+    assert any("unregistered decision" in error for error in report["errors"])
+
+
 def test_workspace_validation_detects_outcome_before_decision(tmp_path):
     root = _valid_workspace(tmp_path)
     append_event(root, synthetic_decision_event("study-test", "v1", "d1"))
@@ -149,6 +178,20 @@ def test_workspace_validation_flags_data_after_withdrawal(tmp_path):
         "deletion_scope": "synthetic-all-data",
     }))
     event = synthetic_decision_event("study-test", "v1", "post-withdrawal")
+    event["payload"]["decision_timestamp"] = "2020-01-03T00:00:00+00:00"
+    append_event(root, event)
+    report = validate_workspace(root)
+    assert report["valid"] is False
+    assert any("after withdrawal" in error for error in report["errors"])
+
+
+def test_workspace_validation_flags_data_after_withdrawal_request(tmp_path):
+    root = _valid_workspace(tmp_path)
+    append_event(root, _event("study-test", "withdrawal_requested", {
+        "participant_alias": "p1", "requested_at": "2020-01-02T00:00:00+00:00",
+        "scope": "synthetic-all-data",
+    }))
+    event = synthetic_decision_event("study-test", "v1", "post-request")
     event["payload"]["decision_timestamp"] = "2020-01-03T00:00:00+00:00"
     append_event(root, event)
     report = validate_workspace(root)
