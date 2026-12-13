@@ -2,8 +2,8 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
   "current_wave": [
-    "mechanism-counterfactual-ordering-v1 redesign (cash/safety endpoint)",
-    "continuous-cash residual-headroom audit (cheap gate)"
+    "continuous-cash residual-headroom audit (cheap gate)",
+    "post-endpoint-retirement synthesis and simulator-validity controls"
   ],
   "frontier_questions": [
     {
@@ -115,9 +115,11 @@
       "selected_experiments": [
         "mechanism-counterfactual-ordering-v1"
       ],
-      "status": "predeclared_ready_for_implementation",
+      "status": "retired_endpoint_invalid_before_full_not_falsified",
       "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect",
-      "endpoint_redesign": "cash-trough-margin pairwise ordering with oracle/triviality/specificity gates"
+      "endpoint_redesign": "cash-trough-margin pairwise ordering with oracle/triviality/specificity gates",
+      "measured_outcome": "cash-trough ordering/headroom endpoints were rejected as measurement instruments before full execution; no architecture verdict. Natural audit: D6 wait-unsafe 0.610, zero nonmonotonicity, gate saturation 0.311-0.375.",
+      "next_decision": "do not repair this endpoint ad hoc; use prior binary safety/headroom evidence as the bounded mechanism-decision result and shift to continuous-cash residual headroom"
     },
     {
       "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
@@ -136,7 +138,7 @@
       "selected_experiments": [
         "continuous-cash-endpoint-v1"
       ],
-      "status": "cheap_residual_audit_next"
+      "status": "highest_value_active_next"
     },
     {
       "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
@@ -189,5 +191,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T14:45:00+03:00"
+  "updated_at": "2026-12-13T17:05:00+03:00"
 }

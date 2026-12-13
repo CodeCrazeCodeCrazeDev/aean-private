@@ -98,7 +98,7 @@
       "hypothesis_id": "H-MECH-CF-001",
       "predeclared_prediction": "constructed will beat persist/stale/pooled and the small GRU control most clearly at D=6/k7-8, with smaller but positive D=3 gains; WAIT/spend-size ordering will not dominate once k>D because in-flight receivables determine whether mid-path troughs are arrested",
       "resource_budget": "<90 CPU-minutes target, hard bound <2 CPU-hours; one small synthetic GRU control; no network/spend/real evidence",
-      "status": "predeclared_redesign_ready_for_implementation",
+      "status": "retired_endpoint_invalid_before_full_not_falsified",
       "worker_lane": "W02 Economic World Models + W01 Architecture Discovery",
       "pre_result_redesign": {
         "ts_eat": "2026-12-13T14:45:00+03:00",
@@ -281,7 +281,33 @@
             "specificity control shows comparable separation without a settlement mechanism"
           ]
         }
-      }
+      },
+      "retirement_before_full": {
+        "ts_eat": "2026-12-13T17:05:00+03:00",
+        "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
+        "evidence": {
+          "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
+          "ordering_smoke_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
+          "headroom_smoke_artifact": "data/mechanism_cash_headroom_counterfactual_smoke.json",
+          "headroom_smoke_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+          "natural_distribution_endpoint_audit": "data/cash_headroom_endpoint_audit.json",
+          "natural_distribution_endpoint_audit_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e"
+        },
+        "measured_endpoint_facts": [
+          "ordering smoke plumbing probe: spend-size heuristic correctness was 253/253 pairs and all 45 equal-immediate-cost cross-action pairs were realized near-ties; smoke only, not a scientific arm comparison",
+          "cash-headroom natural-distribution audit: D=3 scored 61/86 snapshots, wait-unsafe rate 0.291, gate saturation 0.311; D=6 scored 32/82, wait-unsafe rate 0.610, gate saturation 0.375, zero-frontier rate 0.156",
+          "cash-headroom audit observed zero non-monotone safe-set incidence in both delay families"
+        ],
+        "methodological_defects": [
+          "pure cash-trough ordering is dominated by trivial immediate-spend size ordering, while equal-cost action contrasts are near-tied because troughs often occur before delayed benefits can matter",
+          "under the established runway-floor safety semantics, most natural D=6 proposal states are censored because even WAIT cannot maintain the floor for the required D+2 horizon; the SPEND-only action set is too impoverished to represent real responses such as RAISE or cost reduction",
+          "a substantial minority of frontiers coincide with the immediate survival-gate boundary, meaning the gate rather than hidden settlement knowledge sets the answer",
+          "an absolute oracle-frontier calibration gate is not logically valid for single stochastic replays because the mechanism oracle knows the settlement lag but not future revenue, whale churn or regulatory shocks"
+        ],
+        "scientific_interpretation": "This is a rejection of the proposed measurement endpoints, not a falsification of mechanism construction. Prior binary safety and headroom-policy evidence remains the bounded decision evidence; the incremental endpoint sharpening was judged too contrived and low-value to justify a full matrix.",
+        "opportunity_cost_decision": "full mechanism-ordering/headroom matrices were not run; compute is redirected to the continuous-cash residual-headroom identifiability gate"
+      },
+      "current_interpretation": "The mechanism-construction hypothesis was not tested by a full counterfactual matrix. The proposed ordering/headroom endpoints were rejected as measurement instruments; existing binary safety and closed-loop headroom evidence remains bounded and previously measured."
     },
     {
       "baselines": [
@@ -365,5 +391,5 @@
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T14:45:00+03:00"
+  "updated_at": "2026-12-13T17:05:00+03:00"
 }

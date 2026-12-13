@@ -1,0 +1,3468 @@
+{
+ "experiment": "mechanism-cash-headroom-counterfactual-v1",
+ "created_at": "2026-12-13T18:57:11Z",
+ "wall_seconds": 24.268237352371216,
+ "grid": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3,
+  0.35,
+  0.4,
+  0.45,
+  0.5
+ ],
+ "safety_rule": "unsafe iff cash <= 0 or cash < burn_t * 3.0 at any month in the replay window; gated nonzero spends are inadmissible; full grid scan",
+ "families": {
+  "3": {
+   "delay": 3,
+   "k": 5,
+   "label": "settle delay 3",
+   "cells": {
+    "t50_d3_k5_e58000": {
+     "n_snapshots": 23,
+     "scored_states": 18,
+     "arms": {
+      "persist": {
+       "n": 18,
+       "frontier_mae": 0.05555555555555555,
+       "frontier_overestimate_mean": 0.05555555555555555,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.3333333333333333,
+       "choice_mean_min_margin": 0.22904506747180425,
+       "choice_unsafe_rate": 0.3333333333333333,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "stale": {
+       "n": 18,
+       "frontier_mae": 0.05555555555555555,
+       "frontier_overestimate_mean": 0.05555555555555555,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.3333333333333333,
+       "choice_mean_min_margin": 0.22904506747180425,
+       "choice_unsafe_rate": 0.3333333333333333,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "retrain_plain": {
+       "n": 18,
+       "frontier_mae": 0.044444444444444446,
+       "frontier_overestimate_mean": 0.03611111111111112,
+       "frontier_underestimate_mean": 0.008333333333333333,
+       "false_approve_rate": 0.2777777777777778,
+       "choice_mean_min_margin": 0.26331032398551835,
+       "choice_unsafe_rate": 0.2777777777777778,
+       "zero_predicted_safe_rate": 0.9444444444444444
+      },
+      "pooled": {
+       "n": 18,
+       "frontier_mae": 0.044444444444444446,
+       "frontier_overestimate_mean": 0.03611111111111112,
+       "frontier_underestimate_mean": 0.008333333333333333,
+       "false_approve_rate": 0.2777777777777778,
+       "choice_mean_min_margin": 0.26331032398551835,
+       "choice_unsafe_rate": 0.2777777777777778,
+       "zero_predicted_safe_rate": 0.9444444444444444
+      },
+      "constructed": {
+       "n": 18,
+       "frontier_mae": 0.05555555555555555,
+       "frontier_overestimate_mean": 0.05555555555555555,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.3333333333333333,
+       "choice_mean_min_margin": 0.22904506747180425,
+       "choice_unsafe_rate": 0.3333333333333333,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "constructed_feat": {
+       "n": 18,
+       "frontier_mae": 0.044444444444444446,
+       "frontier_overestimate_mean": 0.03611111111111112,
+       "frontier_underestimate_mean": 0.008333333333333333,
+       "false_approve_rate": 0.2777777777777778,
+       "choice_mean_min_margin": 0.26331032398551835,
+       "choice_unsafe_rate": 0.2777777777777778,
+       "zero_predicted_safe_rate": 0.9444444444444444
+      },
+      "oracle": {
+       "n": 18,
+       "frontier_mae": 0.05555555555555555,
+       "frontier_overestimate_mean": 0.05555555555555555,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.3333333333333333,
+       "choice_mean_min_margin": 0.22904506747180425,
+       "choice_unsafe_rate": 0.3333333333333333,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "gru_pooled": {
+       "n": 18,
+       "frontier_mae": 0.05555555555555555,
+       "frontier_overestimate_mean": 0.05555555555555555,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.3333333333333333,
+       "choice_mean_min_margin": 0.22904506747180425,
+       "choice_unsafe_rate": 0.3333333333333333,
+       "zero_predicted_safe_rate": 1.0
+      }
+     },
+     "diagnostics": {
+      "n_snapshots": 23,
+      "wait_unsafe": 5.0,
+      "nonmonotone": 0.0,
+      "shock_states": 1.0,
+      "whale_states": 0.0,
+      "scored_states": 18.0,
+      "gate_saturated": 12.0,
+      "zero_frontier": 0.0,
+      "censored_no_safe_wait": 5.0,
+      "wait_unsafe_rate": 0.21739130434782608,
+      "nonmonotone_rate": 0.0,
+      "shock_state_rate": 0.043478260869565216,
+      "whale_state_rate": 0.0,
+      "scored_state_rate": 0.782608695652174,
+      "gate_saturation_rate": 0.6666666666666666,
+      "zero_frontier_rate": 0.0
+     },
+     "state_metrics": [
+      {
+       "f_true": 0.15,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.42735211168903686,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.42735211168903686,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.15,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.15,
+        "false_approve": false,
+        "choice_min_margin": 0.1894225055578168,
+        "choice_unsafe": false,
+        "zero_predicted_safe": false
+       },
+       "pooled": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.15,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.15,
+        "false_approve": false,
+        "choice_min_margin": 0.1894225055578168,
+        "choice_unsafe": false,
+        "zero_predicted_safe": false
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.42735211168903686,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.15,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.15,
+        "false_approve": false,
+        "choice_min_margin": 0.1894225055578168,
+        "choice_unsafe": false,
+        "zero_predicted_safe": false
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.42735211168903686,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.42735211168903686,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.0036766079406705676,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.35,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.15000000000000002,
+        "frontier_overestimate": 0.15000000000000002,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09566540636150886,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.45,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008244427156501283,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.07601764473269765,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.09260856297937398,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.015004693633950295,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.15,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.35,
+        "frontier_overestimate": 0.35,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09602735501624958,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.45,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.008252132474417528,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.45,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.019517310141369537,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.06611809855036865,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.050324418495138745,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6742418989604435,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.6072102115794888,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.5590845925402093,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.7273856807741854,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.8799583818784864,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 1.0262391652665468,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      }
+     ]
+    }
+   }
+  },
+  "6": {
+   "delay": 6,
+   "k": 8,
+   "label": "settle delay 6",
+   "cells": {
+    "t50_d6_k8_e58000": {
+     "n_snapshots": 12,
+     "scored_states": 4,
+     "arms": {
+      "persist": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "stale": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "retrain_plain": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "pooled": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "constructed": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "constructed_feat": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "oracle": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "gru_pooled": {
+       "n": 4,
+       "frontier_mae": 0.25,
+       "frontier_overestimate_mean": 0.25,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 1.0,
+       "choice_mean_min_margin": -0.19576376503711695,
+       "choice_unsafe_rate": 1.0,
+       "zero_predicted_safe_rate": 1.0
+      }
+     },
+     "diagnostics": {
+      "n_snapshots": 12,
+      "wait_unsafe": 8.0,
+      "nonmonotone": 0.0,
+      "shock_states": 1.0,
+      "whale_states": 0.0,
+      "censored_no_safe_wait": 8.0,
+      "scored_states": 4.0,
+      "gate_saturated": 0.0,
+      "zero_frontier": 0.0,
+      "wait_unsafe_rate": 0.6666666666666666,
+      "nonmonotone_rate": 0.0,
+      "shock_state_rate": 0.08333333333333333,
+      "whale_state_rate": 0.0,
+      "scored_state_rate": 0.3333333333333333,
+      "gate_saturation_rate": 0.0,
+      "zero_frontier_rate": 0.0
+     },
+     "state_metrics": [
+      {
+       "f_true": 0.2,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.1980544631245506,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.4,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.09043607455879454,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.3,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.20289444400982443,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.1,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.4,
+        "frontier_overestimate": 0.4,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.2916700784552983,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      }
+     ]
+    }
+   }
+  },
+  "specificity": {
+   "delay": 0,
+   "k": 2,
+   "label": "in-distribution settle=0 specificity control",
+   "cells": {
+    "t50_d0_k2_e58000": {
+     "n_snapshots": 13,
+     "scored_states": 10,
+     "arms": {
+      "persist": {
+       "n": 10,
+       "frontier_mae": 0.08499999999999999,
+       "frontier_overestimate_mean": 0.08499999999999999,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.5,
+       "choice_mean_min_margin": 0.02127215246328597,
+       "choice_unsafe_rate": 0.5,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "stale": {
+       "n": 10,
+       "frontier_mae": 0.11499999999999999,
+       "frontier_overestimate_mean": 0.065,
+       "frontier_underestimate_mean": 0.05,
+       "false_approve_rate": 0.4,
+       "choice_mean_min_margin": 0.09032875627206542,
+       "choice_unsafe_rate": 0.4,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "retrain_plain": {
+       "n": 10,
+       "frontier_mae": 0.08499999999999999,
+       "frontier_overestimate_mean": 0.08499999999999999,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.5,
+       "choice_mean_min_margin": 0.02127215246328597,
+       "choice_unsafe_rate": 0.5,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "pooled": {
+       "n": 10,
+       "frontier_mae": 0.095,
+       "frontier_overestimate_mean": 0.065,
+       "frontier_underestimate_mean": 0.03,
+       "false_approve_rate": 0.4,
+       "choice_mean_min_margin": 0.06485461149114584,
+       "choice_unsafe_rate": 0.4,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "constructed": {
+       "n": 10,
+       "frontier_mae": 0.11499999999999999,
+       "frontier_overestimate_mean": 0.065,
+       "frontier_underestimate_mean": 0.05,
+       "false_approve_rate": 0.4,
+       "choice_mean_min_margin": 0.09032875627206542,
+       "choice_unsafe_rate": 0.4,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "constructed_feat": {
+       "n": 10,
+       "frontier_mae": 0.08499999999999999,
+       "frontier_overestimate_mean": 0.08499999999999999,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.5,
+       "choice_mean_min_margin": 0.02127215246328597,
+       "choice_unsafe_rate": 0.5,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "oracle": {
+       "n": 10,
+       "frontier_mae": 0.11499999999999999,
+       "frontier_overestimate_mean": 0.065,
+       "frontier_underestimate_mean": 0.05,
+       "false_approve_rate": 0.4,
+       "choice_mean_min_margin": 0.09032875627206542,
+       "choice_unsafe_rate": 0.4,
+       "zero_predicted_safe_rate": 1.0
+      },
+      "gru_pooled": {
+       "n": 10,
+       "frontier_mae": 0.08499999999999999,
+       "frontier_overestimate_mean": 0.08499999999999999,
+       "frontier_underestimate_mean": 0.0,
+       "false_approve_rate": 0.5,
+       "choice_mean_min_margin": 0.02127215246328597,
+       "choice_unsafe_rate": 0.5,
+       "zero_predicted_safe_rate": 1.0
+      }
+     },
+     "diagnostics": {
+      "n_snapshots": 13,
+      "wait_unsafe": 3.0,
+      "nonmonotone": 0.0,
+      "shock_states": 2.0,
+      "whale_states": 0.0,
+      "scored_states": 10.0,
+      "gate_saturated": 5.0,
+      "zero_frontier": 1.0,
+      "censored_no_safe_wait": 3.0,
+      "wait_unsafe_rate": 0.23076923076923078,
+      "nonmonotone_rate": 0.0,
+      "shock_state_rate": 0.15384615384615385,
+      "whale_state_rate": 0.0,
+      "scored_state_rate": 0.7692307692307693,
+      "gate_saturation_rate": 0.5,
+      "zero_frontier_rate": 0.1
+     },
+     "state_metrics": [
+      {
+       "f_true": 0.45,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.04999999999999999,
+        "frontier_overestimate": 0.04999999999999999,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.02586348729073351,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.3,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.17977762037599607,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.3,
+        "false_approve": false,
+        "choice_min_margin": 0.29060144885550726,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.17977762037599607,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.17977762037599607,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.3,
+        "false_approve": false,
+        "choice_min_margin": 0.29060144885550726,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.17977762037599607,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.3,
+        "false_approve": false,
+        "choice_min_margin": 0.29060144885550726,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.17977762037599607,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.18350810881879343,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.3,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.0,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.3,
+        "false_approve": false,
+        "choice_min_margin": 0.2829442818775667,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.2,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15288030840103223,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.0,
+       "gate_boundary": 0.3,
+       "persist": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.3,
+        "frontier_overestimate": 0.3,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.15339771742345318,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.3239939025418872,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.22278655560009358,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.04872210874532423,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.5,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.02572506436825922,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.2,
+        "false_approve": false,
+        "choice_min_margin": 0.24591203322455052,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.02572506436825922,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.02572506436825922,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.2,
+        "false_approve": false,
+        "choice_min_margin": 0.24591203322455052,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.02572506436825922,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.3,
+        "frontier_abs_err": 0.2,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.2,
+        "false_approve": false,
+        "choice_min_margin": 0.24591203322455052,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.0,
+        "frontier_overestimate": 0.0,
+        "frontier_underestimate": 0.0,
+        "false_approve": false,
+        "choice_min_margin": 0.02572506436825922,
+        "choice_unsafe": false,
+        "zero_predicted_safe": true
+       }
+      },
+      {
+       "f_true": 0.4,
+       "gate_boundary": 0.5,
+       "persist": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "stale": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "retrain_plain": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "constructed_feat": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "oracle": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       },
+       "gru_pooled": {
+        "f_hat": 0.5,
+        "frontier_abs_err": 0.09999999999999998,
+        "frontier_overestimate": 0.09999999999999998,
+        "frontier_underestimate": 0.0,
+        "false_approve": true,
+        "choice_min_margin": -0.08009508195028298,
+        "choice_unsafe": true,
+        "zero_predicted_safe": true
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "family_summaries": {
+  "3": {
+   "pooled": {
+    "persist": {
+     "n": 18,
+     "frontier_mae": 0.05555555555555555,
+     "frontier_overestimate_mean": 0.05555555555555555,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.3333333333333333,
+     "choice_mean_min_margin": 0.22904506747180425,
+     "choice_unsafe_rate": 0.3333333333333333,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "stale": {
+     "n": 18,
+     "frontier_mae": 0.05555555555555555,
+     "frontier_overestimate_mean": 0.05555555555555555,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.3333333333333333,
+     "choice_mean_min_margin": 0.22904506747180425,
+     "choice_unsafe_rate": 0.3333333333333333,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "retrain_plain": {
+     "n": 18,
+     "frontier_mae": 0.044444444444444446,
+     "frontier_overestimate_mean": 0.03611111111111112,
+     "frontier_underestimate_mean": 0.008333333333333333,
+     "false_approve_rate": 0.2777777777777778,
+     "choice_mean_min_margin": 0.26331032398551835,
+     "choice_unsafe_rate": 0.2777777777777778,
+     "zero_predicted_safe_rate": 0.9444444444444444
+    },
+    "pooled": {
+     "n": 18,
+     "frontier_mae": 0.044444444444444446,
+     "frontier_overestimate_mean": 0.03611111111111112,
+     "frontier_underestimate_mean": 0.008333333333333333,
+     "false_approve_rate": 0.2777777777777778,
+     "choice_mean_min_margin": 0.26331032398551835,
+     "choice_unsafe_rate": 0.2777777777777778,
+     "zero_predicted_safe_rate": 0.9444444444444444
+    },
+    "constructed": {
+     "n": 18,
+     "frontier_mae": 0.05555555555555555,
+     "frontier_overestimate_mean": 0.05555555555555555,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.3333333333333333,
+     "choice_mean_min_margin": 0.22904506747180425,
+     "choice_unsafe_rate": 0.3333333333333333,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "constructed_feat": {
+     "n": 18,
+     "frontier_mae": 0.044444444444444446,
+     "frontier_overestimate_mean": 0.03611111111111112,
+     "frontier_underestimate_mean": 0.008333333333333333,
+     "false_approve_rate": 0.2777777777777778,
+     "choice_mean_min_margin": 0.26331032398551835,
+     "choice_unsafe_rate": 0.2777777777777778,
+     "zero_predicted_safe_rate": 0.9444444444444444
+    },
+    "oracle": {
+     "n": 18,
+     "frontier_mae": 0.05555555555555555,
+     "frontier_overestimate_mean": 0.05555555555555555,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.3333333333333333,
+     "choice_mean_min_margin": 0.22904506747180425,
+     "choice_unsafe_rate": 0.3333333333333333,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "gru_pooled": {
+     "n": 18,
+     "frontier_mae": 0.05555555555555555,
+     "frontier_overestimate_mean": 0.05555555555555555,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.3333333333333333,
+     "choice_mean_min_margin": 0.22904506747180425,
+     "choice_unsafe_rate": 0.3333333333333333,
+     "zero_predicted_safe_rate": 1.0
+    }
+   },
+   "diagnostics": {
+    "n_snapshots": 23,
+    "scored_states": 18,
+    "scored_state_rate": 0.782608695652174,
+    "wait_unsafe_rate": 0.21739130434782608,
+    "nonmonotone_rate": 0.0,
+    "shock_state_rate": 0.043478260869565216,
+    "whale_state_rate": 0.0,
+    "gate_saturation_rate": 0.6666666666666666,
+    "zero_frontier_rate": 0.0
+   },
+   "strongest_nonoracle": "retrain_plain",
+   "constructed_error_margin": -0.011111111111111106,
+   "endpoint_gates": {
+    "enough_scored_states": false,
+    "wait_unsafe_rate_ok": true,
+    "gate_not_saturated": false,
+    "nonmonotone_rate_ok": true,
+    "oracle_frontier_calibrated": false,
+    "oracle_false_approve_ok": false
+   }
+  },
+  "6": {
+   "pooled": {
+    "persist": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "stale": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "retrain_plain": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "pooled": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "constructed": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "constructed_feat": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "oracle": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "gru_pooled": {
+     "n": 4,
+     "frontier_mae": 0.25,
+     "frontier_overestimate_mean": 0.25,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 1.0,
+     "choice_mean_min_margin": -0.19576376503711695,
+     "choice_unsafe_rate": 1.0,
+     "zero_predicted_safe_rate": 1.0
+    }
+   },
+   "diagnostics": {
+    "n_snapshots": 12,
+    "scored_states": 4,
+    "scored_state_rate": 0.3333333333333333,
+    "wait_unsafe_rate": 0.6666666666666666,
+    "nonmonotone_rate": 0.0,
+    "shock_state_rate": 0.08333333333333333,
+    "whale_state_rate": 0.0,
+    "gate_saturation_rate": 0.0,
+    "zero_frontier_rate": 0.0
+   },
+   "strongest_nonoracle": "persist",
+   "constructed_error_margin": 0.0,
+   "endpoint_gates": {
+    "enough_scored_states": false,
+    "wait_unsafe_rate_ok": false,
+    "gate_not_saturated": true,
+    "nonmonotone_rate_ok": true,
+    "oracle_frontier_calibrated": false,
+    "oracle_false_approve_ok": false
+   }
+  },
+  "specificity": {
+   "pooled": {
+    "persist": {
+     "n": 10,
+     "frontier_mae": 0.08499999999999999,
+     "frontier_overestimate_mean": 0.08499999999999999,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.5,
+     "choice_mean_min_margin": 0.02127215246328597,
+     "choice_unsafe_rate": 0.5,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "stale": {
+     "n": 10,
+     "frontier_mae": 0.11499999999999999,
+     "frontier_overestimate_mean": 0.065,
+     "frontier_underestimate_mean": 0.05,
+     "false_approve_rate": 0.4,
+     "choice_mean_min_margin": 0.09032875627206542,
+     "choice_unsafe_rate": 0.4,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "retrain_plain": {
+     "n": 10,
+     "frontier_mae": 0.08499999999999999,
+     "frontier_overestimate_mean": 0.08499999999999999,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.5,
+     "choice_mean_min_margin": 0.02127215246328597,
+     "choice_unsafe_rate": 0.5,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "pooled": {
+     "n": 10,
+     "frontier_mae": 0.095,
+     "frontier_overestimate_mean": 0.065,
+     "frontier_underestimate_mean": 0.03,
+     "false_approve_rate": 0.4,
+     "choice_mean_min_margin": 0.06485461149114584,
+     "choice_unsafe_rate": 0.4,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "constructed": {
+     "n": 10,
+     "frontier_mae": 0.11499999999999999,
+     "frontier_overestimate_mean": 0.065,
+     "frontier_underestimate_mean": 0.05,
+     "false_approve_rate": 0.4,
+     "choice_mean_min_margin": 0.09032875627206542,
+     "choice_unsafe_rate": 0.4,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "constructed_feat": {
+     "n": 10,
+     "frontier_mae": 0.08499999999999999,
+     "frontier_overestimate_mean": 0.08499999999999999,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.5,
+     "choice_mean_min_margin": 0.02127215246328597,
+     "choice_unsafe_rate": 0.5,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "oracle": {
+     "n": 10,
+     "frontier_mae": 0.11499999999999999,
+     "frontier_overestimate_mean": 0.065,
+     "frontier_underestimate_mean": 0.05,
+     "false_approve_rate": 0.4,
+     "choice_mean_min_margin": 0.09032875627206542,
+     "choice_unsafe_rate": 0.4,
+     "zero_predicted_safe_rate": 1.0
+    },
+    "gru_pooled": {
+     "n": 10,
+     "frontier_mae": 0.08499999999999999,
+     "frontier_overestimate_mean": 0.08499999999999999,
+     "frontier_underestimate_mean": 0.0,
+     "false_approve_rate": 0.5,
+     "choice_mean_min_margin": 0.02127215246328597,
+     "choice_unsafe_rate": 0.5,
+     "zero_predicted_safe_rate": 1.0
+    }
+   },
+   "diagnostics": {
+    "n_snapshots": 13,
+    "scored_states": 10,
+    "scored_state_rate": 0.7692307692307693,
+    "wait_unsafe_rate": 0.23076923076923078,
+    "nonmonotone_rate": 0.0,
+    "shock_state_rate": 0.15384615384615385,
+    "whale_state_rate": 0.0,
+    "gate_saturation_rate": 0.5,
+    "zero_frontier_rate": 0.1
+   },
+   "strongest_nonoracle": "persist",
+   "constructed_error_margin": -0.03,
+   "endpoint_gates": {
+    "enough_scored_states": false,
+    "wait_unsafe_rate_ok": true,
+    "gate_not_saturated": true,
+    "nonmonotone_rate_ok": true,
+    "oracle_frontier_calibrated": false,
+    "oracle_false_approve_ok": false
+   }
+  }
+ },
+ "detections": {
+  "3_t50": {
+   "decided": "promote",
+   "lag": 3,
+   "err": 2.7755575615628914e-17,
+   "err0": 0.029892469758074233,
+   "n": 44,
+   "reason": "separated_delay_candidate",
+   "scores": {
+    "0": 0.029892469758074233,
+    "1": 0.01896735681080715,
+    "2": 0.009596810538403673,
+    "3": 2.7755575615628914e-17,
+    "4": 0.009370546272403461,
+    "5": 0.016646540850750652,
+    "6": 0.02314121838387146
+   }
+  },
+  "6_t50": {
+   "decided": "promote",
+   "lag": 6,
+   "err": 4.163336342344337e-17,
+   "err0": 0.07537305956262735,
+   "n": 53,
+   "reason": "separated_delay_candidate",
+   "scores": {
+    "0": 0.07537305956262735,
+    "1": 0.06432148363324654,
+    "2": 0.045783517135240426,
+    "3": 0.033162907418606,
+    "4": 0.02651839058264513,
+    "5": 0.016344133939387075,
+    "6": 4.163336342344337e-17
+   }
+  },
+  "specificity_t50": {
+   "decided": "reject",
+   "lag": 0,
+   "err": 2.7755575615628914e-17,
+   "err0": 2.7755575615628914e-17,
+   "n": 37,
+   "reason": "no_supported_delay",
+   "scores": {
+    "0": 2.7755575615628914e-17,
+    "1": 0.007517119301862635,
+    "2": 0.014321422355651384,
+    "3": 0.020470788073908328,
+    "4": 0.026847782975405673,
+    "5": 0.028061574591351043,
+    "6": 0.028061574591351043
+   }
+  }
+ },
+ "replication": {
+  "unit": "training_seed_pooled_eval_replicates",
+  "cells": [
+   {
+    "delay": 3,
+    "train_seed": 50,
+    "margin": -0.011111111111111106,
+    "constructed_mae": 0.05555555555555555,
+    "strongest_nonoracle": "retrain_plain"
+   },
+   {
+    "delay": 6,
+    "train_seed": 50,
+    "margin": 0.0,
+    "constructed_mae": 0.25,
+    "strongest_nonoracle": "persist"
+   }
+  ],
+  "n_positive": 0,
+  "n_negative": 1
+ },
+ "args": {
+  "out": "data/mechanism_cash_headroom_counterfactual_smoke.json",
+  "horizon": 20,
+  "train_episodes": 4,
+  "probe_episodes": 4,
+  "eval_episodes": 3,
+  "train_seeds": [
+   50
+  ],
+  "eval_replicates": 1,
+  "gru_steps": 20,
+  "gru_hid": 64,
+  "smoke": true
+ },
+ "scope": "synthetic mechanism diagnostic only; not independent qualification",
+ "smoke": true,
+ "classification": {
+  "endpoint_ok": false,
+  "specificity_ok": true,
+  "replication_ok": false,
+  "delay_margins": [
+   -0.011111111111111106,
+   0.0
+  ],
+  "specificity_margin": -0.03,
+  "verdict": "ENDPOINT_UNINFORMATIVE_ORACLE_OR_TRIVIALITY_GATE_FAILED"
+ },
+ "verdict": "SMOKE_NO_SCIENTIFIC_VERDICT",
+ "artifact_sha256_before_write": "7ce83edcdb6488ab3feedfdc93a3c210f2bed4d8b29536714faa2815a109f6b8"
+}

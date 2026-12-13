@@ -1,0 +1,48 @@
+{
+ "experiment": "cash-headroom-endpoint-natural-distribution-audit-v0",
+ "scope": "endpoint feasibility diagnostic only; no architecture comparison",
+ "grid": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3,
+  0.35,
+  0.4,
+  0.45,
+  0.5
+ ],
+ "cells": {
+  "3": {
+   "n_records": 234,
+   "n_snapshots": 86,
+   "scored_states": 61,
+   "scored_state_rate": 0.7093023255813954,
+   "wait_unsafe_rate": 0.29069767441860467,
+   "gate_saturation_rate": 0.3114754098360656,
+   "zero_frontier_rate": 0.01639344262295082,
+   "nonmonotone_rate": 0.0,
+   "shock_state_rate": 0.10465116279069768,
+   "whale_state_rate": 0.011627906976744186,
+   "f_true_mean": 0.3352459016393443,
+   "gate_boundary_mean": 0.49098360655737705
+  },
+  "6": {
+   "n_records": 222,
+   "n_snapshots": 82,
+   "scored_states": 32,
+   "scored_state_rate": 0.3902439024390244,
+   "wait_unsafe_rate": 0.6097560975609756,
+   "gate_saturation_rate": 0.375,
+   "zero_frontier_rate": 0.15625,
+   "nonmonotone_rate": 0.0,
+   "shock_state_rate": 0.13414634146341464,
+   "whale_state_rate": 0.04878048780487805,
+   "f_true_mean": 0.28125,
+   "gate_boundary_mean": 0.5
+  }
+ },
+ "wall_seconds": 13.511237144470215
+}

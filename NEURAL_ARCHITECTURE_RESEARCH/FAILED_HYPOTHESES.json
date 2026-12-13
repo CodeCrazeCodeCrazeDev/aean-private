@@ -95,9 +95,19 @@
       "hypothesis_id": "H-JITTER-001",
       "lesson": "the learned edge is not fragile to the tested axes/starting-cash/salary perturbations; interpretability, not robustness, is the immediate failure mode because the market-response endpoint is artifact-suspect",
       "status": "rejected_bounded_spec_jitter_family"
+    },
+    {
+      "hypothesis": "cash-trough pairwise action ordering or natural-distribution maximum-safe-spend frontiers can isolate settlement-mechanism decision value without being dominated by gate/runway semantics",
+      "status": "measurement_design_rejected_before_full_not_architecture_falsification",
+      "evidence_refs": [
+        "data/mechanism_counterfactual_ordering_smoke.json",
+        "data/mechanism_cash_headroom_counterfactual_smoke.json",
+        "data/cash_headroom_endpoint_audit.json"
+      ],
+      "lesson": "decision endpoints must be audited for trivial monotonicity, censoring, hard-gate saturation and oracle identifiability before expensive arm matrices; do not tune an endpoint after full results to manufacture mechanism value"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T13:48:00+03:00"
+  "updated_at": "2026-12-13T17:05:00+03:00"
 }

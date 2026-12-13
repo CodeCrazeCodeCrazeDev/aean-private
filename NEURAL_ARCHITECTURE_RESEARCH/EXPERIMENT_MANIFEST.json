@@ -3482,7 +3482,7 @@
     },
     {
       "protocol": "mechanism-counterfactual-ordering-v1",
-      "status": "PREDECLARED_REDESIGNED",
+      "status": "RETIRED_BEFORE_FULL_ENDPOINT_STRUCTURALLY_UNINFORMATIVE",
       "predeclared": "2026-12-13T14:45:00+03:00",
       "hypothesis": "In load-bearing settlement-delay environments, explicit typed mechanism composition orders counterfactual actions by cash-trough safety more accurately than persistence/ridge/small-GRU controls.",
       "target_project": "AEAN",
@@ -3718,7 +3718,121 @@
         "counterfactual stochastic paths diverge after candidate-specific RNG consumption",
         "small GRU control is budget-limited and does not overturn the prior implicit-construction falsification by itself",
         "synthetic aggregate economy only; no real evidence or qualification claim"
+      ],
+      "retirement_before_full": {
+        "ts_eat": "2026-12-13T17:05:00+03:00",
+        "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
+        "evidence": {
+          "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
+          "ordering_smoke_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
+          "headroom_smoke_artifact": "data/mechanism_cash_headroom_counterfactual_smoke.json",
+          "headroom_smoke_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+          "natural_distribution_endpoint_audit": "data/cash_headroom_endpoint_audit.json",
+          "natural_distribution_endpoint_audit_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e"
+        },
+        "measured_endpoint_facts": [
+          "ordering smoke plumbing probe: spend-size heuristic correctness was 253/253 pairs and all 45 equal-immediate-cost cross-action pairs were realized near-ties; smoke only, not a scientific arm comparison",
+          "cash-headroom natural-distribution audit: D=3 scored 61/86 snapshots, wait-unsafe rate 0.291, gate saturation 0.311; D=6 scored 32/82, wait-unsafe rate 0.610, gate saturation 0.375, zero-frontier rate 0.156",
+          "cash-headroom audit observed zero non-monotone safe-set incidence in both delay families"
+        ],
+        "methodological_defects": [
+          "pure cash-trough ordering is dominated by trivial immediate-spend size ordering, while equal-cost action contrasts are near-tied because troughs often occur before delayed benefits can matter",
+          "under the established runway-floor safety semantics, most natural D=6 proposal states are censored because even WAIT cannot maintain the floor for the required D+2 horizon; the SPEND-only action set is too impoverished to represent real responses such as RAISE or cost reduction",
+          "a substantial minority of frontiers coincide with the immediate survival-gate boundary, meaning the gate rather than hidden settlement knowledge sets the answer",
+          "an absolute oracle-frontier calibration gate is not logically valid for single stochastic replays because the mechanism oracle knows the settlement lag but not future revenue, whale churn or regulatory shocks"
+        ],
+        "scientific_interpretation": "This is a rejection of the proposed measurement endpoints, not a falsification of mechanism construction. Prior binary safety and headroom-policy evidence remains the bounded decision evidence; the incremental endpoint sharpening was judged too contrived and low-value to justify a full matrix.",
+        "opportunity_cost_decision": "full mechanism-ordering/headroom matrices were not run; compute is redirected to the continuous-cash residual-headroom identifiability gate"
+      }
+    },
+    {
+      "protocol": "cash-headroom-endpoint-natural-distribution-audit-v0",
+      "status": "COMPLETED_ENDPOINT_FEASIBILITY_AUDIT_NO_ARCHITECTURE_COMPARISON",
+      "predeclared": "post-design feasibility audit before any full result; used to retire endpoint rather than tune it",
+      "hypothesis": "A natural spend-proposal state distribution can support a mechanism-sensitive maximum-safe-spend frontier endpoint.",
+      "target_project": "AEAN",
+      "candidate_architecture": "measurement_endpoint.only",
+      "baselines": [],
+      "dataset": {
+        "identity": "repository-generated synthetic economy paired env.restore replays",
+        "license": "synthetic only; not real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "grid": [
+          0.0,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5
+        ],
+        "delays": {
+          "3": {
+            "k": 5
+          },
+          "6": {
+            "k": 8
+          }
+        },
+        "eval_seeds": [
+          53000,
+          53001
+        ],
+        "eval_episodes_per_seed": 12,
+        "horizon_months": 20,
+        "safety_rule": "unsafe iff cash <= 0 or cash < burn_t * 3 at any replay month; gated spends inadmissible"
+      },
+      "evaluation_metrics": [
+        "scored-state rate",
+        "wait-unsafe rate",
+        "gate-saturation rate",
+        "zero-frontier rate",
+        "non-monotone incidence",
+        "shock/whale incidence"
+      ],
+      "measured_results": {
+        "3": {
+          "n_snapshots": 86,
+          "scored_states": 61,
+          "wait_unsafe_rate": 0.29069767441860467,
+          "gate_saturation_rate": 0.3114754098360656,
+          "zero_frontier_rate": 0.01639344262295082,
+          "nonmonotone_rate": 0.0
+        },
+        "6": {
+          "n_snapshots": 82,
+          "scored_states": 32,
+          "wait_unsafe_rate": 0.6097560975609756,
+          "gate_saturation_rate": 0.375,
+          "zero_frontier_rate": 0.15625,
+          "nonmonotone_rate": 0.0
+        }
+      },
+      "verdict_rule": "endpoint feasibility only; no architecture verdict",
+      "verdict": "ENDPOINT_NOT_WORTH_FULL_MATRIX_UNDER_NATURAL_PROPOSAL_DISTRIBUTION",
+      "raw_output": "data/cash_headroom_endpoint_audit.json",
+      "raw_output_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
+      "wall_seconds": 13.511237144470215,
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "known_limitations": [
+        "small methodological audit, not a predeclared architecture comparison",
+        "single stochastic replay per state",
+        "spend-proposal snapshot capture bias",
+        "SPEND/WAIT-only action surface"
       ]
     }
-  ]
+  ],
+  "updated_at": "2026-12-13T17:05:00+03:00"
 }

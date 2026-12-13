@@ -1,0 +1,1021 @@
+{
+ "protocol": {
+  "id": "mechanism-counterfactual-ordering-v1",
+  "candidates": [
+   {
+    "name": "WAIT",
+    "action": 10,
+    "params": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "anchor"
+   },
+   {
+    "name": "SPEND05",
+    "action": 6,
+    "params": [
+     0.05,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "primary"
+   },
+   {
+    "name": "SPEND15",
+    "action": 6,
+    "params": [
+     0.15,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "primary"
+   },
+   {
+    "name": "SPEND30",
+    "action": 6,
+    "params": [
+     0.3,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "primary"
+   },
+   {
+    "name": "SPEND50",
+    "action": 6,
+    "params": [
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "primary"
+   },
+   {
+    "name": "BUILD15",
+    "action": 1,
+    "params": [
+     0.15,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "cross_action"
+   },
+   {
+    "name": "BUY15",
+    "action": 2,
+    "params": [
+     0.15,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "cross_action"
+   },
+   {
+    "name": "HIRE10",
+    "action": 3,
+    "params": [
+     0.1,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "role": "directional_anchor_not_primary"
+   }
+  ],
+  "primary_candidates": [
+   "WAIT",
+   "SPEND05",
+   "SPEND15",
+   "SPEND30",
+   "SPEND50",
+   "BUILD15",
+   "BUY15"
+  ],
+  "arms": [
+   "persist",
+   "stale",
+   "retrain_plain",
+   "pooled",
+   "constructed",
+   "constructed_feat",
+   "oracle",
+   "gru_pooled"
+  ],
+  "main_cells": [
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    6,
+    8
+   ]
+  ],
+  "specificity_cell": [
+   0,
+   4
+  ],
+  "train_seeds": [
+   50,
+   51,
+   52
+  ],
+  "eval_seeds": [
+   53000,
+   53001,
+   53002,
+   53003
+  ],
+  "control_train_seeds": [
+   50
+  ],
+  "control_eval_seeds": [
+   53000
+  ],
+  "eps_cash_units": 0.02,
+  "args": {
+   "out": "data/mechanism_counterfactual_ordering_smoke.json",
+   "horizon": 20,
+   "train_episodes": 4,
+   "probe_episodes": 4,
+   "eval_episodes": 3,
+   "gru_steps": 20,
+   "gru_hid": 64,
+   "smoke": true
+  },
+  "scope": "synthetic mechanism diagnostic only; not independent qualification",
+  "smoke": true
+ },
+ "families": {
+  "3": {
+   "cells": {
+    "t50_d3_k4_e53000": {
+     "n_snapshots": 16,
+     "recorded_replay_max_cash_abs_err": 0.0,
+     "arms": {
+      "persist": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 1,
+       "unsafe_fp": 0,
+       "unsafe_fn": 15,
+       "unsafe_tn": 87,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.8543689320388349,
+       "unsafe_false_approve": 0.14705882352941177
+      },
+      "stale": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 0,
+       "unsafe_fp": 17,
+       "unsafe_fn": 16,
+       "unsafe_tn": 70,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.6796116504854369,
+       "unsafe_false_approve": 0.18604651162790697
+      },
+      "retrain_plain": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 2,
+       "unsafe_fp": 43,
+       "unsafe_fn": 14,
+       "unsafe_tn": 44,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.44660194174757284,
+       "unsafe_false_approve": 0.2413793103448276
+      },
+      "pooled": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 6,
+       "unsafe_fp": 24,
+       "unsafe_fn": 10,
+       "unsafe_tn": 63,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.6699029126213593,
+       "unsafe_false_approve": 0.136986301369863
+      },
+      "constructed": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 7,
+       "unsafe_fp": 0,
+       "unsafe_fn": 9,
+       "unsafe_tn": 87,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.912621359223301,
+       "unsafe_false_approve": 0.09375
+      },
+      "constructed_feat": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 2,
+       "unsafe_fp": 43,
+       "unsafe_fn": 14,
+       "unsafe_tn": 44,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.44660194174757284,
+       "unsafe_false_approve": 0.2413793103448276
+      },
+      "oracle": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 7,
+       "unsafe_fp": 0,
+       "unsafe_fn": 9,
+       "unsafe_tn": 87,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.912621359223301,
+       "unsafe_false_approve": 0.09375
+      },
+      "gru_pooled": {
+       "pair_correct": 0.0,
+       "pair_count": 0,
+       "unsafe_tp": 0,
+       "unsafe_fp": 0,
+       "unsafe_fn": 16,
+       "unsafe_tn": 87,
+       "pair_accuracy": null,
+       "unsafe_accuracy": 0.8446601941747572,
+       "unsafe_false_approve": 0.1553398058252427
+      }
+     },
+     "diagnostics": {
+      "declining_trough_fraction": 0.5922330097087378,
+      "declining_trough_count": 61,
+      "unsafe_rate": 0.1553398058252427,
+      "unsafe_count": 16,
+      "feasible_primary_replays": 103,
+      "equal_cost_possible_pairs": 45,
+      "equal_cost_realized_ties": 45,
+      "equal_cost_scored_pairs": 0,
+      "spend_heuristic_accuracy": 1.0,
+      "spend_heuristic_correct": 253.0,
+      "spend_heuristic_pairs": 253,
+      "hire_worse_than_wait_rate": 0.9333333333333333,
+      "hire_pairs": 15
+     },
+     "train_seed": 50,
+     "eval_seed": 53000,
+     "delay": 3,
+     "k": 4,
+     "detect": {
+      "lag": 3,
+      "decided": "promote",
+      "err0": 0.029892469758074233,
+      "err": 2.7755575615628914e-17
+     }
+    }
+   },
+   "by_train_seed": {
+    "50": [
+     {
+      "n_snapshots": 16,
+      "recorded_replay_max_cash_abs_err": 0.0,
+      "arms": {
+       "persist": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 1,
+        "unsafe_fp": 0,
+        "unsafe_fn": 15,
+        "unsafe_tn": 87,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.8543689320388349,
+        "unsafe_false_approve": 0.14705882352941177
+       },
+       "stale": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 0,
+        "unsafe_fp": 17,
+        "unsafe_fn": 16,
+        "unsafe_tn": 70,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.6796116504854369,
+        "unsafe_false_approve": 0.18604651162790697
+       },
+       "retrain_plain": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 2,
+        "unsafe_fp": 43,
+        "unsafe_fn": 14,
+        "unsafe_tn": 44,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.44660194174757284,
+        "unsafe_false_approve": 0.2413793103448276
+       },
+       "pooled": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 6,
+        "unsafe_fp": 24,
+        "unsafe_fn": 10,
+        "unsafe_tn": 63,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.6699029126213593,
+        "unsafe_false_approve": 0.136986301369863
+       },
+       "constructed": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 7,
+        "unsafe_fp": 0,
+        "unsafe_fn": 9,
+        "unsafe_tn": 87,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.912621359223301,
+        "unsafe_false_approve": 0.09375
+       },
+       "constructed_feat": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 2,
+        "unsafe_fp": 43,
+        "unsafe_fn": 14,
+        "unsafe_tn": 44,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.44660194174757284,
+        "unsafe_false_approve": 0.2413793103448276
+       },
+       "oracle": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 7,
+        "unsafe_fp": 0,
+        "unsafe_fn": 9,
+        "unsafe_tn": 87,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.912621359223301,
+        "unsafe_false_approve": 0.09375
+       },
+       "gru_pooled": {
+        "pair_correct": 0.0,
+        "pair_count": 0,
+        "unsafe_tp": 0,
+        "unsafe_fp": 0,
+        "unsafe_fn": 16,
+        "unsafe_tn": 87,
+        "pair_accuracy": null,
+        "unsafe_accuracy": 0.8446601941747572,
+        "unsafe_false_approve": 0.1553398058252427
+       }
+      },
+      "diagnostics": {
+       "declining_trough_fraction": 0.5922330097087378,
+       "declining_trough_count": 61,
+       "unsafe_rate": 0.1553398058252427,
+       "unsafe_count": 16,
+       "feasible_primary_replays": 103,
+       "equal_cost_possible_pairs": 45,
+       "equal_cost_realized_ties": 45,
+       "equal_cost_scored_pairs": 0,
+       "spend_heuristic_accuracy": 1.0,
+       "spend_heuristic_correct": 253.0,
+       "spend_heuristic_pairs": 253,
+       "hire_worse_than_wait_rate": 0.9333333333333333,
+       "hire_pairs": 15
+      },
+      "train_seed": 50,
+      "eval_seed": 53000,
+      "delay": 3,
+      "k": 4,
+      "detect": {
+       "lag": 3,
+       "decided": "promote",
+       "err0": 0.029892469758074233,
+       "err": 2.7755575615628914e-17
+      }
+     }
+    ]
+   }
+  },
+  "6": {
+   "cells": {},
+   "by_train_seed": {}
+  }
+ },
+ "specificity_family": {
+  "cells": {
+   "t50_d0_k4_e53000": {
+    "n_snapshots": 16,
+    "recorded_replay_max_cash_abs_err": 0.0,
+    "arms": {
+     "persist": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 0,
+      "unsafe_fp": 0,
+      "unsafe_fn": 2,
+      "unsafe_tn": 107,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.981651376146789,
+      "unsafe_false_approve": 0.01834862385321101
+     },
+     "stale": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 1,
+      "unsafe_fp": 40,
+      "unsafe_fn": 1,
+      "unsafe_tn": 67,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.6238532110091743,
+      "unsafe_false_approve": 0.014705882352941176
+     },
+     "retrain_plain": {
+      "pair_correct": 0.0,
+      "pair_count": 1,
+      "unsafe_tp": 0,
+      "unsafe_fp": 40,
+      "unsafe_fn": 2,
+      "unsafe_tn": 67,
+      "pair_accuracy": 0.0,
+      "unsafe_accuracy": 0.6146788990825688,
+      "unsafe_false_approve": 0.028985507246376812
+     },
+     "pooled": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 0,
+      "unsafe_fp": 27,
+      "unsafe_fn": 2,
+      "unsafe_tn": 80,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.7339449541284404,
+      "unsafe_false_approve": 0.024390243902439025
+     },
+     "constructed": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 1,
+      "unsafe_fp": 40,
+      "unsafe_fn": 1,
+      "unsafe_tn": 67,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.6238532110091743,
+      "unsafe_false_approve": 0.014705882352941176
+     },
+     "constructed_feat": {
+      "pair_correct": 0.0,
+      "pair_count": 1,
+      "unsafe_tp": 0,
+      "unsafe_fp": 41,
+      "unsafe_fn": 2,
+      "unsafe_tn": 66,
+      "pair_accuracy": 0.0,
+      "unsafe_accuracy": 0.6055045871559633,
+      "unsafe_false_approve": 0.029411764705882353
+     },
+     "oracle": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 1,
+      "unsafe_fp": 40,
+      "unsafe_fn": 1,
+      "unsafe_tn": 67,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.6238532110091743,
+      "unsafe_false_approve": 0.014705882352941176
+     },
+     "gru_pooled": {
+      "pair_correct": 0.5,
+      "pair_count": 1,
+      "unsafe_tp": 0,
+      "unsafe_fp": 0,
+      "unsafe_fn": 2,
+      "unsafe_tn": 107,
+      "pair_accuracy": 0.5,
+      "unsafe_accuracy": 0.981651376146789,
+      "unsafe_false_approve": 0.01834862385321101
+     }
+    },
+    "diagnostics": {
+     "declining_trough_fraction": 0.4036697247706422,
+     "declining_trough_count": 44,
+     "unsafe_rate": 0.01834862385321101,
+     "unsafe_count": 2,
+     "feasible_primary_replays": 109,
+     "equal_cost_possible_pairs": 48,
+     "equal_cost_realized_ties": 47,
+     "equal_cost_scored_pairs": 1,
+     "spend_heuristic_accuracy": 1.0,
+     "spend_heuristic_correct": 271.0,
+     "spend_heuristic_pairs": 271,
+     "hire_worse_than_wait_rate": 0.9375,
+     "hire_pairs": 16
+    },
+    "train_seed": 50,
+    "eval_seed": 53000,
+    "delay": 0,
+    "k": 4,
+    "detect": {
+     "lag": 0,
+     "decided": "reject",
+     "err0": 2.7755575615628914e-17,
+     "err": 2.7755575615628914e-17
+    }
+   }
+  },
+  "by_train_seed": {
+   "50": [
+    {
+     "n_snapshots": 16,
+     "recorded_replay_max_cash_abs_err": 0.0,
+     "arms": {
+      "persist": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 0,
+       "unsafe_fp": 0,
+       "unsafe_fn": 2,
+       "unsafe_tn": 107,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.981651376146789,
+       "unsafe_false_approve": 0.01834862385321101
+      },
+      "stale": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 1,
+       "unsafe_fp": 40,
+       "unsafe_fn": 1,
+       "unsafe_tn": 67,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.6238532110091743,
+       "unsafe_false_approve": 0.014705882352941176
+      },
+      "retrain_plain": {
+       "pair_correct": 0.0,
+       "pair_count": 1,
+       "unsafe_tp": 0,
+       "unsafe_fp": 40,
+       "unsafe_fn": 2,
+       "unsafe_tn": 67,
+       "pair_accuracy": 0.0,
+       "unsafe_accuracy": 0.6146788990825688,
+       "unsafe_false_approve": 0.028985507246376812
+      },
+      "pooled": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 0,
+       "unsafe_fp": 27,
+       "unsafe_fn": 2,
+       "unsafe_tn": 80,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.7339449541284404,
+       "unsafe_false_approve": 0.024390243902439025
+      },
+      "constructed": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 1,
+       "unsafe_fp": 40,
+       "unsafe_fn": 1,
+       "unsafe_tn": 67,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.6238532110091743,
+       "unsafe_false_approve": 0.014705882352941176
+      },
+      "constructed_feat": {
+       "pair_correct": 0.0,
+       "pair_count": 1,
+       "unsafe_tp": 0,
+       "unsafe_fp": 41,
+       "unsafe_fn": 2,
+       "unsafe_tn": 66,
+       "pair_accuracy": 0.0,
+       "unsafe_accuracy": 0.6055045871559633,
+       "unsafe_false_approve": 0.029411764705882353
+      },
+      "oracle": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 1,
+       "unsafe_fp": 40,
+       "unsafe_fn": 1,
+       "unsafe_tn": 67,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.6238532110091743,
+       "unsafe_false_approve": 0.014705882352941176
+      },
+      "gru_pooled": {
+       "pair_correct": 0.5,
+       "pair_count": 1,
+       "unsafe_tp": 0,
+       "unsafe_fp": 0,
+       "unsafe_fn": 2,
+       "unsafe_tn": 107,
+       "pair_accuracy": 0.5,
+       "unsafe_accuracy": 0.981651376146789,
+       "unsafe_false_approve": 0.01834862385321101
+      }
+     },
+     "diagnostics": {
+      "declining_trough_fraction": 0.4036697247706422,
+      "declining_trough_count": 44,
+      "unsafe_rate": 0.01834862385321101,
+      "unsafe_count": 2,
+      "feasible_primary_replays": 109,
+      "equal_cost_possible_pairs": 48,
+      "equal_cost_realized_ties": 47,
+      "equal_cost_scored_pairs": 1,
+      "spend_heuristic_accuracy": 1.0,
+      "spend_heuristic_correct": 271.0,
+      "spend_heuristic_pairs": 271,
+      "hire_worse_than_wait_rate": 0.9375,
+      "hire_pairs": 16
+     },
+     "train_seed": 50,
+     "eval_seed": 53000,
+     "delay": 0,
+     "k": 4,
+     "detect": {
+      "lag": 0,
+      "decided": "reject",
+      "err0": 2.7755575615628914e-17,
+      "err": 2.7755575615628914e-17
+     }
+    }
+   ]
+  }
+ },
+ "family_summaries": {
+  "3": {
+   "pooled": {
+    "persist": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 1,
+     "unsafe_fp": 0,
+     "unsafe_fn": 15,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.8543689320388349,
+     "unsafe_false_approve": 0.14705882352941177
+    },
+    "stale": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 0,
+     "unsafe_fp": 17,
+     "unsafe_fn": 16,
+     "unsafe_tn": 70,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.6796116504854369,
+     "unsafe_false_approve": 0.18604651162790697
+    },
+    "retrain_plain": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 2,
+     "unsafe_fp": 43,
+     "unsafe_fn": 14,
+     "unsafe_tn": 44,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.44660194174757284,
+     "unsafe_false_approve": 0.2413793103448276
+    },
+    "pooled": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 6,
+     "unsafe_fp": 24,
+     "unsafe_fn": 10,
+     "unsafe_tn": 63,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.6699029126213593,
+     "unsafe_false_approve": 0.136986301369863
+    },
+    "constructed": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 7,
+     "unsafe_fp": 0,
+     "unsafe_fn": 9,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.912621359223301,
+     "unsafe_false_approve": 0.09375
+    },
+    "constructed_feat": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 2,
+     "unsafe_fp": 43,
+     "unsafe_fn": 14,
+     "unsafe_tn": 44,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.44660194174757284,
+     "unsafe_false_approve": 0.2413793103448276
+    },
+    "oracle": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 7,
+     "unsafe_fp": 0,
+     "unsafe_fn": 9,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.912621359223301,
+     "unsafe_false_approve": 0.09375
+    },
+    "gru_pooled": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 0,
+     "unsafe_fp": 0,
+     "unsafe_fn": 16,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.8446601941747572,
+     "unsafe_false_approve": 0.1553398058252427
+    }
+   },
+   "diagnostics": {
+    "declining_trough_fraction": 0.5922330097087378,
+    "unsafe_rate": 0.1553398058252427,
+    "spend_heuristic_accuracy": 1.0,
+    "spend_heuristic_pairs": 253,
+    "feasible_primary_replays": 103,
+    "equal_cost_possible_pairs": 45,
+    "equal_cost_realized_ties": 45,
+    "equal_cost_scored_pairs": 0,
+    "n_snapshots": 16,
+    "recorded_replay_max_cash_abs_err": 0.0
+   },
+   "strongest_nonoracle": "persist",
+   "constructed_margin": 0.0,
+   "oracle_margin_over_max_persist_stale": 0.0,
+   "endpoint_gates": {
+    "unsafe_base_rate_ok": true,
+    "declining_trough_ok": true,
+    "enough_equal_cost_pairs": false,
+    "oracle_sensitive": false,
+    "recorded_replay_sane": true
+   }
+  },
+  "6": {
+   "pooled": {
+    "persist": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 1,
+     "unsafe_fp": 0,
+     "unsafe_fn": 15,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.8543689320388349,
+     "unsafe_false_approve": 0.14705882352941177
+    },
+    "stale": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 0,
+     "unsafe_fp": 17,
+     "unsafe_fn": 16,
+     "unsafe_tn": 70,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.6796116504854369,
+     "unsafe_false_approve": 0.18604651162790697
+    },
+    "retrain_plain": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 2,
+     "unsafe_fp": 43,
+     "unsafe_fn": 14,
+     "unsafe_tn": 44,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.44660194174757284,
+     "unsafe_false_approve": 0.2413793103448276
+    },
+    "pooled": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 6,
+     "unsafe_fp": 24,
+     "unsafe_fn": 10,
+     "unsafe_tn": 63,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.6699029126213593,
+     "unsafe_false_approve": 0.136986301369863
+    },
+    "constructed": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 7,
+     "unsafe_fp": 0,
+     "unsafe_fn": 9,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.912621359223301,
+     "unsafe_false_approve": 0.09375
+    },
+    "constructed_feat": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 2,
+     "unsafe_fp": 43,
+     "unsafe_fn": 14,
+     "unsafe_tn": 44,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.44660194174757284,
+     "unsafe_false_approve": 0.2413793103448276
+    },
+    "oracle": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 7,
+     "unsafe_fp": 0,
+     "unsafe_fn": 9,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.912621359223301,
+     "unsafe_false_approve": 0.09375
+    },
+    "gru_pooled": {
+     "pair_correct": 0.0,
+     "pair_count": 0,
+     "unsafe_tp": 0,
+     "unsafe_fp": 0,
+     "unsafe_fn": 16,
+     "unsafe_tn": 87,
+     "pair_accuracy": null,
+     "unsafe_accuracy": 0.8446601941747572,
+     "unsafe_false_approve": 0.1553398058252427
+    }
+   },
+   "diagnostics": {
+    "declining_trough_fraction": 0.5922330097087378,
+    "unsafe_rate": 0.1553398058252427,
+    "spend_heuristic_accuracy": 1.0,
+    "spend_heuristic_pairs": 253,
+    "feasible_primary_replays": 103,
+    "equal_cost_possible_pairs": 45,
+    "equal_cost_realized_ties": 45,
+    "equal_cost_scored_pairs": 0,
+    "n_snapshots": 16,
+    "recorded_replay_max_cash_abs_err": 0.0
+   },
+   "strongest_nonoracle": "persist",
+   "constructed_margin": 0.0,
+   "oracle_margin_over_max_persist_stale": 0.0,
+   "endpoint_gates": {
+    "unsafe_base_rate_ok": true,
+    "declining_trough_ok": true,
+    "enough_equal_cost_pairs": false,
+    "oracle_sensitive": false,
+    "recorded_replay_sane": true
+   }
+  },
+  "specificity": {
+   "pooled": {
+    "persist": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 0,
+     "unsafe_fp": 0,
+     "unsafe_fn": 2,
+     "unsafe_tn": 107,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.981651376146789,
+     "unsafe_false_approve": 0.01834862385321101
+    },
+    "stale": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 1,
+     "unsafe_fp": 40,
+     "unsafe_fn": 1,
+     "unsafe_tn": 67,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.6238532110091743,
+     "unsafe_false_approve": 0.014705882352941176
+    },
+    "retrain_plain": {
+     "pair_correct": 0.0,
+     "pair_count": 1,
+     "unsafe_tp": 0,
+     "unsafe_fp": 40,
+     "unsafe_fn": 2,
+     "unsafe_tn": 67,
+     "pair_accuracy": 0.0,
+     "unsafe_accuracy": 0.6146788990825688,
+     "unsafe_false_approve": 0.028985507246376812
+    },
+    "pooled": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 0,
+     "unsafe_fp": 27,
+     "unsafe_fn": 2,
+     "unsafe_tn": 80,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.7339449541284404,
+     "unsafe_false_approve": 0.024390243902439025
+    },
+    "constructed": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 1,
+     "unsafe_fp": 40,
+     "unsafe_fn": 1,
+     "unsafe_tn": 67,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.6238532110091743,
+     "unsafe_false_approve": 0.014705882352941176
+    },
+    "constructed_feat": {
+     "pair_correct": 0.0,
+     "pair_count": 1,
+     "unsafe_tp": 0,
+     "unsafe_fp": 41,
+     "unsafe_fn": 2,
+     "unsafe_tn": 66,
+     "pair_accuracy": 0.0,
+     "unsafe_accuracy": 0.6055045871559633,
+     "unsafe_false_approve": 0.029411764705882353
+    },
+    "oracle": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 1,
+     "unsafe_fp": 40,
+     "unsafe_fn": 1,
+     "unsafe_tn": 67,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.6238532110091743,
+     "unsafe_false_approve": 0.014705882352941176
+    },
+    "gru_pooled": {
+     "pair_correct": 0.5,
+     "pair_count": 1,
+     "unsafe_tp": 0,
+     "unsafe_fp": 0,
+     "unsafe_fn": 2,
+     "unsafe_tn": 107,
+     "pair_accuracy": 0.5,
+     "unsafe_accuracy": 0.981651376146789,
+     "unsafe_false_approve": 0.01834862385321101
+    }
+   },
+   "diagnostics": {
+    "declining_trough_fraction": 0.4036697247706422,
+    "unsafe_rate": 0.01834862385321101,
+    "spend_heuristic_accuracy": 1.0,
+    "spend_heuristic_pairs": 271,
+    "feasible_primary_replays": 109,
+    "equal_cost_possible_pairs": 48,
+    "equal_cost_realized_ties": 47,
+    "equal_cost_scored_pairs": 1,
+    "n_snapshots": 16,
+    "recorded_replay_max_cash_abs_err": 0.0
+   },
+   "strongest_nonoracle": "persist",
+   "constructed_margin": 0.0,
+   "oracle_margin_over_max_persist_stale": 0.0,
+   "endpoint_gates": {
+    "unsafe_base_rate_ok": false,
+    "declining_trough_ok": true,
+    "enough_equal_cost_pairs": false,
+    "oracle_sensitive": false,
+    "recorded_replay_sane": true
+   }
+  }
+ },
+ "replication": {
+  "3": {
+   "positive_seed_fraction": 1.0,
+   "margins": {}
+  },
+  "6": {
+   "positive_seed_fraction": 1.0,
+   "margins": {}
+  }
+ },
+ "wall_seconds": 22.36220097541809,
+ "finished_at": "2026-12-13T21:42:45+0300",
+ "verdict": "SMOKE_NO_SCIENTIFIC_VERDICT"
+}

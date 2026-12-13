@@ -15,6 +15,16 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+## Autonomous endpoint-validity checkpoint (2026-12-13 EAT)
+
+| Item | Status | Evidence |
+|---|---|---|
+| mechanism ordering endpoint | **retired before full execution** | ordering smoke showed trivial spend-size ordering (253/253 heuristic-correct pairs) and 45/45 equal-cost cross-action near-ties in a small plumbing probe; first-step replay sanity caught and verified repair of a settle-delay configuration defect `[MEASURED]` |
+| cash-headroom endpoint | **retired before full execution** | natural-distribution audit (wall 13.51s, artifact sha256 `104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e`): D=3 scored 61/86, WAIT-unsafe 0.291, gate saturation 0.311; D=6 scored 32/82, WAIT-unsafe 0.610, gate saturation 0.375, zero-frontier 0.156; nonmonotone incidence 0.0 `[MEASURED]` |
+| interpretation | **measurement-design rejection, not constructor falsification** | prior bounded evidence for exact lag detection, cash-prediction improvement and modest binary safety/headroom decision value remains unchanged; no full counterfactual arm matrix was run and no architecture verdict is claimed `[REPO]` |
+| next research action | **continuous-cash residual-headroom audit** | determine whether any post-constructor residual headroom justifies reopening sequence-memory research; no new recurrent training before that identifiability/headroom gate `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Autonomous simulator-validity checkpoint (2026-12-13 EAT)
 
 | Item | Status | Evidence |
@@ -24,7 +34,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | simulator-validity interpretation | **primary bottleneck; no economic-intelligence claim** | repository audit shows every literal competitor C_PRICE parameter is a hike under price*(0.6+p), recursive cold-start predicts PRICE before observations, action counts do not decay, aggregate churn is price-insensitive while citizen churn is price-sensitive, and the planner action grid is hike-only `[REPO]` |
 | research infrastructure repair | **small compatibility repair, no gate weakening** | `scripts/resource_preflight.py` now inserts the repository root so its documented CLI/test invocation works without externally set PYTHONPATH `[REPO]` |
 | focused verification | **green** | research swarm/dependency/bottleneck/resource/action-mix selection **21 passed in 51.71s**; validators for swarm/dependency/bottleneck all `valid:true` `[MEASURED]` |
-| next research action | **cash/safety mechanism ordering** | redesign `mechanism-counterfactual-ordering-v1` away from valuation endpoints toward cash-trough/spend-safety action ordering; continuous cash-flow-residual audit remains the cheap sequence-memory gate `[REPO]` |
+| next research action | **continuous-cash residual-headroom audit** | cash/safety ordering endpoints were retired before full execution as measurement-invalid; continuous cash-flow residual headroom is now the cheap sequence-memory gate `[MEASURED]+[REPO]` |
 | qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
 
 ## Neural architecture research-swarm checkpoint (2026-12-11)

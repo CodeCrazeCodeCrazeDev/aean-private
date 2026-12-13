@@ -2095,7 +2095,7 @@
     },
     {
       "acceptance_criteria": {
-        "completion": "predeclared cash-trough ordering matrix implemented, smoke-tested and executed with endpoint informativeness gates intact"
+        "completion": "endpoint retirement decision documented with smoke/audit evidence; full matrix intentionally not executed"
       },
       "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
       "candidate_architecture": "neuro_symbolic.mechanism_counterfactual_ordering",
@@ -2103,7 +2103,33 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/mechanism_counterfactual_ordering_smoke.json",
+          "sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
+          "role": "ordering endpoint smoke plumbing probe"
+        },
+        {
+          "path": "data/mechanism_cash_headroom_counterfactual_smoke.json",
+          "sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+          "role": "headroom implementation smoke probe"
+        },
+        {
+          "path": "data/cash_headroom_endpoint_audit.json",
+          "sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
+          "role": "natural-distribution endpoint feasibility audit"
+        },
+        {
+          "path": "scripts/mechanism_counterfactual_ordering.py",
+          "sha256": "762780eb2fbeaba0a4898a09bab418431a8565a542e2084de7ea5a1225dacaf3",
+          "role": "ordering implementation retained for provenance"
+        },
+        {
+          "path": "scripts/mechanism_cash_headroom_counterfactual.py",
+          "sha256": "2c103fc91742930b2dde3fb67c1af5f520a8d377462661fe528efb7c9c658111",
+          "role": "headroom implementation retained for provenance"
+        }
+      ],
       "experiment_configuration": {
         "protocol": "mechanism-counterfactual-ordering-v1",
         "stage": "design_before_execution",
@@ -2309,13 +2335,38 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "predeclared_redesign_ready_for_implementation",
+      "state": "closed_retired_endpoint_invalid_before_full",
       "task_id": "T-20261213-mechanism-counterfactual-ordering-design",
       "worker_ids": [
         "W02",
         "W01",
         "W09"
-      ]
+      ],
+      "endpoint_retirement": {
+        "ts_eat": "2026-12-13T17:05:00+03:00",
+        "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
+        "evidence": {
+          "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
+          "ordering_smoke_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
+          "headroom_smoke_artifact": "data/mechanism_cash_headroom_counterfactual_smoke.json",
+          "headroom_smoke_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+          "natural_distribution_endpoint_audit": "data/cash_headroom_endpoint_audit.json",
+          "natural_distribution_endpoint_audit_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e"
+        },
+        "measured_endpoint_facts": [
+          "ordering smoke plumbing probe: spend-size heuristic correctness was 253/253 pairs and all 45 equal-immediate-cost cross-action pairs were realized near-ties; smoke only, not a scientific arm comparison",
+          "cash-headroom natural-distribution audit: D=3 scored 61/86 snapshots, wait-unsafe rate 0.291, gate saturation 0.311; D=6 scored 32/82, wait-unsafe rate 0.610, gate saturation 0.375, zero-frontier rate 0.156",
+          "cash-headroom audit observed zero non-monotone safe-set incidence in both delay families"
+        ],
+        "methodological_defects": [
+          "pure cash-trough ordering is dominated by trivial immediate-spend size ordering, while equal-cost action contrasts are near-tied because troughs often occur before delayed benefits can matter",
+          "under the established runway-floor safety semantics, most natural D=6 proposal states are censored because even WAIT cannot maintain the floor for the required D+2 horizon; the SPEND-only action set is too impoverished to represent real responses such as RAISE or cost reduction",
+          "a substantial minority of frontiers coincide with the immediate survival-gate boundary, meaning the gate rather than hidden settlement knowledge sets the answer",
+          "an absolute oracle-frontier calibration gate is not logically valid for single stochastic replays because the mechanism oracle knows the settlement lag but not future revenue, whale churn or regulatory shocks"
+        ],
+        "scientific_interpretation": "This is a rejection of the proposed measurement endpoints, not a falsification of mechanism construction. Prior binary safety and headroom-policy evidence remains the bounded decision evidence; the incremental endpoint sharpening was judged too contrived and low-value to justify a full matrix.",
+        "opportunity_cost_decision": "full mechanism-ordering/headroom matrices were not run; compute is redirected to the continuous-cash residual-headroom identifiability gate"
+      }
     },
     {
       "acceptance_criteria": {
@@ -2430,7 +2481,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-13T14:45:00+03:00",
+  "updated_at": "2026-12-13T17:05:00+03:00",
   "workers": [
     {
       "active_task": null,

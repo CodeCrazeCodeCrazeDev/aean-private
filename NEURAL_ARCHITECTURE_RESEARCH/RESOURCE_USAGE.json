@@ -29,13 +29,13 @@
       "run_log_sha256": "95911b58d432dfae8b1a14dedb9ab1beb15e42f5462c0cc6c5383bc0690b3d3e"
     },
     "mechanism-counterfactual-ordering-v1": {
-      "actual_cpu_seconds": 0,
+      "status": "retired_before_full_endpoint_invalid",
       "budget_max_cpu_minutes": 120,
-      "status": "predeclared_redesign_ready_for_implementation",
-      "redesign_direction": "cash-trough/spend-safety action ordering; not valuation endpoint",
-      "target_cpu_minutes": 90,
-      "training": "small GRU transition control inside synthetic diagnostic only; no real-evidence training",
-      "endpoint": "cash-trough-margin pairwise action ordering"
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 19.872089624404907,
+      "training": "none beyond smoke GRU plumbing",
+      "artifact_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
+      "note": "smoke plumbing only; no scientific matrix or verdict"
     },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,
@@ -78,6 +78,22 @@
       "parallelism": "single_process",
       "status": "measured",
       "training": "none; fixed synthetic policies only"
+    },
+    "mechanism-cash-headroom-counterfactual-smoke": {
+      "status": "smoke_completed_endpoint_not_promoted",
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 24.268237352371216,
+      "artifact_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+      "training": "20-step GRU plumbing only",
+      "note": "implementation smoke; no science verdict"
+    },
+    "cash-headroom-endpoint-natural-distribution-audit-v0": {
+      "status": "measured_endpoint_feasibility_audit",
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 13.511237144470215,
+      "artifact_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
+      "training": "none",
+      "note": "used to retire endpoint before full execution"
     }
   },
   "hardware": {
@@ -107,5 +123,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T13:20:50+03:00"
+  "updated_at": "2026-12-13T17:05:00+03:00"
 }
