@@ -292,3 +292,118 @@ maximum recovery if every Tier B row is approved: **6,530,625,488 bytes**
 - Windows, Program Files, pagefile, hibernation, Recycle Bin and installed
   global Python packages such as TensorFlow. Those require separate operator
   decisions and are not represented as low-risk disposable cleanup.
+
+## Controlled storage-recovery execution (2026-12-13)
+
+Execution checkpoint: `9a0d143e1dae864c3d257ecdde2901e8dbab5278`.
+The operator approved exactly **SR-002, SR-005, SR-007, SR-009, SR-013 and
+SR-014**, explicitly kept **SR-006**, and left every unmentioned row in KEEP
+state. No other cleanup row was executed.
+
+### Agent-side execution result
+
+| row | result | measured bytes removed | post-execution state |
+|---|---:|---:|---|
+| SR-002 | completed | 260,070,947 | exact VS Code installer-residue directory absent |
+| SR-005 | completed | 245,856,928 | exact Claude updater-backup file absent |
+| SR-007 | completed | 234,248,864 | exact Claude 2.1.150 archive absent |
+| SR-013 | completed through `python -m pip cache purge` | 14,149,965 | pip cache reduced to 665 bytes of post-purge metadata/residue |
+| SR-014 | completed through `npm cache clean --force` | 16,892,221 | npm cache reduced to 1,214,052 bytes of post-clean cache/log residue |
+| SR-009 | **not removed agent-side** | 0 | all five files remain because Devin is running; see operator-only instructions below |
+| SR-006 | explicitly kept | 0 | still present, 245,856,928 bytes, sha256 `408ddf27d45fc6b6516843c0513072bc0f474d7bface60ae8bbbc633bef9feb2` |
+
+Direct measured recovery from completed rows: **771,218,925 bytes**
+(about 771 MB decimal / 735.5 MiB). The approved but unexecuted SR-009 row
+remains worth **177,954,528 bytes** if its preconditions still hold when
+Devin is closed. The small difference from the recorded approval maximum is
+post-clean package-cache residue, not an additional approved cleanup target.
+
+Filesystem free space after the agent-side cleanup verification was
+**7,682,846,720 bytes** with C: 93.97% used; RAM available was
+**1,290,821,632 bytes** with RAM 84.8% used. Free-space movement on this
+workstation is noisy because unrelated user/system processes were active;
+therefore the direct measured bytes above, not a before/after filesystem
+delta, are the reliable recovery figure.
+
+### Operator-only SR-009 instructions
+
+Do **not** run this while Devin is open. Closing Devin will terminate the
+agent session, so this row is deliberately operator-only. After closing all
+Devin windows/processes, open a separate PowerShell terminal and run the
+following validation-guarded commands exactly. They verify filename, byte
+length and SHA256 before removal, skip any changed file, and do not touch
+`sessions.db`, `.trash`, CachedData or any other Devin state:
+
+```powershell
+if (Get-Process -Name Devin -ErrorAction SilentlyContinue) {
+    throw "Devin is still running. Close all Devin processes before running SR-009 cleanup."
+}
+
+$base = Join-Path $env:APPDATA 'devin\CachedExtensionVSIXs'
+$expected = @{
+    '.1f908aca-98e2-4d8d-91b6-a145fa5adef3' = @{ Bytes = 8898865;  Sha256 = 'faa6cce3d7fe170aeb36f29230cc52aba4084ba55346e586779bdaf0632ae579' }
+    '.4c688fb8-8c1b-4dea-8afc-50466b38a7c9' = @{ Bytes = 11525303; Sha256 = 'cadea400bc05ae99e045a1aa3773a6d66a82d1f74866b308471ec6667d2b2c8e' }
+    '.76100ae6-ff6b-4f4c-a467-23d40be06ade' = @{ Bytes = 64260544; Sha256 = '9ad79d59bd3742be6602e1e4b6716721e6d827b616782e0e0341dbd9001dc308' }
+    '.8816c0a2-835b-4c6b-8362-64ad6eba9c82' = @{ Bytes = 22257848; Sha256 = '96d23d7c0ece4724ea749047d9a7aa7aec6a988bd6d92ba7b787402356e5c351' }
+    '.ea663a3a-4dda-4e8e-80e3-33d1639f13c9' = @{ Bytes = 71011968; Sha256 = '4b850680c7e2d6d61d92f8ecc11d8c8f235c94e99a765c33308c180351b1d559' }
+}
+
+$recovered = 0
+foreach ($entry in $expected.GetEnumerator()) {
+    $path = Join-Path $base $entry.Key
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        Write-Host "SKIP missing: $path"
+        continue
+    }
+    $file = Get-Item -LiteralPath $path
+    if ($file.Length -ne $entry.Value.Bytes) {
+        Write-Warning "SKIP changed size: $path"
+        continue
+    }
+    $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $entry.Value.Sha256) {
+        Write-Warning "SKIP changed hash: $path"
+        continue
+    }
+    Remove-Item -LiteralPath $path -ErrorAction Stop
+    if (-not (Test-Path -LiteralPath $path)) {
+        $recovered += $entry.Value.Bytes
+        Write-Host "REMOVED $($entry.Key) ($($entry.Value.Bytes) bytes)"
+    }
+}
+Write-Host "SR-009 recovered bytes: $recovered"
+```
+
+If any row reports changed size/hash, leave it in place and re-inventory
+rather than forcing deletion. Extensions can be re-downloaded; the deletion
+itself is not undoable.
+
+### Post-cleanup verification
+
+Measured after the completed rows:
+
+- AEAN Git object check: `git fsck --full --no-dangling` exited 0.
+- Focused activation/research-registry regression: **36 passed in 19.60s**
+  using `tests/test_activation_review_packages.py`,
+  `tests/test_research_dependency_graph.py`,
+  `tests/test_research_swarm_registry.py`,
+  `tests/test_bottleneck_architecture_registry.py`,
+  `tests/test_neural_research_program_specs.py` and
+  `tests/test_prospective_activation_controls.py`.
+- AEAN constitution verifier exited 0; `scripts/program_status.py` exited 0.
+- Protected artifact hashes were unchanged for the neural checkpoint,
+  external-clarification communication file, reviewer-recruitment file,
+  neural activation cycle report, independent-review package, CAUSEE public
+  copy, canonical verdict and evaluation baselines.
+- Python 3.11.15 and pip 24.0 remained functional; imports passed for
+  `numpy`, `yaml`, `websockets`, `arch` and `xgboost`.
+- Claude CLI remained functional: `2.1.178 (Claude Code)`, exit 0.
+- VS Code remained functional through `bin/code.cmd --version`: `1.150.0`,
+  commit `c1c08d4bc39acf595a956a93846b9cd257d466af`, `x64`, exit 0.
+- Governance state remains `NO_QUALIFIED_ARCHITECTURE` and
+  `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; the frozen gate remains 0
+  verified eligible decisions and 0 verified eligible ventures toward 500/20.
+- Neural training remained inactive, production remained unchanged, no
+  external communications were sent and additional spending remained $0.
+
+The full repository test suite was not run; no full-suite pass is claimed.
