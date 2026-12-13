@@ -2,13 +2,12 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
   "current_wave": [
-    "permutation-inference-audit-v1",
-    "action-divergence-effective-sample-v1",
     "defer-spec-jitter-v1",
     "model-free-bandit-control-v1"
   ],
   "frontier_questions": [
     {
+      "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
       "question": "Do exact permutation and action-support audits preserve or invalidate the synthetic evidence underlying the strongest learned arm?",
       "question_id": "Q-STAT-001",
       "rationale": "highest information per cost; can invalidate the base rate before further architecture search",
@@ -26,7 +25,7 @@
         "permutation-inference-audit-v1",
         "action-divergence-effective-sample-v1"
       ],
-      "status": "active_predeclared"
+      "status": "measured_completed"
     },
     {
       "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
@@ -155,5 +154,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T12:01:17+03:00"
+  "updated_at": "2026-12-13T12:17:54+03:00"
 }

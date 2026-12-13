@@ -14,15 +14,16 @@
       ],
       "hypothesis": "Large ToM effects remain significant under exact inference; borderline moderate cells can move materially but existing promotion/collapse labels probably do not flip.",
       "hypothesis_id": "H-STAT-001",
+      "measured_outcome": "three significance labels flipped; large ToM wins remained significant",
       "predeclared_prediction": "no promoted verdict flips; largest discrepancies occur where n is small or deltas are tied/zero-heavy",
       "resource_budget": "minutes; no training/network/spend",
-      "status": "predeclared_active",
+      "status": "measured_partially_falsified",
       "worker_lane": "W10 Independent Scientific Evaluation"
     },
     {
       "baselines": [
-        "rules_policy action on identical state",
-        "trt_w06_defer step sidecar"
+        "rules_policy action identity on same state",
+        "ungated trt_w06 step sidecar"
       ],
       "experiment_protocol": "action-divergence-effective-sample-v1",
       "falsification_criteria": [
@@ -30,11 +31,13 @@
         "high divergence without concentration",
         "citizen differences are not structural ties"
       ],
-      "hypothesis": "The apparent edge is concentrated in a minority of non-rules actions, especially price aggression; citizen ties are structural.",
+      "hypothesis": "The ungated trt_w06 effect is concentrated in a minority of non-rules actions, especially price aggression. The available sidecar cannot measure the defer-gated arm.",
       "hypothesis_id": "H-DIV-001",
-      "predeclared_prediction": "divergence and positive delta mass will be low/concentrated, reducing effective support far below nominal cell counts",
+      "measured_outcome": "divergence broad, but shifted-ToM mass ~95.7%/99.6% concentrated in one PRICE pair",
+      "pre_result_correction": "input corrected before execution from trt_w06_defer to ungated trt_w06",
+      "predeclared_prediction": "ungated trt_w06 divergence and delta mass will be concentrated, especially in PRICE actions; citizen defer-gate ties cannot be assessed from this file",
       "resource_budget": "minutes; no training/network/spend",
-      "status": "predeclared_active",
+      "status": "measured_mixed",
       "worker_lane": "W11 Adversarial Research and Security"
     },
     {

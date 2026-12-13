@@ -5,6 +5,27 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
+## Autonomous architecture research state (2026-12-13 EAT)
+
+The first autonomous evaluation wave has measured two methodological diagnostics.
+`permutation-inference-audit-v1` found exact sign-flip inference stable for the
+large synthetic ToM wins but unstable for three normal-approximation collapse
+labels in zero/tie-heavy cells. `action-divergence-effective-sample-v1` rejected
+the sparse-frequency hypothesis: ungated `trt_w06` diverged almost universally.
+It also sharpened the mechanism concern: shifted-ToM counterfactual effect mass
+was concentrated in `PRICE(p0=0.6)` with top-pair shares 0.957 positive and
+0.996 negative. Interpretation: broad behavioral deviation implementing a narrow
+myopic mechanism, not broad validated economic judgment.
+
+**Next executable research action:** implement and smoke-test
+`defer-spec-jitter-v1` and `model-free-bandit-control-v1` exactly as predeclared,
+then evaluate whether the apparent synthetic edge is robust or model-free
+explainable. In parallel, finish the design gate for
+`mechanism-counterfactual-ordering-v1`. Treat the continuous-cash endpoint lane
+as likely defer/reject unless a cheap residual analysis exposes post-constructor
+headroom. These are synthetic/methodological diagnostics only; they do not count
+toward the frozen 500/20 evidence gate.
+
 ## Activation critical path (2026-12-13 UTC)
 
 External activation preparation has now been reconciled with operator-connected

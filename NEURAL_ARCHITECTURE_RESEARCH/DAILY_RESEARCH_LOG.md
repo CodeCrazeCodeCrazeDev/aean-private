@@ -534,3 +534,10 @@ Abandoned the resource-efficient SSM action-ranker ordering screen before accept
 ---
 ## 2026-12-11 ssm-dynamics-hidden-lag-v1 — SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN [MEASURED]
 Predeclared continuous-input hidden-settlement-lag diagnostic completed. At primary scale 8, exact next-bin cash miss on lag3 was persistence 0.2903, ridge 0.5188, MLP 0.7124, GRU 0.6935, SSM 0.7312. Mean simple-baseline improvements: GRU -0.4032, SSM -0.4409; every SSM seed was negative and episode-cluster intervals excluded zero. SSM was cheaper than GRU (params ratio 0.883, train CPU ratio 0.807) and numerically stable, but mean cash improvement vs GRU was -0.0376. Sample scaling 4->8 improved GRU/SSM modestly but did not close the persistence gap. Runtime 117.686s wall / 51.578s process CPU. Artifact data/ssm_dynamics_hidden_lag.json sha256 8ddfe8d997d6fbaa1de6b48a78f75377489787629f54333d2da07a5dd95d7d09; run log sha256 dbc5cdc475ce3598f279da5031d2f2c7e21368f1e0da0a8cdd68baedbd8de1cc. Bounded synthetic negative only; no real-world economic-intelligence or qualification claim. Consequence: stop state-space/sequence-memory tuning on this endpoint unless a materially different bottleneck is predeclared.
+---
+## 2026-12-13 permutation-inference-audit-v1 — STATISTICALLY_UNSTABLE_PRIOR [MEASURED]
+Exact sign-flip audit of 28 stored synthetic arm/table cells. Large ToM wins remained significant, but three normal-approximation loss labels flipped to nonsignificant after exact Holm correction. Artifact `data/permutation_inference_audit.json` sha256 `c4bb0567aecf090264ef9eb01272f639bf58776ff1d4987b4f13b821f6eb1a69`. Methodological only.
+
+---
+## 2026-12-13 action-divergence-effective-sample-v1 — broad divergence, narrow price mechanism [MEASURED]
+617 ungated trt_w06 decisions. Overall divergence 0.958, so sparse-frequency hypothesis rejected; shifted_tom positive/negative counterfactual mass concentrated in PRICE(p0=0.6) at 0.957/0.996 top-pair shares. Artifact `data/action_divergence_effective_sample.json` sha256 `c71a8121dc018d6f230302e2cbdd5bb34b0f664514da2b3285f8f203fb2e08f1`. Diagnostic only.

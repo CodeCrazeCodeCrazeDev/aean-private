@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T12:01:17+03:00",
+  "updated_eat": "2026-12-13T12:17:54+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2813,7 +2813,7 @@
     },
     {
       "protocol": "permutation-inference-audit-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T12:01:17+03:00",
       "hypothesis": "Exact paired sign-flip permutation inference is needed to test whether normal-approximation p-values used in prior synthetic promotion gates are decision-stable.",
       "target_project": "AEAN",
@@ -2868,21 +2868,26 @@
         "secondary analysis of existing artifacts",
         "sign-flip null assumes exchangeability of paired cell deltas",
         "does not repair adaptive-design bias or simulator validity"
-      ]
+      ],
+      "measured": "2026-12-13T12:17:54+03:00",
+      "verdict": "STATISTICALLY_UNSTABLE_PRIOR",
+      "artifact_sha256": "c4bb0567aecf34fc17de4778b31508d5f7261d610c9a8b8fdd3a7d7f980c03e2",
+      "runtime_wall_seconds": 0.9618902206420898,
+      "result": "28 stored cells recomputed. Exact sign-flip inference preserved the large synthetic ToM wins but flipped three negative labels to nonsignificant after exact Holm correction. Citizen tables under defer were explicit zero ties. Methodological instability only; not arm-safety evidence or qualification."
     },
     {
       "protocol": "action-divergence-effective-sample-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T12:01:17+03:00",
       "hypothesis": "The learned-arm effect may be concentrated in sparse divergent actions rather than broad decision improvement, making nominal paired-cell counts overstate effective support.",
       "target_project": "AEAN",
       "candidate_architecture": "evaluation_infrastructure.action_support_audit",
       "baselines": [
         "rules_policy action identity on same state",
-        "trt_w06_defer frozen step records"
+        "ungated trt_w06 step sidecar (not the defer-gated arm)"
       ],
       "dataset": {
-        "identity": "existing data/trt_w06_steps.jsonl step sidecar; no new simulation/training",
+        "identity": "existing data/trt_w06_steps.jsonl ungated trt_w06 step sidecar; no new simulation/training",
         "license": "repository-generated synthetic or existing repository artifact; never counts as real evidence",
         "source_artifact": "existing committed artifact or generated at run time",
         "source_sha256": null
@@ -2901,7 +2906,9 @@
           "delta mass in divergent/concordant decisions",
           "action-type concentration",
           "episode concentration"
-        ]
+        ],
+        "input_semantics": "ungated trt_w06 ranker-PUCT vs rules; it cannot measure the defer gate or prove citizen structural ties",
+        "sparse_support_rule": "SPARSE_EFFECT_SUPPORT iff divergent-step rate <0.50 and either the top divergent action/parameter pair accounts for >=0.50 of positive delta mass or >=0.50 of absolute negative delta mass; otherwise BROAD_OR_MIXED_SUPPORT. Episode support is reported separately because steps are autocorrelated."
       },
       "evaluation_metrics": [
         "action agreement rate",
@@ -2909,7 +2916,7 @@
         "survival/reward delta attribution",
         "effective support summary"
       ],
-      "verdict_rule": "ACTION_SUPPORT_AUDIT_COMPLETE iff concordant/divergent attribution is reproducible and concentration is reported by table/action/episode. SPARSE_EFFECT_SUPPORT if most positive delta mass is confined to a small divergent subset; BROAD_EFFECT_SUPPORT otherwise. Diagnostic only.",
+      "verdict_rule": "ACTION_SUPPORT_AUDIT_COMPLETE iff concordant/divergent attribution is reproducible and concentration is reported by table/action/episode using the ungated trt_w06 sidecar. SPARSE_EFFECT_SUPPORT or BROAD_OR_MIXED_SUPPORT follows the predeclared operational rule in experiment_configuration. Diagnostic only; it does not measure the defer-gated arm.",
       "failure_criteria": [
         "missing action identity",
         "treating exact citizen ties as learned performance",
@@ -2932,7 +2939,13 @@
         "sidecar schema may not contain every paired outcome field",
         "secondary analysis only",
         "does not prove causality or real-world value"
-      ]
+      ],
+      "pre_result_methodological_correction": "Before execution, input semantics were corrected: data/trt_w06_steps.jsonl is an ungated trt_w06 sidecar, not trt_w06_defer. The audit therefore tests concentration of the ungated ranker mechanism; defer-gate citizen ties are already structural and cannot be measured from this file.",
+      "measured": "2026-12-13T12:17:54+03:00",
+      "verdict": "ACTION_SUPPORT_AUDIT_COMPLETE_BROAD_OR_MIXED_SUPPORT",
+      "artifact_sha256": "c71a8121dc01c0eeb46c075016009705cf67485f1004da5d040493fb12ba4ba3",
+      "runtime_wall_seconds": 0.05020928382873535,
+      "result": "617 ungated trt_w06 decisions. Divergence rate 0.958, so sparse-frequency prediction rejected. Shifted-ToM delta mass remained concentrated in PRICE(p0=0.6): top-pair shares 0.957 positive and 0.996 negative. Broad behavioral deviation implements a narrow price mechanism."
     },
     {
       "protocol": "defer-spec-jitter-v1",

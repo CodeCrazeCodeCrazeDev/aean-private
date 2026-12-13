@@ -1805,7 +1805,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
+          "sha256": "80b6df5c9eb426d5f14ccc62cd6477ca6563fbeb00e4fb59092dfbdcbc92660f",
           "state": "rejected_hypothesis_and_execution_decision_register"
         },
         {
@@ -1867,7 +1867,13 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/permutation_inference_audit.json",
+          "sha256": "c4bb0567aecf34fc17de4778b31508d5f7261d610c9a8b8fdd3a7d7f980c03e2",
+          "state": "measured_methodological_audit"
+        }
+      ],
       "experiment_configuration": {
         "output": "data/permutation_inference_audit.json",
         "protocol": "permutation-inference-audit-v1"
@@ -1877,6 +1883,11 @@
         "secondary analysis only",
         "does not fix adaptive-design bias or simulator validity"
       ],
+      "measured_result": {
+        "significance_label_flip_count": 3,
+        "verdict": "STATISTICALLY_UNSTABLE_PRIOR",
+        "zero_tie_cell_count": 8
+      },
       "random_seeds": {
         "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
       },
@@ -1893,7 +1904,7 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "predeclared_not_started",
+      "state": "measured_statistically_unstable_prior",
       "task_id": "T-20261213-permutation-inference-audit",
       "worker_ids": [
         "W10",
@@ -1910,7 +1921,13 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/action_divergence_effective_sample.json",
+          "sha256": "c71a8121dc01c0eeb46c075016009705cf67485f1004da5d040493fb12ba4ba3",
+          "state": "measured_action_support_audit"
+        }
+      ],
       "experiment_configuration": {
         "input": "data/trt_w06_steps.jsonl",
         "output": "data/action_divergence_effective_sample.json",
@@ -1921,6 +1938,12 @@
         "sidecar-dependent secondary analysis",
         "diagnostic rather than promotion evidence"
       ],
+      "measured_result": {
+        "overall_divergence_rate": 0.9578606158833063,
+        "tom_top_negative_pair_share": 0.9964713883884044,
+        "tom_top_positive_pair_share": 0.956770072287748,
+        "verdict": "ACTION_SUPPORT_AUDIT_COMPLETE_BROAD_OR_MIXED_SUPPORT"
+      },
       "random_seeds": {
         "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
       },
@@ -1937,7 +1960,7 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "predeclared_not_started",
+      "state": "measured_broad_frequency_but_price_concentrated_effect",
       "task_id": "T-20261213-action-divergence-effective-sample",
       "worker_ids": [
         "W11",
@@ -2123,7 +2146,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-13T12:01:17+03:00",
+  "updated_at": "2026-12-13T12:17:54+03:00",
   "workers": [
     {
       "active_task": null,

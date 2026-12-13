@@ -60,9 +60,25 @@
       "hypothesis": "the trt_w06_defer ToM edge is robust evidence of general economic judgment",
       "lesson": "delayed labels decompose the edge into myopic price aggression; scope qualification is historical bookkeeping, not independent architecture qualification",
       "status": "strongly_challenged_not_architecture_qualification"
+    },
+    {
+      "evidence_refs": [
+        "data/permutation_inference_audit.json"
+      ],
+      "hypothesis": "normal-approximation significance labels in zero-heavy paired synthetic survival cells are reliable at small nonzero support",
+      "lesson": "report nonzero support and exact/permutation inference before architecture selection",
+      "status": "rejected_bounded_methodological"
+    },
+    {
+      "evidence_refs": [
+        "data/action_divergence_effective_sample.json"
+      ],
+      "hypothesis": "ungated trt_w06 improvement is supported only by sparse divergent decisions",
+      "lesson": "policy divergence is broad; the precise concern is concentration of effect mass in price aggression",
+      "status": "rejected_in_frequency_form"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T12:01:17+03:00"
+  "updated_at": "2026-12-13T12:17:54+03:00"
 }

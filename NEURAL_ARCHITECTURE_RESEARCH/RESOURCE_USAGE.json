@@ -9,8 +9,10 @@
   "experiments": {
     "action-divergence-effective-sample-v1": {
       "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 0.05020928382873535,
+      "artifact_sha256": "c71a8121dc01c0eeb46c075016009705cf67485f1004da5d040493fb12ba4ba3",
       "budget_max_cpu_minutes": 10,
-      "status": "predeclared_not_started"
+      "status": "measured"
     },
     "continuous-cash-endpoint-v1": {
       "actual_cpu_seconds": 0,
@@ -36,8 +38,10 @@
     },
     "permutation-inference-audit-v1": {
       "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 0.9618902206420898,
+      "artifact_sha256": "c4bb0567aecf34fc17de4778b31508d5f7261d610c9a8b8fdd3a7d7f980c03e2",
       "budget_max_cpu_minutes": 10,
-      "status": "predeclared_not_started"
+      "status": "measured"
     }
   },
   "hardware": {
@@ -67,5 +71,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T12:01:17+03:00"
+  "updated_at": "2026-12-13T12:17:54+03:00"
 }

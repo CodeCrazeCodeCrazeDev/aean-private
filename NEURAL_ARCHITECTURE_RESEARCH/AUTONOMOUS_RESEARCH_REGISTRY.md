@@ -771,3 +771,7 @@ original exact-bin endpoint is weakened by bin width/persistence dominance and
 very few independent episodes. The frozen negative verdict
 `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN` is preserved; no tuning is reopened.
 Future architecture studies must pass the identifiability gate before training.
+
+## 2026-12-13 autonomous architecture research wave — first evaluation audits `[MEASURED]`
+
+The autonomous wave began by testing the evaluation basis of the apparent strongest learned arm rather than adding capacity. Exact sign-flip inference found the large synthetic ToM wins stable but three prior collapse labels statistically unstable under exact/Holm inference. Action-support analysis rejected the sparse-frequency hypothesis: ungated `trt_w06` diverged almost universally. It also sharpened the mechanistic concern: shifted-ToM positive and negative counterfactual mass are concentrated in one price-aggression pair. Scientific interpretation: broad behavioral deviation implementing a narrow myopic mechanism. Qualification remains `NO_QUALIFIED_ARCHITECTURE`; these are synthetic/methodological diagnostics only.

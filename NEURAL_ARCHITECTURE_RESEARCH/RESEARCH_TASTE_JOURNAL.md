@@ -34,3 +34,20 @@ This journal records judgment, not progress theater. Synthetic screens never qua
 ## Entry 003 — infrastructure repair interpretation
 
 The four `tests/test_full_system_architecture.py` failures were documentation/contract-index drift, not a substantive architectural defect: the canonical full-system architecture document existed but was not referenced from README, and contract rows had drifted after the invariant epilogue. They were repaired without weakening the validator. A separate stale Qwen provider defect was also found: the retired Qwen implementation was still imported by `LocalQwenProvider`; it is now a fail-closed retired compatibility stub. This prevents accidental resurrection of a retired route and does not authorize any model use.
+
+
+## Entry 004 — pre-result correction and first falsified prediction (2026-12-13T12:08:58+03:00)
+
+**Correction before execution.** The step sidecar planned for `action-divergence-effective-sample-v1` is an **ungated `trt_w06`** audit file, not a `trt_w06_defer` file. The predeclaration was corrected before analysis. The audit can test action concentration in the ungated ranker mechanism; it cannot measure the defer gate. Citizen ties under defer are already structural by construction and must not be presented as learned safety.
+
+**Measured surprise from `permutation-inference-audit-v1`.** My prediction that no significance labels would flip was partially wrong. Exact sign-flip inference preserved the large synthetic ToM wins, but three negative labels flipped from significant losses to non-significant under Holm correction: `ranker_mlp` in-distribution and ungated `trt_w06` on citizen-shift tables. This does **not** show those arms are safe; the mean losses remain negative and the exact test exposes how little nonzero paired support exists. The correct lesson is that the normal approximation overstated collapse confidence in tie/zero-heavy discrete cells, while the large ToM effect remains statistically stable within the synthetic artifact family.
+
+**Research judgment update.** Before any architecture credit is assigned, effective-support analysis is now even more important: discrete paired survival cells contain many ties, so nominal n=12 or n=16 can overstate the evidence. Future promotion infrastructure should report nonzero support and exact/permutation inference alongside normal approximations.
+
+## Entry 005 — measured outcome of the first two audits
+
+`permutation-inference-audit-v1` produced `STATISTICALLY_UNSTABLE_PRIOR`. The exact test did not overturn the large synthetic ToM wins, but it exposed overconfident normal-approximation collapse labels in zero-heavy cells. My no-flip prediction was wrong. This increases the value of support-aware evaluation and decreases confidence in fine-grained architecture comparisons that rely on small nonzero paired samples.
+
+`action-divergence-effective-sample-v1` produced `BROAD_OR_MIXED_SUPPORT` under the predeclared operational rule because divergence was nearly universal, not sparse. That part of my prediction was wrong. The more important scientific result is that the shifted-ToM counterfactual effect mass is still overwhelmingly concentrated in one price-aggression pair. The correct synthesis is not "broad judgment" versus "artifact"; it is **broad behavioral deviation implementing a narrow myopic mechanism**. This strengthens the case for model-free and mechanism-counterfactual controls while weakening the case for crediting neural sequence capacity itself.
+
+Decision consequence: continue with spec-jitter and model-free bandit controls. Do not use the permutation instability to excuse the citizen harm; mean losses and mechanistic price concentration remain adverse evidence. Do not use the broad divergence rate to claim general intelligence either.
