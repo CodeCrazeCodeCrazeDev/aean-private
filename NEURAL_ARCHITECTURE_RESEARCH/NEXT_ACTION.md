@@ -7,25 +7,9 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 ## Autonomous architecture research state (2026-12-13 EAT)
 
-The first autonomous evaluation wave has measured two methodological diagnostics.
-`permutation-inference-audit-v1` found exact sign-flip inference stable for the
-large synthetic ToM wins but unstable for three normal-approximation collapse
-labels in zero/tie-heavy cells. `action-divergence-effective-sample-v1` rejected
-the sparse-frequency hypothesis: ungated `trt_w06` diverged almost universally.
-It also sharpened the mechanism concern: shifted-ToM counterfactual effect mass
-was concentrated in `PRICE(p0=0.6)` with top-pair shares 0.957 positive and
-0.996 negative. Interpretation: broad behavioral deviation implementing a narrow
-myopic mechanism, not broad validated economic judgment.
+Two decisive diagnostics are now measured. `defer-spec-jitter-v1` falsified bounded spec-fragility: the shifted-ToM survival edge is robust across tested axes/cash/salary perturbations (+0.375 to +0.403). `ranker-tom-response-ablation-v1` then separated survival from valuation: the frozen ranker survival edge remains above threshold under both recursive-response controls (+0.264 no-response, +0.319 undercut versus +0.389 legacy), but the mean return gap collapses from +36.80 legacy to +0.56/+4.08. Scientific interpretation: survival adaptation may be real inside this simulator family, but most valuation improvement is artifact-sensitive; neither result validates economic intelligence because no competitor can actually cut price, aggregate churn is price-insensitive and the founder action grid is hike-only `[REPO]`.
 
-**Next executable research action:** finish the running full
-`defer-spec-jitter-v1` matrix without changing its predeclared cells, and finish
-the design/implementation gate for `mechanism-counterfactual-ordering-v1`.
-`model-free-bandit-control-v1` is now measured `MODEL_FREE_INSUFFICIENT`; it did
-not reproduce the ToM survival edge, but it independently exposed repeated
-compounding PRICE hikes as a synthetic endpoint exploit. Treat the continuous-cash
-endpoint lane as likely defer/reject unless a cheap residual analysis exposes
-post-constructor headroom. These are synthetic/methodological diagnostics only;
-they do not count toward the frozen 500/20 evidence gate.
+**Next executable research action:** redesign and predeclare `mechanism-counterfactual-ordering-v1` around cash-trough/spend-safety action ordering rather than valuation/return ordering, using oracle/pooled/stale/constructed controls and delayed-horizon labels. Run the cheap continuous-cash residual-headroom audit as the sequence-memory gate before any recurrent architecture work. Do not run further valuation-ranker probes until competitor price semantics/action support are repaired behind new protocol IDs. These remain synthetic diagnostics only; they do not count toward the frozen 500/20 evidence gate.
 
 ## Activation critical path (2026-12-13 UTC)
 

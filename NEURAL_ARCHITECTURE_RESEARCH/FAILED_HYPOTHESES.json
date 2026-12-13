@@ -84,9 +84,20 @@
       "hypothesis": "the predeclared conservative contextual bandit can reproduce the synthetic ToM survival edge",
       "lesson": "simple online bandit control did not reproduce survival improvement, but its high-return outliers independently exposed repeated price-hike endpoint exploitation; absence of evidence is specific to this fixed algorithm and budget",
       "status": "rejected_bounded_synthetic"
+    },
+    {
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+      "evidence_refs": [
+        "data/defer_spec_jitter.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/EXPERIMENT_MANIFEST.json#defer-spec-jitter-v1"
+      ],
+      "hypothesis": "the exact-spec shifted-ToM edge is partially spec-fitted and degrades under bounded parameter jitter",
+      "hypothesis_id": "H-JITTER-001",
+      "lesson": "the learned edge is not fragile to the tested axes/starting-cash/salary perturbations; interpretability, not robustness, is the immediate failure mode because the market-response endpoint is artifact-suspect",
+      "status": "rejected_bounded_spec_jitter_family"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T12:48:04+03:00"
+  "updated_at": "2026-12-13T13:48:00+03:00"
 }

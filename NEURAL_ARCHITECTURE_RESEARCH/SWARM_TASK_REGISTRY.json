@@ -903,7 +903,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
-          "sha256": "e8494758d8bfc4db79d9664b18e0dfaf1a6765bec36551579921e5146be0351e",
+          "sha256": "53e4452c624f32cd27655927b1035a8ea72fc016c145a3a72617c8d7d7ec6442",
           "state": "registry_validated"
         }
       ],
@@ -938,7 +938,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "registry_validated_hypotheses_not_approved_targets",
+      "state": "registry_updated_validity_bottleneck_active",
       "task_id": "T-20261211-bottleneck-architecture-registry",
       "worker_ids": [
         "W01",
@@ -1977,7 +1977,13 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/defer_spec_jitter.json",
+          "sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+          "state": "measured_gitignored_artifact"
+        }
+      ],
       "experiment_configuration": {
         "output": "data/defer_spec_jitter.json",
         "protocol": "defer-spec-jitter-v1",
@@ -2004,13 +2010,20 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "predeclared_not_started",
+      "state": "measured_completed_bounded",
       "task_id": "T-20261213-defer-spec-jitter",
       "worker_ids": [
         "W04",
         "W08",
         "W10"
-      ]
+      ],
+      "measured_result": {
+        "citizen_regressions": 0,
+        "shifted_tom_delta_max": 0.4027777777777778,
+        "shifted_tom_delta_min": 0.37500000000000006,
+        "verdict": "INCONCLUSIVE_OR_MIXED",
+        "wall_seconds": 3535.4198803901672
+      }
     },
     {
       "acceptance_criteria": {
@@ -2093,12 +2106,14 @@
       "evidence_artifacts": [],
       "experiment_configuration": {
         "protocol": "mechanism-counterfactual-ordering-v1",
-        "stage": "design_before_execution"
+        "stage": "design_before_execution",
+        "redesign_direction": "cash-trough/spend-safety action ordering with oracle/pooled controls and delayed-horizon labels"
       },
       "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
       "known_limitations": [
         "not yet implemented",
-        "mechanism transfer may fail"
+        "mechanism transfer may fail",
+        "prediction-level constructor-vs-GRU/ridge comparison already closed; valuation endpoint artifact-suspect"
       ],
       "random_seeds": {
         "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
@@ -2116,7 +2131,7 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "queued_design",
+      "state": "highest_value_design_next",
       "task_id": "T-20261213-mechanism-counterfactual-ordering-design",
       "worker_ids": [
         "W02",
@@ -2167,9 +2182,77 @@
         "W02",
         "W08"
       ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "legacy replication plus both response controls across all predeclared cells with paired rules controls and downside metrics"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "ranker_ordering_trt_w06_defer.frozen_mechanism_ablation",
+      "dataset": {
+        "identity": "repository-generated synthetic paired shifted-ToM episodes using frozen checkpoints",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/ranker_tom_response_ablation.json",
+          "sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+          "state": "measured_gitignored_artifact"
+        }
+      ],
+      "experiment_configuration": {
+        "output": "data/ranker_tom_response_ablation.json",
+        "protocol": "ranker-tom-response-ablation-v1",
+        "smoke_output": "data/ranker_tom_response_ablation_smoke.json",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "controls replace only the first two recursive competitors; other competitors retain legacy no-cut price semantics",
+        "evaluation-only and simulator-family specific"
+      ],
+      "measured_result": {
+        "interpretation": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+        "return_gap": {
+          "legacy": 36.798040466888494,
+          "no_price_response": 0.5567257516617367,
+          "price_aware_undercut": 4.076213582611395
+        },
+        "survival_delta": {
+          "legacy": 0.38888888888888895,
+          "no_price_response": 0.2638888888888889,
+          "price_aware_undercut": 0.3194444444444445
+        },
+        "verdict": "RANKER_TOM_EDGE_ROBUST_TO_RESPONSE",
+        "wall_seconds": 1806.4806032180786
+      },
+      "random_seeds": {
+        "design": "predeclared frozen checkpoints/eval seeds; no post-hoc selection"
+      },
+      "research_dependencies": [
+        "tom-price-response-sensitivity-v1",
+        "price-horizon-endpoint-audit-v1"
+      ],
+      "research_hypothesis": "If the frozen ranker promotion depends on recursive-competitor PRICE-response exploitation, its shifted-ToM survival edge collapses under no-response and price-aware-undercut controls.",
+      "resource_budget": {
+        "expected_runtime_minutes": 30,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "measured_completed_mixed",
+      "task_id": "T-20261213-ranker-tom-response-ablation",
+      "worker_ids": [
+        "W06",
+        "W08",
+        "W12"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T12:48:04+03:00",
+  "updated_at": "2026-12-13T14:20:00+03:00",
   "workers": [
     {
       "active_task": null,

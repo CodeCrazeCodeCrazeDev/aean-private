@@ -1,6 +1,6 @@
 {
   "registry_id": "bottleneck-architecture-registry-v1",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-13T14:20:00+03:00",
   "baseline_commit": "25f3d26",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
@@ -23,9 +23,18 @@
       "capability_id": "economic_state_representation",
       "capability": "Economic state representation",
       "measured_evidence": [
-        {"label": "REPO", "evidence": "the 19-field observation schema excludes hidden receivables and settlement delay even though billed revenue and cash are observable"},
-        {"label": "MEASURED", "evidence": "prior forecast isolation found persistence/ridge stronger than the neural world model on most one-step fields"},
-        {"label": "MEASURED", "evidence": "hidden-lag exact cash-bin persistence miss was 0.2903 while GRU/SSM were worse at the tested scale"}
+        {
+          "label": "REPO",
+          "evidence": "the 19-field observation schema excludes hidden receivables and settlement delay even though billed revenue and cash are observable"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "prior forecast isolation found persistence/ridge stronger than the neural world model on most one-step fields"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "hidden-lag exact cash-bin persistence miss was 0.2903 while GRU/SSM were worse at the tested scale"
+        }
       ],
       "bottleneck_assessment": "observability, provenance, target definition and quantization are larger problems than representational capacity at current evidence scale",
       "simple_or_data_resolution": "enrich the typed evidence/state schema with dated receivables, cash-flow identity, continuous outcomes and as-of/known-at fields before adding neural capacity",
@@ -39,23 +48,38 @@
       "capability_id": "uncertainty_estimation",
       "capability": "Uncertainty estimation and deferral",
       "measured_evidence": [
-        {"label": "MEASURED", "evidence": "regime-aware uncertainty was better than a baseline in a prior probe but lagged regime shifts"},
-        {"label": "MEASURED", "evidence": "defer coverage is scoped to marked shifts and preregistered prediction-error breaches, not unmarked dynamics drift"}
+        {
+          "label": "MEASURED",
+          "evidence": "regime-aware uncertainty was better than a baseline in a prior probe but lagged regime shifts"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "defer coverage is scoped to marked shifts and preregistered prediction-error breaches, not unmarked dynamics drift"
+        }
       ],
       "bottleneck_assessment": "the system lacks calibrated outcome-side uncertainty and reliable detection of unmarked distribution shift",
       "simple_or_data_resolution": "preregistered prediction/outcome pairing, conformal or statistical calibration and outcome-triggered review are simpler than new neural uncertainty machinery",
       "neural_advantage_hypothesis": "possible only if nonlinear uncertainty improves forward calibration after enough real or temporally valid synthetic outcomes exist",
       "status": "measurement_and_calibration_first",
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "blockers": ["B-real-decision-corpus", "B-independent-review"],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-independent-review"
+      ],
       "next_validated_step": "collect paired forecasts/outcomes and measure calibration before considering a learned uncertainty architecture"
     },
     {
       "capability_id": "temporal_dynamics",
       "capability": "Temporal economic dynamics",
       "measured_evidence": [
-        {"label": "MEASURED", "evidence": "ssm-dynamics-hidden-lag-v1 verdict SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN; SSM and GRU did not beat persistence on the frozen exact-bin endpoint"},
-        {"label": "MEASURED", "evidence": "retrospective audit found hidden lag structurally identifiable in controlled continuous observations, but exact-bin quantization, persistence dominance and few independent episodes weakened the original learning test"}
+        {
+          "label": "MEASURED",
+          "evidence": "ssm-dynamics-hidden-lag-v1 verdict SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN; SSM and GRU did not beat persistence on the frozen exact-bin endpoint"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "retrospective audit found hidden lag structurally identifiable in controlled continuous observations, but exact-bin quantization, persistence dominance and few independent episodes weakened the original learning test"
+        }
       ],
       "bottleneck_assessment": "the failed endpoint does not justify further sequence-model tuning; the next bottleneck is designing a decision-relevant continuous or cash-flow-residual target with adequate independent episodes",
       "simple_or_data_resolution": "use cash-flow identities, lagged regression and continuous residual prediction as the next simple baselines",
@@ -69,53 +93,83 @@
       "capability_id": "long_horizon_planning",
       "capability": "Long-horizon planning",
       "measured_evidence": [
-        {"label": "MEASURED", "evidence": "closed-loop PUCT outperformed rules under theory-of-mind competitors but not under citizen demand; env-oracle headroom remained high"},
-        {"label": "MEASURED", "evidence": "deeper action ranking and model rollouts were previously weak or negative relative to shallow/simple controls"}
+        {
+          "label": "MEASURED",
+          "evidence": "closed-loop PUCT outperformed rules under theory-of-mind competitors but not under citizen demand; env-oracle headroom remained high"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "deeper action ranking and model rollouts were previously weak or negative relative to shallow/simple controls"
+        }
       ],
       "bottleneck_assessment": "planning performance is constrained by model fidelity and substrate mismatch more than search depth",
       "simple_or_data_resolution": "use shallow validated rollouts, defer when model error is high and compare against rules under each demand substrate",
       "neural_advantage_hypothesis": "a better learned transition model could help only where opponent/adaptive structure is actually predictive of outcomes",
-      "status": "substrate_specific_positive_but_not_general",
+      "status": "endpoint_validity_blocking_interpretation",
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "blockers": [],
-      "next_validated_step": "if pursued, isolate why ToM advantage fails under citizen demand before changing the planner architecture"
+      "next_validated_step": "redesign mechanism counterfactual ordering around cash-trough/spend-safety action ordering rather than valuation endpoints"
     },
     {
       "capability_id": "causal_inference",
       "capability": "Causal inference",
       "measured_evidence": [
-        {"label": "REPO", "evidence": "declared causal edges and do() calls in an unvalidated model are not causal proof"},
-        {"label": "MEASURED", "evidence": "World Bank randomized-treatment metadata is available, but treatment assignment is not itself a venture-operator decision under the frozen corpus definition"}
+        {
+          "label": "REPO",
+          "evidence": "declared causal edges and do() calls in an unvalidated model are not causal proof"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "World Bank randomized-treatment metadata is available, but treatment assignment is not itself a venture-operator decision under the frozen corpus definition"
+        }
       ],
       "bottleneck_assessment": "there is no validated causal decision-outcome corpus or identification strategy sufficient for neural causal architecture claims",
       "simple_or_data_resolution": "pre-specified adjustment, randomized experiment analysis and transparent causal diagrams are required before representation learning",
       "neural_advantage_hypothesis": "untested and currently premature",
       "status": "evidence_blocked",
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "blockers": ["B-real-decision-corpus", "B-independent-review", "B-operator-authorization"],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-independent-review",
+        "B-operator-authorization"
+      ],
       "next_validated_step": "complete licensing/schema/duplication review for legitimate longitudinal or experimental economic datasets"
     },
     {
       "capability_id": "counterfactual_reasoning",
       "capability": "Counterfactual reasoning",
       "measured_evidence": [
-        {"label": "REPO", "evidence": "sandbox counterfactuals are synthetic reasoning and cannot be logged as realized evidence"},
-        {"label": "MEASURED", "evidence": "simulated candidate comparisons have utility for prioritization but not causal proof"}
+        {
+          "label": "REPO",
+          "evidence": "sandbox counterfactuals are synthetic reasoning and cannot be logged as realized evidence"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "simulated candidate comparisons have utility for prioritization but not causal proof"
+        }
       ],
       "bottleneck_assessment": "counterfactual estimates are only as credible as the validated causal/transition model and decision-outcome data beneath them",
       "simple_or_data_resolution": "paired scenario audits, sensitivity analyses and explicit assumptions are sufficient at current evidence scale",
       "neural_advantage_hypothesis": "premature until transition and causal bottlenecks are resolved",
       "status": "downstream_of_causal_and_dynamics_evidence",
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
-      "blockers": ["B-real-decision-corpus"],
+      "blockers": [
+        "B-real-decision-corpus"
+      ],
       "next_validated_step": "validate prospective prediction/outcome pairs before any neural counterfactual model"
     },
     {
       "capability_id": "memory_knowledge_retention",
       "capability": "Memory and knowledge retention",
       "measured_evidence": [
-        {"label": "REPO", "evidence": "append-only evidence ledgers and typed provenance records already provide exact retention for business evidence"},
-        {"label": "MEASURED", "evidence": "the small hidden-lag sequence-memory diagnostic did not support GRU/SSM memory advantage on the frozen endpoint"}
+        {
+          "label": "REPO",
+          "evidence": "append-only evidence ledgers and typed provenance records already provide exact retention for business evidence"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "the small hidden-lag sequence-memory diagnostic did not support GRU/SSM memory advantage on the frozen endpoint"
+        }
       ],
       "bottleneck_assessment": "no decision-relevant neural memory bottleneck has survived; exact retention is a database/governance problem first",
       "simple_or_data_resolution": "use append-only storage, retrieval, indexes and temporal validity rules",
@@ -129,7 +183,10 @@
       "capability_id": "continual_learning",
       "capability": "Continual learning and catastrophic forgetting",
       "measured_evidence": [
-        {"label": "NOT RUN", "evidence": "no adequate catastrophic-forgetting benchmark or real longitudinal update stream has been completed"}
+        {
+          "label": "NOT RUN",
+          "evidence": "no adequate catastrophic-forgetting benchmark or real longitudinal update stream has been completed"
+        }
       ],
       "bottleneck_assessment": "the existence and magnitude of catastrophic forgetting in the actual founder workflow is unmeasured",
       "simple_or_data_resolution": "versioned datasets, replay buffers, frozen checkpoints and periodic revalidation are simpler first-line controls",
@@ -143,30 +200,57 @@
       "capability_id": "multi_agent_coordination",
       "capability": "Multi-agent and competitor coordination",
       "measured_evidence": [
-        {"label": "MEASURED", "evidence": "PUCT had a measured advantage under adaptive theory-of-mind competitors but performed poorly under citizen demand"},
-        {"label": "REPO", "evidence": "synthetic citizens/cohorts are not validated human populations"}
+        {
+          "label": "MEASURED",
+          "evidence": "tom-price-response-sensitivity-v1: fixed-policy 72-month return edge collapsed from +40.73 legacy to -5.54 no-price-response and -0.34 price-aware-undercut"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "price-horizon-endpoint-audit-v1: compounding moderate hikes did not reverse through 72 months under shifted-ToM"
+        },
+        {
+          "evidence": "all literal competitor C_PRICE parameters produce multipliers at least about x1.4 because competitor price semantics are price*(0.6+p); no competitor can actually cut price",
+          "label": "REPO"
+        },
+        {
+          "evidence": "PUCT had a measured advantage under adaptive theory-of-mind competitors but performed poorly under citizen demand",
+          "label": "MEASURED"
+        },
+        {
+          "evidence": "synthetic citizens/cohorts are not validated human populations",
+          "label": "REPO"
+        }
       ],
       "bottleneck_assessment": "the key weakness is substrate/generalization mismatch: adaptive opponent structure does not transfer automatically to population-level demand",
       "simple_or_data_resolution": "separate opponent-aware and demand-aware controllers, then compare against rules with matched budgets",
       "neural_advantage_hypothesis": "a compact opponent/demand representation could be tested if it predicts the measured substrate mismatch better than hand-specified regime features",
-      "status": "specific_unresolved_synthetic_bottleneck",
+      "status": "validity_artifact_blocking_interpretation",
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "blockers": [],
-      "next_validated_step": "highest-value exploratory neural-adjacent diagnostic, but only after a frozen hypothesis and identifiability gate; still not formal qualification"
+      "next_validated_step": "complete direct frozen-ranker competitor-response ablation; then repair/flag competitor pricing and response semantics under new protocol IDs"
     },
     {
       "capability_id": "stakeholder_aware_optimization",
       "capability": "Stakeholder-aware optimization",
       "measured_evidence": [
-        {"label": "REPO", "evidence": "citizen aggregates are synthetic demand diagnostics, not real stakeholder outcomes"},
-        {"label": "MEASURED", "evidence": "the controller that helped under adaptive competitors did not help under citizen demand"}
+        {
+          "label": "REPO",
+          "evidence": "citizen aggregates are synthetic demand diagnostics, not real stakeholder outcomes"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "the controller that helped under adaptive competitors did not help under citizen demand"
+        }
       ],
       "bottleneck_assessment": "real stakeholder objectives, constraints and outcomes are absent from the evidence base",
       "simple_or_data_resolution": "operator-declared stakeholder utility, constraints and real feedback measures must precede neural optimization",
       "neural_advantage_hypothesis": "premature without real stakeholder-linked decision outcomes",
       "status": "evidence_and_preference_blocked",
       "permitted_research_class": "dependent_on_operator_authorization",
-      "blockers": ["B-real-decision-corpus", "B-operator-authorization"],
+      "blockers": [
+        "B-real-decision-corpus",
+        "B-operator-authorization"
+      ],
       "next_validated_step": "operator-defined stakeholder objective and prospective evidence protocol"
     }
   ],
@@ -174,11 +258,19 @@
     {
       "family_id": "structured_statistical_world_model",
       "name": "Structured statistical economic world model",
-      "targeted_bottlenecks": ["economic_state_representation", "uncertainty_estimation", "temporal_dynamics"],
+      "targeted_bottlenecks": [
+        "economic_state_representation",
+        "uncertainty_estimation",
+        "temporal_dynamics"
+      ],
       "priority": 1,
       "status": "strongest_current_control_and_first_candidate",
-      "evidence_for": ["persistence/ridge and rules remain difficult for neural systems to beat on measured forecasting and operational endpoints"],
-      "evidence_against": ["limited nonlinear hidden-state reasoning; not a superior neural architecture by itself"],
+      "evidence_for": [
+        "persistence/ridge and rules remain difficult for neural systems to beat on measured forecasting and operational endpoints"
+      ],
+      "evidence_against": [
+        "limited nonlinear hidden-state reasoning; not a superior neural architecture by itself"
+      ],
       "permitted_research_class": "immediately_executable",
       "resource_fit": "excellent_cpu_low_memory",
       "next_falsifiable_hypothesis": "cash-flow-aware statistical residuals will dominate neural sequence forecasters when targets are continuous and temporally valid",
@@ -187,11 +279,18 @@
     {
       "family_id": "recurrent_latent_state_model",
       "name": "Recurrent latent-state economic dynamics model",
-      "targeted_bottlenecks": ["temporal_dynamics", "long_horizon_planning"],
+      "targeted_bottlenecks": [
+        "temporal_dynamics",
+        "long_horizon_planning"
+      ],
       "priority": 5,
       "status": "deprioritized_after_bounded_negative_hidden_lag_screen",
-      "evidence_for": ["hidden lag is structurally identifiable in controlled continuous observations"],
-      "evidence_against": ["GRU failed to beat persistence on the frozen exact-bin endpoint; behavioral lag recovery was possible but noisy and does not imply that the quantized endpoint was learnable at the tested sample size"],
+      "evidence_for": [
+        "hidden lag is structurally identifiable in controlled continuous observations"
+      ],
+      "evidence_against": [
+        "GRU failed to beat persistence on the frozen exact-bin endpoint; behavioral lag recovery was possible but noisy and does not imply that the quantized endpoint was learnable at the tested sample size"
+      ],
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "resource_fit": "acceptable_only_for_small_preflighted_diagnostics",
       "next_falsifiable_hypothesis": "none active; a materially different continuous residual target is required before any retest",
@@ -200,11 +299,19 @@
     {
       "family_id": "neuro_symbolic_economic_reasoning",
       "name": "Hybrid neural-symbolic economic reasoning",
-      "targeted_bottlenecks": ["economic_state_representation", "causal_inference", "counterfactual_reasoning"],
+      "targeted_bottlenecks": [
+        "economic_state_representation",
+        "causal_inference",
+        "counterfactual_reasoning"
+      ],
       "priority": 3,
       "status": "hypothesis_only_evidence_dependent",
-      "evidence_for": ["deterministic constraints, provenance and causal structure are currently more trustworthy than learned components"],
-      "evidence_against": ["no measured neural component advantage; symbolic layer may make neural computation unnecessary"],
+      "evidence_for": [
+        "deterministic constraints, provenance and causal structure are currently more trustworthy than learned components"
+      ],
+      "evidence_against": [
+        "no measured neural component advantage; symbolic layer may make neural computation unnecessary"
+      ],
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
       "resource_fit": "unknown_but_small_hybrid_tests_possible",
       "next_falsifiable_hypothesis": "a neural encoder must beat direct typed features when predicting held-out real outcomes under identical symbolic constraints",
@@ -213,11 +320,18 @@
     {
       "family_id": "compact_pretrained_economic_representation",
       "name": "Compact pretrained economic representation model",
-      "targeted_bottlenecks": ["economic_state_representation", "multi_agent_coordination"],
+      "targeted_bottlenecks": [
+        "economic_state_representation",
+        "multi_agent_coordination"
+      ],
       "priority": 6,
       "status": "deprioritized_compute_and_transfer_limited",
-      "evidence_for": ["compact sequence substrate can sometimes learn ordering/representation tasks"],
-      "evidence_against": ["competitive decision transfer failed in prior substrate-scoped evidence; local CPU/RAM makes broad pretraining unjustified"],
+      "evidence_for": [
+        "compact sequence substrate can sometimes learn ordering/representation tasks"
+      ],
+      "evidence_against": [
+        "competitive decision transfer failed in prior substrate-scoped evidence; local CPU/RAM makes broad pretraining unjustified"
+      ],
       "permitted_research_class": "dependent_on_additional_compute",
       "resource_fit": "poor_under_current_posture",
       "next_falsifiable_hypothesis": "none active without a targeted representation bottleneck and authorized compute",
@@ -226,11 +340,19 @@
     {
       "family_id": "probabilistic_neural_state_transition",
       "name": "Probabilistic neural state-transition model",
-      "targeted_bottlenecks": ["uncertainty_estimation", "temporal_dynamics", "long_horizon_planning"],
+      "targeted_bottlenecks": [
+        "uncertainty_estimation",
+        "temporal_dynamics",
+        "long_horizon_planning"
+      ],
       "priority": 4,
       "status": "hypothesis_only_calibration_data_needed",
-      "evidence_for": ["planning and deferral require uncertainty-aware transitions in principle"],
-      "evidence_against": ["existing uncertainty detection is lagging and neural forecasting has not beaten simple baselines"],
+      "evidence_for": [
+        "planning and deferral require uncertainty-aware transitions in principle"
+      ],
+      "evidence_against": [
+        "existing uncertainty detection is lagging and neural forecasting has not beaten simple baselines"
+      ],
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
       "resource_fit": "small_models_possible_but_evidence_insufficient",
       "next_falsifiable_hypothesis": "probabilistic neural transitions must improve forward calibration and decision regret over statistical uncertainty baselines",
@@ -239,11 +361,18 @@
     {
       "family_id": "causal_representation_learning",
       "name": "Causal representation learning",
-      "targeted_bottlenecks": ["causal_inference", "counterfactual_reasoning"],
+      "targeted_bottlenecks": [
+        "causal_inference",
+        "counterfactual_reasoning"
+      ],
       "priority": 7,
       "status": "premature_blocked_by_identification_evidence",
-      "evidence_for": ["causal decision-making is part of the long-term founder workflow"],
-      "evidence_against": ["no validated causal decision-outcome corpus or identification strategy currently exists"],
+      "evidence_for": [
+        "causal decision-making is part of the long-term founder workflow"
+      ],
+      "evidence_against": [
+        "no validated causal decision-outcome corpus or identification strategy currently exists"
+      ],
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
       "resource_fit": "irrelevant_until_evidence_exists",
       "next_falsifiable_hypothesis": "no legitimate experiment before corpus and identification review",
@@ -252,11 +381,18 @@
     {
       "family_id": "hierarchical_economic_decision_model",
       "name": "Hierarchical economic decision model",
-      "targeted_bottlenecks": ["long_horizon_planning", "stakeholder_aware_optimization"],
+      "targeted_bottlenecks": [
+        "long_horizon_planning",
+        "stakeholder_aware_optimization"
+      ],
       "priority": 8,
       "status": "hypothesis_only_no_measured_need",
-      "evidence_for": ["founder workflows have multiple timescales in principle"],
-      "evidence_against": ["shallow/simple systems have not yet been saturated by a measured timescale bottleneck"],
+      "evidence_for": [
+        "founder workflows have multiple timescales in principle"
+      ],
+      "evidence_against": [
+        "shallow/simple systems have not yet been saturated by a measured timescale bottleneck"
+      ],
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "resource_fit": "small_tests_possible_but_low_priority",
       "next_falsifiable_hypothesis": "must first demonstrate a timescale abstraction failure in the strongest flat baseline",
@@ -265,11 +401,19 @@
     {
       "family_id": "memory_augmented_economic_reasoning",
       "name": "Memory-augmented economic reasoning architecture",
-      "targeted_bottlenecks": ["memory_knowledge_retention", "continual_learning", "temporal_dynamics"],
+      "targeted_bottlenecks": [
+        "memory_knowledge_retention",
+        "continual_learning",
+        "temporal_dynamics"
+      ],
       "priority": 9,
       "status": "deprioritized_no_surviving_memory_bottleneck",
-      "evidence_for": ["longitudinal founder work requires memory in principle"],
-      "evidence_against": ["append-only retrieval is stronger for exact evidence; small sequence-memory diagnostic was negative; forgetting is unmeasured"],
+      "evidence_for": [
+        "longitudinal founder work requires memory in principle"
+      ],
+      "evidence_against": [
+        "append-only retrieval is stronger for exact evidence; small sequence-memory diagnostic was negative; forgetting is unmeasured"
+      ],
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "resource_fit": "poor_value_until_a_memory_failure_is_measured",
       "next_falsifiable_hypothesis": "none active; first measure retrieval/forgetting failure in the strongest baseline",
@@ -278,11 +422,18 @@
     {
       "family_id": "adaptive_computation_architecture",
       "name": "Adaptive computation architecture",
-      "targeted_bottlenecks": ["long_horizon_planning", "uncertainty_estimation"],
+      "targeted_bottlenecks": [
+        "long_horizon_planning",
+        "uncertainty_estimation"
+      ],
       "priority": 10,
       "status": "hypothesis_only_cost_model_missing",
-      "evidence_for": ["CPU constraints make adaptive compute attractive in principle"],
-      "evidence_against": ["no measured evidence that fixed compute is the binding bottleneck rather than data/evaluation/model fidelity"],
+      "evidence_for": [
+        "CPU constraints make adaptive compute attractive in principle"
+      ],
+      "evidence_against": [
+        "no measured evidence that fixed compute is the binding bottleneck rather than data/evaluation/model fidelity"
+      ],
       "permitted_research_class": "dependent_on_operator_authorization",
       "resource_fit": "potentially_good_but_unproven",
       "next_falsifiable_hypothesis": "requires a measured compute-cost/decision-value tradeoff and operator cost model",
@@ -290,14 +441,88 @@
     }
   ],
   "highest_value_unblocked_research_direction": {
-    "task": "multi-agent substrate mismatch diagnostic or continuous cash-flow-residual endpoint redesign",
-    "constraint": "must pass the identifiability gate before training and remains exploratory only",
-    "reason": "these are the only capability bottlenecks with specific measured synthetic evidence that are not directly blocked by the real-world corpus"
+    "task": "redesign mechanism counterfactual ordering around cash-trough/spend-safety endpoints; keep continuous cash-flow-residual endpoint analysis as the cheap sequence-memory gate",
+    "constraint": "no new neural training; preserve frozen artifacts; treat all synthetic outcomes as validity diagnostics rather than qualifying evidence",
+    "reason": "direct ranker response ablation is now measured; survival is robust to recursive-response controls but valuation is artifact-sensitive, so constructive architecture evidence must use cleaner cash/safety endpoints"
   },
   "do_not_do": [
+    "do not interpret synthetic valuation/ranker improvements as architectural evidence until competitor-price and endpoint validity controls are resolved",
     "do not tune GRU/SSM further on the frozen hidden-lag exact-bin endpoint",
     "do not combine architecture families into one large system",
     "do not treat synthetic diagnostic success as real-world economic intelligence",
     "do not initiate formal neural re-entry before the frozen evidence and governance gates permit it"
-  ]
+  ],
+  "evaluation_validity_overlay": {
+    "assessment": "evaluation validity, not sequence capacity, is the immediate bottleneck for interpreting synthetic architecture evidence",
+    "direct_ranker_ablation": {
+      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "interpretation": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+      "metrics": {
+        "legacy": {
+          "p_cash_neg_gap_mean": -0.2638888888888889,
+          "return_gap_ci95": [
+            14.656174856830631,
+            58.93990607694636
+          ],
+          "return_gap_mean": 36.798040466888494,
+          "survival_delta_ci95": [
+            0.26604565481746434,
+            0.5117321229603136
+          ],
+          "survival_delta_mean": 0.38888888888888895
+        },
+        "no_price_response": {
+          "p_cash_neg_gap_mean": -0.20833333333333331,
+          "return_gap_ci95": [
+            0.0921206606349475,
+            1.021330842688526
+          ],
+          "return_gap_mean": 0.5567257516617367,
+          "survival_delta_ci95": [
+            0.16994622303949364,
+            0.35783155473828415
+          ],
+          "survival_delta_mean": 0.2638888888888889
+        },
+        "price_aware_undercut": {
+          "p_cash_neg_gap_mean": -0.2361111111111111,
+          "return_gap_ci95": [
+            1.3274631966925168,
+            6.824963968530273
+          ],
+          "return_gap_mean": 4.076213582611395,
+          "survival_delta_ci95": [
+            0.20963144657733784,
+            0.4292574423115511
+          ],
+          "survival_delta_mean": 0.3194444444444445
+        }
+      },
+      "verdict": "RANKER_TOM_EDGE_ROBUST_TO_RESPONSE"
+    },
+    "measured_evidence": [
+      {
+        "evidence": "tom-price-response-sensitivity-v1: fixed-policy 72-month return edge collapsed from +40.73 legacy to -5.54 no-price-response and -0.34 price-aware-undercut",
+        "label": "MEASURED"
+      },
+      {
+        "evidence": "price-horizon-endpoint-audit-v1: compounding moderate hikes did not reverse through 72 months under shifted-ToM",
+        "label": "MEASURED"
+      },
+      {
+        "evidence": "all literal competitor C_PRICE parameters produce multipliers at least about x1.4 because competitor price semantics are price*(0.6+p); no competitor can actually cut price",
+        "label": "REPO"
+      },
+      {
+        "evidence": "RecursiveCompetitor cold-start predicts PRICE before observations and lifetime action counts do not decay despite a bounded-window claim",
+        "label": "REPO"
+      },
+      {
+        "evidence": "aggregate installed-customer churn is price-insensitive, while citizen-substrate churn is price-sensitive; substrate comparisons are asymmetric",
+        "label": "REPO"
+      }
+    ],
+    "next_validated_step": "complete ranker-tom-response-ablation-v1 and redesign mechanism counterfactual ordering around cash/safety rather than valuation",
+    "status": "decisive_active_bottleneck"
+  }
 }

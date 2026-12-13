@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T13:20:50+03:00",
+  "updated_eat": "2026-12-13T14:20:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -2949,7 +2949,7 @@
     },
     {
       "protocol": "defer-spec-jitter-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T12:01:17+03:00",
       "hypothesis": "The exact-spec synthetic ToM advantage of trt_w06_defer may be spec-fitted; robustness under bounded EconomyConfig jitter is a necessary generalization test.",
       "target_project": "AEAN",
@@ -3047,7 +3047,71 @@
         "simulator-family robustness only",
         "jitter distribution chosen by investigator",
         "existing checkpoints embody prior adaptive-design information"
-      ]
+      ],
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+      "measured": "2026-12-13T13:48:00+03:00",
+      "result": {
+        "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+        "citizen_regressions": [],
+        "citizen_tables": "all exact ties under the observable defer gate; structural guard, not learned safety evidence",
+        "fragile_cells": [],
+        "in_distribution_survival_delta_by_cell": {
+          "axes10": 0.11111111111111112,
+          "axes25": 0.06944444444444446,
+          "combined25": 0.11111111111111112,
+          "config25": 0.1527777777777778,
+          "exact": 0.1388888888888889
+        },
+        "interpretation": "shifted-ToM survival edge is robust across the tested axes/config jitter grid, but the overall verdict remains mixed because in-distribution axes10/axes25 do not reach the +0.15 threshold. Because endpoint validity is artifact-suspect, this is robustness of a simulator-specific effect, not evidence of economic intelligence.",
+        "robust_positive_cells": [
+          [
+            "axes10",
+            "shifted_tom"
+          ],
+          [
+            "axes25",
+            "shifted_tom"
+          ],
+          [
+            "config25",
+            "in_distribution"
+          ],
+          [
+            "config25",
+            "shifted_tom"
+          ],
+          [
+            "combined25",
+            "shifted_tom"
+          ]
+        ],
+        "shifted_tom_holm_p_by_cell": {
+          "axes10": 1.240182920655045e-11,
+          "axes25": 2.6491096253361545e-10,
+          "combined25": 9.964267122320344e-13,
+          "config25": 2.4299574339739995e-09,
+          "exact": 8.760589545119858e-09
+        },
+        "shifted_tom_return_gap_by_cell": {
+          "axes10": 36.75133609574389,
+          "axes25": 36.76356323511038,
+          "combined25": 36.96671671027656,
+          "config25": 36.95381607638165,
+          "exact": 36.798040466888494
+        },
+        "shifted_tom_survival_delta_by_cell": {
+          "axes10": 0.4027777777777778,
+          "axes25": 0.4027777777777778,
+          "combined25": 0.3888888888888889,
+          "config25": 0.37500000000000006,
+          "exact": 0.38888888888888895
+        },
+        "verdict": "INCONCLUSIVE_OR_MIXED",
+        "wall_seconds": 3535.4198803901672
+      },
+      "run_log_sha256": "95911b58d432dfae8b1a14dedb9ab1beb15e42f5462c0cc6c5383bc0690b3d3e",
+      "runtime_wall_seconds": 3535.4198803901672,
+      "verdict": "INCONCLUSIVE_OR_MIXED"
     },
     {
       "protocol": "model-free-bandit-control-v1",
@@ -3293,7 +3357,7 @@
     },
     {
       "protocol": "ranker-tom-response-ablation-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T13:20:50+03:00",
       "hypothesis": "If the frozen ranker promotion depends on the same recursive-competitor PRICE-response artifact, its shifted-ToM survival edge will collapse under no-response and price-aware-undercut controls; if it persists, the architecture may capture strategic value beyond the artifact.",
       "target_project": "AEAN",
@@ -3363,7 +3427,58 @@
         "shifted_tom only",
         "survival horizon remains 24 months",
         "response controls are mechanism counterfactuals, not validated real market behavior"
-      ]
+      ],
+      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "measured": "2026-12-13T14:20:00+03:00",
+      "result": {
+        "formal_verdict_interpretation": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+        "legacy_reference_replicated": true,
+        "metrics": {
+          "legacy": {
+            "p_cash_neg_gap_mean": -0.2638888888888889,
+            "return_gap_ci95": [
+              14.656174856830631,
+              58.93990607694636
+            ],
+            "return_gap_mean": 36.798040466888494,
+            "survival_delta_ci95": [
+              0.26604565481746434,
+              0.5117321229603136
+            ],
+            "survival_delta_mean": 0.38888888888888895
+          },
+          "no_price_response": {
+            "p_cash_neg_gap_mean": -0.20833333333333331,
+            "return_gap_ci95": [
+              0.0921206606349475,
+              1.021330842688526
+            ],
+            "return_gap_mean": 0.5567257516617367,
+            "survival_delta_ci95": [
+              0.16994622303949364,
+              0.35783155473828415
+            ],
+            "survival_delta_mean": 0.2638888888888889
+          },
+          "price_aware_undercut": {
+            "p_cash_neg_gap_mean": -0.2361111111111111,
+            "return_gap_ci95": [
+              1.3274631966925168,
+              6.824963968530273
+            ],
+            "return_gap_mean": 4.076213582611395,
+            "survival_delta_ci95": [
+              0.20963144657733784,
+              0.4292574423115511
+            ],
+            "survival_delta_mean": 0.3194444444444445
+          }
+        },
+        "simple_artifact_collapse_hypothesis": "falsified for survival; supported for valuation/return magnitude"
+      },
+      "run_log_sha256": "e68addb087443e928a5fc5b6d44f0e8a37567b726c660a199517cc0a87fe9231",
+      "runtime_wall_seconds": 1806.4806032180786,
+      "verdict": "RANKER_TOM_EDGE_ROBUST_TO_RESPONSE"
     }
   ]
 }

@@ -55,8 +55,11 @@
       "hypothesis_id": "H-JITTER-001",
       "predeclared_prediction": "+/-10% jitter mostly positive but weaker; +/-25% produces sub-threshold or negative cells; citizen cells remain exact ties due the observable gate",
       "resource_budget": "bounded evaluation only; target <2 CPU-hours, no training/network/spend",
-      "status": "predeclared_active",
-      "worker_lane": "W04 Reasoning and Planning + W08 Computational Efficiency"
+      "status": "measured_falsified_bounded",
+      "worker_lane": "W04 Reasoning and Planning + W08 Computational Efficiency",
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+      "measured_outcome": "bounded spec-fragility hypothesis falsified for shifted_tom: survival deltas +0.403/+0.403/+0.375/+0.389 under axes10/axes25/config25/combined25 versus +0.389 exact, all Holm-significant; no citizen regressions. Overall script verdict INCONCLUSIVE_OR_MIXED because in-distribution axes10/axes25 remain below +0.15.",
+      "research_judgment_update": "do not attribute the ToM edge to narrow exact-parameter fitting; however, because response-sensitivity evidence shows the valuation channel is artifact-suspect, robustness here means robust simulator exploitation until direct response ablation decides otherwise"
     },
     {
       "baselines": [
@@ -156,7 +159,10 @@
       "hypothesis": "The frozen ranker's shifted-ToM survival edge depends materially on the legacy recursive-competitor PRICE-response artifact.",
       "hypothesis_id": "H-RANKER-MECH-001",
       "predeclared_prediction": "legacy shifted_tom replication will remain positive, but both response controls will reduce mean survival delta below the +0.15 promotion threshold; complete collapse below zero is possible but less certain because the ranker may use non-price strategic behavior.",
-      "status": "predeclared"
+      "status": "measured_mixed_survival_robust_return_artifact_sensitive",
+      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "measured_outcome": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+      "prediction_scorecard": "the pre-run prediction that at least one control would fall below +0.15 survival was falsified: no-response +0.264 and undercut +0.319. The prediction that valuation dependence would appear was strongly supported."
     },
     {
       "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
@@ -176,5 +182,5 @@
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T12:01:17+03:00"
+  "updated_at": "2026-12-13T14:20:00+03:00"
 }

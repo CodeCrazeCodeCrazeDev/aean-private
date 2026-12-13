@@ -14,6 +14,19 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | S3–S8 gated roadmap | specified, not opened | each needs prior stage's real evidence + operator decision |
 
 
+
+## Autonomous simulator-validity checkpoint (2026-12-13 EAT)
+
+| Item | Status | Evidence |
+|---|---|---|
+| spec-jitter robustness | **measured; bounded fragility hypothesis falsified** | `defer-spec-jitter-v1` wall 3535.42s; shifted-ToM survival deltas +0.403/+0.403/+0.375/+0.389 under axes10/axes25/config25/combined25 vs +0.389 exact, all Holm-significant; no citizen regressions. Formal script verdict `INCONCLUSIVE_OR_MIXED` because in-distribution axes10/axes25 are below +0.15. artifact sha256 `b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227` `[MEASURED]` |
+| direct ranker response ablation | **measured; survival robust, valuation artifact-sensitive** | `ranker-tom-response-ablation-v1` wall 1806.48s; survival deltas +0.389 legacy, +0.264 no-response, +0.319 undercut; return gaps collapse +36.80 -> +0.56/+4.08. artifact sha256 `086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1` `[MEASURED]` |
+| simulator-validity interpretation | **primary bottleneck; no economic-intelligence claim** | repository audit shows every literal competitor C_PRICE parameter is a hike under price*(0.6+p), recursive cold-start predicts PRICE before observations, action counts do not decay, aggregate churn is price-insensitive while citizen churn is price-sensitive, and the planner action grid is hike-only `[REPO]` |
+| research infrastructure repair | **small compatibility repair, no gate weakening** | `scripts/resource_preflight.py` now inserts the repository root so its documented CLI/test invocation works without externally set PYTHONPATH `[REPO]` |
+| focused verification | **green** | research swarm/dependency/bottleneck/resource/action-mix selection **21 passed in 51.71s**; validators for swarm/dependency/bottleneck all `valid:true` `[MEASURED]` |
+| next research action | **cash/safety mechanism ordering** | redesign `mechanism-counterfactual-ordering-v1` away from valuation endpoints toward cash-trough/spend-safety action ordering; continuous cash-flow-residual audit remains the cheap sequence-memory gate `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Neural architecture research-swarm checkpoint (2026-12-11)
 
 | Item | Status | Evidence |

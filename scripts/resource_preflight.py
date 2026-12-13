@@ -7,7 +7,10 @@ Examples:
 """
 import argparse
 import json
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from ops.research_resources import preflight, resource_snapshot, \
     scan_disposable_artifacts

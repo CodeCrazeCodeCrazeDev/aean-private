@@ -22,13 +22,17 @@
     "defer-spec-jitter-v1": {
       "actual_cpu_seconds": 0,
       "budget_max_cpu_minutes": 120,
-      "status": "predeclared_not_started",
-      "training": "none; evaluation of existing checkpoints only"
+      "status": "measured",
+      "training": "none; evaluation of existing checkpoints only",
+      "actual_wall_seconds": 3535.4198803901672,
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+      "run_log_sha256": "95911b58d432dfae8b1a14dedb9ab1beb15e42f5462c0cc6c5383bc0690b3d3e"
     },
     "mechanism-counterfactual-ordering-v1": {
       "actual_cpu_seconds": 0,
       "budget_max_cpu_minutes": 120,
-      "status": "queued_design"
+      "status": "redesign_required_before_execution",
+      "redesign_direction": "cash-trough/spend-safety action ordering; not valuation endpoint"
     },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,
@@ -57,8 +61,12 @@
       "actual_cpu_seconds": 0,
       "estimated_cpu_seconds": 1800,
       "parallelism": "single_process",
-      "status": "predeclared_queued_after_defer_spec_jitter",
-      "training": "none; frozen checkpoint evaluation only"
+      "status": "measured",
+      "training": "none; frozen checkpoint evaluation only",
+      "actual_wall_seconds": 1806.4806032180786,
+      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "run_log_sha256": "e68addb087443e928a5fc5b6d44f0e8a37567b726c660a199517cc0a87fe9231",
+      "smoke_wall_seconds": 12.449140071868896
     },
     "tom-price-response-sensitivity-v1": {
       "actual_cpu_seconds": 4.3,

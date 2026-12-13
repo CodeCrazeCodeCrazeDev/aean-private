@@ -2,8 +2,8 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
   "current_wave": [
-    "defer-spec-jitter-v1",
-    "model-free-bandit-control-v1"
+    "mechanism-counterfactual-ordering-v1 redesign (cash/safety endpoint)",
+    "continuous-cash residual-headroom audit (cheap gate)"
   ],
   "frontier_questions": [
     {
@@ -28,6 +28,36 @@
       "status": "measured_completed"
     },
     {
+      "question": "Are synthetic learned decision edges measuring economic intelligence or exploitable simulator/market-response defects?",
+      "question_id": "Q-VALIDITY-001",
+      "rationale": "this gates interpretation of every learned-arm comparison and therefore dominates architecture search in expected information gain",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 4,
+        "downstream_unlock": 5,
+        "falsifiability": 5,
+        "generalization_relevance": 5,
+        "information_gain": 5,
+        "mission_relevance": 5,
+        "opportunity_cost": 1,
+        "architectural_novelty": 1
+      },
+      "selected_experiments": [
+        "price-horizon-endpoint-audit-v1",
+        "tom-price-response-sensitivity-v1",
+        "ranker-tom-response-ablation-v1"
+      ],
+      "status": "direct_ablation_measured_validity_still_open",
+      "direct_ablation_artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "measured_outcome": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+      "repo_validity_findings": [
+        "competitor C_PRICE semantics make every literal competitor price parameter a hike, not a cut",
+        "recursive competitor cold-start predicts PRICE and action counts never decay within the claimed bounded window",
+        "aggregate churn is price-insensitive while citizen churn is price-sensitive, creating substrate asymmetry",
+        "hike-only action grid prevents genuine price cuts"
+      ]
+    },
+    {
       "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
       "question_id": "Q-ROBUST-001",
       "rationale": "directly tests generalization and spec fitting, a mandatory qualification dimension",
@@ -44,7 +74,9 @@
       "selected_experiments": [
         "defer-spec-jitter-v1"
       ],
-      "status": "active_predeclared"
+      "status": "measured_completed_bounded",
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+      "measured_outcome": "shifted-ToM survival edge is robust across the tested axes/config jitter grid, but the overall verdict remains mixed because in-distribution axes10/axes25 do not reach the +0.15 threshold. Because endpoint validity is artifact-suspect, this is robustness of a simulator-specific effect, not evidence of economic intelligence."
     },
     {
       "question": "Is neural computation necessary at all for the measured decision edge, or does constrained model-free adaptation suffice?",
@@ -63,7 +95,8 @@
       "selected_experiments": [
         "model-free-bandit-control-v1"
       ],
-      "status": "active_predeclared"
+      "status": "measured_completed",
+      "measured_outcome": "MODEL_FREE_INSUFFICIENT; constrained bandit did not reproduce the guarded ranker edge, but high-return outliers exposed compounding PRICE-hike endpoint exploitation"
     },
     {
       "question": "Can explicit accounting/mechanism constructors support decision-relevant counterfactual ordering better than implicit recurrent or statistical rankers?",
@@ -82,7 +115,8 @@
       "selected_experiments": [
         "mechanism-counterfactual-ordering-v1"
       ],
-      "status": "queued_design"
+      "status": "highest_value_design_next",
+      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect"
     },
     {
       "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
@@ -101,7 +135,7 @@
       "selected_experiments": [
         "continuous-cash-endpoint-v1"
       ],
-      "status": "queued_design"
+      "status": "cheap_residual_audit_next"
     },
     {
       "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
@@ -154,5 +188,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T12:17:54+03:00"
+  "updated_at": "2026-12-13T14:20:00+03:00"
 }
