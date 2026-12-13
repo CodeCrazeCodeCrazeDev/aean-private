@@ -1582,3 +1582,43 @@ generalize under this disjoint-seed confirmation protocol. Detection remains
 exonerated; decision-level constructor evidence is weaker than same-seed
 transform sweeps implied. Artifact data/awi_dec_v19_reserve_transform_sweep.json
 sha256 75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f.
+
+# awi-dec-v20 — whale-churn hedging decision probe: INCONCLUSIVE / positive support absent [MEASURED]
+
+Frozen cells control_w0 / w0.2 / w0.4, 6 seeds x 32 paired episodes x 24
+months. Arms: blind scripted founder, detection-free fixed hedge
+(`rho=0.10`), oracle exposure hedge (upper bound), and episode-deduplicated
+`scan_whale_churn` hedge. Reserve rule: throttle only baseline-allowable
+spend so cash remains at least runway floor plus six months of revenue at
+risk. No post-hoc rho/reserve tuning.
+
+Controls were unusually clean: oracle control drift exactly 0, control
+false-promote rate 0, exact hidden whale-event counts identical across arms
+(mean mismatch 0), and blind w0.4 event exposure sufficient at 0.385 events/
+episode. Detection also worked: 93.45% of post-warm w0.4 rows used a
+promoted detection, versus 0% in control.
+
+Decision value did not appear. In w0.4:
+
+| comparison | paired reward delta/ep, seed CI95 | whale-death delta |
+|---|---:|---:|
+| oracle - blind | -0.00119 [-0.00535,+0.00298] | 0 |
+| oracle - null | +0.00042 [-0.00300,+0.00384] | 0 |
+| detected - null | +0.00046 [-0.00139,+0.00231] | 0 |
+| detected - blind | -0.00114 [-0.00200,-0.00028] | 0 |
+
+Whale deaths were rare and identical across arms (1/192 episodes in every
+w0.4 arm). The oracle hedge throttled only 1.04% of steps and had any
+throttle in only 32/192 episodes. Thus detection was clean but the
+predeclared hedge had no measurable positive decision effect; any oracle
+benefit is bounded above by roughly +0.003/ep, negligible relative to mean
+reward 2.51. Formal verdict remains the predeclared INCONCLUSIVE because the
+upper confidence bound is positive; scientifically, the positive hedging
+hypothesis is unsupported and bounded near zero for this reserve family.
+Artifact data/awi_dec_v20_whale_hedging.json sha256
+870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7.
+
+Interpretation boundary: this does not prove every concentration-risk hedge
+impossible. It does close post-hoc tuning of this reserve family and further
+weakens the inference from clean episodic detection to decision-level
+mechanism value.

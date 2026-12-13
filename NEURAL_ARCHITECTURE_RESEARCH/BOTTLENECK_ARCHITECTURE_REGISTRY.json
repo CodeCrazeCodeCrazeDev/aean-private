@@ -1,6 +1,6 @@
 {
   "registry_id": "bottleneck-architecture-registry-v1",
-  "updated_at": "2026-12-13T23:51:51+0300",
+  "updated_at": "2026-12-14T00:34:00+0300",
   "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
@@ -150,17 +150,22 @@
         {
           "label": "MEASURED",
           "evidence": "awi-dec-v19-reserve-transform-sweep: settle-lag detection exact but reserve-transform selection failed held-out confirmation; verdict TRADE_OFF_REAL_HELDOUT"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "awi-dec-v20-whale-hedging-probe: detection clean and whale-event exposure/pairing sufficient, but oracle/null/detected hedges produced zero whale-death reduction and near-zero reward effects; verdict INCONCLUSIVE with positive support absent"
         }
       ],
       "bottleneck_assessment": "counterfactual estimates are only as credible as the validated causal/transition model and decision-outcome data beneath them",
-      "simple_or_data_resolution": "paired scenario audits, sensitivity analyses and explicit assumptions are sufficient at current evidence scale",
+      "simple_or_data_resolution": "deterministic mechanism constructors detect several synthetic mechanisms, but decision value is family-dependent: settle-lag transforms are seed-fragile and whale-churn hedging has no measurable positive effect despite clean detection",
       "neural_advantage_hypothesis": "premature until transition and causal bottlenecks are resolved",
       "status": "downstream_of_causal_and_dynamics_evidence",
       "permitted_research_class": "dependent_on_real_world_decision_outcome_evidence",
       "blockers": [
         "B-real-decision-corpus"
       ],
-      "next_validated_step": "validate prospective prediction/outcome pairs before any neural counterfactual model"
+      "next_validated_step": "validate prospective prediction/outcome pairs before any neural counterfactual model",
+      "highest_value_unblocked_direction": "test whether agent-independent exogenous instruments can deconfound mechanism detection channels before building more causal or episodic-control machinery"
     },
     {
       "capability_id": "memory_knowledge_retention",
@@ -449,9 +454,10 @@
     }
   ],
   "highest_value_unblocked_research_direction": {
-    "task": "test whale-churn hedging at decision level: whether w_hat-informed reserve/diversification tilts reduce named whale-churn deaths under paired RNG even though whale timing is prediction-noise",
-    "constraint": "no new neural training; preserve frozen artifacts; use paired seeds and predeclared falsification; treat all results as synthetic mechanism diagnostics",
-    "reason": "the settle-lag reserve transform did not generalize across held-out seeds; whale-churn hedging is now the cheapest unmeasured family-level decision surface and tests the fundamental prediction-versus-robust-control distinction"
+    "task": "design a small exogenous-instrument identifiability probe: determine whether agent-independent exogenous variation can deconfound demand-mechanism detection channels where self-knowledge masking leaves autocorrelated instrument artifacts",
+    "why_now": "whale hedging showed clean detection without decision value; before more decision machinery, establish whether causal detection itself is identifiable without founder-controlled instrument contamination",
+    "first_gate": "predeclare what variation is legitimately founder-independent and what false-positive/control results would falsify the instrument logic",
+    "do_not_do": "do not tune whale reserve strength post hoc or claim real causal identification from synthetic observables"
   },
   "do_not_do": [
     "do not treat same-seed transform sweep improvements as settled decision evidence; disjoint seed confirmation is required",

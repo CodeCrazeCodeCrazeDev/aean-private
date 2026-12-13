@@ -546,9 +546,36 @@
         "post-hoc tuning of rho/reserve horizon/cells"
       ],
       "predeclared_prediction": "oracle_rho improves paired reward and reduces or matches whale_churn deaths in w04; detected_rho captures part of the benefit; null_fixed captures some but not all; control_w0 remains clean. The most likely scientific failure is NULL_SUFFICES because generic conservatism already absorbs rare event risk.",
-      "status": "predeclared",
+      "status": "measured_inconclusive_positive_support_absent",
       "resource_budget": "under 4 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
-      "worker_lane": "W02 Economic World Modeling + W05 Causal Reasoning and Counterfactual Intelligence + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation"
+      "worker_lane": "W02 Economic World Modeling + W05 Causal Reasoning and Counterfactual Intelligence + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "measured_at": "2026-12-14T00:31:10+0300",
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
+      "measured_result": {
+        "verdict": "INCONCLUSIVE",
+        "oracle_blind_reward_ci95": [
+          -0.0011880895273155313,
+          0.0041662097119026615,
+          -0.005354299239218193,
+          0.00297812018458713
+        ],
+        "oracle_null_reward_ci95": [
+          0.00041547344976287665,
+          0.0034197582643234947,
+          -0.003004284814560618,
+          0.0038352317140863713
+        ],
+        "detected_null_reward_ci95": [
+          0.00046197806454673535,
+          0.0018512051281492944,
+          -0.001389227063602559,
+          0.0023131831926960296
+        ],
+        "whale_death_deltas": 0.0,
+        "control_valid": true,
+        "event_valid": true,
+        "interpretation": "detection was clean and exposure sufficient, but the predeclared revenue-at-risk hedge had no measurable positive decision effect; bounded near-zero rather than universal impossibility"
+      }
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",

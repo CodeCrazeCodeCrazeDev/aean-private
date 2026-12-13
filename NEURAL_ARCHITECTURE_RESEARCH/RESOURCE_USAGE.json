@@ -139,6 +139,15 @@
       "paid_credits": 0,
       "training": "none",
       "note": "deterministic eval-only reserve-transform sweep with disjoint development/holdout seeds"
+    },
+    "awi-dec-v20-whale-hedging-probe": {
+      "status": "measured",
+      "actual_wall_seconds": 8.962,
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
+      "external_actions": false,
+      "paid_credits": 0,
+      "training": "none",
+      "note": "deterministic eval-only whale-hedging probe with frozen cells/seeds"
     }
   },
   "hardware": {
@@ -172,5 +181,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T23:51:51+0300"
+  "updated_at": "2026-12-14T00:31:10+0300"
 }

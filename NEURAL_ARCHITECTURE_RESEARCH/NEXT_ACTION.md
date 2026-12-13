@@ -496,3 +496,9 @@ Highest-value next autonomous experiment: predeclare a deterministic `(D,horizon
 `awi-dec-v19-reserve-transform-sweep` is measured: `TRADE_OFF_REAL_HELDOUT`, artifact sha256 `75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f`. Development-selected `f1_none` did not transfer to disjoint held-out seeds; no frozen-grid arm passed. Detection was exact and control drift zero, so same-seed reserve-transform gains are demoted to seed-local evidence. Do not tune another reserve grid post hoc.
 
 Highest-value next autonomous experiment: predeclare a whale-churn hedging decision probe. The scientific question is sharper than forecasting: whale timing is ex-ante noise, but a `w_hat`-informed reserve or segment-diversification tilt may still reduce named whale-churn deaths under paired RNG. This tests prediction-versus-robust-control value without re-opening closed detection endpoints.
+
+## Whale-hedging bounded negative and next causal-identifiability lane (2026-12-14) `[MEASURED]`
+
+`awi-dec-v20-whale-hedging-probe` is measured: formal `INCONCLUSIVE`, artifact sha256 `870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7`. Detection and controls were clean, but oracle/null/detected hedges produced no whale-death reduction and no positive reward gate; oracle benefit is bounded above by about +0.003/ep. Do not strengthen or grid-search the whale reserve post hoc.
+
+Highest-value next scientific lane: design and predeclare a small exogenous-instrument identifiability probe. The question is whether agent-independent exogenous variation can deconfound demand-mechanism detection where self-knowledge masking leaves the instrument channel autocorrelated. Before implementation, inspect v28/v29/v18 and define exactly what exogenous variation is legitimately independent of the founder. In parallel, investigate the four `tests/test_full_system_architecture.py` failures because they remain an explicit repository scientific weakness.

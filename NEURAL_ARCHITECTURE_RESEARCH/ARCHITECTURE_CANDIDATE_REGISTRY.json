@@ -25,13 +25,15 @@
         "mechanism may not be load-bearing outside settlement-lag environments",
         "implementation complexity",
         "synthetic-only evidence",
-        "economy reserve-transform decision gains are seed-fragile under held-out confirmation"
+        "economy reserve-transform decision gains are seed-fragile under held-out confirmation",
+        "episodic whale detection is clean but the predeclared hedge shows no measurable decision value"
       ],
-      "ranking_basis": "still the strongest constructor baseline family for detection/forecasting, but decision-level economy evidence weakened by held-out transform failure",
+      "ranking_basis": "still the strongest constructor baseline family for detection/forecasting, but decision-level economy evidence is family-dependent: settle-lag transforms are seed-fragile and whale hedging is bounded near zero",
       "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001"
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001",
+        "data/awi_dec_v20_whale_hedging.json"
       ],
-      "status": "bounded_constructor_baseline_decision_value_seed_fragile"
+      "status": "bounded_constructor_baseline_decision_value_family_dependent"
     },
     {
       "candidate_id": "cand-model-free-constrained-operator",
@@ -125,5 +127,5 @@
       "evidence_ref": "data/ranker_price_semantics_sensitivity.json"
     }
   ],
-  "updated_at": "2026-12-13T23:51:51+0300"
+  "updated_at": "2026-12-14T00:31:10+0300"
 }

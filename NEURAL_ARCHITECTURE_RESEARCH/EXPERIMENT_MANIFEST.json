@@ -4321,7 +4321,7 @@
     },
     {
       "protocol": "awi-dec-v20-whale-hedging-probe",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-14T00:08:40+0300",
       "hypothesis": "Whale-churn exposure magnitude can be decision-relevant ex ante through revenue-at-risk capital hedging even when event timing is unpredictable; oracle hedging should beat both blind and detection-free fixed conservatism under high whale concentration.",
       "target_project": "AEAN",
@@ -4389,7 +4389,7 @@
         "independent_qualification": false
       },
       "raw_output": "data/awi_dec_v20_whale_hedging.json",
-      "smoke_test": "not run",
+      "smoke_test": "passed SMOKE_PLUMBING_ONLY; scientific classification disabled for smoke",
       "research_dependencies": [
         "awi-mech-v12",
         "awi-dec-v19-reserve-transform-sweep"
@@ -4407,11 +4407,13 @@
         "detector_control_invalid": "before implementation/results: control_w0 detected_rho promote fraction over post-warm episodes must be <=0.10; otherwise detection-specific decision evidence is control-invalid",
         "baseline_scaling_semantics": "before implementation/results: hedged arms scale only actions that the baseline runway gate would have allowed; actions that the baseline gate would reject are left unchanged so blind rho=0 behavior is exactly scripted_founder plus the existing hard gate"
       },
-      "artifact_sha256": null,
-      "implementation_sha256": null,
-      "wall_seconds": null,
-      "result": null
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
+      "implementation_sha256": "007a1c1a665bff320199161e993e88b5c4cc4506a599df6adc5b44135d61d621",
+      "wall_seconds": 8.962,
+      "result": "INCONCLUSIVE formally, with positive support absent and effects bounded near zero. In whale_w04 oracle-blind paired reward was -0.00119/ep (95% seed CI [-0.00535,+0.00298]); oracle-null was +0.00042/ep ([-0.00300,+0.00384]); detected-null was +0.00046/ep ([-0.00139,+0.00231]). All whale_churn death-rate deltas were exactly zero. Control oracle drift was exactly zero, control false-promote rate was zero, event exposure was sufficient (blind 0.385 exact hidden whale events/episode), and arm-blind event-count mismatch was exactly zero. Detection itself was clean (0% control promotes; 93.45% promote among post-warm w04 rows), but hedging rarely bound (oracle throttle rate 1.04% of steps; any throttle in only 32/192 episodes) and whale_churn death incidence was only 1/192 episodes in every arm. Positive ex ante hedging value is therefore not supported for this predeclared reserve family; any oracle benefit is bounded above by about +0.003/ep on the seed-level upper interval, negligible relative to mean reward 2.51. This is a bounded synthetic negative/endpoint-sensitivity result, not proof that every concentration-risk hedge is impossible and not real-world evidence.",
+      "measured_at": "2026-12-14T00:31:10+0300",
+      "smoke_artifact_sha256": "30f277bd4e273083e622fc54897057e2dfffa93be285523d471c9402999df1d8"
     }
   ],
-  "updated_at": "2026-12-13T23:51:51+0300"
+  "updated_at": "2026-12-14T00:33:10+0300"
 }

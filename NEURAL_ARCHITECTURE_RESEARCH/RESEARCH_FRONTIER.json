@@ -1,7 +1,7 @@
 {
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
-  "current_wave": "4 whale-churn hedging and sensitivity-aware evaluation design",
+  "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
     {
       "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
@@ -117,12 +117,13 @@
         "mechanism-counterfactual-ordering-v1",
         "awi-dec-v19-reserve-transform-sweep"
       ],
-      "status": "measured_constructor_decision_transform_seed_fragile",
-      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect",
-      "endpoint_redesign": "cash-trough-margin pairwise ordering with oracle/triviality/specificity gates",
-      "measured_outcome": "Mechanism detection remains exact, but the residual economy reserve transform is seed-fragile: development-selected f1_none moved from +0.757 minimum/+1.490 pooled development delta to -1.049 minimum/-0.313 pooled held-out delta, and no frozen-grid arm confirmed. Constructor evidence is therefore weaker at decision level than earlier same-seed transform sweeps suggested.",
-      "next_decision": "do not repair this endpoint ad hoc; use prior binary safety/headroom evidence as the bounded mechanism-decision result and shift to continuous-cash residual headroom",
-      "reserve_transform_artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f"
+      "status": "measured_constructor_decision_value_family_dependent",
+      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is closed; cash-trough endpoints were retired as measurement-invalid; reserve and whale decision probes are now measured bounded negatives",
+      "endpoint_redesign": "closed_no_further_posthoc_endpoint_repair",
+      "measured_outcome": "Mechanism detection remains strong, but decision value is family-dependent: settle-lag transforms are seed-fragile and whale-churn hedging shows no measurable positive effect despite clean detection. Constructor evidence does not currently justify neural machinery for episodic whale timing or static economy reserve rules.",
+      "next_decision": "do not tune whale reserve strength or grid post hoc; test causal identifiability with agent-independent exogenous variation before further mechanism-decision construction",
+      "reserve_transform_artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "whale_hedging_artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7"
     },
     {
       "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
@@ -196,12 +197,13 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T23:51:51+0300",
+  "updated_at": "2026-12-14T00:31:10+0300",
   "current_focus": {
-    "lane": "awi-dec-v20-whale-hedging-probe",
-    "status": "PREDECLARED",
-    "updated_at": "2026-12-14T00:08:40+0300",
-    "why_now": "the settle-lag reserve-transform sweep falsified seed-robustness of static reserve rules; whale-churn hedging tests a different family-level question: whether unpredictable events can still have ex ante robust-control value",
-    "artifact": "data/awi_dec_v20_whale_hedging.json"
+    "lane": "exogenous-instrument identifiability probe design",
+    "status": "NEXT_PREDECLARED",
+    "updated_at": "2026-12-14T00:31:10+0300",
+    "why_now": "whale detection was clean but hedging had no measurable decision value; the remaining high-science mechanism question is whether agent-independent exogenous variation can deconfound instrument channels that self-knowledge masking cannot repair",
+    "prior_artifact": "data/awi_dec_v20_whale_hedging.json",
+    "prior_artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7"
   }
 }

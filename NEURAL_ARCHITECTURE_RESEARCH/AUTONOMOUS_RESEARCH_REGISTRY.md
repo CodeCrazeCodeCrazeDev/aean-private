@@ -791,3 +791,7 @@ The autonomous wave began by testing the evaluation basis of the apparent strong
 ### Experiment result - model-free-bandit-control-v1 `[MEASURED]`
 
 Predeclared conservative online contextual bandit control completed in 30.5s wall. Verdict `MODEL_FREE_INSUFFICIENT`: guarded shifted-ToM survival delta 0.000 versus rules (frozen ranker reference +0.389), in-distribution -0.167; guarded citizen parity is degenerate because the gate fires from step 0; ungated citizen/both deltas -0.292/-0.167. The control nevertheless exposed stronger endpoint evidence: high-return outliers were dominated by repeated compounding PRICE hikes (81.25% mean PRICE share in final 8 steps). Interpretation: no support for neural complexity from this comparison, but also no support for treating raw synthetic return as healthy economic value. Artifact sha256 `c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec`.
+
+## Whale-churn hedging boundary (2026-12-14) `[MEASURED]`
+
+`awi-dec-v20-whale-hedging-probe` separates detection from decision value especially cleanly: scan detection was specific and sensitive, exact whale-event exposure was sufficient and paired, yet oracle/null/detected hedges produced identical whale-death rates and near-zero reward deltas. The constructor lesson is family-dependent decision relevance. Episodic event detection is not enough; a mechanism must alter a decision that actually binds often enough to affect outcomes. Do not tune this hedge post hoc.

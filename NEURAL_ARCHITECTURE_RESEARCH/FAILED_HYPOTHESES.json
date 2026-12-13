@@ -137,9 +137,19 @@
       ],
       "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
       "lesson": "detector correctness does not imply decision-transform robustness; same-seed transform gains can reverse under disjoint confirmation seeds, so future mechanism decision claims require held-out seeds and downside diagnostics"
+    },
+    {
+      "hypothesis_id": "H-MECH-WHALE-HEDGE-001",
+      "hypothesis": "whale exposure magnitude has ex ante decision value through the predeclared revenue-at-risk capital hedge",
+      "status": "not_supported_bounded_near_zero_formally_inconclusive",
+      "evidence_refs": [
+        "data/awi_dec_v20_whale_hedging.json"
+      ],
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
+      "lesson": "clean episodic detection does not imply decision value; a hard survival gate and passive scripted founder may already absorb most rare-event risk, and a hedge that rarely binds cannot justify mechanism-specific machinery"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T23:51:51+0300"
+  "updated_at": "2026-12-14T00:31:10+0300"
 }

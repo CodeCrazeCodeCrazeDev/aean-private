@@ -2989,3 +2989,9 @@ Artifact `data/ranker_price_semantics_sensitivity.json` sha256 `11853e22c27255a1
 `awi-dec-v19-reserve-transform-sweep` tested the residual deterministic settle-lag engagement transform under a frozen grid and disjoint development/held-out seeds. Development-selected `f1_none` failed held-out confirmation (minimum delta +0.757/ep development versus -1.049/ep held out), and no frozen-grid arm passed. Verdict `TRADE_OFF_REAL_HELDOUT` `[MEASURED]`. Detection remained exact and control drift zero, so the negative is isolated to reserve-transform robustness rather than detection or control leakage.
 
 This weakens economy decision-level constructor evidence and closes post-hoc reserve-grid tuning as a valid lane. It does not falsify mechanism detection, warehouse/funnel transform value, or real-world economics. Next highest-value lane: predeclare a paired whale-churn hedging decision probe. Artifact sha256 `75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f`. No training, external action, production change or spending occurred.
+
+## whale-hedging decision sensitivity (2026-12-14, branch `devin/research-swarm-jepa-controls`)
+
+`awi-dec-v20-whale-hedging-probe` tested whether whale exposure magnitude has ex ante robust-control value despite unpredictable event timing. Detection and controls were clean, but no hedge arm reduced whale deaths or passed the positive reward gate. Formal verdict `INCONCLUSIVE`; positive support absent and effects bounded near zero `[MEASURED]`. This closes post-hoc tuning of the predeclared whale reserve family and further separates mechanism detection from decision relevance.
+
+Next scientific lane: predeclare a small exogenous-instrument identifiability probe before any additional causal/mechanism decision machinery. Also investigate the four pre-existing `tests/test_full_system_architecture.py` failures. No training, external action, production change or spending occurred.
