@@ -98,7 +98,6 @@
       "worker_lane": "W02 Economic World Models + W01 Architecture Discovery"
     },
     {
-      "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
       "baselines": [
         "persistence",
         "ridge",
@@ -112,10 +111,9 @@
       ],
       "hypothesis": "A continuous multistep cash-flow residual endpoint may improve identifiability, but explicit constructors/persistence will still dominate recurrence at small budgets.",
       "hypothesis_id": "H-ENDPOINT-001",
-      "measured_outcome": "partly supported in-distribution, falsified for moderate hikes under shifted_tom; endpoint defect is regime/mechanism-dependent rather than uniform short-horizon myopia",
       "predeclared_prediction": "identifiability improves modestly; recurrence remains noncompetitive unless endpoint is directly decision-relevant",
       "resource_budget": "secondary analysis first; training only after identifiability passes",
-      "status": "measured_mixed",
+      "status": "queued_design",
       "worker_lane": "W01 Neural Architecture Discovery"
     },
     {
@@ -159,6 +157,21 @@
       "hypothesis_id": "H-RANKER-MECH-001",
       "predeclared_prediction": "legacy shifted_tom replication will remain positive, but both response controls will reduce mean survival delta below the +0.15 promotion threshold; complete collapse below zero is possible but less certain because the ranker may use non-price strategic behavior.",
       "status": "predeclared"
+    },
+    {
+      "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
+      "expected_information_gain": "decisively separates endpoint repair from architecture-capacity research",
+      "experiment_protocol": "price-horizon-endpoint-audit-v1",
+      "falsification_criteria": [
+        "no reversal or collapse by 72h",
+        "positive persistent advantage without downside in both tables"
+      ],
+      "hypothesis": "Repeated compounding price-hike advantage is a short-horizon myopic artifact rather than durable enterprise value.",
+      "hypothesis_id": "H-PRICE-ENDPOINT-001",
+      "measured_outcome": "partly supported in-distribution, falsified for moderate hikes under shifted_tom; endpoint defect is regime/mechanism-dependent rather than uniform short-horizon myopia",
+      "predeclared_prediction": "max/moderate hikes look strong at 12-24 months but show demand/share or survival collapse by 48-72 months, at least in-distribution; if they do not, the simulator endpoint is structurally exploitable and architecture evidence must be distrusted.",
+      "registry_note": "ID assigned after correcting an accidental collision with the pre-existing continuous-cash H-ENDPOINT-001 entry; no experimental outcome altered.",
+      "status": "measured_mixed"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
