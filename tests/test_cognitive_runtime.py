@@ -390,3 +390,45 @@ def test_workspace_defaults_keep_synthetic_and_counterfactual_labels_outside_fac
         with pytest.raises(ValueError, match="result basis"):
             ws.record_result(prop["id"], 0.4, "measurement", today, today,
                              basis=bad_basis)
+
+
+def _valid_experimental_design():
+    return {
+        "assignment_type": "randomized",
+        "estimand": "intent-to-treat effect of assignment in the synthetic fixture",
+        "analysis_population": "all synthetic fixture units present at assignment",
+        "analysis_plan": "compare the preregistered metric by assignment",
+        "randomization_unit": "synthetic account",
+        "assignment_rule": "seeded fixture coin flip before measurement",
+        "assignment_log_ref": "synthetic-assignment-log-001",
+        "delivery_measurement": "record delivered and failed synthetic assignments",
+        "attrition_policy": "zero-fill post-exit fixture outcomes and disclose exclusions",
+        "negative_control": {
+            "type": "dose_zero",
+            "description": "zero-contact synthetic control group",
+        },
+    }
+
+
+def test_ucr_experimental_design_is_validated_and_forwarded(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    spec = _spec()
+    spec["experimental_design"] = _valid_experimental_design()
+    out = rt.run(spec)
+
+    with open(tmp_path / "ucr-demo.jsonl", encoding="utf-8") as f:
+        events = [json.loads(line) for line in f]
+    proposal = next(e for e in events if e.get("kind") == "proposal")
+    assert proposal["experimental_design"] == spec["experimental_design"]
+    assert out["external_actions"] == 0
+
+
+def test_ucr_rejects_malformed_experimental_design_before_mutation(tmp_path):
+    op, vid, rt = _runtime(tmp_path)
+    spec = _spec()
+    spec["experimental_design"] = _valid_experimental_design()
+    spec["experimental_design"].pop("estimand")
+    path = tmp_path / "ucr-demo.jsonl"
+    with pytest.raises(ValueError, match="experimental_design"):
+        validate_cycle_spec(spec)
+    assert not path.exists()

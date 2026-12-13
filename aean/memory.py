@@ -473,6 +473,101 @@ class VentureWorkspace:
             raise ValueError("bounded experiment must declare zero_spend")
         return dict(bounded)
 
+    @classmethod
+    def validate_experimental_design(cls, design) -> dict:
+        """Validate optional causal-experiment preregistration metadata.
+
+        The design is a category-level declaration, never a subject roster,
+        authorization, execution receipt or proof that randomization occurred.
+        """
+        if not isinstance(design, dict):
+            raise ValueError("experimental_design must be an object")
+        keys = set(design)
+        if any(not isinstance(key, str) or not key.strip() for key in keys):
+            raise ValueError("experimental_design keys must be non-empty text")
+        try:
+            encoded = json.dumps(design, sort_keys=True,
+                                 allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("experimental_design must be finite JSON") from exc
+        if len(encoded) > 4096:
+            raise ValueError("experimental_design must serialize within 4096 bytes")
+
+        assignment = design.get("assignment_type")
+        if assignment not in ("randomized", "nonrandomized"):
+            raise ValueError("experimental_design assignment_type must be randomized or nonrandomized")
+        common = {"assignment_type", "estimand", "analysis_population",
+                  "analysis_plan"}
+        randomized_only = {"randomization_unit", "assignment_rule",
+                           "assignment_log_ref", "delivery_measurement",
+                           "attrition_policy", "negative_control"}
+        nonrandomized_only = {"confounding_control"}
+        if assignment == "randomized":
+            cross = keys & nonrandomized_only
+            if cross:
+                raise ValueError("experimental_design confounding_control is nonrandomized-only")
+            required = common | randomized_only
+        else:
+            cross = keys & (randomized_only - {"negative_control"})
+            if cross:
+                raise ValueError("experimental_design assignment/delivery fields are randomized-only")
+            required = common | nonrandomized_only
+        allowed = required if assignment == "randomized" else required | {"negative_control"}
+        missing = sorted(required - keys)
+        unknown = sorted(keys - allowed)
+        if missing or unknown:
+            parts = []
+            if missing:
+                parts.append("missing " + ",".join(missing))
+            if unknown:
+                parts.append("unknown " + ",".join(unknown))
+            raise ValueError("experimental_design has " + "; ".join(parts))
+
+        def clean_text(key, value):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"experimental_design {key} must be non-empty text")
+            if "@" in value:
+                raise ValueError(f"experimental_design {key} must not contain direct identifiers")
+            return value
+
+        def none_with_reason(key, value):
+            text = clean_text(key, value)
+            lowered = text.strip().lower()
+            if lowered.startswith("none"):
+                if not lowered.startswith("none:") or len(lowered.split(":", 1)[1].strip()) < 12:
+                    raise ValueError(f"experimental_design {key} none requires a reason as 'none: reason'")
+            return text
+
+        for key in sorted(keys - {"negative_control"}):
+            value = design[key]
+            if key in ("delivery_measurement", "attrition_policy"):
+                none_with_reason(key, value)
+            else:
+                clean_text(key, value)
+
+        control = design.get("negative_control")
+        if control is not None:
+            if not isinstance(control, dict):
+                raise ValueError("experimental_design negative_control must be an object")
+            ctype = control.get("type")
+            if ctype not in ("placebo", "dose_zero", "negative_outcome",
+                             "fixed_timing", "none"):
+                raise ValueError("experimental_design negative_control type is invalid")
+            if ctype == "none":
+                if set(control) != {"type", "none_reason"}:
+                    raise ValueError("experimental_design negative_control none requires exactly none_reason")
+                reason = control.get("none_reason")
+                if not isinstance(reason, str) or len(reason.strip()) < 12:
+                    raise ValueError("experimental_design negative_control requires a substantive none_reason")
+                if "@" in reason:
+                    raise ValueError("experimental_design negative_control must not contain direct identifiers")
+            else:
+                if set(control) != {"type", "description"}:
+                    raise ValueError("experimental_design negative_control requires exactly type and description")
+                clean_text("negative_control.description", control.get("description"))
+
+        return copy.deepcopy(design)
+
     SOURCE_REQUIRED_KINDS = {"evidence", "result", "outcomes"}
     RESULT_BASES = {"observed", "reported_by_source", "inferred",
                     "simulated", "proxy"}
@@ -554,6 +649,9 @@ class VentureWorkspace:
                         "manual_operator_execution"]:
                     raise ValueError(
                         f"event {event_id} lacks manual operator permission")
+            if "experimental_design" in event:
+                cls.validate_experimental_design(
+                    event["experimental_design"])
         elif kind == "review":
             cls._event_text(event, "proposal_id", event_id)
             cls._event_text(event, "reviewer", event_id)
@@ -916,7 +1014,8 @@ class VentureWorkspace:
                                  what_would_change: str,
                                  failure_modes: list,
                                  consent_ref: str,
-                                 provenance: dict | None = None) -> dict:
+                                 provenance: dict | None = None,
+                                 experimental_design: dict | None = None) -> dict:
         """The consent-gated pilot contract: a manually operated,
         zero-spend experiment may only be drafted with a declared
         baseline, a capacity limit, a stop rule AND a consent
@@ -935,7 +1034,8 @@ class VentureWorkspace:
             failure_modes=failure_modes,
             permissions_needed=["manual_operator_execution"],
             provenance=provenance,
-            bounded=bounded)
+            bounded=bounded,
+            experimental_design=experimental_design)
 
     def record_outcomes(self, proposal_id: str, metrics: dict,
                         source_id: str, observed_at: str,
@@ -1216,7 +1316,8 @@ class VentureWorkspace:
                          permissions_needed: list | None = None,
                          provenance: dict | None = None,
                          *, allow_simulated_evidence: bool = False,
-                         bounded: dict | None = None) -> dict:
+                         bounded: dict | None = None,
+                         experimental_design: dict | None = None) -> dict:
         self._text(hypothesis, "hypothesis")
         self._text(metric, "metric")
         self._text(stop_rule, "stop_rule")
@@ -1241,6 +1342,9 @@ class VentureWorkspace:
             if permissions_needed != ["manual_operator_execution"]:
                 raise ValueError(
                     "bounded experiment requires manual_operator_execution")
+        if experimental_design is not None:
+            experimental_design = self.validate_experimental_design(
+                experimental_design)
         if not isinstance(allow_simulated_evidence, bool):
             raise ValueError("allow_simulated_evidence must be explicit boolean")
         evidence = [self._find(e, "evidence") for e in evidence_ids]
@@ -1258,6 +1362,8 @@ class VentureWorkspace:
                    "basis": "draft"}
         if bounded is not None:
             payload["bounded"] = bounded
+        if experimental_design is not None:
+            payload["experimental_design"] = experimental_design
         if provenance is not None:
             # which spine arm(s) recommended this proposal — the
             # outcome-attribution link; absent on operator-drafted

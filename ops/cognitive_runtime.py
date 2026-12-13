@@ -175,6 +175,9 @@ def validate_cycle_spec(spec: dict) -> dict:
         tool = meas.get("tool", "synthetic_measure")
         if not isinstance(tool, str) or not tool.startswith("synthetic_"):
             raise ValueError("synthetic_local mode requires a synthetic_* tool")
+    if "experimental_design" in spec:
+        VentureWorkspace.validate_experimental_design(
+            spec["experimental_design"])
     out = dict(spec)
     out["candidates"] = candidates
     return out
@@ -666,7 +669,8 @@ class UnifiedCognitiveRuntime:
                 permissions_needed=spec["permissions_needed"],
                 provenance={"sources": ["ucr-1"], "run_id": run_id,
                             "synthetic_fixture": ev_basis_is_simulated(spec)},
-                allow_simulated_evidence=ev_basis_is_simulated(spec))
+                allow_simulated_evidence=ev_basis_is_simulated(spec),
+                experimental_design=spec.get("experimental_design"))
         al = AgentLoop(self.op, self.vid,
                        principal_id=self.principal_id)
         expected = (f"ucr:{run_id}:{proposal['id']}:{spec['metric']}="

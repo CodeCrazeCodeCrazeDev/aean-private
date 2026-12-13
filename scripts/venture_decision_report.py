@@ -167,6 +167,24 @@ def report(recs, chain_ok, vid, extra_lines=None):
         if p.get("what_would_change"):
             L.append(f"- would change decision if: {p['what_would_change']}")
         L.append(f"- stop rule: {p.get('stop_rule', '—')}")
+        design = p.get("experimental_design")
+        if design:
+            L.append(f"- assignment: {design.get('assignment_type')} · "
+                     f"estimand: {design.get('estimand')}")
+            L.append(f"- analysis population: {design.get('analysis_population')}")
+            if design.get("assignment_type") == "randomized":
+                control = design.get("negative_control", {})
+                L.append(f"- assignment rule: {design.get('assignment_rule')} · "
+                         f"log: {design.get('assignment_log_ref')}")
+                L.append(f"- delivery/attrition: {design.get('delivery_measurement')} / "
+                         f"{design.get('attrition_policy')}")
+                L.append(f"- negative control: {control.get('type', '—')}")
+            else:
+                L.append(f"- confounding control: {design.get('confounding_control')}")
+                control = design.get("negative_control")
+                if control:
+                    L.append(f"- negative control: {control.get('type', '—')}")
+            L.append("- design status: preregistered declaration only; not proof that assignment or delivery occurred")
         L.append(f"- evidence: "
                  + ", ".join(f"`{i}`" for i in p.get("evidence_ids", [])))
         st = ("APPROVED by " + rv["reviewer"]

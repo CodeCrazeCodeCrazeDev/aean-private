@@ -111,7 +111,13 @@ One venture decision exercises all four faces:
 
 1. **Entrepreneur** (`founder_tick` → `FounderLoop.step`) proposes a
    customer-discovery experiment with a preregistered prediction and a
-   stop rule — a proposal, never an action.
+   stop rule — a proposal, never an action. When the proposal claims
+   randomized or causal evidence, `experimental_design` additionally
+   records the assignment type, estimand, analysis population/plan and
+   (for randomized assignment) assignment rule/log reference, delivery
+   and attrition policy, and negative-control declaration; this remains
+   a preregistration record, not proof that assignment or delivery
+   occurred.
 2. **Enterprise OS** (`approvals.request` → operator decide →
    `execute_tool`) gates execution: payload-hash binding, permission
    level, budget reservation, idempotency key, receipt — in that

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "bb4faa21ab5ec777631b22afec4f673ab9618b51a0857aca6b2d521c686fc000",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_v30_entry"
+          "sha256": "9995f17134e35e0ed91687b4422b4fe7fdb4636f9cc9f68bee590337a214c3fc",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_gate1_consolidation"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",

@@ -220,13 +220,15 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T02:29:28+0300",
+  "updated_at": "2026-12-14T02:51:29+0300",
   "current_focus": {
     "lane": "gate1-randomized-experiment-infrastructure",
-    "status": "SELECTED_NOT_STARTED",
-    "updated_at": "2026-12-14T02:29:28+0300",
-    "why_now": "v30 closed the synthetic identifiability checkpoint; the transferable value is disciplined randomized experiment design in the real founder workflow. A further synthetic probe-adoption experiment was rejected before predeclaration because the fixed linear marketing mechanism and artifact-sensitive valuation endpoint would mostly measure simulator reward geometry.",
+    "status": "IMPLEMENTED_PENDING_VERIFIED_COMMIT",
+    "updated_at": "2026-12-14T02:51:29+0300",
+    "why_now": "v30 closed the synthetic identifiability checkpoint; the transferable value was consolidated as disciplined randomized/causal experiment preregistration in the canonical founder workflow.",
     "source_experiment": "awi-mech-v30-randomized-instrument-probe",
-    "next_deliverable": "typed optional randomized-experiment metadata and validation for assignment, estimand, delivery/attrition, placebo/negative controls and outcome interpretation, without external actions or counting synthetic evidence toward the 500/20 gate"
+    "implemented_deliverable": "optional closed-schema experimental_design metadata in VentureWorkspace draft_experiment/draft_bounded_experiment, UCR validation/forwarding and operator decision-report rendering",
+    "boundary": "preregistration metadata only; no automatic randomizer, external action, causal proof, neural module or frozen 500/20 evidence credit",
+    "next_deliverable": "reassess the architecture frontier and select a non-redundant lane only after this infrastructure checkpoint is committed"
   }
 }

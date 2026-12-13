@@ -799,3 +799,7 @@ Predeclared conservative online contextual bandit control completed in 30.5s wal
 ## Randomized-instrument identifiability boundary (2026-12-14) `[MEASURED]`
 
 `awi-mech-v30-randomized-instrument-probe` closes the causal-identifiability half of the endogenous-scan problem. Fixed probe timing was exactly non-identified after episode/calendar fixed effects (incremental rank 0 in all seeds), while independently randomized timing identified all three lags (rank 3 in all seeds) and matched the same-simulator oracle within normalized RMSE means 0.152-0.156. This validates randomized experiment/estimator consistency only. It does not repair passive observational scans, establish decision value, or count as real causal evidence. The architectural/system lesson is infrastructural: founder experiments need precommitted assignment, estimand, delivery/attrition, mortality/truncation, placebo/negative-control and stop-rule records. Do not build a neural causal module from this result.
+
+## Gate-1 experiment-design consolidation (2026-12-14) `[MEASURED]`
+
+The v30 lesson is now encoded in the canonical founder workflow: optional `experimental_design` metadata validates randomized assignment discipline (estimand, analysis population/plan, randomization unit, assignment rule/log reference, delivery, attrition and negative control) or nonrandomized confounding disclosure. It is a preregistration contract only — no automatic randomizer, external execution, causal proof, neural module or 500/20 evidence credit.
