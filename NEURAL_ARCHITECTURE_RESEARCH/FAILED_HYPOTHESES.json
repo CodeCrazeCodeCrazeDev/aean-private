@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
   "entries": [
     {
       "evidence_refs": [
@@ -105,9 +105,20 @@
         "data/cash_headroom_endpoint_audit.json"
       ],
       "lesson": "decision endpoints must be audited for trivial monotonicity, censoring, hard-gate saturation and oracle identifiability before expensive arm matrices; do not tune an endpoint after full results to manufacture mechanism value"
+    },
+    {
+      "hypothesis_id": "H-PRICE-ROBUST-001",
+      "hypothesis": "the synthetic repeated price-hike endpoint is a robust economic regularity rather than a simulator-semantics artifact",
+      "status": "rejected_bounded_sensitivity_family",
+      "evidence_refs": [
+        "data/price_repair_sensitivity_v2.json",
+        "data/price_semantics_repair_validation.json"
+      ],
+      "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
+      "lesson": "do not interpret repeated price-compounding behavior or ranker valuation gains as economic intelligence unless conclusions survive explicit competitor-price/churn semantics; sensitivity bounds are not validation of any one repaired economy"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T22:05:00+03:00"
+  "updated_at": "2026-12-13T23:25:00+03:00"
 }

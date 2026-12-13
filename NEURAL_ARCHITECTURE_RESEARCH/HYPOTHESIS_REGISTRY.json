@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3f3bf0024c43d124b80f916a5bcb4c99b590c8e9",
+  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
   "hypotheses": [
     {
       "baselines": [
@@ -433,9 +433,32 @@
       "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
       "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
       "measured_outcome": "formal verdict REPAIR_MECHANISM_FAILED because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves); exact legacy replication was perfect (max diff 0.0). Secondary preplanned readout: ratio mode produced downward moves in both tables; shifted-ToM 72m moderate-hike excess over WAIT collapsed from +43.735 legacy to -3.510 full repair; churn-only also collapsed repeated hikes to zero survival. The endpoint-artifact hypothesis is strongly supported, but the v1 formal gate is invalid and must not be relabeled as a clean validation."
+    },
+    {
+      "hypothesis_id": "H-SIM-PRICE-002",
+      "hypothesis": "The legacy synthetic price-hike endpoint is semantics-sensitive rather than a robust economic regularity: positive repeated-hike excesses will attenuate under ratio-competitor and price-sensitive-churn mechanism arms, while one-shot price-level moves will show a different and less exploitative profile from repeated compounding actions.",
+      "experiment_protocol": "econ-price-repair-sensitivity-v2",
+      "baselines": [
+        "exact legacy arm replicated against price-horizon-endpoint-audit-v1 on overlapping cells",
+        "wait_hold",
+        "rules_policy",
+        "single-mechanism ablation arms",
+        "one-shot price-level controls"
+      ],
+      "falsification_criteria": [
+        "legacy replication drift beyond 1e-9 on overlapping v1 cells",
+        "ratio mode produces no downward competitor moves",
+        "full repair preserves at least half of positive legacy repeated-hike excess in every positive legacy cell",
+        "one-shot and repeated price profiles are indistinguishable, indicating the added controls are uninformative"
+      ],
+      "predeclared_prediction": "v2 will classify the endpoint as semantics-sensitive: ratio_only and churn_only will each attenuate the positive repeated-moderate-hike excesses, full repair will attenuate both, and repeated compounding will be much more extreme than one-shot price-level moves; ratio mode may overcorrect into a race-to-bottom, so results are sensitivity bounds rather than validation of repaired economics",
+      "status": "measured_supported_bounded_sensitivity",
+      "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
+      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
+      "measured_outcome": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE; exact legacy overlap replication max diff 0.0; ratio mode produced downward moves in both tables. Only two overlapping repeated-hike cells had positive legacy h72 excess: in-distribution price_mod +0.597 and shifted-ToM price_mod +43.735. Both became negative under ratio_only, churn_only and full_repair; tom_repair_only did not attenuate. One-shot diagnostics reversed ordering across semantics: legacy shifted-ToM one-shot hike exceeded cut (+10.00 vs +9.22), while full-repair cut exceeded hike (+2.66 vs +1.85)."
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T23:05:00+03:00"
+  "updated_at": "2026-12-13T23:25:00+03:00"
 }

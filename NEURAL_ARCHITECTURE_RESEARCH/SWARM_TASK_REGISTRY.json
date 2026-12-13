@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3f3bf0024c43d124b80f916a5bcb4c99b590c8e9",
+  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -2583,9 +2583,101 @@
         "does not re-evaluate learned rankers"
       ],
       "candidate_architecture": "evaluation_infrastructure.price_semantics_repair"
+    },
+    {
+      "task_id": "T-20261213-price-repair-sensitivity-v2",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W12"
+      ],
+      "state": "measured_semantics_sensitive",
+      "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
+      "candidate_architecture": "evaluation_infrastructure.price_semantics_sensitivity",
+      "research_hypothesis": "The repeated-hike endpoint is unstable across explicit simulator-semantics repairs, while one-shot price-level controls separate level effects from compounding exploitation.",
+      "experiment_configuration": {
+        "protocol": "econ-price-repair-sensitivity-v2",
+        "output": "data/price_repair_sensitivity_v2.json",
+        "smoke_output": "data/price_repair_sensitivity_v2_smoke.json",
+        "training": "none"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic fixed-policy episodes",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "design": "predeclared canonical eval seeds; no post-hoc selection"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/price_repair_sensitivity_v2.json",
+          "sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
+          "state": "measured_gitignored_artifact"
+        },
+        {
+          "path": "scripts/price_repair_sensitivity_v2.py",
+          "sha256": "3fa6dd066434ff62a178627cb4281c5ebc6ae817913f3df80edd2f6a74a658c4",
+          "role": "implementation"
+        },
+        {
+          "path": "data/price_repair_sensitivity_v2_smoke.json",
+          "sha256": "d031b85ad79dc24e9a62e3df74d8d74a608445a2a57320b0f6380bb5d6ebd6c6",
+          "role": "smoke artifact"
+        }
+      ],
+      "measured_result": {
+        "verdict": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE",
+        "legacy_reference_max_abs_diff": 0.0,
+        "ratio_down_moves": {
+          "in_distribution": 537,
+          "shifted_tom": 4458
+        },
+        "positive_cells": 2,
+        "in_distribution_price_mod_excess": {
+          "legacy": 0.5972352179348812,
+          "ratio_only": -0.6488646334236408,
+          "churn_only": -4.129371299076082,
+          "full_repair": -1.9638536753292986
+        },
+        "shifted_tom_price_mod_excess": {
+          "legacy": 43.734856176259754,
+          "ratio_only": -2.8091626715984734,
+          "churn_only": -3.8340030653706108,
+          "full_repair": -3.510050573507941
+        },
+        "one_shot_shifted_tom": {
+          "legacy_cut": 9.215185620699657,
+          "legacy_hike": 10.002376093488184,
+          "full_cut": 2.664003252985508,
+          "full_hike": 1.848226317043859
+        },
+        "interpretation": "repeated-compounding price conclusions are semantics-sensitive; ratio/churn repairs dominate attenuation while recursive cold-start/window repair alone does not"
+      },
+      "acceptance_criteria": {
+        "completion": "corrected predeclared sensitivity matrix measured with exact legacy overlap replication and one-shot controls"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 2,
+        "max_runtime_minutes": 10,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "research_dependencies": [
+        "econ-price-semantics-repair-validation-v1"
+      ],
+      "known_limitations": [
+        "sensitivity bounds do not establish which economy semantics are economically correct",
+        "ratio mode may overcorrect into race-to-bottom dynamics",
+        "one-shot policies are simple controls rather than adaptive pricing strategies",
+        "does not re-evaluate learned rankers"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T23:05:00+03:00",
+  "updated_at": "2026-12-13T23:25:00+03:00",
   "workers": [
     {
       "active_task": null,

@@ -112,6 +112,15 @@
       "paid_credits": 0,
       "training": "none",
       "note": "fixed-policy synthetic simulator-validity matrix; auxiliary predeclared gate invalidated by legacy downward moves"
+    },
+    "econ-price-repair-sensitivity-v2": {
+      "status": "measured",
+      "actual_wall_seconds": 40.8249626159668,
+      "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
+      "external_actions": false,
+      "paid_credits": 0,
+      "training": "none",
+      "note": "corrected fixed-policy sensitivity-bound replication with one-shot controls"
     }
   },
   "hardware": {
@@ -145,5 +154,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T23:05:00+03:00"
+  "updated_at": "2026-12-13T23:25:00+03:00"
 }

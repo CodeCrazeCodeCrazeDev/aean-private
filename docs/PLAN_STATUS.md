@@ -2971,3 +2971,9 @@ Implemented protocol-gated simulator repair infrastructure without changing lega
 `econ-price-semantics-repair-validation-v1` measured 6 arms × 2 tables × 2 horizons × 5 fixed policies in 26.00s. Formal verdict: `REPAIR_MECHANISM_FAILED` because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves). Exact legacy replication against `price-horizon-endpoint-audit-v1` was perfect (max abs diff 0.0). Secondary measured readout: ratio-only and churn-only separately attenuate repeated hikes; shifted-ToM h72 moderate-hike excess over WAIT falls from +43.735 legacy to -3.510 full repair. This is synthetic simulator-validity evidence only, not architecture qualification `[MEASURED]`.
 
 Focused verification: 29 passed in 16.21s across price-repair, ToM-response, bandit and AWI mechanism tests `[MEASURED]`; full suite not run `[NOT RUN]`.
+
+## price-repair sensitivity v2 closure (2026-12-13, branch `devin/research-swarm-jepa-controls`)
+
+`econ-price-repair-sensitivity-v2` completed in 40.82s with verdict `PRICE_ENDPOINT_SEMANTICS_SENSITIVE`. Exact legacy overlap replication remained perfect (max abs diff 0.0). Both positive legacy repeated-moderate-hike 72-month excesses became negative under ratio-only, churn-only and full-repair arms; recursive cold-start/window repair alone did not attenuate the exploit. One-shot controls show semantics-dependent price ordering rather than a blanket anti-price-hike conclusion: legacy shifted-ToM favors hike over cut (+10.00 vs +9.22), while full repair reverses it (+1.85 vs +2.66). Interpretation is strictly a synthetic sensitivity bound, not validation of any repaired economy and not architecture qualification `[MEASURED]`.
+
+Artifact sha256 `5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c`; focused artifact tests 2 passed in 1.19s, repair regression tests 7 passed in 12.27s `[MEASURED]`. Full suite not run `[NOT RUN]`.

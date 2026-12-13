@@ -93,3 +93,19 @@ def test_action_grid_extra_cells_are_protocol_opt_in():
     assert action_grid(extra_env)[-1] == (0, [0.3, 0, 0, 0])
     assert len(action_grid(None)) == len(canonical)
     assert (0, [0.3, 0, 0, 0]) not in canonical
+
+class FounderPriceCheckpoint:
+    def act(self, tokens):
+        return {"action_idx": 0, "params": [0.1, 0.0, 0.0, 0.0]}
+
+
+def test_ratio_mode_converts_checkpoint_founder_price_param():
+    from env.agents import CheckpointAgent
+    env = _env(competitor_price_param_mode="ratio")
+    env.competitors[0]["agent"] = CheckpointAgent(
+        FounderPriceCheckpoint(), lambda obs: None)
+    before = env.competitors[0]["firm"].price
+    env.step(10, [0.0] * 4)
+    after = env.competitors[0]["firm"].price
+    assert abs(after - before * 0.6) < 1e-9
+    assert env.competitor_price_moves["down"] >= 1

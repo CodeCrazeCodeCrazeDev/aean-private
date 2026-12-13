@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T23:05:00+03:00",
+  "updated_eat": "2026-12-13T23:25:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -4026,7 +4026,101 @@
       "implementation_sha256": "ca71f49666a57ea0fc6d049d60ff871f87160961c3faf69c75b54b1cbfe2dddf",
       "wall_seconds": 25.99711847305298,
       "result": "REPAIR_MECHANISM_FAILED under the predeclared rule: exact legacy replication succeeded (max diff 0.0), but the auxiliary gate was scientifically wrong because legacy fast-follower ratios below 0.4 can already produce downward moves (414 across the matrix). The measured matrix nevertheless strongly supports the core endpoint-artifact hypothesis: ratio-only and churn-only separately attenuate repeated hikes; shifted-ToM h72 moderate-hike excess falls from +43.735 legacy to -0.30-vs-+2.51 ratio_only (excess -2.81) and -1.00-vs-+2.51 full repair (excess -3.51). Repeated hikes are not robustly advantageous once competitors can cut or aggregate churn is price-sensitive. This remains synthetic simulator-validity evidence only."
+    },
+    {
+      "protocol": "econ-price-repair-sensitivity-v2",
+      "status": "MEASURED",
+      "predeclared": "2026-12-13T23:15:00+03:00",
+      "hypothesis": "The repeated-hike endpoint is unstable across explicit simulator-semantics repairs; one-shot price-level controls will separate price-level demand effects from compounding-action exploitation.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.price_semantics_sensitivity",
+      "baselines": [
+        "exact legacy environment arm",
+        "wait_hold fixed policy",
+        "rules_policy",
+        "price-horizon-endpoint-audit-v1 frozen legacy reference on overlapping cells"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic fixed-policy episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/price_repair_sensitivity_v2.py",
+        "tables": {
+          "in_distribution": {},
+          "shifted_tom": {
+            "tom_competitors": 2
+          }
+        },
+        "arms": "same six separable mechanism arms as v1",
+        "policies": [
+          "wait_hold",
+          "rules",
+          "price_cut_p02",
+          "price_mod_p06",
+          "price_max_p10",
+          "oneshot_cut10",
+          "oneshot_hike10"
+        ],
+        "horizons": [
+          24,
+          72
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001,
+          910001,
+          911001,
+          912001,
+          913001
+        ],
+        "episodes_per_seed": 4,
+        "new_controls": "one-shot month-0 price actions followed by WAIT, separating price level from repeated compounding"
+      },
+      "evaluation_metrics": [
+        "legacy replication error on overlapping v1 cells",
+        "competitor price movement direction counts",
+        "positive legacy repeated-hike excess attenuation",
+        "survival/return/share/customer/revenue/cash",
+        "one-shot versus repeated price profiles",
+        "mean competitor end price"
+      ],
+      "verdict_rule": "MECHANISM_CHECK_FAILED if legacy replication drifts or ratio mode cannot produce downward moves. Otherwise count only overlapping repeated price_mod/price_max cells with positive legacy h72 excess over wait. PRICE_ENDPOINT_SEMANTICS_SENSITIVE if full_repair attenuates every such positive cell and at least one single-mechanism arm (ratio_only or churn_only) also attenuates every such positive cell; PRICE_ENDPOINT_SEMANTICS_ROBUST if full_repair preserves at least half of positive legacy excess in every such cell; otherwise PRICE_ENDPOINT_MIXED_SENSITIVITY. One-shot controls are diagnostic and do not determine the verdict.",
+      "failure_criteria": [
+        "using v2 as proof that the repaired simulator is economically correct",
+        "relabeling v1",
+        "claiming real-world evidence or architecture qualification",
+        "changing canonical frozen artifacts"
+      ],
+      "expected_resource_consumption": "under 2 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/price_repair_sensitivity_v2.json",
+      "smoke_test": "not yet run",
+      "research_dependencies": [
+        "econ-price-semantics-repair-validation-v1"
+      ],
+      "known_limitations": [
+        "sensitivity bounds, not validation of corrected economics",
+        "fixed open-loop repeated policies remain extreme",
+        "ratio mode can overcorrect into race-to-bottom dynamics",
+        "one-shot policies are simple controls, not adaptive pricing strategies"
+      ],
+      "measured_at": "2026-12-13T23:25:00+03:00",
+      "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
+      "smoke_artifact_sha256": "d031b85ad79dc24e9a62e3df74d8d74a608445a2a57320b0f6380bb5d6ebd6c6",
+      "implementation_sha256": "3fa6dd066434ff62a178627cb4281c5ebc6ae817913f3df80edd2f6a74a658c4",
+      "wall_seconds": 40.8249626159668,
+      "result": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE. Legacy replication exact (max diff 0.0). In both positive legacy repeated-moderate-hike cells, excess over WAIT became negative under ratio_only, churn_only and full_repair; recursive cold-start/window repair alone did not attenuate. One-shot controls show the endpoint is not simply \u201call price increases are artifactual\u201d: full-repair shifted-ToM h72 cut outperforming hike (+2.66 vs +1.85) is directionally plausible, whereas legacy favors hike (+10.00 vs +9.22). Interpretation is a sensitivity bound: repeated-compounding ranker/price conclusions are not stable across explicit simulator-semantics arms."
     }
   ],
-  "updated_at": "2026-12-13T23:05:00+03:00"
+  "updated_at": "2026-12-13T23:25:00+03:00"
 }

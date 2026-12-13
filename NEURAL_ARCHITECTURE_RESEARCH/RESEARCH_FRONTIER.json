@@ -1,10 +1,7 @@
 {
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
-  "current_wave": [
-    "synthesize sequence-memory gate outcome",
-    "select next non-redundant architecture/evaluation lane"
-  ],
+  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
+  "current_wave": "2a synthesize post-price-validity frontier and select non-redundant architecture lane",
   "frontier_questions": [
     {
       "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
@@ -45,11 +42,13 @@
       "selected_experiments": [
         "price-horizon-endpoint-audit-v1",
         "tom-price-response-sensitivity-v1",
-        "ranker-tom-response-ablation-v1"
+        "ranker-tom-response-ablation-v1",
+        "econ-price-semantics-repair-validation-v1",
+        "econ-price-repair-sensitivity-v2"
       ],
-      "status": "direct_ablation_measured_validity_still_open",
+      "status": "measured_price_endpoint_semantics_sensitive_ranker_revaluation_blocked",
       "direct_ablation_artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
-      "measured_outcome": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
+      "measured_outcome": "v2 exact legacy replication max diff 0.0; every positive legacy repeated-moderate-hike h72 excess became negative under ratio_only, churn_only and full_repair. One-shot controls show semantics-dependent price ordering. Synthetic valuation-ranker evidence is therefore not decision-valid until re-evaluated under declared sensitivity bounds.",
       "repo_validity_findings": [
         "competitor C_PRICE semantics make every literal competitor price parameter a hike, not a cut",
         "recursive competitor cold-start predicts PRICE and action counts never decay within the claimed bounded window",
@@ -193,5 +192,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T22:31:00+03:00"
+  "updated_at": "2026-12-13T23:30:00+03:00"
 }
