@@ -1,0 +1,123 @@
+{
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "candidates": [
+    {
+      "candidate_id": "cand-a-structured-probabilistic-world-model",
+      "current_rank": 1,
+      "family": "structured_probabilistic_economic_world_model",
+      "known_weaknesses": [
+        "no real licensed decision corpus",
+        "counterfactual semantics not yet demonstrated",
+        "could repeat myopic-label artifact"
+      ],
+      "ranking_basis": "best aligned with positive mechanism-constructor evidence, but blocked for qualification and unproven synthetically",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+      ],
+      "status": "frozen_conditional_hypothesis_not_authorized"
+    },
+    {
+      "candidate_id": "cand-mech-cf-structured-constructor",
+      "current_rank": 2,
+      "family": "neuro_symbolic_mechanism_counterfactual_ordering",
+      "known_weaknesses": [
+        "mechanism may not be load-bearing outside settlement-lag environments",
+        "implementation complexity",
+        "synthetic-only evidence"
+      ],
+      "ranking_basis": "highest-value unblocked extension of measured constructor successes",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001"
+      ],
+      "status": "new_predeclared_synthetic_diagnostic_not_implemented"
+    },
+    {
+      "candidate_id": "cand-model-free-constrained-operator",
+      "current_rank": 3,
+      "family": "model_free_contextual_bandit_control",
+      "known_weaknesses": [
+        "online exploration can be unsafe",
+        "wrong reward horizon may reproduce myopia",
+        "no counterfactual/world-model capability"
+      ],
+      "ranking_basis": "simple-control challenge required before crediting neural computation",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-BANDIT-001"
+      ],
+      "status": "control_challenger_not_neural_architecture"
+    },
+    {
+      "candidate_id": "cand-b-compact-recurrent-latent-world-model",
+      "current_rank": 4,
+      "family": "compact_recurrent_latent_state",
+      "known_weaknesses": [
+        "GRU lost to persistence/constructor on continuous cash evidence",
+        "exact-bin hidden-lag screen negative",
+        "endpoint identifiability unresolved"
+      ],
+      "ranking_basis": "survives only if a redesigned continuous bottleneck demonstrates sequence-memory need",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+      ],
+      "status": "frozen_conditional_hypothesis_deprioritized_by_negative_evidence"
+    },
+    {
+      "candidate_id": "cand-stake-routed-modular-operator",
+      "current_rank": 5,
+      "family": "sparse_modular_adaptive_compute_router",
+      "known_weaknesses": [
+        "router may reduce to defer gate",
+        "unmarked regime shifts are information-limited",
+        "needs more than one validated specialist"
+      ],
+      "ranking_basis": "could integrate rules/statistics/neural/defer tiers after multiple specialists justify routing",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-ROUTER-001"
+      ],
+      "status": "conceptual_not_implemented"
+    },
+    {
+      "candidate_id": "cand-jepa-input-integrity-gate",
+      "current_rank": 6,
+      "family": "latent_predictive_consistency_gate",
+      "known_weaknesses": [
+        "no detection-power advantage in current cost surface",
+        "clean false positives and deployment policy-dependence unresolved"
+      ],
+      "ranking_basis": "simple schema/KNN/PCA controls matched or beat JEPA in measured screens",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+        "data/jepa_channel_paired.json"
+      ],
+      "status": "deprioritized_bounded_negative"
+    }
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "registry_interpretation": "living index; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
+  "schema": "architecture-candidate-registry-v1",
+  "terminal_or_deprioritized_families": [
+    {
+      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+      "family": "loop_transformer_ranker_substrate",
+      "status": "terminal_on_ordering_endpoint"
+    },
+    {
+      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+      "family": "deep_puct_neural_transition_search",
+      "status": "deprioritized"
+    },
+    {
+      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+      "family": "learned_uncertainty_gate",
+      "status": "deprioritized_bounded_negative"
+    },
+    {
+      "evidence_ref": "data/ssm_dynamics_hidden_lag.json",
+      "family": "diagonal_state_space_hidden_lag_exact_bin",
+      "status": "bounded_negative_screen"
+    }
+  ],
+  "updated_at": "2026-12-13T12:01:17+03:00"
+}

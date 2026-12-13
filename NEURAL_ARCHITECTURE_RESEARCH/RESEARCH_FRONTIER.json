@@ -1,0 +1,159 @@
+{
+  "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "current_wave": [
+    "permutation-inference-audit-v1",
+    "action-divergence-effective-sample-v1",
+    "defer-spec-jitter-v1",
+    "model-free-bandit-control-v1"
+  ],
+  "frontier_questions": [
+    {
+      "question": "Do exact permutation and action-support audits preserve or invalidate the synthetic evidence underlying the strongest learned arm?",
+      "question_id": "Q-STAT-001",
+      "rationale": "highest information per cost; can invalidate the base rate before further architecture search",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 5,
+        "downstream_unlock": 5,
+        "falsifiability": 5,
+        "generalization_relevance": 3,
+        "information_gain": 5,
+        "mission_relevance": 4,
+        "opportunity_cost": 1
+      },
+      "selected_experiments": [
+        "permutation-inference-audit-v1",
+        "action-divergence-effective-sample-v1"
+      ],
+      "status": "active_predeclared"
+    },
+    {
+      "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
+      "question_id": "Q-ROBUST-001",
+      "rationale": "directly tests generalization and spec fitting, a mandatory qualification dimension",
+      "scores": {
+        "baseline_strength": 4,
+        "computational_frugality": 3,
+        "downstream_unlock": 4,
+        "falsifiability": 5,
+        "generalization_relevance": 5,
+        "information_gain": 5,
+        "mission_relevance": 5,
+        "opportunity_cost": 2
+      },
+      "selected_experiments": [
+        "defer-spec-jitter-v1"
+      ],
+      "status": "active_predeclared"
+    },
+    {
+      "question": "Is neural computation necessary at all for the measured decision edge, or does constrained model-free adaptation suffice?",
+      "question_id": "Q-CTRL-001",
+      "rationale": "the simplest credible challenger to the neural-core assumption",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 3,
+        "downstream_unlock": 5,
+        "falsifiability": 4,
+        "generalization_relevance": 3,
+        "information_gain": 5,
+        "mission_relevance": 5,
+        "opportunity_cost": 2
+      },
+      "selected_experiments": [
+        "model-free-bandit-control-v1"
+      ],
+      "status": "active_predeclared"
+    },
+    {
+      "question": "Can explicit accounting/mechanism constructors support decision-relevant counterfactual ordering better than implicit recurrent or statistical rankers?",
+      "question_id": "Q-MECH-001",
+      "rationale": "extends the only repeatedly positive structured-constructor evidence line",
+      "scores": {
+        "baseline_strength": 4,
+        "computational_frugality": 3,
+        "downstream_unlock": 5,
+        "falsifiability": 4,
+        "generalization_relevance": 4,
+        "information_gain": 5,
+        "mission_relevance": 5,
+        "opportunity_cost": 2
+      },
+      "selected_experiments": [
+        "mechanism-counterfactual-ordering-v1"
+      ],
+      "status": "queued_design"
+    },
+    {
+      "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
+      "question_id": "Q-MEM-001",
+      "rationale": "challenges the endpoint-artifact interpretation of prior sequence-memory negatives",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 3,
+        "downstream_unlock": 4,
+        "falsifiability": 5,
+        "generalization_relevance": 3,
+        "information_gain": 4,
+        "mission_relevance": 4,
+        "opportunity_cost": 3
+      },
+      "selected_experiments": [
+        "continuous-cash-endpoint-v1"
+      ],
+      "status": "queued_design"
+    },
+    {
+      "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
+      "question_id": "Q-CL-001",
+      "rationale": "do not build memory/continual machinery before a demonstrated need",
+      "scores": {
+        "baseline_strength": 3,
+        "computational_frugality": 4,
+        "downstream_unlock": 3,
+        "falsifiability": 4,
+        "generalization_relevance": 3,
+        "information_gain": 3,
+        "mission_relevance": 4,
+        "opportunity_cost": 4
+      },
+      "selected_experiments": [
+        "forgetting-baseline-probe-v1"
+      ],
+      "status": "queued_after_stable_baseline"
+    },
+    {
+      "question": "Can legitimate real venture decision/outcome evidence support qualification?",
+      "question_id": "Q-REAL-001",
+      "rationale": "highest value but externally blocked; do not duplicate communications or bypass permissions",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 1,
+        "downstream_unlock": 5,
+        "falsifiability": 5,
+        "generalization_relevance": 5,
+        "information_gain": 5,
+        "mission_relevance": 5,
+        "opportunity_cost": 5
+      },
+      "selected_experiments": [],
+      "status": "blocked_external_evidence_and_authorization"
+    }
+  ],
+  "mission_status": "RESEARCH_IN_PROGRESS",
+  "non_qualification_boundary": "all current questions are synthetic, methodological or infrastructure research; none counts toward 500 decisions/20 ventures or independent qualification",
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "research-frontier-v1",
+  "taste_criteria": [
+    "information_gain",
+    "falsifiability",
+    "baseline_strength",
+    "generalization_relevance",
+    "mission_relevance",
+    "computational_frugality",
+    "downstream_unlock",
+    "opportunity_cost"
+  ],
+  "updated_at": "2026-12-13T12:01:17+03:00"
+}

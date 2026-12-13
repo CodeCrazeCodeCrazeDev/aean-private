@@ -20,6 +20,7 @@ For the nine-component as-built cognitive map, typed target interfaces and indep
 For the 13-function Enterprise OS, fail-closed tool contracts, shared lifecycle and governance boundary, see [Enterprise OS v1](docs/41_ENTERPRISE_OS_V1.md).
 For the 25-module Brain-independent marketplace, commerce data model, billing boundary and threat controls, see [Marketplace architecture v1](docs/42_MARKETPLACE_ARCHITECTURE_V1.md).
 For the architecture-neutral model research, datasets, baselines, evaluation and promotion ladder, see [AI research and training strategy v1](docs/48_AI_RESEARCH_TRAINING_STRATEGY_V1.md).
+For the canonical reconciliation of the enterprise, cognitive, world-model, training/evaluation and execution architecture planes, see [Full system architecture v1](docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md).
 For the 18-step freeze/evaluate/replicate/release/monitor/rollback control loop, see [Continuous-improvement framework v1](docs/49_CONTINUOUS_IMPROVEMENT_FRAMEWORK_V1.md).
 For the unified authority, finance, threat, privacy, trust-zone, resilience and legal-readiness boundary, see [Security, governance and compliance v1](docs/51_SECURITY_GOVERNANCE_COMPLIANCE_V1.md).
 For the smallest runnable service slice, exact operator commands, frozen synthetic receipt and consent-gated real-pilot path, see [Minimum viable implementation v1](docs/52_MINIMUM_VIABLE_IMPLEMENTATION_V1.md).

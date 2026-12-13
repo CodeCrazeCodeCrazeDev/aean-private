@@ -173,6 +173,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | founderbench-colab-runner | RETIRED 2026-11-26 | Colab bench bundle removed with the Qwen program; `eval/founder_bench.py` + `scripts/founder_bench.py` keep the arm definitions and predeclared thresholds |
 | founderbench-colab-result | `data/founder_bench_v1_qwen_colab.json` | 136 real LLM calls on T4, `completed:68` per arm; ship = S3 only for both arms — assist stays off S1/S2/S4/S5 |
 | aean-model-v1-spec | `docs/87_AEAN_MODEL_V1_SPEC.md` | PROPOSED own-backbone design: K3 stack + typed-decision head; eval contract = beat rules arm on frozen graders before any assist role `[NOT RUN]` |
+| efm-econ-bench-v1 | `docs/AEAN_EFM_ARCHITECTURE.md` + `docs/AEAN_MODEL_RESEARCH.md` + `docs/AEAN_EXPERIMENT_PROTOCOL.md` + `docs/AEAN_SECURITY_GOVERNANCE.md` + `aean/efm_provider.py` + `ops/efm_vertical_slice.py` + `scripts/efm_econ_bench.py` | canonical 10-domain Economic Intelligence Benchmark; `verify` replays frozen deterministic results; synthetic-provider boundary explicit, execution/payment authority false |
 | operational-inventory-v1 | `audit/operational_inventory_v1.json` | artifact-only operational import/inventory receipt; the generating script is not present in the tree, so this is historical evidence, not a runnable verifier |
 | research-freeze-v1 | `audit/research_freeze_v1.json` | artifact-only research-freeze receipt and reactivation gate; the generating script is not present in the tree, so this is historical evidence, not a runnable verifier |
 
@@ -186,8 +187,3 @@ Status `[REPO]` = verified by reading code + tests this session.
 - Stale/conflicting/deleted evidence invalidates dependents
   (claim-graph-v1) and blocks purchasability/quotes/execution.
 - Simulated/synthetic fixtures never mix with real venture records.
-| `rhi-002-real-weight-runner` | `eval/qwen_provider.py` real-weight provider (malformed counted, kinds normalized to claim), `eval/rhi.py` provider seam (rhi-001 default unchanged), `scripts/qwen_colab_rhi_bundle.py` → `scripts/qwen_colab_rhi.py` + `.ipynb`, `tests/test_qwen_provider.py`, `docs/84_RHI_002_V1.md` |
-| `evidence-freshness-v1` | `ops/evidence_freshness.py` (per-field verified/stale/undated/unverified audit, `authorizes_purchase:false` structural), `assess_evidence_freshness` skill v1 through registry lifecycle, `tests/test_evidence_freshness.py` |
-| `rhi-002-real-weight-result` | `evaluation/rhi002/results-498173df…0657ab.json` (full 82-generation run, protocol `rhi-002`, `synthetic:false`, malformed counted); findings + rhi-003 repair proposals in `docs/84_RHI_002_V1.md` |
-| `rhi-003-chattmpl-result` | `evaluation/rhi003/results-498173df…0657ab-quick.json` (heldout quick run, `protocol: rhi-003-quick`, chat-template provider, T4 GPU); findings in `docs/84_RHI_002_V1.md` |
-| `efm-econ-bench-v1` | `docs/AEAN_EFM_ARCHITECTURE.md`, `docs/AEAN_MODEL_RESEARCH.md`, `docs/AEAN_EXPERIMENT_PROTOCOL.md`, `docs/AEAN_SECURITY_GOVERNANCE.md`, `aean/efm_provider.py`, `ops/efm_vertical_slice.py`, `scripts/efm_econ_bench.py`, `audit/efm_econ_bench_v1.json`, `evaluation/efm_econ_bench_v1/results.json`, `test_efm_provider.py`, `test_efm_vertical_slice.py`, `test_efm_econ_bench.py` |

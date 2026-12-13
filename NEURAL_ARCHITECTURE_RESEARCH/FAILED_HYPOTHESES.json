@@ -1,0 +1,68 @@
+{
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "entries": [
+    {
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+        "scripts/forecast_baselines.py"
+      ],
+      "hypothesis": "neural world-model forecasting beats persistence/ridge on the 19-field synthetic state",
+      "lesson": "do not credit planning improvement to state prediction; use persistence/ridge controls",
+      "status": "rejected_bounded"
+    },
+    {
+      "evidence_refs": [
+        "data/awi_mech_v5.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md"
+      ],
+      "hypothesis": "recurrent/GRU sequence models learn hidden settlement lag better than structured constructors or persistence",
+      "lesson": "explicit accounting identities can dominate recurrence at tiny CPU budgets",
+      "status": "rejected_bounded_continuous_cash_screen"
+    },
+    {
+      "evidence_refs": [
+        "data/ssm_dynamics_hidden_lag.json"
+      ],
+      "hypothesis": "diagonal state-space recurrence is competitive for exact-bin hidden-lag forecasting",
+      "lesson": "endpoint identifiability matters; do not generalize beyond endpoint",
+      "status": "rejected_bounded_exact_bin_screen"
+    },
+    {
+      "evidence_refs": [
+        "data/jepa_channel_paired.json",
+        "data/input_integrity_cost_surface.json"
+      ],
+      "hypothesis": "JEPA channel consistency adds input-integrity detection power beyond schema/KNN/PCA controls",
+      "lesson": "representation-learning methods must beat simple controls under explicit cost surfaces",
+      "status": "deprioritized_bounded"
+    },
+    {
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md"
+      ],
+      "hypothesis": "loop-transformer ranker variants beat GRU at equal/lower cost on the saturated ordering endpoint",
+      "lesson": "substrate complexity did not produce decision value",
+      "status": "terminal_on_endpoint"
+    },
+    {
+      "evidence_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md"
+      ],
+      "hypothesis": "learned uncertainty gating solves shift robustness",
+      "lesson": "lagging uncertainty is not a shift detector; marked observable gates and outcome-side control are stronger",
+      "status": "rejected_bounded"
+    },
+    {
+      "evidence_refs": [
+        "data/ranker_delayed_reward.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md"
+      ],
+      "hypothesis": "the trt_w06_defer ToM edge is robust evidence of general economic judgment",
+      "lesson": "delayed labels decompose the edge into myopic price aggression; scope qualification is historical bookkeeping, not independent architecture qualification",
+      "status": "strongly_challenged_not_architecture_qualification"
+    }
+  ],
+  "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
+  "schema": "failed-hypotheses-index-v1",
+  "updated_at": "2026-12-13T12:01:17+03:00"
+}

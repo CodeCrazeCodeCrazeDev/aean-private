@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "a5dc21238f91981c81bfe3a6f38509438ec0f7d0",
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -49,7 +49,7 @@
     "NOT RUN"
   ],
   "execution_mode": {
-    "actual_mode": "one local Devin session; repository-local thread orchestration available; no genuine independent worker sessions",
+    "actual_mode": "one local Devin parent session plus 4 completed read-only parallel research-scout subagents; experiment implementation/execution remains parent-coordinated and mostly sequential because of shared mutable repository state, 4 CPUs and low RAM",
     "authorized_remote_execution_investigation_2026_12_11": {
       "available_mcp_servers": [
         "cloudflare",
@@ -59,9 +59,10 @@
       "operator_action_if_desired": "name an authorized compute/session provider and budget; the agent will not purchase credits or create accounts",
       "tool_discovery_result": "mcp_list_servers exposed cloudflare/dockerhub, but tool discovery for both servers failed in this session"
     },
+    "current_wave_note": "EXP-001/EXP-002 are cheap sequential analyses; EXP-003/EXP-004 may use bounded execution only after predeclaration and implementation review",
     "devin_cloud_sessions_verified": false,
-    "devin_subagent_api_available": false,
-    "devin_subagent_probe_result": "Permission denied: no API providers are available",
+    "devin_subagent_api_available": true,
+    "devin_subagent_probe_result": "four read-only research scouts completed in parallel on 2026-12-13; they inform design but do not independently qualify results",
     "fallback": "sequential or repository-threaded execution with logical worker isolation only",
     "max_concurrent_research_workers_authorized": 3,
     "orchestration_implementation": "ops/orchestrate.py execute_wave; read-only worker callables; no provider or approval authority",
@@ -1855,15 +1856,283 @@
         "W03",
         "W09"
       ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "all available arm/table cells recomputed; decision flips explicit; no frozen artifact overwritten"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "evaluation_infrastructure.exact_paired_permutation",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "output": "data/permutation_inference_audit.json",
+        "protocol": "permutation-inference-audit-v1"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "secondary analysis only",
+        "does not fix adaptive-design bias or simulator validity"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "Exact paired sign-flip inference can test whether normal-approximation synthetic promotion decisions are statistically stable.",
+      "resource_budget": {
+        "expected_runtime_minutes": 10,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "predeclared_not_started",
+      "task_id": "T-20261213-permutation-inference-audit",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "concordant/divergent support and action/episode concentration reported without treating structural ties as learned performance"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "evaluation_infrastructure.action_support_audit",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "input": "data/trt_w06_steps.jsonl",
+        "output": "data/action_divergence_effective_sample.json",
+        "protocol": "action-divergence-effective-sample-v1"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "sidecar-dependent secondary analysis",
+        "diagnostic rather than promotion evidence"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "Nominal paired-cell counts can overstate support if the learned arm usually copies rules and gains concentrate in sparse divergent actions.",
+      "resource_budget": {
+        "expected_runtime_minutes": 10,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "predeclared_not_started",
+      "task_id": "T-20261213-action-divergence-effective-sample",
+      "worker_ids": [
+        "W11",
+        "W10"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "balanced prespecified jitter matrix with paired rules controls and downside metrics"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "ranker_defer_frozen.spec_jitter_robustness_evaluation",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "output": "data/defer_spec_jitter.json",
+        "protocol": "defer-spec-jitter-v1",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "simulator-family robustness only",
+        "checkpoints encode adaptive-design history"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "A synthetic learned decision edge that only exists at exact simulator parameters is spec-fitted rather than robust architectural evidence.",
+      "resource_budget": {
+        "expected_runtime_minutes": 90,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "predeclared_not_started",
+      "task_id": "T-20261213-defer-spec-jitter",
+      "worker_ids": [
+        "W04",
+        "W08",
+        "W10"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "rules/random/ranker comparisons plus action mix, downside, constraint and compute reporting"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "model_free.contextual_bandit_guarded_operator",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "output": "data/model_free_bandit_control.json",
+        "protocol": "model-free-bandit-control-v1",
+        "training": "online adaptation inside simulation only"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "synthetic adaptation only",
+        "may reproduce myopic reward artifact"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "A guarded contextual bandit is a necessary simple-control challenger before crediting neural computation for decision improvement.",
+      "resource_budget": {
+        "expected_runtime_minutes": 120,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "predeclared_not_started",
+      "task_id": "T-20261213-model-free-bandit-control",
+      "worker_ids": [
+        "W06",
+        "W09",
+        "W10"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "predeclared implementable design with exact data/control/metric/falsification surface before any run"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "neuro_symbolic.mechanism_counterfactual_ordering",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "protocol": "mechanism-counterfactual-ordering-v1",
+        "stage": "design_before_execution"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "not yet implemented",
+        "mechanism transfer may fail"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "Typed mechanism constructors may support better counterfactual action ordering than implicit neural/statistical sequence models in load-bearing economic mechanisms.",
+      "resource_budget": {
+        "expected_runtime_minutes": 45,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "queued_design",
+      "task_id": "T-20261213-mechanism-counterfactual-ordering-design",
+      "worker_ids": [
+        "W02",
+        "W01",
+        "W09"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "identifiability and baseline design resolved before any training"
+      },
+      "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+      "candidate_architecture": "sequence_memory.continuous_cash_endpoint_redesign",
+      "dataset": {
+        "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
+        "license": "synthetic/repository artifact only"
+      },
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "protocol": "continuous-cash-endpoint-v1",
+        "stage": "design_before_execution"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "known_limitations": [
+        "archived evidence already negative for recurrence",
+        "no training before endpoint passes identifiability"
+      ],
+      "random_seeds": {
+        "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
+      },
+      "research_dependencies": [
+        "operator-10-hour-autonomous-research-command-2026-12-13"
+      ],
+      "research_hypothesis": "Prior sequence-memory rejection may be an endpoint artifact unless a continuous multistep decision-relevant endpoint is identifiable.",
+      "resource_budget": {
+        "expected_runtime_minutes": 45,
+        "external_actions": false,
+        "max_runtime_minutes": 120,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none in first wave"
+      },
+      "state": "queued_design",
+      "task_id": "T-20261213-continuous-cash-endpoint-design",
+      "worker_ids": [
+        "W01",
+        "W02",
+        "W08"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T07:24:39Z",
+  "updated_at": "2026-12-13T12:01:17+03:00",
   "workers": [
     {
       "active_task": null,
       "evidence_refs": [
         "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md#search-space-bound",
-        "data/ssm_dynamics_hidden_lag.json"
+        "data/ssm_dynamics_hidden_lag.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w01",
@@ -1883,7 +2152,7 @@
         "adaptive computation",
         "sparse computation"
       ],
-      "status": "bottleneck_analysis_reassigned_no_sequence_tuning_open",
+      "status": "queued_endpoint_and_mechanism_architecture_research",
       "worker_id": "W01"
     },
     {
@@ -1892,7 +2161,10 @@
         "data/channel_gate.json",
         "data/temporal_gate.json",
         "data/jepa_channel_controls.json",
-        "data/jepa_channel_paired.json"
+        "data/jepa_channel_paired.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w02",
@@ -1910,7 +2182,7 @@
         "probabilistic dynamics",
         "structured world representations"
       ],
-      "status": "critical_path_canonical_export_adapter_implemented",
+      "status": "queued_mechanism_world_model_research",
       "worker_id": "W02"
     },
     {
@@ -1944,7 +2216,10 @@
       "active_task": null,
       "evidence_refs": [
         "data/canonical_verdict.json",
-        "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md"
+        "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w04",
@@ -1964,7 +2239,7 @@
         "counterfactual planning",
         "adaptive test-time computation"
       ],
-      "status": "endpoint_saturated_dormant_for_activation_cycle",
+      "status": "queued_spec_robustness_planning_evaluation",
       "worker_id": "W04"
     },
     {
@@ -1998,7 +2273,10 @@
       "active_task": null,
       "evidence_refs": [
         "data/canonical_verdict.json",
-        "data/ranker_ordering_eval_repl.json"
+        "data/ranker_ordering_eval_repl.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w06",
@@ -2016,7 +2294,7 @@
         "risk-aware optimization",
         "stakeholder-aware decisions"
       ],
-      "status": "critical_path_evidence_acquisition_operator_package_ready",
+      "status": "queued_model_free_decision_control_research",
       "worker_id": "W06"
     },
     {
@@ -2052,7 +2330,10 @@
       "evidence_refs": [
         "requirements.lock.txt",
         "aean/quant.py",
-        "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-11.json"
+        "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-11.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w08",
@@ -2073,7 +2354,7 @@
         "distillation",
         "resource-normalized evaluation"
       ],
-      "status": "resource_preflight_streaming_controls_maintained_dormant_for_activation_cycle",
+      "status": "resource_governance_active_for_current_wave",
       "worker_id": "W08"
     },
     {
@@ -2081,7 +2362,10 @@
       "evidence_refs": [
         "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md",
         "data/jepa_channel_controls.json",
-        "data/jepa_channel_paired.json"
+        "data/jepa_channel_paired.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w09",
@@ -2099,7 +2383,7 @@
         "causal computation",
         "non-transformer hypotheses"
       ],
-      "status": "critical_path_candidate_feasibility_screen_complete",
+      "status": "queued_architecture_synthesis_and_model_free_control",
       "worker_id": "W09"
     },
     {
@@ -2110,7 +2394,10 @@
         "data/jepa_channel_controls.json",
         "data/jepa_channel_paired.json",
         "NEURAL_ARCHITECTURE_RESEARCH/REAL_WORLD_ACCESS_LICENSE_MATRIX.json",
-        "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json"
+        "NEURAL_ARCHITECTURE_RESEARCH/CAUSEE_PUBLIC_SCHEMA_AUDIT.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w10",
@@ -2129,7 +2416,7 @@
         "OOD tests",
         "resource-normalized comparisons"
       ],
-      "status": "critical_path_security_qualification_review_packages_ready",
+      "status": "queued_exact_inference_audit",
       "worker_id": "W10"
     },
     {
@@ -2140,7 +2427,10 @@
         "data/jepa_channel_controls.json",
         "data/jepa_channel_paired.json",
         "data/hidden_lag_identifiability_audit.json",
-        "tests/test_decision_corpus.py"
+        "tests/test_decision_corpus.py",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_TASTE_JOURNAL.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_FRONTIER.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json"
       ],
       "isolation": {
         "experiment_dir": "research/w11",
@@ -2161,7 +2451,7 @@
         "unsafe autonomy",
         "failure propagation"
       ],
-      "status": "critical_path_adversarial_export_regression_implemented",
+      "status": "queued_action_support_adversarial_audit",
       "worker_id": "W11"
     },
     {

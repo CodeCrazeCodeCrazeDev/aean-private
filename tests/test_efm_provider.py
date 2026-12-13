@@ -76,12 +76,13 @@ def test_deterministic_fake_provider_malformed_and_refused():
     assert r_miss.status == "refused"
 
 
-def test_local_qwen_provider_fails_closed_when_weights_missing(tmp_path):
+def test_retired_local_qwen_provider_fails_closed(tmp_path):
     prov = LocalQwenProvider(local_dir=str(tmp_path / "absent_qwen"))
     resp = prov.complete(ModelRequest(task_id="t1", prompt="hello"))
     assert resp.status == "refused"
-    assert "missing" in resp.error
-    assert prov.weights_status()["status"] == "missing"
+    assert "retired" in resp.error
+    assert prov.weights_status()["status"] == "retired"
+    assert prov.weights_status()["auto_download"] is False
 
 
 def test_openai_compatible_provider_rejects_remote_plaintext_http():

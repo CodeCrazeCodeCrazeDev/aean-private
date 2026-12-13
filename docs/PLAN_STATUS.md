@@ -24,6 +24,17 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | focused verification | **green** | 17 passed in 15.31s for paired/control/registry tests; earlier research subset 50 passed in 1012.06s `[MEASURED]` |
 | remaining autonomous neural work | **none currently justified** | input-integrity utility needs an operator/domain cost model; neural re-entry needs >=500 real decisions/outcomes; RAM/disk/API-session limits persist `[REPO]+[MEASURED]` |
 
+## Autonomous architecture research initialization checkpoint (2026-12-13 EAT)
+
+| Item | Status | Evidence |
+|---|---|---|
+| architecture-contract drift repair | **done; no validator weakening** | README now references `docs/89_FULL_SYSTEM_ARCHITECTURE_V1.md`; the EFM benchmark row was restored before the contract-index invariant epilogue and stale post-epilogue rows removed. `full_system_architecture verify` is `valid:true`; focused architecture/EFM selection **45 passed in 7.82s** `[MEASURED]` |
+| retired Qwen provider defect | **repaired fail-closed** | `LocalQwenProvider` no longer imports removed Qwen machinery; it is a retired compatibility stub that always refuses inference and never downloads weights. This is a safety/consistency repair, not model reactivation `[REPO]+[MEASURED]` |
+| autonomous research artifacts | **initialized; nonredundant living indexes** | `RESEARCH_TASTE_JOURNAL.md`, `RESEARCH_FRONTIER.json`, `ARCHITECTURE_CANDIDATE_REGISTRY.json`, `HYPOTHESIS_REGISTRY.json`, `FAILED_HYPOTHESES.json` and `RESOURCE_USAGE.json` now exist; existing registries/manifests remain authoritative rather than duplicated `[REPO]` |
+| first autonomous research wave | **predeclared; not yet measured** | `permutation-inference-audit-v1`, `action-divergence-effective-sample-v1`, `defer-spec-jitter-v1` and `model-free-bandit-control-v1` are recorded in `EXPERIMENT_MANIFEST.json` and `HYPOTHESIS_REGISTRY.json`; mechanism-counterfactual and continuous-cash endpoint lanes are design-queued `[REPO]` |
+| swarm execution disclosure | **honest mixed mode** | four read-only parallel research scouts completed; experiment implementation/execution remains parent-coordinated and mostly sequential due shared repository state, 4 CPUs and low RAM. No independent qualification claim `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Neural external-evidence reconciliation checkpoint (2026-12-13 UTC)
 
 | Item | Status | Evidence |

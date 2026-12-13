@@ -1,0 +1,71 @@
+{
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "boundaries": {
+    "external_actions": "none",
+    "neural_training": "inactive except explicitly budgeted synthetic diagnostics; current wave uses no neural training",
+    "production": "unchanged",
+    "restricted_data": "none"
+  },
+  "experiments": {
+    "action-divergence-effective-sample-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 10,
+      "status": "predeclared_not_started"
+    },
+    "continuous-cash-endpoint-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 120,
+      "status": "queued_design"
+    },
+    "defer-spec-jitter-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 120,
+      "status": "predeclared_not_started",
+      "training": "none; evaluation of existing checkpoints only"
+    },
+    "mechanism-counterfactual-ordering-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 120,
+      "status": "queued_design"
+    },
+    "model-free-bandit-control-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 120,
+      "status": "predeclared_not_started",
+      "training": "online bandit adaptation inside simulation only; no neural training"
+    },
+    "permutation-inference-audit-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 10,
+      "status": "predeclared_not_started"
+    }
+  },
+  "hardware": {
+    "co_tenancy": "shared workstation; wall time unstable",
+    "cpu_count": 4,
+    "cuda_available": false,
+    "initial_disk_free_bytes": 9061584896,
+    "initial_ram_available_bytes": 1037840384,
+    "ram_total_bytes": 8475332608
+  },
+  "mission_started_at": "2026-12-13T12:01:17+03:00",
+  "parallel_execution": {
+    "actual_parallel_research_scouts_completed": 4,
+    "experiment_execution_mode": "parent-coordinated sequential or carefully bounded parallel; no claim of independent qualification",
+    "parallelism_misrepresented": false,
+    "scout_agent_ids": [
+      "7b414e78",
+      "4fa27f57",
+      "7e7665d8",
+      "9b17744c"
+    ]
+  },
+  "schema": "resource-usage-v1",
+  "spending": {
+    "additional_authorized_usd": 0,
+    "additional_spent_usd": 0,
+    "external_communications_sent_by_agent": 0,
+    "paid_compute_used": false
+  },
+  "updated_at": "2026-12-13T12:01:17+03:00"
+}

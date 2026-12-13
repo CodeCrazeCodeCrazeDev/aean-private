@@ -8,9 +8,9 @@ architecture from any specific foundation model:
 - ``OpenAICompatibleProvider``: stdlib ``urllib.request`` client for
   local (vLLM/Ollama/llama.cpp) or remote OpenAI-compatible servers.
   API keys are read from environment variables only and never logged.
-- ``LocalQwenProvider``: fail-closed wrapper over ``aean.qwen``
-  (Qwen3.5-2B) using ``chat_template.jinja`` by default (per rhi-003).
-  Never auto-downloads weights.
+- ``LocalQwenProvider``: retired fail-closed compatibility stub for the
+  removed Qwen3.5-2B route. It never loads or downloads weights and
+  always refuses inference because the Qwen program was retired.
 
 Honesty invariants:
 - Models cannot self-declare ``observed`` / ``grounded`` / ``verified``
@@ -636,13 +636,15 @@ class OpenAICompatibleProvider:
 
 
 class LocalQwenProvider:
-    """Fail-closed local provider wrapping ``aean.qwen`` (Qwen3.5-2B).
+    """Retired fail-closed compatibility stub for the removed Qwen route.
 
-    Never auto-downloads weights. Uses ``chat_template.jinja`` by default
-    (retained from rhi-003).
+    The Qwen backbone/assist program was retired on 2026-11-26 and the
+    implementation modules are intentionally absent. This class remains only
+    so older harness construction fails safely and explicitly instead of
+    importing retired machinery or downloading weights.
     """
 
-    name = "local_qwen3_5_2b"
+    name = "retired_local_qwen3_5_2b"
 
     def __init__(
         self,
@@ -651,124 +653,35 @@ class LocalQwenProvider:
         use_chat_template: bool = True,
         required_keys: Sequence[str] = (),
     ):
-        from aean.config import qwen3_5_2b
-
-        self.cfg = qwen3_5_2b()
-        if local_dir is not None:
-            self.cfg.hf_local_dir = local_dir
-        self.model_id = self.cfg.hf_model_id
-        self.model_revision = "pinned-15852e8"
+        self.local_dir = local_dir
+        self.model_id = "Qwen/Qwen3.5-2B"
+        self.model_revision = "retired-2026-11-26"
         self.use_chat_template = use_chat_template
         self._required_keys = tuple(required_keys)
-        self._model = None
-        self._tok = None
 
     def weights_status(self) -> dict[str, Any]:
-        from aean import qwen as qw
-
-        return qw.weights_status(self.cfg)
+        return {
+            "status": "retired",
+            "dir": self.local_dir,
+            "weights_bytes": 0,
+            "retired": True,
+            "retirement_date": "2026-11-26",
+            "auto_download": False,
+        }
 
     def _ensure_loaded(self) -> None:
-        if self._model is not None and self._tok is not None:
-            return
-        from aean import qwen as qw
-
-        st = qw.weights_status(self.cfg)
-        if st["status"] != "present":
-            raise FileNotFoundError(
-                f"Qwen3.5-2B local snapshot not present at {st['dir']} "
-                f"(status={st['status']}); run scripts/qwen_snapshot.py fetch "
-                "explicitly — LocalQwenProvider never auto-downloads"
-            )
-        self._tok = qw.load_tokenizer(self.cfg)
-        self._model = qw.AEANHFModel(self.cfg)
-        self._model.backbone_net.load()
+        raise RuntimeError("Qwen provider is retired and cannot load weights")
 
     def complete(self, request: ModelRequest) -> ModelResponse:
         t0 = time.perf_counter()
-        budget = request.resolved_budget()
-        st = self.weights_status()
-        if st["status"] != "present":
-            return ModelResponse(
-                status="refused",
-                provider_name=self.name,
-                model_id=self.model_id,
-                model_revision=self.model_revision,
-                latency_ms=(time.perf_counter() - t0) * 1000.0,
-                error=(
-                    f"local weights {st['status']} at {st['dir']}; "
-                    "never auto-downloads"
-                ),
-            )
-        try:
-            import torch
-
-            self._ensure_loaded()
-            messages = []
-            if request.system_prompt:
-                messages.append({"role": "system", "content": request.system_prompt})
-            messages.append({"role": "user", "content": request.prompt})
-            if self.use_chat_template and hasattr(self._tok, "apply_chat_template"):
-                rendered = self._tok.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
-                )
-            else:
-                rendered = (
-                    (request.system_prompt + "\n" if request.system_prompt else "")
-                    + request.prompt
-                )
-            enc = self._tok(rendered, return_tensors="pt")
-            with torch.no_grad():
-                out = self._model.generate(
-                    enc.input_ids,
-                    attention_mask=enc.attention_mask,
-                    max_new_tokens=budget["max_tokens"],
-                    temperature=request.temperature,
-                )
-            new_ids = out[0, enc.input_ids.shape[1] :]
-            raw = self._tok.decode(new_ids.tolist(), skip_special_tokens=True)
-            prompt_toks = int(enc.input_ids.shape[1])
-            comp_toks = int(new_ids.shape[0])
-        except Exception as exc:
-            return ModelResponse(
-                status="error",
-                provider_name=self.name,
-                model_id=self.model_id,
-                model_revision=self.model_revision,
-                latency_ms=(time.perf_counter() - t0) * 1000.0,
-                error=f"{type(exc).__name__}: {exc}",
-            )
-
-        parsed, accepted, rejected, demoted, err = validate_structured_response(
-            raw,
-            allowed_tools=request.allowed_tools,
-            max_tool_calls=budget["max_tool_calls"],
-            required_keys=self._required_keys,
-        )
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        if err:
-            return ModelResponse(
-                status="malformed",
-                provider_name=self.name,
-                model_id=self.model_id,
-                model_revision=self.model_revision,
-                raw_text=raw,
-                prompt_tokens=prompt_toks,
-                completion_tokens=comp_toks,
-                latency_ms=dt_ms,
-                error=err,
-            )
         return ModelResponse(
-            status="ok",
+            status="refused",
             provider_name=self.name,
             model_id=self.model_id,
             model_revision=self.model_revision,
-            raw_text=raw,
-            parsed_json=parsed,
-            tool_proposals=accepted,
-            rejected_tool_proposals=rejected,
-            demoted_epistemic_claims=demoted,
-            prompt_tokens=prompt_toks,
-            completion_tokens=comp_toks,
-            latency_ms=dt_ms,
+            latency_ms=(time.perf_counter() - t0) * 1000.0,
+            error=(
+                "Qwen provider retired 2026-11-26; inference is unavailable "
+                "and weights are never auto-downloaded"
+            ),
         )

@@ -1,0 +1,137 @@
+{
+  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "hypotheses": [
+    {
+      "baselines": [
+        "frozen normal approximation",
+        "stored per-seed paired deltas"
+      ],
+      "experiment_protocol": "permutation-inference-audit-v1",
+      "falsification_criteria": [
+        "any exact/Holm-corrected decision label flips",
+        "normal and exact p-values materially disagree near alpha=0.05",
+        "zero/structural ties are silently treated as evidence"
+      ],
+      "hypothesis": "Large ToM effects remain significant under exact inference; borderline moderate cells can move materially but existing promotion/collapse labels probably do not flip.",
+      "hypothesis_id": "H-STAT-001",
+      "predeclared_prediction": "no promoted verdict flips; largest discrepancies occur where n is small or deltas are tied/zero-heavy",
+      "resource_budget": "minutes; no training/network/spend",
+      "status": "predeclared_active",
+      "worker_lane": "W10 Independent Scientific Evaluation"
+    },
+    {
+      "baselines": [
+        "rules_policy action on identical state",
+        "trt_w06_defer step sidecar"
+      ],
+      "experiment_protocol": "action-divergence-effective-sample-v1",
+      "falsification_criteria": [
+        "positive deltas broad across action types and episodes",
+        "high divergence without concentration",
+        "citizen differences are not structural ties"
+      ],
+      "hypothesis": "The apparent edge is concentrated in a minority of non-rules actions, especially price aggression; citizen ties are structural.",
+      "hypothesis_id": "H-DIV-001",
+      "predeclared_prediction": "divergence and positive delta mass will be low/concentrated, reducing effective support far below nominal cell counts",
+      "resource_budget": "minutes; no training/network/spend",
+      "status": "predeclared_active",
+      "worker_lane": "W11 Adversarial Research and Security"
+    },
+    {
+      "baselines": [
+        "rules_policy paired worlds",
+        "trt_w06_defer exact-spec frozen cells"
+      ],
+      "experiment_protocol": "defer-spec-jitter-v1",
+      "falsification_criteria": [
+        "mean paired survival delta >=+0.15 in most jitter cells",
+        "no material downside/citizen regression",
+        "per-seed instability absent"
+      ],
+      "hypothesis": "The exact-spec ToM edge is partially spec-fitted and will degrade or become unstable under parameter jitter, especially at +/-25%.",
+      "hypothesis_id": "H-JITTER-001",
+      "predeclared_prediction": "+/-10% jitter mostly positive but weaker; +/-25% produces sub-threshold or negative cells; citizen cells remain exact ties due the observable gate",
+      "resource_budget": "bounded evaluation only; target <2 CPU-hours, no training/network/spend",
+      "status": "predeclared_active",
+      "worker_lane": "W04 Reasoning and Planning + W08 Computational Efficiency"
+    },
+    {
+      "baselines": [
+        "rules_policy",
+        "random constrained to safe actions",
+        "trt_w06_defer frozen checkpoints"
+      ],
+      "experiment_protocol": "model-free-bandit-control-v1",
+      "falsification_criteria": [
+        "bandit+defer matches/beats ranker at much lower complexity",
+        "bandit cannot reach rules-level baseline",
+        "unsafe exploration causes cash violations"
+      ],
+      "hypothesis": "A conservative contextual bandit can learn myopic competitor-response aggression under ToM but is inferior in downside control and lacks counterfactual/world-model capability.",
+      "hypothesis_id": "H-BANDIT-001",
+      "predeclared_prediction": "bandit improves over random and may approach rules/ToM ranker in some cells, but does not robustly dominate trt_w06_defer after survival/cash-floor accounting",
+      "resource_budget": "implementation plus bounded evaluation; target <2 CPU-hours, no neural training/network/spend",
+      "status": "predeclared_active",
+      "worker_lane": "W06 Economic Decision Intelligence + W09 Alternative Architecture Research"
+    },
+    {
+      "baselines": [
+        "pairwise statistical control",
+        "GRU ranker frozen/head-level controls",
+        "oracle-mechanism diagnostic"
+      ],
+      "experiment_protocol": "mechanism-counterfactual-ordering-v1",
+      "falsification_criteria": [
+        "no >=+0.05 sign-accuracy gain over strongest simple pairwise control on >=2/3 seeds",
+        "reward-MSE regression >1.25",
+        "advantage disappears under delayed-return labels"
+      ],
+      "hypothesis": "In load-bearing settlement/pipeline environments, typed mechanism composition yields more accurate counterfactual sign ordering than GRU/ridge pairwise baselines.",
+      "hypothesis_id": "H-MECH-CF-001",
+      "predeclared_prediction": "positive only where conserved cash/pipeline mechanisms are temporally positioned; little or negative transfer otherwise",
+      "resource_budget": "design first; any run <2 CPU-hours; no external evidence",
+      "status": "queued_design",
+      "worker_lane": "W02 Economic World Models + W01 Architecture Discovery"
+    },
+    {
+      "baselines": [
+        "persistence",
+        "ridge",
+        "explicit mechanism constructor",
+        "capacity-matched MLP/GRU"
+      ],
+      "experiment_protocol": "continuous-cash-endpoint-v1",
+      "falsification_criteria": [
+        "sequence model beats persistence/ridge/constructor by predeclared margin on >=2/3 seeds",
+        "advantage holds on continuous residuals and downstream decision utility"
+      ],
+      "hypothesis": "A continuous multistep cash-flow residual endpoint may improve identifiability, but explicit constructors/persistence will still dominate recurrence at small budgets.",
+      "hypothesis_id": "H-ENDPOINT-001",
+      "predeclared_prediction": "identifiability improves modestly; recurrence remains noncompetitive unless endpoint is directly decision-relevant",
+      "resource_budget": "secondary analysis first; training only after identifiability passes",
+      "status": "queued_design",
+      "worker_lane": "W01 Neural Architecture Discovery"
+    },
+    {
+      "baselines": [
+        "always-rules",
+        "always-defer-gated-ranker",
+        "best fixed arm"
+      ],
+      "experiment_protocol": "stake-router-offline-replay-v1",
+      "falsification_criteria": [
+        "router adds >=+0.05 pooled survival over best fixed policy with zero citizen regressions",
+        "required regime features are measurable before outcomes"
+      ],
+      "hypothesis": "A marked-regime router can capture regime-specific specialist advantages only if multiple valid specialists exist; currently it may collapse to defer.",
+      "hypothesis_id": "H-ROUTER-001",
+      "predeclared_prediction": "offline routing adds little until bandit/mechanism controls demonstrate additional specialists",
+      "resource_budget": "offline replay minutes once inputs exist",
+      "status": "queued_conditional",
+      "worker_lane": "W12 Architecture Integration (closed until components qualify)"
+    }
+  ],
+  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "schema": "hypothesis-registry-v1",
+  "updated_at": "2026-12-13T12:01:17+03:00"
+}
