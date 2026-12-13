@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T12:57:27+03:00",
+  "updated_eat": "2026-12-13T13:03:59+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3125,7 +3125,7 @@
     },
     {
       "protocol": "price-horizon-endpoint-audit-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T12:57:27+03:00",
       "hypothesis": "If repeated compounding price hikes are genuinely myopic, their advantage should reverse or collapse at longer horizons; if it persists, the synthetic price/valuation endpoint is structurally exploitable and cannot support architecture claims.",
       "target_project": "AEAN",
@@ -3202,7 +3202,11 @@
         "fixed open-loop policies",
         "simulator-family diagnosis only",
         "horizon changes terminal time normalization"
-      ]
+      ],
+      "measured_at": "2026-12-13T13:03:59+03:00",
+      "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
+      "wall_seconds": 6.396,
+      "result": "Predeclared verdict MIXED_OR_INCONCLUSIVE_PRICE_ENDPOINT. In-distribution moderate hikes reverse by 72 months (return 3.76 vs rules 9.32; survival 0.44 vs 0.56; share 0.049 vs 0.356). Under shifted_tom moderate hikes remain strong at 72 months (return 46.88 vs rules 6.16; survival 0.78 vs 0.69; share 0.453 vs 0.331), though down from the 48-month mean-return peak. Max hikes collapse by long horizons. Code inspection identifies two mechanism concerns: installed-customer churn is price-insensitive, and RecursiveCompetitor responds to any founder PRICE with params 0.85, i.e. a x1.45 competitor price hike despite comments calling it a cut."
     }
   ]
 }

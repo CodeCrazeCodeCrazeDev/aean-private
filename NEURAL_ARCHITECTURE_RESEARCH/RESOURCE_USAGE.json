@@ -46,10 +46,11 @@
       "status": "measured"
     },
     "price-horizon-endpoint-audit-v1": {
-      "actual_cpu_seconds": 0,
+      "actual_cpu_seconds": 6.4,
+      "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
       "estimated_cpu_seconds": 300,
       "parallelism": "single_process",
-      "status": "predeclared",
+      "status": "measured",
       "training": "none; fixed synthetic policies only"
     }
   },
@@ -80,5 +81,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T12:57:27+03:00"
+  "updated_at": "2026-12-13T13:03:59+03:00"
 }
