@@ -52,6 +52,13 @@
       "parallelism": "single_process",
       "status": "measured",
       "training": "none; fixed synthetic policies only"
+    },
+    "tom-price-response-sensitivity-v1": {
+      "actual_cpu_seconds": 0,
+      "estimated_cpu_seconds": 180,
+      "parallelism": "single_process",
+      "status": "predeclared",
+      "training": "none; fixed synthetic policies only"
     }
   },
   "hardware": {
@@ -81,5 +88,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T13:03:59+03:00"
+  "updated_at": "2026-12-13T13:10:59+03:00"
 }

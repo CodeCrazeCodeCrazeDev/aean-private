@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T13:03:59+03:00",
+  "updated_eat": "2026-12-13T13:10:59+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3207,6 +3207,85 @@
       "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
       "wall_seconds": 6.396,
       "result": "Predeclared verdict MIXED_OR_INCONCLUSIVE_PRICE_ENDPOINT. In-distribution moderate hikes reverse by 72 months (return 3.76 vs rules 9.32; survival 0.44 vs 0.56; share 0.049 vs 0.356). Under shifted_tom moderate hikes remain strong at 72 months (return 46.88 vs rules 6.16; survival 0.78 vs 0.69; share 0.453 vs 0.331), though down from the 48-month mean-return peak. Max hikes collapse by long horizons. Code inspection identifies two mechanism concerns: installed-customer churn is price-insensitive, and RecursiveCompetitor responds to any founder PRICE with params 0.85, i.e. a x1.45 competitor price hike despite comments calling it a cut."
+    },
+    {
+      "protocol": "tom-price-response-sensitivity-v1",
+      "status": "PREDECLARED",
+      "predeclared": "2026-12-13T13:10:59+03:00",
+      "hypothesis": "If the persistent shifted-ToM moderate-price advantage is driven by the legacy RecursiveCompetitor response, removing or making that response price-aware will collapse most of the 72-month excess return and survival advantage.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.tom_competitor_response_sensitivity",
+      "baselines": [
+        "legacy exact RecursiveCompetitor response",
+        "no_price_response control",
+        "price_aware_undercut control",
+        "rules_policy within each response mode"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic paired mechanism-sensitivity episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "response_modes": [
+          "legacy",
+          "no_price_response",
+          "price_aware_undercut"
+        ],
+        "policies": [
+          "price_mod_p06",
+          "rules"
+        ],
+        "table": "shifted_tom",
+        "horizons": [
+          24,
+          48,
+          72
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001,
+          910001,
+          911001,
+          912001,
+          913001
+        ],
+        "episodes_per_seed": 4,
+        "implementation": "scripts/tom_price_response_sensitivity.py"
+      },
+      "evaluation_metrics": [
+        "72-month paired return excess over rules",
+        "survival difference",
+        "end share/customers/revenue/cash",
+        "mean competitor price",
+        "horizon profile"
+      ],
+      "verdict_rule": "TOM_PRICE_ADVANTAGE_RESPONSE_ARTIFACT if both controls reduce the legacy 72h return excess by at least 80% or below zero and lose survival advantage; TOM_PRICE_ADVANTAGE_ROBUST_TO_RESPONSE if both controls preserve at least 80% of positive legacy excess with no survival loss; otherwise MIXED_RESPONSE_SENSITIVITY. Diagnostic only.",
+      "failure_criteria": [
+        "altering control semantics after results",
+        "claiming one control is real-world correct without external evidence",
+        "using this simulator sensitivity as architecture promotion evidence"
+      ],
+      "expected_resource_consumption": "<5 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/tom_price_response_sensitivity.json",
+      "smoke_test": "not yet run",
+      "research_dependencies": [
+        "price-horizon-endpoint-audit-v1"
+      ],
+      "known_limitations": [
+        "mechanism controls are experimenter-designed counterfactuals, not validated economic truth",
+        "only first two ToM competitors controlled",
+        "fixed moderate-price policy is open-loop"
+      ]
     }
   ]
 }

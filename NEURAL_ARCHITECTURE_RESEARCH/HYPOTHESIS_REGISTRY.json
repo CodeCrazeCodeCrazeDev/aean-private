@@ -135,6 +135,17 @@
       "resource_budget": "offline replay minutes once inputs exist",
       "status": "queued_conditional",
       "worker_lane": "W12 Architecture Integration (closed until components qualify)"
+    },
+    {
+      "expected_information_gain": "separates competitor-response artifacts from demand-stickiness artifacts before simulator repair or architecture interpretation",
+      "experiment_protocol": "tom-price-response-sensitivity-v1",
+      "falsification_criteria": [
+        "both controls preserve at least 80% of the positive legacy excess return with no survival loss"
+      ],
+      "hypothesis": "The persistent shifted-ToM moderate-price advantage is primarily an artifact of the legacy RecursiveCompetitor response, which escalates price in response to any founder PRICE action.",
+      "hypothesis_id": "H-MECH-001",
+      "predeclared_prediction": "no_price_response and price_aware_undercut will remove most of the 72-month excess return and survival advantage; if they do not, price-insensitive installed-customer churn becomes the dominant suspect.",
+      "status": "predeclared"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
