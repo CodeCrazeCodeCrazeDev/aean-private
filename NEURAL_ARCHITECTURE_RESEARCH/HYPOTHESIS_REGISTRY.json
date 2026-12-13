@@ -528,6 +528,27 @@
         },
         "interpretation": "the predeclared transform-generalization prediction was falsified: the development-selected reserve rule did not transfer to disjoint seeds and no frozen-grid arm confirmed; evidence is bounded to this synthetic economy decision surface"
       }
+    },
+    {
+      "hypothesis_id": "H-MECH-WHALE-HEDGE-001",
+      "hypothesis": "Whale-churn exposure magnitude can be decision-relevant ex ante through revenue-at-risk capital hedging even when event timing is unpredictable; oracle hedging should beat both blind and detection-free fixed conservatism under high whale concentration.",
+      "experiment_protocol": "awi-dec-v20-whale-hedging-probe",
+      "baselines": [
+        "scripted_founder blind arm on identical environments",
+        "detection-free fixed-conservatism null rho=0.10",
+        "oracle exposure upper bound"
+      ],
+      "falsification_criteria": [
+        "oracle fails to beat blind/null in whale_w04",
+        "fixed null matches oracle",
+        "control_w0 drifts or false-promotes materially",
+        "whale-event exposure insufficient or materially mismatched",
+        "post-hoc tuning of rho/reserve horizon/cells"
+      ],
+      "predeclared_prediction": "oracle_rho improves paired reward and reduces or matches whale_churn deaths in w04; detected_rho captures part of the benefit; null_fixed captures some but not all; control_w0 remains clean. The most likely scientific failure is NULL_SUFFICES because generic conservatism already absorbs rare event risk.",
+      "status": "predeclared",
+      "resource_budget": "under 4 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
+      "worker_lane": "W02 Economic World Modeling + W05 Causal Reasoning and Counterfactual Intelligence + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",

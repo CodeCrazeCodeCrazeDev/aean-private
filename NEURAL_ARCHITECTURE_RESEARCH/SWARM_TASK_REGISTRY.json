@@ -2858,6 +2858,63 @@
         "episodes within a run share detection history",
         "synthetic economy only; no real-world evidence"
       ]
+    },
+    {
+      "task_id": "T-20261214-whale-hedging-probe",
+      "worker_ids": [
+        "W02",
+        "W05",
+        "W06",
+        "W12"
+      ],
+      "state": "predeclared",
+      "baseline_commit": "a40a3ca0f8d8632c1712c15804ec05e614e1eca5",
+      "candidate_architecture": "evaluation_infrastructure.structured_mechanism_constructor.whale_hedging",
+      "research_hypothesis": "exposure magnitude can be ex ante decision-relevant through robust capital hedging despite unpredictable whale event timing",
+      "experiment_configuration": {
+        "protocol": "awi-dec-v20-whale-hedging-probe",
+        "output": "data/awi_dec_v20_whale_hedging.json",
+        "smoke_output": "data/awi_dec_v20_whale_hedging_smoke.json",
+        "training": "none"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic economy whale-churn episodes",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "evaluation": [
+          8101,
+          8202,
+          8303,
+          8404,
+          8505,
+          8606
+        ],
+        "design": "fixed before results; no development selection or post-hoc tuning"
+      },
+      "evidence_artifacts": [],
+      "acceptance_criteria": {
+        "completion": "blind/null/oracle/detected arms measured under frozen cells with control, event-sufficiency and detection diagnostics"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 4,
+        "max_runtime_minutes": 6,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "research_dependencies": [
+        "awi-mech-v12",
+        "awi-dec-v19-reserve-transform-sweep"
+      ],
+      "known_limitations": [
+        "synthetic economy only; no real-world evidence",
+        "approximate paired RNG because shared environment noise can diverge after state-dependent actions",
+        "episode-deduplicated scan input differs from v12 transition-duplicated probe input"
+      ]
     }
   ],
   "updated_at": "2026-12-13T23:51:51+0300",

@@ -4318,6 +4318,99 @@
       "implementation_sha256": "aaeb20ce8b57602d3a9adee77e4e4be2d3afa2e4ea879b87e4f303a5ed5c1585",
       "wall_seconds": 37.28403043746948,
       "result": "TRADE_OFF_REAL_HELDOUT. Development-only maximin selection chose f1_none (minimum non-control delta +0.757/ep, pooled +1.490/ep). On disjoint held-out seeds the same arm failed badly (minimum -1.049/ep, pooled -0.313/ep; d6/warm1 -1.049/ep). No frozen-grid arm passed all held-out gates. Detector sanity was perfect (reference exact-D rate 1.0 in every non-control development cell) and control drift was zero, so the failure is isolated to the reserve-transform/seed interaction rather than detection or control leakage. The f0 floor-only arms were exactly zero, confirming that reserve sizing is the causal transform difference in this harness. This is a bounded synthetic negative for transform generalization, not real-world evidence and not a broad falsification of mechanism constructors."
+    },
+    {
+      "protocol": "awi-dec-v20-whale-hedging-probe",
+      "status": "PREDECLARED",
+      "predeclared": "2026-12-14T00:08:40+0300",
+      "hypothesis": "Whale-churn exposure magnitude can be decision-relevant ex ante through revenue-at-risk capital hedging even when event timing is unpredictable; oracle hedging should beat both blind and detection-free fixed conservatism under high whale concentration.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.structured_mechanism_constructor.whale_hedging",
+      "baselines": [
+        "scripted_founder blind arm on identical synthetic environments",
+        "detection-free fixed-conservatism null arm (rho=0.10)",
+        "oracle exposure arm as a non-deployable upper bound"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic economy whale-churn episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/awi_dec_v20_whale_hedging.py",
+        "cells": {
+          "control_w0": 0.0,
+          "whale_w02": 0.2,
+          "whale_w04": 0.4
+        },
+        "arms": {
+          "blind": "scripted_founder unchanged",
+          "null_fixed": "detection-free fixed reserve rho=0.10",
+          "oracle_rho": "rho=true whale fraction / visible segment count from episode start; upper bound only",
+          "detected_rho": "episode-deduplicated scan_whale_churn; reject rho=0, defer rho=0.5*w_hat, promote rho=w_hat"
+        },
+        "reserve_rule": "throttle only the magnitude of BUILD/BUY/SPEND/HIRE so post-action cash remains at least runway_floor*burn + 6*rho*revenue; never intentionally alter action type",
+        "horizon_months": 24,
+        "episodes_per_seed": 32,
+        "seeds": [
+          8101,
+          8202,
+          8303,
+          8404,
+          8505,
+          8606
+        ],
+        "warm_episodes": 4,
+        "replacement_months": 6,
+        "null_rho": 0.1,
+        "pairing": "same axes list, env seed and policy seed per episode across arms; wrapper preserves scripted-policy randomness, but shared environment RNG divergence from state-dependent competitor/investor behavior is a logged limitation"
+      },
+      "evaluation_metrics": [
+        "paired reward delta per episode aggregated by seed",
+        "whale_churn death-rate delta",
+        "exact hidden whale-event counts as diagnostics (never policy inputs)",
+        "scan decision/w_hat/promotion episode",
+        "throttled-action and gated rates"
+      ],
+      "verdict_rule": "EX_ANTE_HEDGE_VALUE_SUPPORTED if in whale_w04 oracle-blind and oracle-null paired reward lower 95% seed-level confidence bounds are positive, oracle whale_churn death rate is <= blind pointwise and no worse than null_fixed by >0.01, and control_w0 oracle-blind mean absolute reward drift <=0.01. NULL_SUFFICES if oracle-blind lower bound positive but oracle-null upper bound <=0. NO_EX_ANTE_HEDGE_VALUE if oracle-blind upper bound <=0. Otherwise INCONCLUSIVE. DETECTED_HEDGE_VALUE_SUPPORTED additionally requires detected-null mean paired reward >0 and detected whale_churn death rate no worse than null in whale_w04.",
+      "failure_criteria": [
+        "oracle hedging does not improve paired reward or whale_churn deaths in w04",
+        "fixed null conservatism matches oracle, so exposure information is not load-bearing",
+        "control_w0 false detection or oracle drift materially nonzero",
+        "blind whale_w04 mean exact hidden whale-event count <0.20 per episode or mean absolute arm-blind event-count difference >0.10 per episode, making death endpoints exposure-limited",
+        "using results to tune rho, reserve horizon, cells or arms post hoc"
+      ],
+      "expected_resource_consumption": "under 4 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/awi_dec_v20_whale_hedging.json",
+      "smoke_test": "not run",
+      "research_dependencies": [
+        "awi-mech-v12",
+        "awi-dec-v19-reserve-transform-sweep"
+      ],
+      "known_limitations": [
+        "synthetic economy ontology only",
+        "whale timing is ex ante noise; this probes robust-control value, not forecast skill",
+        "scan_whale_churn input here is episode-deduplicated and therefore not identical to the transition-duplicated v12 probe input",
+        "paired seeds cannot guarantee exact whale-event sequence alignment once state-dependent competitor/investor randomness diverges",
+        "hard survival gate and scripted founder action distribution shape the decision surface"
+      ],
+      "pre_result_operationalization": {
+        "amended_before_results": "2026-12-14T00:12:00+0300",
+        "amendment": "replaced initial malformed custom schema with repository schema; relaxed oracle-vs-null death reduction to non-inferiority because equal death elimination at lower hedging cost is still exposure-information value; explicit event-sufficiency thresholds added",
+        "detector_control_invalid": "before implementation/results: control_w0 detected_rho promote fraction over post-warm episodes must be <=0.10; otherwise detection-specific decision evidence is control-invalid",
+        "baseline_scaling_semantics": "before implementation/results: hedged arms scale only actions that the baseline runway gate would have allowed; actions that the baseline gate would reject are left unchanged so blind rho=0 behavior is exactly scripted_founder plus the existing hard gate"
+      },
+      "artifact_sha256": null,
+      "implementation_sha256": null,
+      "wall_seconds": null,
+      "result": null
     }
   ],
   "updated_at": "2026-12-13T23:51:51+0300"
