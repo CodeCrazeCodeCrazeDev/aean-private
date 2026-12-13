@@ -1622,3 +1622,11 @@ Interpretation boundary: this does not prove every concentration-risk hedge
 impossible. It does close post-hoc tuning of this reserve family and further
 weakens the inference from clean episodic detection to decision-level
 mechanism value.
+
+# awi-mech-v30 — randomized-instrument identifiability: RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF [MEASURED]
+
+Frozen cells: fixed vs independently randomized SPEND-probe timing under flat and exogenous-regime demand, plus a zero-dose randomized control. 8 seeds x 200 episodes/cell x 24 months. The base policy removes organic SPEND while preserving RNG-draw parity. The estimator regresses net customer flow on probe-lag indicators with episode and calendar-month fixed effects. The oracle is a paired same-snapshot replay inside the same simulator and is validation-only, never an input to the observational fit.
+
+Measured result: fixed timing added zero incremental rank in every seed, exactly as predeclared; randomized timing added three ranks in every seed. In flat_random, observational IRF [0.002780,0.001356,0.000539] versus oracle [0.002517,0.001302,0.000451], normalized RMSE mean 0.152 and 8/8 seeds within threshold. In regime_random, observational IRF [0.002708,0.001327,0.000280] versus oracle [0.002550,0.001183,0.000496], normalized RMSE mean 0.156 and 8/8 seeds within threshold. Mean delivery was 0.9025/0.91625; gate-hit rates about 27.5%/28.4%. The zero-dose oracle placebo was exactly zero in all seeds among 549 base-WAIT episodes.
+
+Interpretation boundary: this is synthetic same-simulator estimator consistency for a gated intent-to-treat three-lag IRF. It is not independent causal truth, not real marketing evidence, not scan-repair validation, not decision-value evidence and not architecture qualification. Fixed-cell coefficients are null because they are non-identified. Artifact data/awi_mech_v30_randomized_instrument.json sha256 6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a; runtime 103.06s.

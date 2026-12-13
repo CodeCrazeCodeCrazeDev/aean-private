@@ -579,13 +579,34 @@
     },
     {
       "hypothesis_id": "randomized-instrument-identifiability-v1",
-      "status": "PREDECLARED",
+      "status": "measured_supported_bounded_synthetic_identifiability",
       "statement": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects in this synthetic economy; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
       "experiment": "awi-mech-v30-randomized-instrument-probe",
       "predeclared_at": "2026-12-14T01:45:04+0300",
       "prediction": "fixed-probe cells add zero incremental rank beyond calendar fixed effects; random-probe cells add three ranks; randomized-cell observational IRFs approximate oracle IRFs within normalized RMSE 0.5 in at least 6/8 seeds; zero-dose oracle effects remain zero",
       "falsification": "fixed timing becomes identifiable, random timing does not identify the lag coefficients, oracle agreement fails, placebo leaks, or delivery is too selective",
-      "evidence_label": "[NOT RUN]"
+      "evidence_label": "[MEASURED SYNTHETIC]",
+      "measured_at": "2026-12-14T02:25:22+0300",
+      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "measured_result": {
+        "verdict": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF",
+        "flat_random_normalized_rmse_mean": 0.15239532207431816,
+        "regime_random_normalized_rmse_mean": 0.15557144737348994,
+        "accuracy_pass_seeds": "8/8 in each nonzero random cell",
+        "random_rank": "3/3 lags identified in all seeds",
+        "fixed_rank": "0 incremental rank in all seeds",
+        "delivery_mean": {
+          "flat_random": 0.9025,
+          "regime_random": 0.91625
+        },
+        "gate_hit_rate_mean": {
+          "flat_random": 0.2752024200019154,
+          "regime_random": 0.28449878710463433
+        },
+        "placebo_wait_episodes": 549,
+        "placebo_wait_oracle_zero_seeds": "8/8",
+        "scope_boundary": "synthetic same-simulator estimator consistency only; no passive-scan repair, decision value, real-world causal evidence or architecture qualification"
+      }
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",

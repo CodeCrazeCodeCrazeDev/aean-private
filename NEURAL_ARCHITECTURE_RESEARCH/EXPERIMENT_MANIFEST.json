@@ -4415,17 +4415,115 @@
       "smoke_artifact_sha256": "30f277bd4e273083e622fc54897057e2dfffa93be285523d471c9402999df1d8"
     },
     {
-      "experiment_id": "awi-mech-v30-randomized-instrument-probe",
-      "date_predeclared": "2026-12-14T01:45:04+0300",
       "baseline_commit": "31fdc2585445e1daf7c8521906e4b45040b916a0",
-      "status": "PREDECLARED",
-      "type": "synthetic causal-identifiability probe",
-      "artifact": "data/awi_mech_v30_randomized_instrument.json",
-      "artifact_sha256": null,
-      "script": "scripts/awi_mech_v30_randomized_instrument.py",
-      "script_sha256": null,
-      "tests": "tests/test_awi_mech_v30_randomized_instrument.py",
-      "design": {
+      "status": "MEASURED",
+      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "protocol": "awi-mech-v30-randomized-instrument-probe",
+      "predeclared": "2026-12-14T01:45:04+0300",
+      "hypothesis": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.causal_reasoning.randomized_action_timing_instrument",
+      "baselines": [
+        "fixed-month probe timing as a rank-deficient negative control",
+        "zero-dose randomized probe as a placebo/leakage control",
+        "paired snapshot/restore counterfactual replay as same-simulator validation reference"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic economy trajectories under scripted no-organic-SPEND founder policy",
+        "license": "synthetic/repository artifact only; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/awi_mech_v30_randomized_instrument.py",
+        "tests": "tests/test_awi_mech_v30_randomized_instrument.py",
+        "output": "data/awi_mech_v30_randomized_instrument.json",
+        "smoke_output": "data/awi_mech_v30_randomized_instrument_smoke.json",
+        "horizon_months": 24,
+        "episodes_per_seed_per_cell": 200,
+        "seeds": [
+          9101,
+          9202,
+          9303,
+          9404,
+          9505,
+          9606,
+          9707,
+          9808
+        ],
+        "cells": [
+          "flat_fixed",
+          "flat_random",
+          "regime_fixed",
+          "regime_random",
+          "flat_zero_random"
+        ],
+        "probe_months_random": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "dose": 0.2,
+        "lags": [
+          0,
+          1,
+          2
+        ],
+        "training": "none"
+      },
+      "evaluation_metrics": [
+        "incremental design-matrix rank from probe-lag indicators beyond episode/month fixed effects",
+        "seed/cell observational IRF coefficients at lags 0,1,2",
+        "seed/cell oracle mean IRF at lags 0,1,2",
+        "normalized RMSE between observational and oracle mean IRF",
+        "probe delivery and survival-gate hit rates",
+        "zero-dose placebo coefficients"
+      ],
+      "verdict_rule": {
+        "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF": "all of: delivery fraction >=0.6 in every nonzero random cell/seed; oracle lag-0 mean positive in at least 6/8 seeds in both flat_random and regime_random; incremental rank exactly 3 in every random nonzero cell/seed; incremental rank exactly 0 in every fixed nonzero cell/seed; normalized IRF RMSE <=0.5 in at least 6/8 seeds for each nonzero random cell; zero-dose oracle lag-0 mean remains numerically zero",
+        "FIXED_TIMING_NONIDENTIFIED_RANDOMIZATION_REQUIRED": "the rank pattern holds and oracle validation is nontrivial, but normalized accuracy or placebo criteria fail in randomized cells",
+        "WEAK_OR_UNDELIVERABLE_INSTRUMENT": "delivery is below threshold or oracle lag-0 effects are not consistently positive, making downstream accuracy uninformative",
+        "INCONCLUSIVE": "criteria conflict, numerical rank diagnostics are unstable, or implementation validity checks fail"
+      },
+      "failure_criteria": [
+        "fixed probe timing remains numerically identifiable after calendar fixed effects, contradicting the collinearity argument",
+        "random probe timing does not identify three lag coefficients",
+        "observational randomized-probe IRFs do not approximate paired snapshot oracle IRFs",
+        "zero-dose probes produce systematic nonzero oracle or observational effects",
+        "probe delivery is too selective or too rare for the target population to be meaningful",
+        "the probe-induced mortality/gating channel dominates and prevents interpretation of customer-flow IRFs"
+      ],
+      "expected_resource_consumption": "under 5 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/awi_mech_v30_randomized_instrument.json",
+      "smoke_test": "passed SMOKE_PLUMBING_ONLY; scientific classification disabled for smoke",
+      "research_dependencies": [
+        "awi-mech-v28",
+        "awi-mech-v29",
+        "awi-dec-v18",
+        "awi-dec-v20-whale-hedging-probe"
+      ],
+      "known_limitations": [
+        "not evidence about real customer acquisition or real marketing response",
+        "not a claim that randomized probes are safe or worthwhile in a real venture",
+        "not a decision-value measurement and not a production authorization",
+        "not a repair of scan_demand_break3 or scan_adstock_threshold in this experiment",
+        "not a causal validation of endogenous non-randomized founder actions",
+        "same-simulator oracle is an estimator-consistency reference, not independent causal truth",
+        "lag window truncates a geometrically decaying marketing effect",
+        "gated intent-to-treat and post-terminal zero-flow encoding bound interpretation",
+        "observational zero-dose coefficients are diagnostic only because nonzero probes can substitute for non-WAIT base actions"
+      ],
+      "pre_result_operationalization": {
         "question": "Can independently randomized SPEND-probe timing make the short-run causal impulse response of a demand-moving founder action identifiable from observational venture trajectories, where fixed action timing is algebraically non-identifiable from calendar effects?",
         "scientific_scope": "a necessity/sufficiency identifiability checkpoint for causal reasoning infrastructure; it is not a scan-family repair result, not real economic evidence, and not a claim that observational founder corpora are generally causal",
         "cells": {
@@ -4547,9 +4645,12 @@
           "text": "Zero-dose oracle placebo validation is restricted to episodes whose drawn base action at assignment is WAIT. In non-WAIT base-action states, replacing the base action with a zero-dose SPEND is a policy-substitution contrast rather than a pure no-op placebo. Nonzero-probe oracle validation still uses the actual drawn base action as the counterfactual, preserving the policy-substitution estimand. Observational zero-dose coefficients are diagnostic only and are not a verdict gate."
         }
       },
-      "results": null,
-      "evidence_label": "[NOT RUN]"
+      "implementation_sha256": "7c2daf5a2e6eb042188b78ed3d1299d0d5904d9304570d5550e68b65b31df215",
+      "wall_seconds": 103.06489443778992,
+      "result": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF within the synthetic same-simulator estimator-consistency scope. Fixed probe timing was non-identifiable exactly as predeclared (incremental rank 0 in all 8 seeds for flat_fixed and regime_fixed); randomized timing identified all three lags (rank 3 in all seeds). In flat_random observational IRF was [0.002780,0.001356,0.000539] versus oracle [0.002517,0.001302,0.000451], normalized RMSE mean 0.152 and 8/8 seeds <=0.5. In regime_random observational IRF was [0.002708,0.001327,0.000280] versus oracle [0.002550,0.001183,0.000496], normalized RMSE mean 0.156 and 8/8 seeds <=0.5. Mean delivery was 0.9025 flat_random and 0.91625 regime_random; survival-gate hit rates were about 27.5% and 28.4%, so the estimand is a gated intent-to-treat policy-substitution effect. Zero-dose oracle placebo was exactly zero in all seeds among 549 base-WAIT episodes. Zero-dose observational coefficients remained small but nonzero and are diagnostic only under the pre-result amendment. The oracle is a paired replay in the same simulator, not independent causal truth; trailing marketing effects beyond lag 2, post-terminal zero-flow encoding and mortality/gating channels bound interpretation. This validates randomized experiment/estimator consistency only; it does not validate passive observational causal detection, scan repair, decision value, real marketing response, production use, or neural architecture qualification.",
+      "measured_at": "2026-12-14T02:25:22+0300",
+      "smoke_artifact_sha256": "b016e41f6de05c6e3530c227500a2bded3acc0fedf8598cb25f438a1047d25ad"
     }
   ],
-  "updated_at": "2026-12-14T00:33:10+0300"
+  "updated_at": "2026-12-14T02:25:22+0300"
 }

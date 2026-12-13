@@ -795,3 +795,7 @@ Predeclared conservative online contextual bandit control completed in 30.5s wal
 ## Whale-churn hedging boundary (2026-12-14) `[MEASURED]`
 
 `awi-dec-v20-whale-hedging-probe` separates detection from decision value especially cleanly: scan detection was specific and sensitive, exact whale-event exposure was sufficient and paired, yet oracle/null/detected hedges produced identical whale-death rates and near-zero reward deltas. The constructor lesson is family-dependent decision relevance. Episodic event detection is not enough; a mechanism must alter a decision that actually binds often enough to affect outcomes. Do not tune this hedge post hoc.
+
+## Randomized-instrument identifiability boundary (2026-12-14) `[MEASURED]`
+
+`awi-mech-v30-randomized-instrument-probe` closes the causal-identifiability half of the endogenous-scan problem. Fixed probe timing was exactly non-identified after episode/calendar fixed effects (incremental rank 0 in all seeds), while independently randomized timing identified all three lags (rank 3 in all seeds) and matched the same-simulator oracle within normalized RMSE means 0.152-0.156. This validates randomized experiment/estimator consistency only. It does not repair passive observational scans, establish decision value, or count as real causal evidence. The architectural/system lesson is infrastructural: founder experiments need precommitted assignment, estimand, delivery/attrition, mortality/truncation, placebo/negative-control and stop-rule records. Do not build a neural causal module from this result.

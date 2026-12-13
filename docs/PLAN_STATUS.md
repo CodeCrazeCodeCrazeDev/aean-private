@@ -2995,3 +2995,11 @@ This weakens economy decision-level constructor evidence and closes post-hoc res
 `awi-dec-v20-whale-hedging-probe` tested whether whale exposure magnitude has ex ante robust-control value despite unpredictable event timing. Detection and controls were clean, but no hedge arm reduced whale deaths or passed the positive reward gate. Formal verdict `INCONCLUSIVE`; positive support absent and effects bounded near zero `[MEASURED]`. This closes post-hoc tuning of the predeclared whale reserve family and further separates mechanism detection from decision relevance.
 
 Next scientific lane: predeclare a small exogenous-instrument identifiability probe before any additional causal/mechanism decision machinery. Also investigate the four pre-existing `tests/test_full_system_architecture.py` failures. No training, external action, production change or spending occurred.
+
+## randomized-instrument causal-identifiability closure (2026-12-14, branch `devin/research-swarm-jepa-controls`)
+
+`awi-mech-v30-randomized-instrument-probe` completed in 103.06s with verdict `RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF` `[MEASURED]`. Fixed probe timing was non-identified after episode/calendar fixed effects (incremental rank 0 in all seeds); independently randomized timing identified all three lags (rank 3 in all seeds). Random-cell normalized IRF RMSE means were 0.152 (flat) and 0.156 (regime), with 8/8 seeds passing in each; the base-WAIT zero-dose oracle placebo was exactly zero in all seeds. Fixed-cell coefficients are reported as null because they are non-identified.
+
+Interpretation is strictly synthetic same-simulator estimator consistency for a gated intent-to-treat three-lag IRF. It is not independent causal truth, passive scan repair, decision-value evidence, real marketing evidence, production authorization or architecture qualification. Artifact sha256 `6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a`. No training, external action, production change or spending occurred.
+
+Research decision: close the passive scan-repair continuation and consolidate randomized assignment, estimand, delivery/attrition, placebo/negative-control and stop-rule discipline into Gate-1 founder experiment infrastructure rather than mining further synthetic probe variants.

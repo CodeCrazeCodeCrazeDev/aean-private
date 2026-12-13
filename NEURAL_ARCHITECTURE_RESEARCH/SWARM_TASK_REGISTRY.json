@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "0c424b01cc8dd5e1dd25b4e7f8a247e5a1cd6f80804cfd4529694d2785ddaeb1",
-          "state": "rejected_hypothesis_and_execution_decision_register"
+          "sha256": "bb4faa21ab5ec777631b22afec4f673ab9618b51a0857aca6b2d521c686fc000",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_v30_entry"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -2965,7 +2965,28 @@
         "tests/test_awi_mech_v30_randomized_instrument.py",
         "data/awi_mech_v30_randomized_instrument.json"
       ],
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/awi_mech_v30_randomized_instrument.json",
+          "sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+          "state": "measured_selected_artifact"
+        },
+        {
+          "path": "scripts/awi_mech_v30_randomized_instrument.py",
+          "sha256": "7c2daf5a2e6eb042188b78ed3d1299d0d5904d9304570d5550e68b65b31df215",
+          "role": "implementation"
+        },
+        {
+          "path": "tests/test_awi_mech_v30_randomized_instrument.py",
+          "sha256": "532f4140651b2286746fe1923b1ad9b2316896728b43d8b92756ab94083fea8c",
+          "role": "focused tests"
+        },
+        {
+          "path": "data/awi_mech_v30_randomized_instrument_smoke.json",
+          "sha256": "b016e41f6de05c6e3530c227500a2bded3acc0fedf8598cb25f438a1047d25ad",
+          "role": "smoke artifact"
+        }
+      ],
       "resource_limit": "CPU-only, <=300s full measurement, no training, no external action",
       "predeclared_at": "2026-12-14T01:45:04+0300",
       "baseline_commit": "31fdc2585445e1daf7c8521906e4b45040b916a0",
@@ -2973,7 +2994,7 @@
         "W04",
         "W10"
       ],
-      "state": "predeclared",
+      "state": "measured_supported_bounded_synthetic_identifiability",
       "candidate_architecture": "evaluation_infrastructure.causal_reasoning.randomized_action_timing_instrument",
       "research_hypothesis": "randomized probe timing is necessary and sufficient for short-run impulse-response identifiability where fixed action timing is calendar-collinear",
       "experiment_configuration": {
@@ -3010,7 +3031,8 @@
         "network": false,
         "paid_credits": false,
         "production_changes": false,
-        "training": "none"
+        "training": "none",
+        "measured_runtime_seconds": 103.06489443778992
       },
       "known_limitations": [
         "synthetic economy only; no real-world causal evidence",
@@ -3025,10 +3047,41 @@
         "awi-dec-v18",
         "awi-dec-v20-whale-hedging-probe"
       ],
-      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only"
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "measured_result": {
+        "verdict": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF",
+        "flat_random_observational_irf": [
+          0.002779908296259918,
+          0.001355835712969222,
+          0.000539250047192451
+        ],
+        "flat_random_oracle_irf": [
+          0.0025174719201055433,
+          0.0013021269223884545,
+          0.00045051982651359495
+        ],
+        "regime_random_observational_irf": [
+          0.002708310058825325,
+          0.0013266777905627844,
+          0.0002802190724967641
+        ],
+        "regime_random_oracle_irf": [
+          0.002549553314259729,
+          0.0011832725910522707,
+          0.0004957924016471907
+        ],
+        "normalized_rmse_mean": {
+          "flat_random": 0.15239532207431816,
+          "regime_random": 0.15557144737348994
+        },
+        "rank_summary": "random 3/3 all seeds; fixed 0 incremental all seeds",
+        "placebo": "549 base-WAIT zero-dose episodes; oracle lag0 exactly zero in 8/8 seeds",
+        "wall_seconds": 103.06489443778992,
+        "interpretation": "randomized experiment timing is sufficient for a narrow synthetic three-lag ITT IRF estimator-consistency claim where fixed timing is calendar-collinear; this does not repair passive scan confounding or establish decision value"
+      }
     }
   ],
-  "updated_at": "2026-12-13T23:51:51+0300",
+  "updated_at": "2026-12-14T02:25:22+0300",
   "workers": [
     {
       "active_task": null,

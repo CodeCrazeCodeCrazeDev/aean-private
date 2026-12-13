@@ -1,0 +1,1915 @@
+{
+  "aggregate": {
+    "flat_fixed": {
+      "accuracy_pass_seeds": 0,
+      "delivery_mean": 0.86125,
+      "delivery_min": 0.81,
+      "gate_hit_rate_mean": 0.25428710540596855,
+      "normalized_irf_rmse_mean": null,
+      "observational_irf_mean": [
+        null,
+        null,
+        null
+      ],
+      "oracle_irf_mean": [
+        0.0030129470663409876,
+        0.0014074997100019398,
+        0.0005258519794524835
+      ],
+      "oracle_positive_seeds": 8,
+      "placebo_wait_episodes_total": 0,
+      "placebo_wait_oracle_zero_seeds": 0,
+      "rank_increment_max": 0,
+      "rank_increment_min": 0,
+      "rank_increments": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "seeds": 8
+    },
+    "flat_random": {
+      "accuracy_pass_seeds": 8,
+      "delivery_mean": 0.9025000000000001,
+      "delivery_min": 0.88,
+      "gate_hit_rate_mean": 0.2752024200019154,
+      "normalized_irf_rmse_mean": 0.15239532207431816,
+      "observational_irf_mean": [
+        0.002779908296259918,
+        0.001355835712969222,
+        0.000539250047192451
+      ],
+      "oracle_irf_mean": [
+        0.0025174719201055433,
+        0.0013021269223884545,
+        0.00045051982651359495
+      ],
+      "oracle_positive_seeds": 8,
+      "placebo_wait_episodes_total": 0,
+      "placebo_wait_oracle_zero_seeds": 0,
+      "rank_increment_max": 3,
+      "rank_increment_min": 3,
+      "rank_increments": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "seeds": 8
+    },
+    "flat_zero_random": {
+      "accuracy_pass_seeds": 0,
+      "delivery_mean": 0.8981250000000001,
+      "delivery_min": 0.865,
+      "gate_hit_rate_mean": 0.21557381416895802,
+      "normalized_irf_rmse_mean": 4.429875585360303,
+      "observational_irf_mean": [
+        0.00011217044079912266,
+        0.00010219698043918783,
+        9.291970616658374e-05
+      ],
+      "oracle_irf_mean": [
+        2.7711636084167054e-06,
+        -5.112976437966341e-05,
+        -4.3488498008214664e-05
+      ],
+      "oracle_positive_seeds": 4,
+      "placebo_wait_episodes_total": 549,
+      "placebo_wait_oracle_zero_seeds": 8,
+      "rank_increment_max": 3,
+      "rank_increment_min": 3,
+      "rank_increments": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "seeds": 8
+    },
+    "regime_fixed": {
+      "accuracy_pass_seeds": 0,
+      "delivery_mean": 0.86625,
+      "delivery_min": 0.845,
+      "gate_hit_rate_mean": 0.2439388087236176,
+      "normalized_irf_rmse_mean": null,
+      "observational_irf_mean": [
+        null,
+        null,
+        null
+      ],
+      "oracle_irf_mean": [
+        0.0030032739228462594,
+        0.0014284638680913512,
+        0.00058556964562517
+      ],
+      "oracle_positive_seeds": 8,
+      "placebo_wait_episodes_total": 0,
+      "placebo_wait_oracle_zero_seeds": 0,
+      "rank_increment_max": 0,
+      "rank_increment_min": 0,
+      "rank_increments": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "seeds": 8
+    },
+    "regime_random": {
+      "accuracy_pass_seeds": 8,
+      "delivery_mean": 0.9162499999999999,
+      "delivery_min": 0.885,
+      "gate_hit_rate_mean": 0.28449878710463433,
+      "normalized_irf_rmse_mean": 0.15557144737348994,
+      "observational_irf_mean": [
+        0.002708310058825325,
+        0.0013266777905627844,
+        0.0002802190724967641
+      ],
+      "oracle_irf_mean": [
+        0.002549553314259729,
+        0.0011832725910522707,
+        0.0004957924016471907
+      ],
+      "oracle_positive_seeds": 8,
+      "placebo_wait_episodes_total": 0,
+      "placebo_wait_oracle_zero_seeds": 0,
+      "rank_increment_max": 3,
+      "rank_increment_min": 3,
+      "rank_increments": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "seeds": 8
+    }
+  },
+  "args": {
+    "episodes": 200,
+    "horizon": 24,
+    "seeds": [
+      9101,
+      9202,
+      9303,
+      9404,
+      9505,
+      9606,
+      9707,
+      9808
+    ]
+  },
+  "cells": {
+    "flat_fixed": {
+      "dose": 0.2,
+      "mode": "fixed",
+      "role": "fixed-timing negative control without environmental step"
+    },
+    "flat_random": {
+      "dose": 0.2,
+      "mode": "random",
+      "role": "primary randomized-probe control cell"
+    },
+    "flat_zero_random": {
+      "dose": 0.0,
+      "mode": "random",
+      "role": "zero-dose placebo/leakage control"
+    },
+    "regime_fixed": {
+      "dose": 0.2,
+      "mode": "fixed",
+      "role": "perfectly confounded fixed probe plus calendar regime step"
+    },
+    "regime_random": {
+      "dose": 0.2,
+      "mode": "random",
+      "role": "randomized probe in presence of exogenous calendar break"
+    }
+  },
+  "classification": {
+    "criteria": {
+      "accuracy_ok": true,
+      "delivery_ok": true,
+      "oracle_positive": true,
+      "placebo_wait_oracle_zero_all_seeds": true,
+      "rank_fixed_ok": true,
+      "rank_random_ok": true
+    },
+    "verdict": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF"
+  },
+  "evidence_label": "[MEASURED SYNTHETIC CAUSAL-IDENTIFIABILITY PROBE]",
+  "protocol": "awi-mech-v30-randomized-instrument-probe",
+  "runtime_seconds": 103.06489443778992,
+  "scope": {
+    "neural_training": false,
+    "oracle_is_estimator_consistency_reference_not_independent_truth": true,
+    "production_authorization": false,
+    "real_world_evidence": false,
+    "same_simulator_oracle": true,
+    "scan_repair_claim": false,
+    "synthetic_only": true
+  },
+  "seed_results": {
+    "9101": {
+      "flat_fixed": {
+        "delivered": 170,
+        "delivery_fraction": 0.85,
+        "died_before_probe": 30,
+        "episodes": 200,
+        "gate_hit_rate": 0.2411764705882353,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.003437861476527943,
+          0.0013968217584786453,
+          0.0005385059425178254
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 170,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 178,
+        "delivery_fraction": 0.89,
+        "died_before_probe": 22,
+        "episodes": 200,
+        "gate_hit_rate": 0.29775280898876405,
+        "normalized_irf_rmse": 0.25727170635878344,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0020516524511031255,
+          0.0010755367182571497,
+          0.0003863011027509477
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 34,
+          "11": 28,
+          "12": 28,
+          "13": 22,
+          "14": 31,
+          "8": 26,
+          "9": 31
+        },
+        "regression": {
+          "beta": [
+            0.002147911870214086,
+            0.00048160092102130935,
+            0.00044129332358904536
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 178,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 177,
+        "delivery_fraction": 0.885,
+        "died_before_probe": 23,
+        "episodes": 200,
+        "gate_hit_rate": 0.22033898305084745,
+        "normalized_irf_rmse": 1.4132148444291772,
+        "oracle_lag0_positive": false,
+        "oracle_mean_irf": [
+          -4.078283363858318e-05,
+          -0.0001677539876958164,
+          3.865170992365261e-05
+        ],
+        "placebo_wait_episodes": 65,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 34,
+          "11": 28,
+          "12": 28,
+          "13": 22,
+          "14": 31,
+          "8": 26,
+          "9": 31
+        },
+        "regression": {
+          "beta": [
+            8.668114185722298e-05,
+            -0.00025895230713941667,
+            -0.00015614205172163388
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 177,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 169,
+        "delivery_fraction": 0.845,
+        "died_before_probe": 31,
+        "episodes": 200,
+        "gate_hit_rate": 0.22485207100591717,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0033099139370762784,
+          0.0015770311733065792,
+          0.0006633228370215194
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 169,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 180,
+        "delivery_fraction": 0.9,
+        "died_before_probe": 20,
+        "episodes": 200,
+        "gate_hit_rate": 0.36666666666666664,
+        "normalized_irf_rmse": 0.0521515160739016,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002328819952536115,
+          0.0010197382072892626,
+          0.00038067858060562517
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 34,
+          "11": 28,
+          "12": 28,
+          "13": 22,
+          "14": 31,
+          "8": 26,
+          "9": 31
+        },
+        "regression": {
+          "beta": [
+            0.0023837201700000017,
+            0.0009644353664815955,
+            0.0002715897439126037
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 180,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9202": {
+      "flat_fixed": {
+        "delivered": 168,
+        "delivery_fraction": 0.84,
+        "died_before_probe": 32,
+        "episodes": 200,
+        "gate_hit_rate": 0.23214285714285715,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.003000648216660225,
+          0.0015114034923707216,
+          0.0005507107355616189
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 168,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 177,
+        "delivery_fraction": 0.885,
+        "died_before_probe": 23,
+        "episodes": 200,
+        "gate_hit_rate": 0.3220338983050847,
+        "normalized_irf_rmse": 0.30864587581175806,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0020764523073525947,
+          0.0014335884106396863,
+          0.000290954690189915
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 30,
+          "13": 30,
+          "14": 23,
+          "8": 31,
+          "9": 28
+        },
+        "regression": {
+          "beta": [
+            0.002700420094689108,
+            0.0013986397911643087,
+            0.000764268434099275
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 177,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 181,
+        "delivery_fraction": 0.905,
+        "died_before_probe": 19,
+        "episodes": 200,
+        "gate_hit_rate": 0.24861878453038674,
+        "normalized_irf_rmse": 3.811998224884852,
+        "oracle_lag0_positive": false,
+        "oracle_mean_irf": [
+          -5.540052776535168e-06,
+          -3.2642199039199744e-05,
+          -8.759309220122539e-05
+        ],
+        "placebo_wait_episodes": 70,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 30,
+          "13": 30,
+          "14": 23,
+          "8": 31,
+          "9": 28
+        },
+        "regression": {
+          "beta": [
+            0.00023086354173629996,
+            9.594619887469432e-05,
+            0.0001469277879023293
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 181,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 170,
+        "delivery_fraction": 0.85,
+        "died_before_probe": 30,
+        "episodes": 200,
+        "gate_hit_rate": 0.25882352941176473,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0031434749689828725,
+          0.0015534261699655426,
+          0.0007666219138321771
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 170,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 179,
+        "delivery_fraction": 0.895,
+        "died_before_probe": 21,
+        "episodes": 200,
+        "gate_hit_rate": 0.2905027932960894,
+        "normalized_irf_rmse": 0.07218149595205685,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002606781674734973,
+          0.0012554105432557177,
+          0.0005129313830038142
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 30,
+          "13": 30,
+          "14": 23,
+          "8": 31,
+          "9": 28
+        },
+        "regression": {
+          "beta": [
+            0.0026384800442549256,
+            0.0013151466525795064,
+            0.0007139632874540427
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 179,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9303": {
+      "flat_fixed": {
+        "delivered": 172,
+        "delivery_fraction": 0.86,
+        "died_before_probe": 28,
+        "episodes": 200,
+        "gate_hit_rate": 0.20348837209302326,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.003465600542618551,
+          0.0016976366407111623,
+          0.00048197063616539025
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 172,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 188,
+        "delivery_fraction": 0.94,
+        "died_before_probe": 12,
+        "episodes": 200,
+        "gate_hit_rate": 0.22872340425531915,
+        "normalized_irf_rmse": 0.05831299162257364,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.003016589781856228,
+          0.0015564646815900119,
+          0.0005913439442589355
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 27,
+          "12": 31,
+          "13": 33,
+          "14": 27,
+          "8": 27,
+          "9": 33
+        },
+        "regression": {
+          "beta": [
+            0.003163887752350796,
+            0.001449665590837712,
+            0.0006765915564523359
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 188,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 184,
+        "delivery_fraction": 0.92,
+        "died_before_probe": 16,
+        "episodes": 200,
+        "gate_hit_rate": 0.17391304347826086,
+        "normalized_irf_rmse": 9.764498579553957,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          1.2708762449714412e-05,
+          -8.208619637075685e-06,
+          -4.080985128500877e-05
+        ],
+        "placebo_wait_episodes": 64,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 27,
+          "12": 31,
+          "13": 33,
+          "14": 27,
+          "8": 27,
+          "9": 33
+        },
+        "regression": {
+          "beta": [
+            -8.351341153664015e-05,
+            0.00027950641583079043,
+            0.00025681042937943544
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 184,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 171,
+        "delivery_fraction": 0.855,
+        "died_before_probe": 29,
+        "episodes": 200,
+        "gate_hit_rate": 0.2807017543859649,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0029479359551850787,
+          0.0012159181280375466,
+          0.0005127228141987686
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 171,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 188,
+        "delivery_fraction": 0.94,
+        "died_before_probe": 12,
+        "episodes": 200,
+        "gate_hit_rate": 0.26595744680851063,
+        "normalized_irf_rmse": 0.14804427493349037,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002621557270996585,
+          0.0012400985381897857,
+          0.0005268974629958199
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 27,
+          "12": 31,
+          "13": 33,
+          "14": 27,
+          "8": 27,
+          "9": 33
+        },
+        "regression": {
+          "beta": [
+            0.00292823454363123,
+            0.0015036454423109926,
+            0.0003628593007978519
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 188,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9404": {
+      "flat_fixed": {
+        "delivered": 173,
+        "delivery_fraction": 0.865,
+        "died_before_probe": 27,
+        "episodes": 200,
+        "gate_hit_rate": 0.28901734104046245,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0026412240040557928,
+          0.0012881573481091347,
+          0.0006233122485121509
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 173,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 176,
+        "delivery_fraction": 0.88,
+        "died_before_probe": 24,
+        "episodes": 200,
+        "gate_hit_rate": 0.26136363636363635,
+        "normalized_irf_rmse": 0.05290992807414295,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0024057093191622607,
+          0.0011698454148065807,
+          0.00045802068307402926
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 24,
+          "13": 35,
+          "14": 28,
+          "8": 25,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            0.0025396928328168212,
+            0.001200272264297751,
+            0.0004997672396119895
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 176,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 173,
+        "delivery_fraction": 0.865,
+        "died_before_probe": 27,
+        "episodes": 200,
+        "gate_hit_rate": 0.1907514450867052,
+        "normalized_irf_rmse": 1.8325976263729504,
+        "oracle_lag0_positive": false,
+        "oracle_mean_irf": [
+          -5.900139125946189e-06,
+          -8.072549288902882e-06,
+          -5.668607458430842e-05
+        ],
+        "placebo_wait_episodes": 72,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 24,
+          "13": 35,
+          "14": 28,
+          "8": 25,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            -1.212274922708878e-05,
+            -2.6654312803627645e-05,
+            4.69642640382842e-05
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 173,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 173,
+        "delivery_fraction": 0.865,
+        "died_before_probe": 27,
+        "episodes": 200,
+        "gate_hit_rate": 0.21965317919075145,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0026464465643422095,
+          0.0012802066335398893,
+          0.0005079012062092803
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 173,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 184,
+        "delivery_fraction": 0.92,
+        "died_before_probe": 16,
+        "episodes": 200,
+        "gate_hit_rate": 0.30434782608695654,
+        "normalized_irf_rmse": 0.1280487164519979,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0024557721705422337,
+          0.0011702030975316066,
+          0.0005319879007891521
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 29,
+          "12": 24,
+          "13": 35,
+          "14": 28,
+          "8": 25,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            0.002676018680812663,
+            0.0014484796536297414,
+            0.000526413344709808
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 184,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9505": {
+      "flat_fixed": {
+        "delivered": 175,
+        "delivery_fraction": 0.875,
+        "died_before_probe": 25,
+        "episodes": 200,
+        "gate_hit_rate": 0.2857142857142857,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0029269261316727693,
+          0.00132227946662022,
+          0.0004025582647565794
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 175,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 178,
+        "delivery_fraction": 0.89,
+        "died_before_probe": 22,
+        "episodes": 200,
+        "gate_hit_rate": 0.28651685393258425,
+        "normalized_irf_rmse": 0.08820546042952727,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0023767326792260178,
+          0.0011305942873769256,
+          0.0004551099724137114
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 26,
+          "11": 31,
+          "12": 33,
+          "13": 23,
+          "14": 27,
+          "8": 30,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            0.00255928446351003,
+            0.0012598074586769943,
+            0.00038105231498206007
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 178,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 183,
+        "delivery_fraction": 0.915,
+        "died_before_probe": 17,
+        "episodes": 200,
+        "gate_hit_rate": 0.24043715846994534,
+        "normalized_irf_rmse": 5.683452596843894,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          9.009168651118891e-06,
+          -2.283827770805007e-05,
+          5.46461832879511e-05
+        ],
+        "placebo_wait_episodes": 63,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 26,
+          "11": 31,
+          "12": 33,
+          "13": 23,
+          "14": 27,
+          "8": 30,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            0.00025330955901071533,
+            0.0001711981732612161,
+            -8.172229234256236e-05
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 183,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 175,
+        "delivery_fraction": 0.875,
+        "died_before_probe": 25,
+        "episodes": 200,
+        "gate_hit_rate": 0.24,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002861369956070169,
+          0.0013380373096480373,
+          0.0006753725210445355
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 175,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 177,
+        "delivery_fraction": 0.885,
+        "died_before_probe": 23,
+        "episodes": 200,
+        "gate_hit_rate": 0.22033898305084745,
+        "normalized_irf_rmse": 0.40556776283809437,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.00255478650546841,
+          0.0011623206641241932,
+          0.0005109604388795467
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 26,
+          "11": 31,
+          "12": 33,
+          "13": 23,
+          "14": 27,
+          "8": 30,
+          "9": 30
+        },
+        "regression": {
+          "beta": [
+            0.0026283353658583253,
+            0.0012929418314818286,
+            -0.0006363296105323061
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 177,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9606": {
+      "flat_fixed": {
+        "delivered": 162,
+        "delivery_fraction": 0.81,
+        "died_before_probe": 38,
+        "episodes": 200,
+        "gate_hit_rate": 0.2654320987654321,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0027549377572177237,
+          0.0012665397196505415,
+          0.0005254823439581529
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 162,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 180,
+        "delivery_fraction": 0.9,
+        "died_before_probe": 20,
+        "episodes": 200,
+        "gate_hit_rate": 0.25555555555555554,
+        "normalized_irf_rmse": 0.2116143064270336,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002834662305657836,
+          0.0013308251350207373,
+          0.00046617190298433187
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 34,
+          "12": 22,
+          "13": 38,
+          "14": 23,
+          "8": 29,
+          "9": 32
+        },
+        "regression": {
+          "beta": [
+            0.0031651791414721107,
+            0.0018902910003920678,
+            0.0006293436129684085
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 180,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 181,
+        "delivery_fraction": 0.905,
+        "died_before_probe": 19,
+        "episodes": 200,
+        "gate_hit_rate": 0.23756906077348067,
+        "normalized_irf_rmse": 2.6430009934673624,
+        "oracle_lag0_positive": false,
+        "oracle_mean_irf": [
+          -4.252371985172155e-06,
+          -9.175220425006708e-05,
+          -0.00013223071338088288
+        ],
+        "placebo_wait_episodes": 69,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 34,
+          "12": 22,
+          "13": 38,
+          "14": 23,
+          "8": 29,
+          "9": 32
+        },
+        "regression": {
+          "beta": [
+            -9.978210722679449e-05,
+            0.00012208059008528922,
+            0.00022304824245804775
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 181,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 175,
+        "delivery_fraction": 0.875,
+        "died_before_probe": 25,
+        "episodes": 200,
+        "gate_hit_rate": 0.24,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0030090086193831442,
+          0.0015108273399718826,
+          0.0005614910603725118
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 175,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 186,
+        "delivery_fraction": 0.93,
+        "died_before_probe": 14,
+        "episodes": 200,
+        "gate_hit_rate": 0.23118279569892472,
+        "normalized_irf_rmse": 0.24394526258360802,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0028181753304119582,
+          0.0012245793247714686,
+          0.0005292929609252671
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 22,
+          "11": 34,
+          "12": 22,
+          "13": 38,
+          "14": 23,
+          "8": 29,
+          "9": 32
+        },
+        "regression": {
+          "beta": [
+            0.0031096553814720616,
+            0.0015827067595745386,
+            -7.512823638303038e-05
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 186,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9707": {
+      "flat_fixed": {
+        "delivered": 173,
+        "delivery_fraction": 0.865,
+        "died_before_probe": 27,
+        "episodes": 200,
+        "gate_hit_rate": 0.2254335260115607,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0032934300797812085,
+          0.001534657124192164,
+          0.00045278353178996157
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 173,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 187,
+        "delivery_fraction": 0.935,
+        "died_before_probe": 13,
+        "episodes": 200,
+        "gate_hit_rate": 0.29411764705882354,
+        "normalized_irf_rmse": 0.14714483675013787,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0027676840327070557,
+          0.001374277879864461,
+          0.00047395906765354025
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 25,
+          "11": 23,
+          "12": 26,
+          "13": 30,
+          "14": 31,
+          "8": 39,
+          "9": 26
+        },
+        "regression": {
+          "beta": [
+            0.0031161473691544194,
+            0.0016678547918772219,
+            0.0004107559606892668
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 187,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 182,
+        "delivery_fraction": 0.91,
+        "died_before_probe": 18,
+        "episodes": 200,
+        "gate_hit_rate": 0.21978021978021978,
+        "normalized_irf_rmse": 8.757513711170175,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          2.650814787317466e-06,
+          -3.424515895120066e-05,
+          -7.28602769978175e-05
+        ],
+        "placebo_wait_episodes": 72,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 25,
+          "11": 23,
+          "12": 26,
+          "13": 30,
+          "14": 31,
+          "8": 39,
+          "9": 26
+        },
+        "regression": {
+          "beta": [
+            0.0003757105329154399,
+            0.00038294554720581016,
+            0.0003565559562804833
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 182,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 175,
+        "delivery_fraction": 0.875,
+        "died_before_probe": 25,
+        "episodes": 200,
+        "gate_hit_rate": 0.2571428571428571,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0030388987027974994,
+          0.0014825060121401324,
+          0.0005075001221437303
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 175,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 187,
+        "delivery_fraction": 0.935,
+        "died_before_probe": 13,
+        "episodes": 200,
+        "gate_hit_rate": 0.27807486631016043,
+        "normalized_irf_rmse": 0.09900138924346606,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.002753276928661945,
+          0.0013381205130527038,
+          0.0005443329736964684
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 25,
+          "11": 23,
+          "12": 26,
+          "13": 30,
+          "14": 31,
+          "8": 39,
+          "9": 26
+        },
+        "regression": {
+          "beta": [
+            0.002860915270164536,
+            0.0016074123325453787,
+            0.0006475256947179435
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 187,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    },
+    "9808": {
+      "flat_fixed": {
+        "delivered": 185,
+        "delivery_fraction": 0.925,
+        "died_before_probe": 15,
+        "episodes": 200,
+        "gate_hit_rate": 0.2918918918918919,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0025829483221936856,
+          0.001242502129882928,
+          0.0006314921323581884
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 185,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_random": {
+        "delivered": 180,
+        "delivery_fraction": 0.9,
+        "died_before_probe": 20,
+        "episodes": 200,
+        "gate_hit_rate": 0.25555555555555554,
+        "normalized_irf_rmse": 0.0950574711205884,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0026102924837792243,
+          0.001345882851552083,
+          0.0004822972487833488
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 32,
+          "12": 33,
+          "13": 26,
+          "14": 32,
+          "8": 26,
+          "9": 22
+        },
+        "regression": {
+          "beta": [
+            0.0028467428458719708,
+            0.0014985538854864104,
+            0.0005109279351472272
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 180,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "flat_zero_random": {
+        "delivered": 176,
+        "delivery_fraction": 0.88,
+        "died_before_probe": 24,
+        "episodes": 200,
+        "gate_hit_rate": 0.19318181818181818,
+        "normalized_irf_rmse": 1.532728106160056,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          5.427596050541957e-05,
+          -4.35251184669948e-05,
+          -5.102586882807806e-05
+        ],
+        "placebo_wait_episodes": 74,
+        "placebo_wait_oracle_lag0_zero": true,
+        "placebo_wait_oracle_mean_irf": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 32,
+          "12": 33,
+          "13": 26,
+          "14": 32,
+          "8": 26,
+          "9": 22
+        },
+        "regression": {
+          "beta": [
+            0.00014621701886382654,
+            5.1505538198746754e-05,
+            -4.9084686661713824e-05
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 176,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_fixed": {
+        "delivered": 178,
+        "delivery_fraction": 0.89,
+        "died_before_probe": 22,
+        "episodes": 200,
+        "gate_hit_rate": 0.2303370786516854,
+        "normalized_irf_rmse": null,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0030691426789328236,
+          0.0014697581781211993,
+          0.0004896246901788369
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "12": 200
+        },
+        "regression": {
+          "beta": [
+            null,
+            null,
+            null
+          ],
+          "coefficients_nonidentified": true,
+          "n_delivered": 178,
+          "rank_base": 0,
+          "rank_full": 0,
+          "rank_increment": 0,
+          "valid": true,
+          "within_transformed": true
+        }
+      },
+      "regime_random": {
+        "delivered": 185,
+        "delivery_fraction": 0.925,
+        "died_before_probe": 15,
+        "episodes": 200,
+        "gate_hit_rate": 0.31891891891891894,
+        "normalized_irf_rmse": 0.09563116091130427,
+        "oracle_lag0_positive": true,
+        "oracle_mean_irf": [
+          0.0022572566807256096,
+          0.0010557098402034257,
+          0.00042925751228183213
+        ],
+        "placebo_wait_episodes": 0,
+        "placebo_wait_oracle_lag0_zero": false,
+        "placebo_wait_oracle_mean_irf": [
+          null,
+          null,
+          null
+        ],
+        "probe_month_counts": {
+          "10": 29,
+          "11": 32,
+          "12": 33,
+          "13": 26,
+          "14": 32,
+          "8": 26,
+          "9": 22
+        },
+        "regression": {
+          "beta": [
+            0.0024411210144088557,
+            0.0008986542858986916,
+            0.0004308590552971993
+          ],
+          "coefficients_nonidentified": false,
+          "n_delivered": 185,
+          "rank_base": 0,
+          "rank_full": 3,
+          "rank_increment": 3,
+          "valid": true,
+          "within_transformed": true
+        }
+      }
+    }
+  }
+}

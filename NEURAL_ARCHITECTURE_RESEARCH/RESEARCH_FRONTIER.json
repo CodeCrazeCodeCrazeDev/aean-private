@@ -181,6 +181,29 @@
       },
       "selected_experiments": [],
       "status": "blocked_external_evidence_and_authorization"
+    },
+    {
+      "question": "Does independently randomized action timing identify causal impulse responses where fixed timing is algebraically non-identifiable?",
+      "question_id": "Q-CAUSAL-001",
+      "rationale": "necessity/sufficiency checkpoint after endogenous scan misattribution and null whale decision probe",
+      "scores": {
+        "baseline_strength": 5,
+        "computational_frugality": 5,
+        "downstream_unlock": 4,
+        "falsifiability": 5,
+        "generalization_relevance": 3,
+        "information_gain": 4,
+        "mission_relevance": 4,
+        "opportunity_cost": 2,
+        "architectural_novelty": 2
+      },
+      "selected_experiments": [
+        "awi-mech-v30-randomized-instrument-probe"
+      ],
+      "status": "measured_closed_bounded_synthetic_identifiability",
+      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "measured_outcome": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF: fixed timing rank 0 all seeds, randomized timing rank 3 all seeds, normalized IRF RMSE means 0.152/0.156 with 8/8 seeds passing; zero-dose same-simulator oracle placebo exact. Scope is synthetic estimator consistency only; no scan repair, decision value, real causal evidence or architecture qualification.",
+      "closure_decision": "close passive scan-repair continuation; consolidate randomized assignment/estimand/delivery/placebo discipline into Gate-1 founder experiment infrastructure rather than mining further synthetic probes"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",
@@ -197,12 +220,13 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T00:31:10+0300",
+  "updated_at": "2026-12-14T02:29:28+0300",
   "current_focus": {
-    "lane": "awi-mech-v30-randomized-instrument-probe",
-    "status": "PREDECLARED",
-    "updated_at": "2026-12-14T01:45:04+0300",
-    "why_now": "whale detection was clean but decision value was null, and v28/v29 showed observational instrument channels are confounded; before building scan repairs, test the foundational causal question of whether exogenous randomized action timing makes impulse responses identifiable against snapshot oracles",
-    "artifact": "data/awi_mech_v30_randomized_instrument.json"
+    "lane": "gate1-randomized-experiment-infrastructure",
+    "status": "SELECTED_NOT_STARTED",
+    "updated_at": "2026-12-14T02:29:28+0300",
+    "why_now": "v30 closed the synthetic identifiability checkpoint; the transferable value is disciplined randomized experiment design in the real founder workflow. A further synthetic probe-adoption experiment was rejected before predeclaration because the fixed linear marketing mechanism and artifact-sensitive valuation endpoint would mostly measure simulator reward geometry.",
+    "source_experiment": "awi-mech-v30-randomized-instrument-probe",
+    "next_deliverable": "typed optional randomized-experiment metadata and validation for assignment, estimand, delivery/attrition, placebo/negative controls and outcome interpretation, without external actions or counting synthetic evidence toward the 500/20 gate"
   }
 }

@@ -148,6 +148,14 @@
       "paid_credits": 0,
       "training": "none",
       "note": "deterministic eval-only whale-hedging probe with frozen cells/seeds"
+    },
+    "awi-mech-v30-randomized-instrument-probe": {
+      "status": "measured",
+      "training": "none; fixed synthetic policies and linear algebra only",
+      "budget_max_cpu_minutes": 5,
+      "actual_wall_seconds": 103.06489443778992,
+      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "parallelism": "single_process"
     }
   },
   "hardware": {
@@ -181,5 +189,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-14T00:31:10+0300"
+  "updated_at": "2026-12-14T02:25:22+0300"
 }
