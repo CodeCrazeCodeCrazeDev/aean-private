@@ -44,6 +44,13 @@
       "artifact_sha256": "c4bb0567aecf34fc17de4778b31508d5f7261d610c9a8b8fdd3a7d7f980c03e2",
       "budget_max_cpu_minutes": 10,
       "status": "measured"
+    },
+    "price-horizon-endpoint-audit-v1": {
+      "actual_cpu_seconds": 0,
+      "estimated_cpu_seconds": 300,
+      "parallelism": "single_process",
+      "status": "predeclared",
+      "training": "none; fixed synthetic policies only"
     }
   },
   "hardware": {
@@ -73,5 +80,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T12:48:04+03:00"
+  "updated_at": "2026-12-13T12:57:27+03:00"
 }

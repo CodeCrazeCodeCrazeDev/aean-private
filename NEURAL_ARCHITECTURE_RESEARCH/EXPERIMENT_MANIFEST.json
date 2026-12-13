@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T12:47:26+03:00",
+  "updated_eat": "2026-12-13T12:57:27+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3122,6 +3122,87 @@
       "artifact_sha256": "c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec",
       "runtime_wall_seconds": 31.565409183502197,
       "result": "Guarded bandit did not reproduce the ToM survival edge: shifted_tom paired survival delta 0.000 vs rules (ranker reference +0.389), in_distribution -0.167, citizen tables exactly rules because the gate fired from step 0. Ungated bandit lost survival under citizen shift (-0.292/-0.167). However high-return outliers were strongly price-hike concentrated: 14/192 episodes had return >20, 10 under shifted_tom, with mean 81.25% PRICE actions in the final 8 steps versus 18.99% across surviving guarded episodes. This independently reproduces the narrow price-aggression/endpoint-exploit concern."
+    },
+    {
+      "protocol": "price-horizon-endpoint-audit-v1",
+      "status": "PREDECLARED",
+      "predeclared": "2026-12-13T12:57:27+03:00",
+      "hypothesis": "If repeated compounding price hikes are genuinely myopic, their advantage should reverse or collapse at longer horizons; if it persists, the synthetic price/valuation endpoint is structurally exploitable and cannot support architecture claims.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.price_horizon_endpoint_audit",
+      "baselines": [
+        "wait_hold fixed-price control",
+        "rules_policy operating baseline",
+        "price_cut_p02 opposite-direction control"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic paired fixed-policy episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "policies": [
+          "wait_hold",
+          "price_cut_p02",
+          "price_mod_p06",
+          "price_max_p10",
+          "rules"
+        ],
+        "tables": [
+          "in_distribution",
+          "shifted_tom"
+        ],
+        "horizons": [
+          12,
+          24,
+          48,
+          72
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001,
+          910001,
+          911001,
+          912001,
+          913001
+        ],
+        "episodes_per_seed": 4,
+        "implementation": "scripts/price_horizon_endpoint_audit.py"
+      },
+      "evaluation_metrics": [
+        "survival",
+        "mean_return",
+        "end cash/price/revenue/customers/share",
+        "death rate",
+        "horizon reversal pattern"
+      ],
+      "verdict_rule": "SHORT_HORIZON_PRICE_MYOPIA_SUPPORTED if 24h gains reverse/collapse by 72h; PRICE_ENDPOINT_STRUCTURALLY_EXPLOITABLE if both price-hike policies preserve positive return advantage without survival/share collapse at 72h in both tables; otherwise MIXED_OR_INCONCLUSIVE_PRICE_ENDPOINT. Diagnostic only.",
+      "failure_criteria": [
+        "changing fixed policies after results",
+        "using mean return without survival/share context",
+        "treating simulator behavior as real-world pricing evidence"
+      ],
+      "expected_resource_consumption": "<10 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/price_horizon_endpoint_audit.json",
+      "smoke_test": "not yet run",
+      "research_dependencies": [
+        "model-free-bandit-control-v1",
+        "price-audit-v1"
+      ],
+      "known_limitations": [
+        "fixed open-loop policies",
+        "simulator-family diagnosis only",
+        "horizon changes terminal time normalization"
+      ]
     }
   ]
 }
