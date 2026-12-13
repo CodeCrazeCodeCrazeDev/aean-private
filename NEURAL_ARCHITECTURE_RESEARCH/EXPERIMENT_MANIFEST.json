@@ -3720,7 +3720,7 @@
         "synthetic aggregate economy only; no real evidence or qualification claim"
       ],
       "retirement_before_full": {
-        "ts_eat": "2026-12-13T17:05:00+03:00",
+        "ts_eat": "2026-12-13T22:05:00+03:00",
         "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
         "evidence": {
           "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
@@ -3832,7 +3832,85 @@
         "spend-proposal snapshot capture bias",
         "SPEND/WAIT-only action surface"
       ]
+    },
+    {
+      "protocol": "continuous-cash-residual-headroom-audit-v1",
+      "status": "MEASURED",
+      "predeclared": "decision rule fixed in script before execution; cheap methodological gate",
+      "hypothesis": "If hidden-settlement sequence memory remains a bottleneck after exact accounting construction, residuals should contain history-dependent signal beyond local state/action controls.",
+      "target_project": "AEAN",
+      "candidate_architecture": "sequence_memory.residual_headroom_gate",
+      "baselines": [
+        "persistence",
+        "wrong-lag accounting diagnostic",
+        "next-burn oracle upper bound",
+        "local ridge residual correction"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic economy transitions",
+        "license": "synthetic only; not real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "delays": [
+          3,
+          6
+        ],
+        "train_seeds": [
+          40,
+          41,
+          42
+        ],
+        "eval_seeds": [
+          52000,
+          52001,
+          52002,
+          52003
+        ],
+        "train_episodes_per_seed": 10,
+        "eval_episodes_per_seed": 10,
+        "horizon_months": 20,
+        "scope": "one-step settlement-accounting residuals only"
+      },
+      "evaluation_metrics": [
+        "continuous constructor MAE",
+        "next-burn oracle MAE",
+        "wrong-lag diagnostic MAE",
+        "persistence MAE",
+        "quantization floor",
+        "out-of-sample local/history ridge residual correction"
+      ],
+      "measured_results": {
+        "D3_constructor_mae": 0.022121073460305885,
+        "D3_oracle_nextburn_mae": 0.011606621949155656,
+        "D3_persist_mae": 0.1815446939297147,
+        "D3_wronglag_mae": 0.07282835837773448,
+        "D6_constructor_mae": 0.01870476398175662,
+        "D6_oracle_nextburn_mae": 0.007093567808709686,
+        "D6_persist_mae": 0.1883230840688724,
+        "D6_wronglag_mae": 0.07368389481633077,
+        "history_signal": "none; local ridge correction generalized worse than zero-residual baseline and history features did not materially improve it",
+        "quantization_floor": "0.0794/0.0811 raw cash units versus continuous constructor MAE 0.0221/0.0187, showing exact-bin/bin-center endpoints are quantization-dominated"
+      },
+      "verdict_rule": "sequence-memory headroom requires material oracle gap plus >=20% and >=0.005 raw-unit out-of-sample improvement of history-corrected over local-corrected residuals in either delay",
+      "verdict": "NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED",
+      "raw_output": "data/continuous_cash_residual_audit.json",
+      "raw_output_sha256": "7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00",
+      "wall_seconds": 1.2033417224884033,
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "known_limitations": [
+        "one-step settlement residuals only; multistep future-revenue prediction is separate",
+        "linear ridge history probe cannot prove nonlinear sequence memory impossible",
+        "synthetic aggregate economy only",
+        "wrong-lag diagnostic is not a deployable baseline because instant-settlement accounting uses information unavailable at decision time"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T17:05:00+03:00"
+  "updated_at": "2026-12-13T22:31:00+03:00"
 }

@@ -2343,7 +2343,7 @@
         "W09"
       ],
       "endpoint_retirement": {
-        "ts_eat": "2026-12-13T17:05:00+03:00",
+        "ts_eat": "2026-12-13T22:05:00+03:00",
         "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
         "evidence": {
           "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
@@ -2370,7 +2370,7 @@
     },
     {
       "acceptance_criteria": {
-        "completion": "identifiability and baseline design resolved before any training"
+        "completion": "cheap identifiability/headroom gate measured before any training"
       },
       "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
       "candidate_architecture": "sequence_memory.continuous_cash_endpoint_redesign",
@@ -2378,10 +2378,21 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/continuous_cash_residual_audit.json",
+          "sha256": "7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00",
+          "role": "full residual-headroom audit"
+        },
+        {
+          "path": "scripts/continuous_cash_residual_audit.py",
+          "sha256": "5ecfb50e6687d56572cc54e9c1faedd974b6b3ecb04190e37d6040bc1ac7d6be",
+          "role": "audit implementation"
+        }
+      ],
       "experiment_configuration": {
-        "protocol": "continuous-cash-endpoint-v1",
-        "stage": "design_before_execution"
+        "protocol": "continuous-cash-residual-headroom-audit-v1",
+        "stage": "measured"
       },
       "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
       "known_limitations": [
@@ -2404,13 +2415,25 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "queued_design",
+      "state": "measured_no_cheap_one_step_sequence_memory_headroom",
       "task_id": "T-20261213-continuous-cash-endpoint-design",
       "worker_ids": [
         "W01",
         "W02",
         "W08"
-      ]
+      ],
+      "measured_outcome": {
+        "D3_constructor_mae": 0.022121073460305885,
+        "D3_oracle_nextburn_mae": 0.011606621949155656,
+        "D3_persist_mae": 0.1815446939297147,
+        "D3_wronglag_mae": 0.07282835837773448,
+        "D6_constructor_mae": 0.01870476398175662,
+        "D6_oracle_nextburn_mae": 0.007093567808709686,
+        "D6_persist_mae": 0.1883230840688724,
+        "D6_wronglag_mae": 0.07368389481633077,
+        "history_signal": "none; local ridge correction generalized worse than zero-residual baseline and history features did not materially improve it",
+        "quantization_floor": "0.0794/0.0811 raw cash units versus continuous constructor MAE 0.0221/0.0187, showing exact-bin/bin-center endpoints are quantization-dominated"
+      }
     },
     {
       "acceptance_criteria": {
@@ -2481,7 +2504,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-13T17:05:00+03:00",
+  "updated_at": "2026-12-13T22:31:00+03:00",
   "workers": [
     {
       "active_task": null,

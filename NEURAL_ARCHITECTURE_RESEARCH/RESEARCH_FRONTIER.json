@@ -2,8 +2,8 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
   "current_wave": [
-    "continuous-cash residual-headroom audit (cheap gate)",
-    "post-endpoint-retirement synthesis and simulator-validity controls"
+    "synthesize sequence-memory gate outcome",
+    "select next non-redundant architecture/evaluation lane"
   ],
   "frontier_questions": [
     {
@@ -138,7 +138,9 @@
       "selected_experiments": [
         "continuous-cash-endpoint-v1"
       ],
-      "status": "highest_value_active_next"
+      "status": "measured_no_cheap_one_step_headroom",
+      "measured_outcome": "continuous constructor MAE 0.0221/0.0187 vs persistence 0.1815/0.1883; residual medians near zero; history ridge did not generalize beyond local controls; verdict NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED",
+      "next_decision": "do not reopen recurrent settlement-lag tuning; any future memory architecture must target a different, explicitly identifiable multistep bottleneck"
     },
     {
       "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
@@ -191,5 +193,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T17:05:00+03:00"
+  "updated_at": "2026-12-13T22:31:00+03:00"
 }

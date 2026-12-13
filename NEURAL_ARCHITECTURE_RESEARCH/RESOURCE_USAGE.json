@@ -15,9 +15,10 @@
       "status": "measured"
     },
     "continuous-cash-endpoint-v1": {
-      "actual_cpu_seconds": 0,
+      "status": "superseded_by_residual_headroom_audit",
       "budget_max_cpu_minutes": 120,
-      "status": "queued_design"
+      "actual_cpu_seconds": 0,
+      "note": "design queue closed by measured cheap audit"
     },
     "defer-spec-jitter-v1": {
       "actual_cpu_seconds": 0,
@@ -94,6 +95,14 @@
       "artifact_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
       "training": "none",
       "note": "used to retire endpoint before full execution"
+    },
+    "continuous-cash-residual-headroom-audit-v1": {
+      "status": "measured",
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 1.2033417224884033,
+      "artifact_sha256": "7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00",
+      "training": "none",
+      "note": "cheap synthetic residual gate; no neural training"
     }
   },
   "hardware": {
@@ -123,5 +132,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T17:05:00+03:00"
+  "updated_at": "2026-12-13T22:31:00+03:00"
 }

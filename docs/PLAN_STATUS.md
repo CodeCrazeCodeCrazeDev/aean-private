@@ -15,6 +15,14 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+## Continuous-cash residual gate checkpoint (2026-12-13 EAT)
+
+| Item | Status | Evidence |
+|---|---|---|
+| sequence-memory residual gate | **measured; no cheap one-step headroom** | `continuous-cash-residual-headroom-audit-v1`, wall 1.20s, artifact sha256 `7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00`: constructor MAE 0.0221/0.0187 at D=3/D=6 vs persistence 0.1815/0.1883; residual medians near zero; history ridge did not generalize beyond local controls `[MEASURED]` |
+| interpretation | **bounded rejection, not universal memory impossibility** | exact-bin/bin-center endpoints are quantization-dominated (floor 0.079-0.081 raw cash units); one-step settlement-memory reopening is rejected, while multistep future-revenue uncertainty remains a separate question `[MEASURED]+[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Autonomous endpoint-validity checkpoint (2026-12-13 EAT)
 
 | Item | Status | Evidence |
@@ -34,7 +42,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | simulator-validity interpretation | **primary bottleneck; no economic-intelligence claim** | repository audit shows every literal competitor C_PRICE parameter is a hike under price*(0.6+p), recursive cold-start predicts PRICE before observations, action counts do not decay, aggregate churn is price-insensitive while citizen churn is price-sensitive, and the planner action grid is hike-only `[REPO]` |
 | research infrastructure repair | **small compatibility repair, no gate weakening** | `scripts/resource_preflight.py` now inserts the repository root so its documented CLI/test invocation works without externally set PYTHONPATH `[REPO]` |
 | focused verification | **green** | research swarm/dependency/bottleneck/resource/action-mix selection **21 passed in 51.71s**; validators for swarm/dependency/bottleneck all `valid:true` `[MEASURED]` |
-| next research action | **continuous-cash residual-headroom audit** | cash/safety ordering endpoints were retired before full execution as measurement-invalid; continuous cash-flow residual headroom is now the cheap sequence-memory gate `[MEASURED]+[REPO]` |
+| next research action | **post-gate frontier synthesis** | continuous-cash residual audit measured no cheap one-step sequence-memory headroom; select only lanes targeting identifiable residual bottlenecks `[MEASURED]+[REPO]` |
 | qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
 
 ## Neural architecture research-swarm checkpoint (2026-12-11)

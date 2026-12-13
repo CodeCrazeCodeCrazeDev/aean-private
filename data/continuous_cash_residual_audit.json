@@ -1,0 +1,125 @@
+{
+ "protocol": "continuous-cash-residual-headroom-audit-v1",
+ "created_at": "2026-12-13T19:31:04Z",
+ "wall_seconds": 1.2033417224884033,
+ "scope": "synthetic continuous-cash residual/headroom gate only; no neural training; no real evidence",
+ "decision_rule": {
+  "mechanism_sensitivity": "constructor MAE <= 0.5 * wrong-lag MAE in both delays",
+  "history_signal": "history-corrected residual improves on local-corrected residual by >=20% relative and >=0.005 raw cash units in either delay",
+  "scope_bound": "one-step settlement-accounting residuals only; multistep future-revenue prediction and non-settlement memory are separate questions",
+  "interpretation": "the gate tests cheap linearly visible history headroom only; failure does not prove every nonlinear sequence model impossible"
+ },
+ "delays": {
+  "3": {
+   "train": {
+    "rows": 179,
+    "constructor_mae": 0.019181870754087185,
+    "oracle_nextburn_mae": 0.005785733282837731,
+    "wronglag_mae": 0.06391558326503054,
+    "persist_mae": 0.2111493533163775,
+    "quantization_floor_mae": 0.10750683034807267,
+    "residual_mean": -0.015889384407056673,
+    "residual_abs_p50": 6.755969263322337e-05,
+    "residual_abs_p90": 0.06124433448624109
+   },
+   "eval": {
+    "rows": 295,
+    "constructor_mae": 0.022121073460305885,
+    "oracle_nextburn_mae": 0.011606621949155656,
+    "wronglag_mae": 0.07282835837773448,
+    "persist_mae": 0.1815446939297147,
+    "quantization_floor_mae": 0.07942800423860627,
+    "residual_mean": -0.01940674866308165,
+    "residual_abs_p50": 0.00010220035690688967,
+    "residual_abs_p90": 0.06310650939793544
+   },
+   "residual_regression": {
+    "train_rows": 179,
+    "eval_rows": 295,
+    "base_residual_mae": 0.022121073460305885,
+    "local_corrected_mae": 0.035991850821152645,
+    "history_corrected_mae": 0.03133456270599501,
+    "local_gain_over_base": -0.01387077736084676,
+    "history_gain_over_local": 0.004657288115157636,
+    "history_relative_gain_over_local": 0.129398405719678,
+    "history_target_corr": 0.26292394003468916
+   },
+   "gates": {
+    "mechanism_sensitive": true,
+    "oracle_gap": 0.010514451511150229,
+    "oracle_gap_material": true,
+    "history_signal": false,
+    "enough_rows": true
+   }
+  },
+  "6": {
+   "train": {
+    "rows": 167,
+    "constructor_mae": 0.022304244011758165,
+    "oracle_nextburn_mae": 0.009273725408755172,
+    "wronglag_mae": 0.10403637515404128,
+    "persist_mae": 0.1931592378392054,
+    "quantization_floor_mae": 0.08745909182967497,
+    "residual_mean": -0.019189514242513334,
+    "residual_abs_p50": 6.902860523638754e-05,
+    "residual_abs_p90": 0.05833670457367335
+   },
+   "eval": {
+    "rows": 290,
+    "constructor_mae": 0.01870476398175662,
+    "oracle_nextburn_mae": 0.007093567808709686,
+    "wronglag_mae": 0.07368389481633077,
+    "persist_mae": 0.1883230840688724,
+    "quantization_floor_mae": 0.08112847442773606,
+    "residual_mean": -0.016271057529277523,
+    "residual_abs_p50": 4.959128885317909e-09,
+    "residual_abs_p90": 0.06222078058421731
+   },
+   "residual_regression": {
+    "train_rows": 167,
+    "eval_rows": 290,
+    "base_residual_mae": 0.01870476398175662,
+    "local_corrected_mae": 0.03405254848468016,
+    "history_corrected_mae": 0.05147409460318498,
+    "local_gain_over_base": -0.01534778450292354,
+    "history_gain_over_local": -0.01742154611850482,
+    "history_relative_gain_over_local": -0.5116077032044333,
+    "history_target_corr": 0.179212808388026
+   },
+   "gates": {
+    "mechanism_sensitive": true,
+    "oracle_gap": 0.011611196173046933,
+    "oracle_gap_material": true,
+    "history_signal": false,
+    "enough_rows": true
+   }
+  }
+ },
+ "args": {
+  "out": "data/continuous_cash_residual_audit.json",
+  "horizon": 20,
+  "train_episodes": 10,
+  "eval_episodes": 10,
+  "train_seeds": [
+   40,
+   41,
+   42
+  ],
+  "eval_seeds": [
+   52000,
+   52001,
+   52002,
+   52003
+  ],
+  "smoke": false
+ },
+ "smoke": false,
+ "classification": {
+  "mechanism_sensitivity_ok": true,
+  "rows_ok": true,
+  "history_signal_any": false,
+  "verdict": "NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED"
+ },
+ "verdict": "NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED",
+ "artifact_sha256_before_write": "66b28dac571bfc2ebfbc04eec8b8c9f7bc72f4368823240bec8d3561789a69b2"
+}

@@ -116,7 +116,7 @@ Before implementation, `mechanism-counterfactual-ordering-v1` was redesigned awa
 
 The design incorporates an adversarial critique before any results: at horizons k <= D the endpoint is trivially spend-size sorting, and even k > D can collapse if cash never declines after the action. The protocol therefore uses k in {D+1,D+2}, oracle-sensitivity gates, spend-size triviality gates, unsafe-base-rate floors, a D=0 specificity control, replay sanity checks and seed replication. HIRE is a directional anchor rather than a primary discriminative candidate. Prediction: constructor gains should be largest at D=6/k7-8; if oracle cannot separate from persistence/stale controls, the endpoint itself is uninformative and must be rejected rather than tuned.
 
-## Entry 017 — endpoint retirement: avoid the sunk-cost trap (2026-12-13T17:05:00+03:00)
+## Entry 017 — endpoint retirement: avoid the sunk-cost trap (2026-12-13T22:05:00+03:00)
 
 **Decision.** I retired `mechanism-counterfactual-ordering-v1` before full execution. This is not a falsification of mechanism construction; it is rejection of the proposed measurement instruments. The full matrix was not run because the endpoint failed feasibility analysis and the incremental scientific value over the already measured binary safety/headroom results was too low.
 
@@ -125,3 +125,11 @@ The design incorporates an adversarial critique before any results: at horizons 
 **Judgment error.** I initially treated "decision-relevant" as sufficient and underestimated how strongly the hard survival gate, runway-floor semantics and impoverished SPEND/WAIT action set would dominate the measurement. The correct response is not another ad hoc endpoint patch. That would convert measurement design into endpoint mining.
 
 **Research-taste update.** Before any expensive architecture comparison, audit the endpoint for trivial monotonicity, censoring, hard-gate saturation, oracle identifiability and action-set realism. If those fail, stop early and record the failure. Mechanism constructors retain their prior bounded evidence — exact lag detection, large cash-prediction gains and modest binary safety/headroom decision value — but the proposed ordering sharpeners are not credible instruments. The next highest-value action is the cheap continuous-cash residual-headroom audit, because it asks whether any post-constructor sequence-memory bottleneck exists at all before considering new recurrent architectures.
+
+## Entry 018 — sequence-memory gate outcome: quantization was the illusion (2026-12-13T22:31:00+03:00)
+
+`continuous-cash-residual-headroom-audit-v1` completed in 1.20s with verdict `NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED`. The key measurement is not merely that constructor MAE is low; it is why prior sequence comparisons were misleading. Exact-bin/bin-center evaluation carries a quantization floor of about 0.079-0.081 raw cash units even for a perfect bin oracle, while the continuous true-lag accounting constructor achieves MAE 0.0221 at D=3 and 0.0187 at D=6. Persistence is far worse (0.1815/0.1883), so the endpoint is mechanism-sensitive. Constructor residuals have near-zero medians and are concentrated in burn/shock tails.
+
+The decisive gate was whether longer history adds out-of-sample signal after a local ridge correction. It did not: local correction itself generalized worse than the zero-residual baseline, and history features did not materially improve it (D=3 history gain 0.00466 < 0.005 and 12.9% < 20%; D=6 history made correction worse). This is bounded evidence, not proof that all nonlinear multistep memory is impossible. It is sufficient to reject reopening settlement-lag recurrent tuning.
+
+Research-taste update: separate three quantities that are easy to confuse — quantization error, one-step accounting error, and multistep future-revenue uncertainty. A sequence model winning a binned endpoint may merely exploit rounding artifacts. Before proposing memory architectures, identify a residual that is both decision-relevant and not explained by exact accounting/local state. At present no such cheap signal exists in the settlement-lag family.
