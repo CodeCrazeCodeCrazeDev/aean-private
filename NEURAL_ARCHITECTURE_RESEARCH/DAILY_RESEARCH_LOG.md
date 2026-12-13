@@ -541,3 +541,6 @@ Exact sign-flip audit of 28 stored synthetic arm/table cells. Large ToM wins rem
 ---
 ## 2026-12-13 action-divergence-effective-sample-v1 — broad divergence, narrow price mechanism [MEASURED]
 617 ungated trt_w06 decisions. Overall divergence 0.958, so sparse-frequency hypothesis rejected; shifted_tom positive/negative counterfactual mass concentrated in PRICE(p0=0.6) at 0.957/0.996 top-pair shares. Artifact `data/action_divergence_effective_sample.json` sha256 `c71a8121dc018d6f230302e2cbdd5bb34b0f664514da2b3285f8f203fb2e08f1`. Diagnostic only.
+---
+## 2026-12-13 model-free-bandit-control-v1 — MODEL_FREE_INSUFFICIENT; price-endpoint signal [MEASURED]
+Guarded bandit shifted_tom survival delta 0.000 vs rules (ranker reference +0.389); in_distribution -0.167. Citizen parity under guard is degenerate because gate fires from step 0; ungated bandit lost citizens -0.292 and both -0.167. Unexpected endpoint evidence: 14/192 guarded episodes return >20, 10 in shifted_tom, mean 81.25% PRICE in final 8 steps vs 18.99% across survivors. Artifact `data/model_free_bandit_control.json` sha256 `c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec`.

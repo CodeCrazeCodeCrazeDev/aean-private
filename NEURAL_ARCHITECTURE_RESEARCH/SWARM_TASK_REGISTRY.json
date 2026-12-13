@@ -1805,7 +1805,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "80b6df5c9eb426d5f14ccc62cd6477ca6563fbeb00e4fb59092dfbdcbc92660f",
+          "sha256": "97e58d96cec1cfa645fe1f6cedab774279d5531059fca021f631bae01ce949b0",
           "state": "rejected_hypothesis_and_execution_decision_register"
         },
         {
@@ -2022,7 +2022,23 @@
         "identity": "repository-generated synthetic or existing committed artifact; not real qualifying evidence",
         "license": "synthetic/repository artifact only"
       },
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/model_free_bandit_control.json",
+          "sha256": "c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec",
+          "state": "measured_synthetic_control"
+        },
+        {
+          "path": "scripts/model_free_bandit_control.py",
+          "sha256": "3950baaed28eb340dd86452b1e772fe37d441190dab7b2128095446a3f49b29c",
+          "state": "predeclared_reproducible_script"
+        },
+        {
+          "path": "eval/bandit.py",
+          "sha256": "49c41477725ce162b1279aba879896be82c73f5a3514d8ed377fa5c39c5cae81",
+          "state": "predeclared_bandit_implementation"
+        }
+      ],
       "experiment_configuration": {
         "output": "data/model_free_bandit_control.json",
         "protocol": "model-free-bandit-control-v1",
@@ -2033,6 +2049,13 @@
         "synthetic adaptation only",
         "may reproduce myopic reward artifact"
       ],
+      "measured_result": {
+        "guarded_tom_delta": 0.0,
+        "high_return_episodes": 14,
+        "high_return_tail_price_share": 0.8125,
+        "ungated_citizen_delta": -0.2916666666666667,
+        "verdict": "MODEL_FREE_INSUFFICIENT"
+      },
       "random_seeds": {
         "design": "uses existing frozen seeds/checkpoints where applicable; no post-hoc seed selection"
       },
@@ -2049,7 +2072,7 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "predeclared_not_started",
+      "state": "measured_model_free_insufficient_price_endpoint_signal",
       "task_id": "T-20261213-model-free-bandit-control",
       "worker_ids": [
         "W06",
@@ -2146,7 +2169,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-13T12:17:54+03:00",
+  "updated_at": "2026-12-13T12:48:04+03:00",
   "workers": [
     {
       "active_task": null,

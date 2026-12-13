@@ -17,14 +17,15 @@ was concentrated in `PRICE(p0=0.6)` with top-pair shares 0.957 positive and
 0.996 negative. Interpretation: broad behavioral deviation implementing a narrow
 myopic mechanism, not broad validated economic judgment.
 
-**Next executable research action:** implement and smoke-test
-`defer-spec-jitter-v1` and `model-free-bandit-control-v1` exactly as predeclared,
-then evaluate whether the apparent synthetic edge is robust or model-free
-explainable. In parallel, finish the design gate for
-`mechanism-counterfactual-ordering-v1`. Treat the continuous-cash endpoint lane
-as likely defer/reject unless a cheap residual analysis exposes post-constructor
-headroom. These are synthetic/methodological diagnostics only; they do not count
-toward the frozen 500/20 evidence gate.
+**Next executable research action:** finish the running full
+`defer-spec-jitter-v1` matrix without changing its predeclared cells, and finish
+the design/implementation gate for `mechanism-counterfactual-ordering-v1`.
+`model-free-bandit-control-v1` is now measured `MODEL_FREE_INSUFFICIENT`; it did
+not reproduce the ToM survival edge, but it independently exposed repeated
+compounding PRICE hikes as a synthetic endpoint exploit. Treat the continuous-cash
+endpoint lane as likely defer/reject unless a cheap residual analysis exposes
+post-constructor headroom. These are synthetic/methodological diagnostics only;
+they do not count toward the frozen 500/20 evidence gate.
 
 ## Activation critical path (2026-12-13 UTC)
 

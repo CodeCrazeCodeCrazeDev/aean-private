@@ -72,9 +72,10 @@
       ],
       "hypothesis": "A conservative contextual bandit can learn myopic competitor-response aggression under ToM but is inferior in downside control and lacks counterfactual/world-model capability.",
       "hypothesis_id": "H-BANDIT-001",
+      "measured_outcome": "guarded bandit shifted_tom survival delta 0.000; no citizen loss only because gate degenerated to rules; ungated citizen losses substantial. Return outliers exposed price-hike endpoint exploitation.",
       "predeclared_prediction": "bandit improves over random and may approach rules/ToM ranker in some cells, but does not robustly dominate trt_w06_defer after survival/cash-floor accounting",
       "resource_budget": "implementation plus bounded evaluation; target <2 CPU-hours, no neural training/network/spend",
-      "status": "predeclared_active",
+      "status": "measured_not_competitive_on_primary_survival",
       "worker_lane": "W06 Economic Decision Intelligence + W09 Alternative Architecture Research"
     },
     {

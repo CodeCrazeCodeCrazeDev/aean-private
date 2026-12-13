@@ -62,11 +62,13 @@ def run_online_episode(env, axes, policy, horizon):
         policy.start_episode()
     total, decide_t, steps = 0.0, 0.0, 0
     died, death = False, None
+    action_trace = []
     for _ in range(horizon):
         t0 = time.perf_counter()
         a, p = policy(proxy)
         decide_t += time.perf_counter() - t0
         steps += 1
+        action_trace.append({"a": a, "p": list(p)})
         _, r, done, info = env.step(a, list(p))
         if hasattr(policy, "observe"):
             policy.observe(r, done=done, info=info)
@@ -76,7 +78,7 @@ def run_online_episode(env, axes, policy, horizon):
             death = info["death"]
             break
     return {"died": died, "death": death, "ret": total,
-            "months": env.state.month,
+            "months": env.state.month, "actions": action_trace,
             "val": env.trajectory[-1]["val"] if env.trajectory else 0.0,
             "dec_ms": decide_t / max(steps, 1) * 1000}
 

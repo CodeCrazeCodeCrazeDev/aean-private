@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T12:17:54+03:00",
+  "updated_eat": "2026-12-13T12:47:26+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3051,7 +3051,7 @@
     },
     {
       "protocol": "model-free-bandit-control-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T12:01:17+03:00",
       "hypothesis": "A conservative contextual bandit may reproduce the measured decision edge without neural sequence modeling, making it a necessary simple-control challenger.",
       "target_project": "AEAN",
@@ -3116,7 +3116,12 @@
         "synthetic online adaptation only",
         "not a production operator",
         "does not solve evidence licensing or real qualification"
-      ]
+      ],
+      "measured": "2026-12-13T12:47:26+03:00",
+      "verdict": "MODEL_FREE_INSUFFICIENT",
+      "artifact_sha256": "c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec",
+      "runtime_wall_seconds": 31.565409183502197,
+      "result": "Guarded bandit did not reproduce the ToM survival edge: shifted_tom paired survival delta 0.000 vs rules (ranker reference +0.389), in_distribution -0.167, citizen tables exactly rules because the gate fired from step 0. Ungated bandit lost survival under citizen shift (-0.292/-0.167). However high-return outliers were strongly price-hike concentrated: 14/192 episodes had return >20, 10 under shifted_tom, with mean 81.25% PRICE actions in the final 8 steps versus 18.99% across surviving guarded episodes. This independently reproduces the narrow price-aggression/endpoint-exploit concern."
     }
   ]
 }

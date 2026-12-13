@@ -76,9 +76,17 @@
       "hypothesis": "ungated trt_w06 improvement is supported only by sparse divergent decisions",
       "lesson": "policy divergence is broad; the precise concern is concentration of effect mass in price aggression",
       "status": "rejected_in_frequency_form"
+    },
+    {
+      "evidence_refs": [
+        "data/model_free_bandit_control.json"
+      ],
+      "hypothesis": "the predeclared conservative contextual bandit can reproduce the synthetic ToM survival edge",
+      "lesson": "simple online bandit control did not reproduce survival improvement, but its high-return outliers independently exposed repeated price-hike endpoint exploitation; absence of evidence is specific to this fixed algorithm and budget",
+      "status": "rejected_bounded_synthetic"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T12:17:54+03:00"
+  "updated_at": "2026-12-13T12:48:04+03:00"
 }

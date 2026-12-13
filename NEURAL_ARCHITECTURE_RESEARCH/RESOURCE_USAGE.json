@@ -32,8 +32,10 @@
     },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 31.565409183502197,
+      "artifact_sha256": "c5023b6bb4661101df3f6788510fbbf8c3330409d1615dbf64b0ac1f999b1dec",
       "budget_max_cpu_minutes": 120,
-      "status": "predeclared_not_started",
+      "status": "measured",
       "training": "online bandit adaptation inside simulation only; no neural training"
     },
     "permutation-inference-audit-v1": {
@@ -71,5 +73,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T12:17:54+03:00"
+  "updated_at": "2026-12-13T12:48:04+03:00"
 }
