@@ -2976,7 +2976,47 @@
         ],
         "design": "small prespecified parameter grid; exact fields selected before running; paired rules controls",
         "primary_metric": "paired survival delta vs rules",
-        "guard": "P(cash<0) and citizen regressions"
+        "guard": "P(cash<0) and citizen regressions",
+        "exact_jitter_cells": {
+          "exact": {
+            "kind": "exact",
+            "level": 0.0
+          },
+          "axes10": {
+            "kind": "axes",
+            "level": 0.1
+          },
+          "axes25": {
+            "kind": "axes",
+            "level": 0.25
+          },
+          "config25": {
+            "kind": "config",
+            "level": 0.25
+          },
+          "combined25": {
+            "kind": "combined",
+            "level": 0.25
+          }
+        },
+        "axes_fields": [
+          "capital_intensity",
+          "cycle_time",
+          "regulatory_load",
+          "network_effects"
+        ],
+        "config_fields": [
+          "starting_cash",
+          "salary_per_head"
+        ],
+        "protected_fields": [
+          "tom_competitors",
+          "citizen_population",
+          "horizon_months",
+          "seed"
+        ],
+        "eval_seeds": "canonical eval seeds by default; fresh paired rules controls are computed for every jitter cell",
+        "implementation": "scripts/defer_spec_jitter.py"
       },
       "evaluation_metrics": [
         "paired survival delta by jitter cell",
@@ -2999,7 +3039,7 @@
         "independent_qualification": false
       },
       "raw_output": "data/defer_spec_jitter.json",
-      "smoke_test": "not yet run",
+      "smoke_test": "implementation complete; not yet run",
       "research_dependencies": [
         "canonical-verdict-v1-trtW06-defer"
       ],
