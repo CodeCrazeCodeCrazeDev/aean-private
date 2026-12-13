@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T14:20:00+03:00",
+  "updated_eat": "2026-12-13T14:45:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3479,6 +3479,246 @@
       "run_log_sha256": "e68addb087443e928a5fc5b6d44f0e8a37567b726c660a199517cc0a87fe9231",
       "runtime_wall_seconds": 1806.4806032180786,
       "verdict": "RANKER_TOM_EDGE_ROBUST_TO_RESPONSE"
+    },
+    {
+      "protocol": "mechanism-counterfactual-ordering-v1",
+      "status": "PREDECLARED_REDESIGNED",
+      "predeclared": "2026-12-13T14:45:00+03:00",
+      "hypothesis": "In load-bearing settlement-delay environments, explicit typed mechanism composition orders counterfactual actions by cash-trough safety more accurately than persistence/ridge/small-GRU controls.",
+      "target_project": "AEAN",
+      "candidate_architecture": "neuro_symbolic_mechanism_constructor.cash_safety_counterfactual_ordering",
+      "baselines": [
+        "persist",
+        "stale ridge",
+        "retrain_plain ridge",
+        "pooled ridge",
+        "lag-feature ridge",
+        "small synthetic GRU transition control",
+        "oracle mechanism ceiling"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic economy transitions and paired env.restore counterfactual replays",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "endpoint": "pairwise ordering of feasible candidate actions by realized minimum cash margin over k months",
+        "margin_definition": "cash_m - burn_at_snapshot * runway_floor_months, evaluated after the candidate action and under WAIT followup; constant snapshot burn isolates the cash-settlement mechanism",
+        "cells": {
+          "main": [
+            {
+              "delay": 3,
+              "k": 4
+            },
+            {
+              "delay": 3,
+              "k": 5
+            },
+            {
+              "delay": 6,
+              "k": 7
+            },
+            {
+              "delay": 6,
+              "k": 8
+            }
+          ],
+          "specificity_control": {
+            "delay": 0,
+            "k": 4,
+            "train_seeds": [
+              50
+            ],
+            "eval_seeds": [
+              53000
+            ]
+          }
+        },
+        "train_seeds": [
+          50,
+          51,
+          52
+        ],
+        "eval_seeds": [
+          53000,
+          53001,
+          53002,
+          53003
+        ],
+        "train_episodes": 24,
+        "probe_episodes": 10,
+        "eval_episodes": 12,
+        "horizon_months": 20,
+        "substrate": "aggregate economy only; no citizens or ToM competitors",
+        "candidates": [
+          {
+            "name": "WAIT",
+            "action": 10,
+            "params": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "anchor"
+          },
+          {
+            "name": "SPEND05",
+            "action": 6,
+            "params": [
+              0.05,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "primary"
+          },
+          {
+            "name": "SPEND15",
+            "action": 6,
+            "params": [
+              0.15,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "primary"
+          },
+          {
+            "name": "SPEND30",
+            "action": 6,
+            "params": [
+              0.3,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "primary"
+          },
+          {
+            "name": "SPEND50",
+            "action": 6,
+            "params": [
+              0.5,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "primary"
+          },
+          {
+            "name": "BUILD15",
+            "action": 1,
+            "params": [
+              0.15,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "cross_action"
+          },
+          {
+            "name": "BUY15",
+            "action": 2,
+            "params": [
+              0.15,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "cross_action"
+          },
+          {
+            "name": "HIRE10",
+            "action": 3,
+            "params": [
+              0.1,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "role": "directional_anchor_not_primary"
+          }
+        ],
+        "arms": [
+          "persist",
+          "stale",
+          "retrain_plain",
+          "pooled",
+          "constructed",
+          "constructed_feat",
+          "oracle",
+          "gru_pooled"
+        ],
+        "gru_control": {
+          "steps": 150,
+          "hidden": 64,
+          "scope": "small synthetic diagnostic control only; no real-evidence training"
+        },
+        "pair_rule": "score candidate pairs only when both are feasible at the snapshot and neither is HIRE; exclude realized ties within 0.02 cash units; predicted ties within 0.02 count as half-correct",
+        "primary_metrics": [
+          "pairwise concordance/accuracy of predicted versus realized cash-trough-margin ordering",
+          "binary unsafe classification accuracy and false-approve rate",
+          "replication sign across train seeds and eval seeds"
+        ],
+        "informativeness_gates": {
+          "unsafe_base_rate_overall": [
+            0.1,
+            0.5
+          ],
+          "declining_trough_fraction_minimum": 0.15,
+          "spend_size_heuristic_accuracy_max": 0.95,
+          "oracle_margin_over_max_persist_stale_minimum": 0.05,
+          "recorded_action_replay_cash_tolerance": 1e-09
+        },
+        "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise.",
+        "falsification_criteria": [
+          "endpoint fails oracle-sensitivity or triviality gates",
+          "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+          "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+          "specificity control shows comparable separation without a settlement mechanism"
+        ]
+      },
+      "evaluation_metrics": [
+        "pairwise concordance/accuracy of predicted versus realized cash-trough-margin ordering",
+        "binary unsafe classification accuracy and false-approve rate",
+        "replication sign across train seeds and eval seeds",
+        "endpoint informativeness/triviality diagnostics",
+        "HIRE-vs-WAIT directional anchor diagnostic"
+      ],
+      "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise.",
+      "failure_criteria": [
+        "endpoint fails oracle-sensitivity or triviality gates",
+        "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+        "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+        "specificity control shows comparable separation without a settlement mechanism",
+        "paired replay fails bitwise first-step reproduction",
+        "changing candidates/cells after seeing results",
+        "using valuation or return as the endpoint"
+      ],
+      "expected_resource_consumption": "<90 CPU-minutes target, hard bound <2 CPU-hours; local synthetic only",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/mechanism_counterfactual_ordering.json",
+      "smoke_test": "required before full run; one train seed/one eval seed/reduced episodes and GRU steps, plumbing only",
+      "research_dependencies": [
+        "awi-mech-v1",
+        "awi-mech-v2",
+        "awi-mech-v5",
+        "ranker-tom-response-ablation-v1"
+      ],
+      "known_limitations": [
+        "snapshot capture is biased toward states where the collection policy proposed spending",
+        "post-action WAIT followup is a convention, not a deployed policy",
+        "counterfactual stochastic paths diverge after candidate-specific RNG consumption",
+        "small GRU control is budget-limited and does not overturn the prior implicit-construction falsification by itself",
+        "synthetic aggregate economy only; no real evidence or qualification claim"
+      ]
     }
   ]
 }

@@ -115,8 +115,9 @@
       "selected_experiments": [
         "mechanism-counterfactual-ordering-v1"
       ],
-      "status": "highest_value_design_next",
-      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect"
+      "status": "predeclared_ready_for_implementation",
+      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect",
+      "endpoint_redesign": "cash-trough-margin pairwise ordering with oracle/triviality/specificity gates"
     },
     {
       "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
@@ -188,5 +189,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T14:20:00+03:00"
+  "updated_at": "2026-12-13T14:45:00+03:00"
 }

@@ -31,8 +31,11 @@
     "mechanism-counterfactual-ordering-v1": {
       "actual_cpu_seconds": 0,
       "budget_max_cpu_minutes": 120,
-      "status": "redesign_required_before_execution",
-      "redesign_direction": "cash-trough/spend-safety action ordering; not valuation endpoint"
+      "status": "predeclared_redesign_ready_for_implementation",
+      "redesign_direction": "cash-trough/spend-safety action ordering; not valuation endpoint",
+      "target_cpu_minutes": 90,
+      "training": "small GRU transition control inside synthetic diagnostic only; no real-evidence training",
+      "endpoint": "cash-trough-margin pairwise action ordering"
     },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,

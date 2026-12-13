@@ -89,16 +89,199 @@
       ],
       "experiment_protocol": "mechanism-counterfactual-ordering-v1",
       "falsification_criteria": [
-        "no >=+0.05 sign-accuracy gain over strongest simple pairwise control on >=2/3 seeds",
-        "reward-MSE regression >1.25",
-        "advantage disappears under delayed-return labels"
+        "endpoint fails oracle-sensitivity or triviality gates",
+        "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+        "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+        "specificity control shows comparable separation without a settlement mechanism"
       ],
       "hypothesis": "In load-bearing settlement/pipeline environments, typed mechanism composition yields more accurate counterfactual sign ordering than GRU/ridge pairwise baselines.",
       "hypothesis_id": "H-MECH-CF-001",
-      "predeclared_prediction": "positive only where conserved cash/pipeline mechanisms are temporally positioned; little or negative transfer otherwise",
-      "resource_budget": "design first; any run <2 CPU-hours; no external evidence",
-      "status": "queued_design",
-      "worker_lane": "W02 Economic World Models + W01 Architecture Discovery"
+      "predeclared_prediction": "constructed will beat persist/stale/pooled and the small GRU control most clearly at D=6/k7-8, with smaller but positive D=3 gains; WAIT/spend-size ordering will not dominate once k>D because in-flight receivables determine whether mid-path troughs are arrested",
+      "resource_budget": "<90 CPU-minutes target, hard bound <2 CPU-hours; one small synthetic GRU control; no network/spend/real evidence",
+      "status": "predeclared_redesign_ready_for_implementation",
+      "worker_lane": "W02 Economic World Models + W01 Architecture Discovery",
+      "pre_result_redesign": {
+        "ts_eat": "2026-12-13T14:45:00+03:00",
+        "reason": "original return/counterfactual framing was partly redundant at prediction level and compromised by valuation-endpoint artifacts; redesigned before implementation to a cash-trough/spend-safety ordering endpoint",
+        "exact_design": {
+          "endpoint": "pairwise ordering of feasible candidate actions by realized minimum cash margin over k months",
+          "margin_definition": "cash_m - burn_at_snapshot * runway_floor_months, evaluated after the candidate action and under WAIT followup; constant snapshot burn isolates the cash-settlement mechanism",
+          "cells": {
+            "main": [
+              {
+                "delay": 3,
+                "k": 4
+              },
+              {
+                "delay": 3,
+                "k": 5
+              },
+              {
+                "delay": 6,
+                "k": 7
+              },
+              {
+                "delay": 6,
+                "k": 8
+              }
+            ],
+            "specificity_control": {
+              "delay": 0,
+              "k": 4,
+              "train_seeds": [
+                50
+              ],
+              "eval_seeds": [
+                53000
+              ]
+            }
+          },
+          "train_seeds": [
+            50,
+            51,
+            52
+          ],
+          "eval_seeds": [
+            53000,
+            53001,
+            53002,
+            53003
+          ],
+          "train_episodes": 24,
+          "probe_episodes": 10,
+          "eval_episodes": 12,
+          "horizon_months": 20,
+          "substrate": "aggregate economy only; no citizens or ToM competitors",
+          "candidates": [
+            {
+              "name": "WAIT",
+              "action": 10,
+              "params": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "anchor"
+            },
+            {
+              "name": "SPEND05",
+              "action": 6,
+              "params": [
+                0.05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND15",
+              "action": 6,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND30",
+              "action": 6,
+              "params": [
+                0.3,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND50",
+              "action": 6,
+              "params": [
+                0.5,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "BUILD15",
+              "action": 1,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "name": "BUY15",
+              "action": 2,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "name": "HIRE10",
+              "action": 3,
+              "params": [
+                0.1,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "directional_anchor_not_primary"
+            }
+          ],
+          "arms": [
+            "persist",
+            "stale",
+            "retrain_plain",
+            "pooled",
+            "constructed",
+            "constructed_feat",
+            "oracle",
+            "gru_pooled"
+          ],
+          "gru_control": {
+            "steps": 150,
+            "hidden": 64,
+            "scope": "small synthetic diagnostic control only; no real-evidence training"
+          },
+          "pair_rule": "score candidate pairs only when both are feasible at the snapshot and neither is HIRE; exclude realized ties within 0.02 cash units; predicted ties within 0.02 count as half-correct",
+          "primary_metrics": [
+            "pairwise concordance/accuracy of predicted versus realized cash-trough-margin ordering",
+            "binary unsafe classification accuracy and false-approve rate",
+            "replication sign across train seeds and eval seeds"
+          ],
+          "informativeness_gates": {
+            "unsafe_base_rate_overall": [
+              0.1,
+              0.5
+            ],
+            "declining_trough_fraction_minimum": 0.15,
+            "spend_size_heuristic_accuracy_max": 0.95,
+            "oracle_margin_over_max_persist_stale_minimum": 0.05,
+            "recorded_action_replay_cash_tolerance": 1e-09
+          },
+          "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise.",
+          "falsification_criteria": [
+            "endpoint fails oracle-sensitivity or triviality gates",
+            "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+            "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+            "specificity control shows comparable separation without a settlement mechanism"
+          ]
+        }
+      }
     },
     {
       "baselines": [
@@ -182,5 +365,5 @@
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T14:20:00+03:00"
+  "updated_at": "2026-12-13T14:45:00+03:00"
 }

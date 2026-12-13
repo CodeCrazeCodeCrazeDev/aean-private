@@ -2095,7 +2095,7 @@
     },
     {
       "acceptance_criteria": {
-        "completion": "predeclared implementable design with exact data/control/metric/falsification surface before any run"
+        "completion": "predeclared cash-trough ordering matrix implemented, smoke-tested and executed with endpoint informativeness gates intact"
       },
       "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
       "candidate_architecture": "neuro_symbolic.mechanism_counterfactual_ordering",
@@ -2107,7 +2107,185 @@
       "experiment_configuration": {
         "protocol": "mechanism-counterfactual-ordering-v1",
         "stage": "design_before_execution",
-        "redesign_direction": "cash-trough/spend-safety action ordering with oracle/pooled controls and delayed-horizon labels"
+        "redesign_direction": "cash-trough/spend-safety action ordering with oracle/pooled controls and delayed-horizon labels",
+        "exact_design": {
+          "endpoint": "pairwise ordering of feasible candidate actions by realized minimum cash margin over k months",
+          "margin_definition": "cash_m - burn_at_snapshot * runway_floor_months, evaluated after the candidate action and under WAIT followup; constant snapshot burn isolates the cash-settlement mechanism",
+          "cells": {
+            "main": [
+              {
+                "delay": 3,
+                "k": 4
+              },
+              {
+                "delay": 3,
+                "k": 5
+              },
+              {
+                "delay": 6,
+                "k": 7
+              },
+              {
+                "delay": 6,
+                "k": 8
+              }
+            ],
+            "specificity_control": {
+              "delay": 0,
+              "k": 4,
+              "train_seeds": [
+                50
+              ],
+              "eval_seeds": [
+                53000
+              ]
+            }
+          },
+          "train_seeds": [
+            50,
+            51,
+            52
+          ],
+          "eval_seeds": [
+            53000,
+            53001,
+            53002,
+            53003
+          ],
+          "train_episodes": 24,
+          "probe_episodes": 10,
+          "eval_episodes": 12,
+          "horizon_months": 20,
+          "substrate": "aggregate economy only; no citizens or ToM competitors",
+          "candidates": [
+            {
+              "name": "WAIT",
+              "action": 10,
+              "params": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "anchor"
+            },
+            {
+              "name": "SPEND05",
+              "action": 6,
+              "params": [
+                0.05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND15",
+              "action": 6,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND30",
+              "action": 6,
+              "params": [
+                0.3,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "SPEND50",
+              "action": 6,
+              "params": [
+                0.5,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "name": "BUILD15",
+              "action": 1,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "name": "BUY15",
+              "action": 2,
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "name": "HIRE10",
+              "action": 3,
+              "params": [
+                0.1,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "directional_anchor_not_primary"
+            }
+          ],
+          "arms": [
+            "persist",
+            "stale",
+            "retrain_plain",
+            "pooled",
+            "constructed",
+            "constructed_feat",
+            "oracle",
+            "gru_pooled"
+          ],
+          "gru_control": {
+            "steps": 150,
+            "hidden": 64,
+            "scope": "small synthetic diagnostic control only; no real-evidence training"
+          },
+          "pair_rule": "score candidate pairs only when both are feasible at the snapshot and neither is HIRE; exclude realized ties within 0.02 cash units; predicted ties within 0.02 count as half-correct",
+          "primary_metrics": [
+            "pairwise concordance/accuracy of predicted versus realized cash-trough-margin ordering",
+            "binary unsafe classification accuracy and false-approve rate",
+            "replication sign across train seeds and eval seeds"
+          ],
+          "informativeness_gates": {
+            "unsafe_base_rate_overall": [
+              0.1,
+              0.5
+            ],
+            "declining_trough_fraction_minimum": 0.15,
+            "spend_size_heuristic_accuracy_max": 0.95,
+            "oracle_margin_over_max_persist_stale_minimum": 0.05,
+            "recorded_action_replay_cash_tolerance": 1e-09
+          },
+          "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise.",
+          "falsification_criteria": [
+            "endpoint fails oracle-sensitivity or triviality gates",
+            "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+            "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+            "specificity control shows comparable separation without a settlement mechanism"
+          ]
+        }
       },
       "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
       "known_limitations": [
@@ -2121,9 +2299,9 @@
       "research_dependencies": [
         "operator-10-hour-autonomous-research-command-2026-12-13"
       ],
-      "research_hypothesis": "Typed mechanism constructors may support better counterfactual action ordering than implicit neural/statistical sequence models in load-bearing economic mechanisms.",
+      "research_hypothesis": "Explicit typed mechanism construction improves decision-relevant counterfactual cash-trough action ordering where settlement delay is load-bearing.",
       "resource_budget": {
-        "expected_runtime_minutes": 45,
+        "expected_runtime_minutes": 90,
         "external_actions": false,
         "max_runtime_minutes": 120,
         "network": false,
@@ -2131,7 +2309,7 @@
         "production_changes": false,
         "training": "none in first wave"
       },
-      "state": "highest_value_design_next",
+      "state": "predeclared_redesign_ready_for_implementation",
       "task_id": "T-20261213-mechanism-counterfactual-ordering-design",
       "worker_ids": [
         "W02",
@@ -2252,7 +2430,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-13T14:20:00+03:00",
+  "updated_at": "2026-12-13T14:45:00+03:00",
   "workers": [
     {
       "active_task": null,
