@@ -63,8 +63,8 @@ EPISODES_PER_TABLE = 6
 CKPTS = [("5101", "data/ranker_ordering_trt_s5101.pt"),
          ("5202", "data/ranker_ordering_trt_s5202.pt"),
          ("5303", "data/ranker_ordering_trt_s5303.pt")]
-ACTION_NAMES = {0: "PRICE", 1: "BUILD", 2: "BUY", 3: "HIRE", 4: "MARKET",
-                5: "PIVOT", 6: "SPEND", 7: "DEBT", 8: "EQUITY",
+ACTION_NAMES = {0: "PRICE", 1: "BUILD", 2: "BUY", 3: "HIRE", 4: "FIRE",
+                5: "RAISE", 6: "SPEND", 7: "PARTNER", 8: "PIVOT",
                 9: "KILL", 10: "WAIT"}
 
 

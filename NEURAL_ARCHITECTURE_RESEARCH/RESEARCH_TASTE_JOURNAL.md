@@ -81,3 +81,9 @@ Research-taste update: the ranker's measured ToM edge is now artifact-suspect, n
 ## Entry 011 — next decisive ablation selected
 
 Selected `ranker-tom-response-ablation-v1` as the next high-cost experiment. Fixed-policy mechanism sensitivity can only indict the environment; it cannot by itself invalidate the promoted ranker. Direct frozen-checkpoint re-evaluation is the smallest experiment that decides whether the only synthetic neural promotion survives competitor-response correction. It is intentionally narrow (shifted-ToM only) because citizen tables are degenerate under the defer gate and in-distribution has no recursive competitors. Prediction: legacy replication remains positive, but both controls fall below the +0.15 promotion threshold; if both preserve it, the ranker edge is not explained by this artifact.
+
+## Entry 012 — infrastructure audit while compute runs
+
+Two additional evaluation weaknesses are now explicit. First, the planner action grid contains only PRICE hikes (`p0=0.6` and `p0=1.0`); price cuts are unreachable even though the environment supports them. This makes "the ranker chooses price hikes" partly an action-space artifact rather than evidence of pricing judgment. Second, `action_mix_audit.py` mislabeled non-PRICE actions (for example RAISE as PIVOT). I corrected the mapping and added a regression test; existing numeric PRICE-share conclusions are unaffected, but prior rules action-mix prose must not be interpreted literally.
+
+Research-taste update: before crediting or discarding architectural intelligence, enumerate what the agent was *allowed* to choose. A narrow action space can manufacture apparent behavioral preferences just as surely as a narrow endpoint can manufacture apparent value.
