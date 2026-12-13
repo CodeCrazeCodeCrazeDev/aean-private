@@ -576,6 +576,16 @@
         "event_valid": true,
         "interpretation": "detection was clean and exposure sufficient, but the predeclared revenue-at-risk hedge had no measurable positive decision effect; bounded near-zero rather than universal impossibility"
       }
+    },
+    {
+      "hypothesis_id": "randomized-instrument-identifiability-v1",
+      "status": "PREDECLARED",
+      "statement": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects in this synthetic economy; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
+      "experiment": "awi-mech-v30-randomized-instrument-probe",
+      "predeclared_at": "2026-12-14T01:45:04+0300",
+      "prediction": "fixed-probe cells add zero incremental rank beyond calendar fixed effects; random-probe cells add three ranks; randomized-cell observational IRFs approximate oracle IRFs within normalized RMSE 0.5 in at least 6/8 seeds; zero-dose oracle effects remain zero",
+      "falsification": "fixed timing becomes identifiable, random timing does not identify the lag coefficients, oracle agreement fails, placebo leaks, or delivery is too selective",
+      "evidence_label": "[NOT RUN]"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",

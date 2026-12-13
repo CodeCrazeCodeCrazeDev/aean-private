@@ -2945,6 +2945,87 @@
         "wall_seconds": 8.962,
         "interpretation": "clean detection and exact event pairing did not translate into measurable hedging value; episodic whale detection remains decision-unproven"
       }
+    },
+    {
+      "task_id": "awi-mech-v30-randomized-instrument-probe",
+      "discipline": "causal reasoning and counterfactual intelligence",
+      "status": "PREDECLARED",
+      "scope": "randomized exogenous action-timing instruments in synthetic economy trajectories",
+      "hypothesis": "randomized probe timing is necessary and sufficient for short-run impulse-response identifiability where fixed action timing is calendar-collinear",
+      "falsification_criteria": [
+        "fixed probe timing remains numerically identifiable after calendar fixed effects, contradicting the collinearity argument",
+        "random probe timing does not identify three lag coefficients",
+        "observational randomized-probe IRFs do not approximate paired snapshot oracle IRFs",
+        "zero-dose probes produce systematic nonzero oracle or observational effects",
+        "probe delivery is too selective or too rare for the target population to be meaningful",
+        "the probe-induced mortality/gating channel dominates and prevents interpretation of customer-flow IRFs"
+      ],
+      "deliverables": [
+        "scripts/awi_mech_v30_randomized_instrument.py",
+        "tests/test_awi_mech_v30_randomized_instrument.py",
+        "data/awi_mech_v30_randomized_instrument.json"
+      ],
+      "evidence_artifacts": [],
+      "resource_limit": "CPU-only, <=300s full measurement, no training, no external action",
+      "predeclared_at": "2026-12-14T01:45:04+0300",
+      "baseline_commit": "31fdc2585445e1daf7c8521906e4b45040b916a0",
+      "worker_ids": [
+        "W04",
+        "W10"
+      ],
+      "state": "predeclared",
+      "candidate_architecture": "evaluation_infrastructure.causal_reasoning.randomized_action_timing_instrument",
+      "research_hypothesis": "randomized probe timing is necessary and sufficient for short-run impulse-response identifiability where fixed action timing is calendar-collinear",
+      "experiment_configuration": {
+        "protocol": "awi-mech-v30-randomized-instrument-probe",
+        "output": "data/awi_mech_v30_randomized_instrument.json",
+        "smoke_output": "data/awi_mech_v30_randomized_instrument_smoke.json",
+        "training": "none",
+        "predeclared_scope": "randomized exogenous action-timing instruments in synthetic economy trajectories"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic economy trajectories under scripted no-organic-SPEND founder policy",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "evaluation": [
+          9101,
+          9202,
+          9303,
+          9404,
+          9505,
+          9606,
+          9707,
+          9808
+        ],
+        "design": "fixed before results; random probe assignment stream independent from environment and policy streams"
+      },
+      "acceptance_criteria": {
+        "completion": "fixed/random rank diagnostics, oracle-validated IRF agreement, delivery/gating diagnostics and zero-dose placebo classified under predeclared rule"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 4,
+        "max_runtime_minutes": 5,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "known_limitations": [
+        "synthetic economy only; no real-world causal evidence",
+        "intent-to-treat policy-substitution estimand, not a universal marketing effect",
+        "post-terminal zero-flow encoding is a protocol convention",
+        "oracle validation uses simulator snapshot/restore and does not independently validate real causal assumptions",
+        "scan repair is explicitly out of scope"
+      ],
+      "research_dependencies": [
+        "awi-mech-v28",
+        "awi-mech-v29",
+        "awi-dec-v18",
+        "awi-dec-v20-whale-hedging-probe"
+      ],
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only"
     }
   ],
   "updated_at": "2026-12-13T23:51:51+0300",

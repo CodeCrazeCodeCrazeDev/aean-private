@@ -4413,6 +4413,142 @@
       "result": "INCONCLUSIVE formally, with positive support absent and effects bounded near zero. In whale_w04 oracle-blind paired reward was -0.00119/ep (95% seed CI [-0.00535,+0.00298]); oracle-null was +0.00042/ep ([-0.00300,+0.00384]); detected-null was +0.00046/ep ([-0.00139,+0.00231]). All whale_churn death-rate deltas were exactly zero. Control oracle drift was exactly zero, control false-promote rate was zero, event exposure was sufficient (blind 0.385 exact hidden whale events/episode), and arm-blind event-count mismatch was exactly zero. Detection itself was clean (0% control promotes; 93.45% promote among post-warm w04 rows), but hedging rarely bound (oracle throttle rate 1.04% of steps; any throttle in only 32/192 episodes) and whale_churn death incidence was only 1/192 episodes in every arm. Positive ex ante hedging value is therefore not supported for this predeclared reserve family; any oracle benefit is bounded above by about +0.003/ep on the seed-level upper interval, negligible relative to mean reward 2.51. This is a bounded synthetic negative/endpoint-sensitivity result, not proof that every concentration-risk hedge is impossible and not real-world evidence.",
       "measured_at": "2026-12-14T00:31:10+0300",
       "smoke_artifact_sha256": "30f277bd4e273083e622fc54897057e2dfffa93be285523d471c9402999df1d8"
+    },
+    {
+      "experiment_id": "awi-mech-v30-randomized-instrument-probe",
+      "date_predeclared": "2026-12-14T01:45:04+0300",
+      "baseline_commit": "31fdc2585445e1daf7c8521906e4b45040b916a0",
+      "status": "PREDECLARED",
+      "type": "synthetic causal-identifiability probe",
+      "artifact": "data/awi_mech_v30_randomized_instrument.json",
+      "artifact_sha256": null,
+      "script": "scripts/awi_mech_v30_randomized_instrument.py",
+      "script_sha256": null,
+      "tests": "tests/test_awi_mech_v30_randomized_instrument.py",
+      "design": {
+        "question": "Can independently randomized SPEND-probe timing make the short-run causal impulse response of a demand-moving founder action identifiable from observational venture trajectories, where fixed action timing is algebraically non-identifiable from calendar effects?",
+        "scientific_scope": "a necessity/sufficiency identifiability checkpoint for causal reasoning infrastructure; it is not a scan-family repair result, not real economic evidence, and not a claim that observational founder corpora are generally causal",
+        "cells": {
+          "flat_fixed": {
+            "env_overrides": {},
+            "probe_month": 12,
+            "dose": 0.2,
+            "role": "fixed-timing negative control without environmental step"
+          },
+          "flat_random": {
+            "env_overrides": {},
+            "probe_month": "uniform integer 8..14 independently per episode",
+            "dose": 0.2,
+            "role": "primary randomized-probe control cell"
+          },
+          "regime_fixed": {
+            "env_overrides": {
+              "regime_step_month": 12,
+              "regime_step_to": 2
+            },
+            "probe_month": 12,
+            "dose": 0.2,
+            "role": "perfectly confounded fixed probe plus deterministic calendar regime step"
+          },
+          "regime_random": {
+            "env_overrides": {
+              "regime_step_month": 12,
+              "regime_step_to": 2
+            },
+            "probe_month": "uniform integer 8..14 independently per episode",
+            "dose": 0.2,
+            "role": "primary randomized probe in presence of exogenous calendar break"
+          },
+          "flat_zero_random": {
+            "env_overrides": {},
+            "probe_month": "uniform integer 8..14 independently per episode",
+            "dose": 0.0,
+            "role": "zero-dose placebo/leakage control"
+          }
+        },
+        "base_policy": "scripted_founder semantics copied with the organic SPEND branch replaced by WAIT while still consuming the same RNG draw; all other scripted actions unchanged. At the assigned probe month the base action is drawn first for rng parity, then overridden by SPEND at the assigned dose. Episodes already dead before assignment are excluded from the target estimand and counted as undeliverable.",
+        "estimand": "short-run intent-to-treat effect of assigning a SPEND probe under the standard survival gate, among episodes alive at assignment; outcome is net customer flow per month at lags 0,1,2. Post-terminal months are encoded as zero flow in both observational and oracle branches so treatment-induced truncation is not silently dropped.",
+        "oracle_validation": "at the probe-month pre-action snapshot, paired branches compare the assigned probe with the scripted base action under the same env snapshot and same post-draw policy-rng state; both branches use the no-organic-SPEND scripted policy for two follow-on months. Oracle is validation only and is never used by the observational estimator.",
+        "estimator": "per seed/cell linear estimating equation: monthly net customer flow on probe-lag indicators at lags 0,1,2 plus intercept, episode fixed effects and calendar-month fixed effects. Identification diagnostic is incremental matrix rank when adding the three lag indicators beyond episode/month fixed effects.",
+        "constants": {
+          "horizon_months": 24,
+          "episodes_per_seed_per_cell": 200,
+          "seeds": [
+            9101,
+            9202,
+            9303,
+            9404,
+            9505,
+            9606,
+            9707,
+            9808
+          ],
+          "probe_months_random": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "probe_dose": 0.2,
+          "irf_lags": [
+            0,
+            1,
+            2
+          ],
+          "minimum_delivery_fraction": 0.6,
+          "accuracy_normalized_rmse_threshold": 0.5,
+          "minimum_positive_oracle_seeds": 6,
+          "minimum_accuracy_seeds": 6
+        },
+        "pairing": "same seed index, axes sequence, environment seed and policy seed are reused across cells; random probe months are drawn from an independent assignment stream reused across random cells. Pairing is diagnostic, not a claim of exact shared noise after divergence.",
+        "primary_metrics": [
+          "incremental design-matrix rank from probe-lag indicators beyond episode/month fixed effects",
+          "seed/cell observational IRF coefficients at lags 0,1,2",
+          "seed/cell oracle mean IRF at lags 0,1,2",
+          "normalized RMSE between observational and oracle mean IRF",
+          "probe delivery and survival-gate hit rates",
+          "zero-dose placebo coefficients"
+        ],
+        "predeclared_classification": {
+          "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF": "all of: delivery fraction >=0.6 in every nonzero random cell/seed; oracle lag-0 mean positive in at least 6/8 seeds in both flat_random and regime_random; incremental rank exactly 3 in every random nonzero cell/seed; incremental rank exactly 0 in every fixed nonzero cell/seed; normalized IRF RMSE <=0.5 in at least 6/8 seeds for each nonzero random cell; zero-dose oracle lag-0 mean remains numerically zero",
+          "FIXED_TIMING_NONIDENTIFIED_RANDOMIZATION_REQUIRED": "the rank pattern holds and oracle validation is nontrivial, but normalized accuracy or placebo criteria fail in randomized cells",
+          "WEAK_OR_UNDELIVERABLE_INSTRUMENT": "delivery is below threshold or oracle lag-0 effects are not consistently positive, making downstream accuracy uninformative",
+          "INCONCLUSIVE": "criteria conflict, numerical rank diagnostics are unstable, or implementation validity checks fail"
+        },
+        "falsifiers": [
+          "fixed probe timing remains numerically identifiable after calendar fixed effects, contradicting the collinearity argument",
+          "random probe timing does not identify three lag coefficients",
+          "observational randomized-probe IRFs do not approximate paired snapshot oracle IRFs",
+          "zero-dose probes produce systematic nonzero oracle or observational effects",
+          "probe delivery is too selective or too rare for the target population to be meaningful",
+          "the probe-induced mortality/gating channel dominates and prevents interpretation of customer-flow IRFs"
+        ],
+        "validity_gates": [
+          "no environment dynamics are modified; only policy assignment and config cell overrides differ",
+          "probe assignment uses an independent random stream and is never keyed on realized outcomes",
+          "oracle branches are never used to fit the observational estimator",
+          "post-terminal zero-flow encoding is applied identically to observational and oracle data",
+          "fixed-cell rank deficiency must be reported as non-identification, not as a small or insignificant coefficient"
+        ],
+        "non_goals": [
+          "not evidence about real customer acquisition or real marketing response",
+          "not a claim that randomized probes are safe or worthwhile in a real venture",
+          "not a decision-value measurement and not a production authorization",
+          "not a repair of scan_demand_break3 or scan_adstock_threshold in this experiment",
+          "not a causal validation of endogenous non-randomized founder actions"
+        ],
+        "runtime_cap_seconds": 300,
+        "placebo_interpretation_amendment": {
+          "amended_at": "2026-12-14T01:48:01+0300",
+          "before_results": true,
+          "text": "Zero-dose oracle placebo validation is restricted to episodes whose drawn base action at assignment is WAIT. In non-WAIT base-action states, replacing the base action with a zero-dose SPEND is a policy-substitution contrast rather than a pure no-op placebo. Nonzero-probe oracle validation still uses the actual drawn base action as the counterfactual, preserving the policy-substitution estimand. Observational zero-dose coefficients are diagnostic only and are not a verdict gate."
+        }
+      },
+      "results": null,
+      "evidence_label": "[NOT RUN]"
     }
   ],
   "updated_at": "2026-12-14T00:33:10+0300"

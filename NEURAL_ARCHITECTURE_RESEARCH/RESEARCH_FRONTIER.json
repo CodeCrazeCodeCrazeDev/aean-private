@@ -199,11 +199,10 @@
   ],
   "updated_at": "2026-12-14T00:31:10+0300",
   "current_focus": {
-    "lane": "exogenous-instrument identifiability probe design",
-    "status": "NEXT_PREDECLARED",
-    "updated_at": "2026-12-14T00:31:10+0300",
-    "why_now": "whale detection was clean but hedging had no measurable decision value; the remaining high-science mechanism question is whether agent-independent exogenous variation can deconfound instrument channels that self-knowledge masking cannot repair",
-    "prior_artifact": "data/awi_dec_v20_whale_hedging.json",
-    "prior_artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7"
+    "lane": "awi-mech-v30-randomized-instrument-probe",
+    "status": "PREDECLARED",
+    "updated_at": "2026-12-14T01:45:04+0300",
+    "why_now": "whale detection was clean but decision value was null, and v28/v29 showed observational instrument channels are confounded; before building scan repairs, test the foundational causal question of whether exogenous randomized action timing makes impulse responses identifiable against snapshot oracles",
+    "artifact": "data/awi_mech_v30_randomized_instrument.json"
   }
 }
