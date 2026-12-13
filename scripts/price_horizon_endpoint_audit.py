@@ -160,7 +160,8 @@ def main():
                       f"ret {agg['mean_return']:+.2f} share {agg['mean_end_share']:.3f}",
                       flush=True)
             raw[table] = results[table]
-    verdict = classify(results)
+    verdict = (classify(results) if {"12", "24", "48", "72"}.issubset(next(iter(results.values())))
+               else "SMOKE_PLUMBING_ONLY")
     out = {"protocol": protocol, "results": results, "verdict": verdict,
            "wall_seconds": time.time() - t0,
            "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
