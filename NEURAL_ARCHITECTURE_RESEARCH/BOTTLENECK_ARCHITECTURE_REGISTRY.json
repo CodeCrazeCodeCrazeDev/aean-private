@@ -1,7 +1,7 @@
 {
   "registry_id": "bottleneck-architecture-registry-v1",
-  "updated_at": "2026-12-13T23:30:00+03:00",
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "updated_at": "2026-12-13T23:51:51+0300",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
     "entries_are_hypotheses_not_approved_implementation_targets": true,
@@ -146,6 +146,10 @@
         {
           "label": "MEASURED",
           "evidence": "simulated candidate comparisons have utility for prioritization but not causal proof"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "awi-dec-v19-reserve-transform-sweep: settle-lag detection exact but reserve-transform selection failed held-out confirmation; verdict TRADE_OFF_REAL_HELDOUT"
         }
       ],
       "bottleneck_assessment": "counterfactual estimates are only as credible as the validated causal/transition model and decision-outcome data beneath them",
@@ -445,11 +449,12 @@
     }
   ],
   "highest_value_unblocked_research_direction": {
-    "task": "close the deterministic settle-lag cash-flow-residual decision residual with a precommitted (D,horizon)-coupled reserve-fraction transform sweep on held-out seeds; keep whale-churn hedging as the next family-level unmeasured decision surface",
-    "constraint": "no new neural training; preserve frozen artifacts; all simulator outcomes are sensitivity/methodology diagnostics, not qualification evidence",
-    "reason": "the strongest frozen ranker edge is now measured as semantics-sensitive, so further valuation-ranker probes are low-information; constructor residuals are cheaper and sharpen the baseline any future neural architecture must beat"
+    "task": "test whale-churn hedging at decision level: whether w_hat-informed reserve/diversification tilts reduce named whale-churn deaths under paired RNG even though whale timing is prediction-noise",
+    "constraint": "no new neural training; preserve frozen artifacts; use paired seeds and predeclared falsification; treat all results as synthetic mechanism diagnostics",
+    "reason": "the settle-lag reserve transform did not generalize across held-out seeds; whale-churn hedging is now the cheapest unmeasured family-level decision surface and tests the fundamental prediction-versus-robust-control distinction"
   },
   "do_not_do": [
+    "do not treat same-seed transform sweep improvements as settled decision evidence; disjoint seed confirmation is required",
     "do not retrain or re-promote frozen rankers on a single simulator-semantics arm after the measured sensitivity reversal",
     "do not interpret synthetic valuation/ranker improvements as architectural evidence until competitor-price and endpoint validity controls are resolved",
     "do not tune GRU/SSM further on the frozen hidden-lag exact-bin endpoint",

@@ -1,0 +1,3092 @@
+{
+ "protocol": {
+  "id": "awi-dec-v19-reserve-transform-sweep",
+  "cells": {
+   "control_d0": 0,
+   "d4": 4,
+   "d6": 6
+  },
+  "warm_eps": [
+   1,
+   3
+  ],
+  "horizon_months": 24,
+  "episodes_per_seed": 10,
+  "development_seeds": [
+   5101,
+   5202,
+   5303,
+   5404
+  ],
+  "holdout_seeds": [
+   8101,
+   8202,
+   8303,
+   8404
+  ],
+  "grid": {
+   "reserve_fraction": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+   ],
+   "clip_mode": [
+    "none",
+    "horizon"
+   ]
+  },
+  "selection_rule": "development-only maximin non-control delta; ties by pooled mean, smaller fraction, horizon clip, lexicographic id",
+  "confirmation_rule": "selected arm min non-control >= -0.02, positive d4/d6 warm3, |control| <= 0.05 on held-out seeds",
+  "detector_reference": "f1_horizon",
+  "scope": "synthetic deterministic baseline transform audit; no neural training or qualification",
+  "smoke": false
+ },
+ "development": {
+  "seeds": [
+   5101,
+   5202,
+   5303,
+   5404
+  ],
+  "cells": {
+   "control_d0": {
+    "blind_mean_reward": 3.7821448777404623
+   },
+   "d4": {
+    "blind_mean_reward": 0.6455999306014559
+   },
+   "d6": {
+    "blind_mean_reward": 0.23599034603562405
+   }
+  },
+  "arms": {
+   "f0_none": {
+    "fraction": 0.0,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07372237997414004,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07372237997414004,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.11031191276975189,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.11031191276975189,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0_horizon": {
+    "fraction": 0.0,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07372237997414004,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07372237997414004,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.11031191276975189,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.11031191276975189,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.25_none": {
+    "fraction": 0.25,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.0783260305676716,
+       "se": 1.1050505979501317,
+       "n": 4,
+       "seed_values": [
+        0.00010458296773114828,
+        -0.07979742866766652,
+        4.392996967970622,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.07567953344292142,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": -0.023418535120137578,
+       "se": 0.019081854414203844,
+       "n": 4,
+       "seed_values": [
+        0.00010458296773114828,
+        -0.07979742866766652,
+        -0.013981294780614939,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07345210970386977,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.531796796150587,
+       "se": 0.31739322257334607,
+       "n": 4,
+       "seed_values": [
+        0.8665781573197905,
+        0.0,
+        1.2606090272825572,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.675,
+      "gated_rate_mean": 0.11735463627811715,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.46930725464328843,
+       "se": 0.4587839608683112,
+       "n": 4,
+       "seed_values": [
+        0.0317530325557281,
+        0.0,
+        1.8454759860174257,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.7,
+      "gated_rate_mean": 0.10480343300110742,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.25_horizon": {
+    "fraction": 0.25,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.0783260305676716,
+       "se": 1.1050505979501317,
+       "n": 4,
+       "seed_values": [
+        0.00010458296773114828,
+        -0.07979742866766652,
+        4.392996967970622,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.07567953344292142,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": -0.023418535120137578,
+       "se": 0.019081854414203844,
+       "n": 4,
+       "seed_values": [
+        0.00010458296773114828,
+        -0.07979742866766652,
+        -0.013981294780614939,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07345210970386977,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.531796796150587,
+       "se": 0.31739322257334607,
+       "n": 4,
+       "seed_values": [
+        0.8665781573197905,
+        0.0,
+        1.2606090272825572,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.675,
+      "gated_rate_mean": 0.11735463627811715,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.46930725464328843,
+       "se": 0.4587839608683112,
+       "n": 4,
+       "seed_values": [
+        0.0317530325557281,
+        0.0,
+        1.8454759860174257,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.7,
+      "gated_rate_mean": 0.10480343300110742,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.5_none": {
+    "fraction": 0.5,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 2.000306297983605,
+       "se": 0.9534845037937123,
+       "n": 4,
+       "seed_values": [
+        0.9533979614532788,
+        -0.07561091819083324,
+        3.0013070304442335,
+        4.122131118227742
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.065019154344635,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": -0.023143708696117492,
+       "se": 0.017928006537611164,
+       "n": 4,
+       "seed_values": [
+        -7.793022336985978e-05,
+        -0.07561091819083324,
+        -0.016806626939833334,
+        -7.935943043353433e-05
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07345210970386977,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.08132425764137721,
+       "se": 0.13665437569330313,
+       "n": 4,
+       "seed_values": [
+        -0.15170676241258893,
+        0.0,
+        0.47700379297809775,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.675,
+      "gated_rate_mean": 0.111186848436247,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.9502720109885548,
+       "se": 0.9397557687713888,
+       "n": 4,
+       "seed_values": [
+        0.03163748608555802,
+        0.0,
+        3.7694505578686615,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.1065891472868217,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.5_horizon": {
+    "fraction": 0.5,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 2.000306297983605,
+       "se": 0.9534845037937123,
+       "n": 4,
+       "seed_values": [
+        0.9533979614532788,
+        -0.07561091819083324,
+        3.0013070304442335,
+        4.122131118227742
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.065019154344635,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": -0.023143708696117492,
+       "se": 0.017928006537611164,
+       "n": 4,
+       "seed_values": [
+        -7.793022336985978e-05,
+        -0.07561091819083324,
+        -0.016806626939833334,
+        -7.935943043353433e-05
+       ]
+      },
+      "death_rate_mean": 0.45,
+      "gated_rate_mean": 0.07345210970386977,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.08003890724311347,
+       "se": 0.13738906384690475,
+       "n": 4,
+       "seed_values": [
+        -0.15684816400564391,
+        0.0,
+        0.47700379297809775,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.675,
+      "gated_rate_mean": 0.111186848436247,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.9502720109885548,
+       "se": 0.9397557687713888,
+       "n": 4,
+       "seed_values": [
+        0.03163748608555802,
+        0.0,
+        3.7694505578686615,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.65,
+      "gated_rate_mean": 0.1065891472868217,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.75_none": {
+    "fraction": 0.75,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.2573251395452985,
+       "se": 1.2026859929937312,
+       "n": 4,
+       "seed_values": [
+        4.402528924022689,
+        -0.6207471733668402,
+        -0.6282728704591616,
+        1.875791677984507
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.06888765145835096,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 1.5114120724191855,
+       "se": 0.8777727090340444,
+       "n": 4,
+       "seed_values": [
+        1.9346747417966832,
+        -0.6207471733668402,
+        3.6028731038055457,
+        1.128847617441353
+       ]
+      },
+      "death_rate_mean": 0.375,
+      "gated_rate_mean": 0.06659532120555708,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.22355188749516874,
+       "se": 0.3618937352740217,
+       "n": 4,
+       "seed_values": [
+        1.2752653298684886,
+        0.0,
+        -0.3810577798878136,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.725,
+      "gated_rate_mean": 0.10996287026139999,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.5122450023840847,
+       "se": 0.7287070179930649,
+       "n": 4,
+       "seed_values": [
+        -0.6068571757851083,
+        0.0,
+        2.655837185321447,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.625,
+      "gated_rate_mean": 0.15226919187990978,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.75_horizon": {
+    "fraction": 0.75,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.257062975208164,
+       "se": 1.2026786260176312,
+       "n": 4,
+       "seed_values": [
+        4.402528924022689,
+        -0.6207471733668402,
+        -0.6284893208096105,
+        1.874959470986417
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.06888765145835096,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 1.5114120724191855,
+       "se": 0.8777727090340444,
+       "n": 4,
+       "seed_values": [
+        1.9346747417966832,
+        -0.6207471733668402,
+        3.6028731038055457,
+        1.128847617441353
+       ]
+      },
+      "death_rate_mean": 0.375,
+      "gated_rate_mean": 0.06659532120555708,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.22166285895172455,
+       "se": 0.3600641140842978,
+       "n": 4,
+       "seed_values": [
+        1.2677092156947118,
+        0.0,
+        -0.3810577798878136,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.725,
+      "gated_rate_mean": 0.10996287026139999,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.5100339322858788,
+       "se": 0.7298413634564584,
+       "n": 4,
+       "seed_values": [
+        -0.6157014561779318,
+        0.0,
+        2.655837185321447,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.625,
+      "gated_rate_mean": 0.15226919187990978,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f1_none": {
+    "fraction": 1.0,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.7112618751123838,
+       "se": 0.39523588727053477,
+       "n": 4,
+       "seed_values": [
+        0.5823193157982824,
+        2.3368697884108465,
+        1.7604848444249865,
+        2.16537355181542
+       ]
+      },
+      "death_rate_mean": 0.30000000000000004,
+      "gated_rate_mean": 0.05590426098143224,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 2.2865530622225156,
+       "se": 1.266030054488891,
+       "n": 4,
+       "seed_values": [
+        0.8393484354426367,
+        2.3368697884108465,
+        0.1423394286442841,
+        5.827654596392295
+       ]
+      },
+      "death_rate_mean": 0.3,
+      "gated_rate_mean": 0.07291137511009929,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.756790535544934,
+       "se": 0.4384244167927477,
+       "n": 4,
+       "seed_values": [
+        1.425082562291192,
+        0.0,
+        1.6020795798885443,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.6,
+      "gated_rate_mean": 0.09890143805678824,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 1.2056786734303417,
+       "se": 1.2248675441874683,
+       "n": 4,
+       "seed_values": [
+        -0.05734289368970391,
+        0.0,
+        4.880057587411071,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.55,
+      "gated_rate_mean": 0.09443503915570209,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f1_horizon": {
+    "fraction": 1.0,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.25,
+      "gated_rate_mean": 0.027849143610013175,
+      "final_d_hat": {
+       "5101": 0,
+       "5202": 0,
+       "5303": 0,
+       "5404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 1.7084485546696968,
+       "se": 0.3951410989476312,
+       "n": 4,
+       "seed_values": [
+        0.5816261379235285,
+        2.3368697884108465,
+        1.7517438506821743,
+        2.1635544416622383
+       ]
+      },
+      "death_rate_mean": 0.30000000000000004,
+      "gated_rate_mean": 0.05605954048453783,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 2.2865151444501373,
+       "se": 1.266051461372415,
+       "n": 4,
+       "seed_values": [
+        0.8393484354426367,
+        2.3368697884108465,
+        0.14218775755477,
+        5.827654596392295
+       ]
+      },
+      "death_rate_mean": 0.3,
+      "gated_rate_mean": 0.07291137511009929,
+      "final_d_hat": {
+       "5101": 4,
+       "5202": 4,
+       "5303": 4,
+       "5404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.7531646550943547,
+       "se": 0.436459165182397,
+       "n": 4,
+       "seed_values": [
+        1.4143204961354197,
+        0.0,
+        1.5983381242419994,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.6,
+      "gated_rate_mean": 0.09890143805678824,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 1.1322851242412446,
+       "se": 1.2569516754117345,
+       "n": 4,
+       "seed_values": [
+        -0.3651494857793534,
+        0.0,
+        4.894289982744332,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.5750000000000001,
+      "gated_rate_mean": 0.10678071816804777,
+      "final_d_hat": {
+       "5101": 6,
+       "5202": 6,
+       "5303": 6,
+       "5404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   }
+  }
+ },
+ "holdout": {
+  "seeds": [
+   8101,
+   8202,
+   8303,
+   8404
+  ],
+  "cells": {
+   "control_d0": {
+    "blind_mean_reward": 1.5292145632699585
+   },
+   "d4": {
+    "blind_mean_reward": 1.057869247314847
+   },
+   "d6": {
+    "blind_mean_reward": 1.8448935156265276
+   }
+  },
+  "arms": {
+   "f0_none": {
+    "fraction": 0.0,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.08592082089848063,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.08592082089848063,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09941180436174875,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09941180436174875,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0_horizon": {
+    "fraction": 0.0,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.08592082089848063,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.08592082089848063,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09941180436174875,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09941180436174875,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.25_none": {
+    "fraction": 0.25,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.3220183817822443,
+       "se": 0.23749652580179825,
+       "n": 4,
+       "seed_values": [
+        -0.004522243834654327,
+        1.0060525352492118,
+        0.2818769617300205,
+        0.004666273984399094
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06950367155691418,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.3208518132861445,
+       "se": 0.23801842218071873,
+       "n": 4,
+       "seed_values": [
+        -0.004522243834654327,
+        1.0060525352492118,
+        0.2818769617300205,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06950367155691418,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.36687052016578064,
+       "se": 0.7125662694286891,
+       "n": 4,
+       "seed_values": [
+        -0.28784334931449795,
+        1.1234709516296286,
+        -0.0039080544978494615,
+        -2.2992016284804038
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.0912720483076434,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.2079357341122388,
+       "se": 0.3125309593009507,
+       "n": 4,
+       "seed_values": [
+        -0.28784334931449795,
+        1.1234709516296286,
+        -0.003938094371171175,
+        5.342850499571172e-05
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09699773024279523,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.25_horizon": {
+    "fraction": 0.25,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.3220183817822443,
+       "se": 0.23749652580179825,
+       "n": 4,
+       "seed_values": [
+        -0.004522243834654327,
+        1.0060525352492118,
+        0.2818769617300205,
+        0.004666273984399094
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06950367155691418,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.3208518132861445,
+       "se": 0.23801842218071873,
+       "n": 4,
+       "seed_values": [
+        -0.004522243834654327,
+        1.0060525352492118,
+        0.2818769617300205,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06950367155691418,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.3668780301341111,
+       "se": 0.7125649943405189,
+       "n": 4,
+       "seed_values": [
+        -0.28784334931449795,
+        1.1234709516296286,
+        -0.003938094371171175,
+        -2.2992016284804038
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.0912720483076434,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": 0.2079357341122388,
+       "se": 0.3125309593009507,
+       "n": 4,
+       "seed_values": [
+        -0.28784334931449795,
+        1.1234709516296286,
+        -0.003938094371171175,
+        5.342850499571172e-05
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.09699773024279523,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.5_none": {
+    "fraction": 0.5,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.23187711975503697,
+       "se": 0.24239318279047586,
+       "n": 4,
+       "seed_values": [
+        -0.06812978447503734,
+        0.9554999446597618,
+        0.04917329422912177,
+        -0.009034975393698375
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06749600100462566,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.24359184753943824,
+       "se": 0.2508615359396565,
+       "n": 4,
+       "seed_values": [
+        -0.06812978447503734,
+        0.99256020477669,
+        0.05200362133038742,
+        -0.0020666514742871734
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.07050804919739675,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.0009180131163617545,
+       "se": 0.8365046343547754,
+       "n": 4,
+       "seed_values": [
+        -0.014472395871801625,
+        1.056610325231586,
+        1.3119504968418847,
+        -2.357760478667116
+       ]
+      },
+      "death_rate_mean": 0.55,
+      "gated_rate_mean": 0.09346959295471881,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.10745886607349632,
+       "se": 0.4955093775316957,
+       "n": 4,
+       "seed_values": [
+        -0.014472395871801625,
+        1.056610325231586,
+        -0.10648034864093382,
+        -1.3654930450128357
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.10201210765394993,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.5_horizon": {
+    "fraction": 0.5,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.23187711975503697,
+       "se": 0.24239318279047586,
+       "n": 4,
+       "seed_values": [
+        -0.06812978447503734,
+        0.9554999446597618,
+        0.04917329422912177,
+        -0.009034975393698375
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.06749600100462566,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.24359184753943824,
+       "se": 0.2508615359396565,
+       "n": 4,
+       "seed_values": [
+        -0.06812978447503734,
+        0.99256020477669,
+        0.05200362133038742,
+        -0.0020666514742871734
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.07050804919739675,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.03200409621811777,
+       "se": 0.8630483345716575,
+       "n": 4,
+       "seed_values": [
+        -0.02002432107706693,
+        1.056610325231586,
+        1.308115488032659,
+        -2.472717877059649
+       ]
+      },
+      "death_rate_mean": 0.55,
+      "gated_rate_mean": 0.09458835299912129,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.10884684737481264,
+       "se": 0.4954244921203073,
+       "n": 4,
+       "seed_values": [
+        -0.02002432107706693,
+        1.056610325231586,
+        -0.10648034864093382,
+        -1.3654930450128357
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.10201210765394993,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.75_none": {
+    "fraction": 0.75,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": -0.06637792305900823,
+       "se": 0.40624177501793307,
+       "n": 4,
+       "seed_values": [
+        0.023219506266361455,
+        0.8335799173222509,
+        0.018856048665148083,
+        -1.1411671644897934
+       ]
+      },
+      "death_rate_mean": 0.42500000000000004,
+      "gated_rate_mean": 0.07444547835676868,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.23245636159399632,
+       "se": 0.21604680333629708,
+       "n": 4,
+       "seed_values": [
+        0.023219506266361455,
+        0.8795830302061465,
+        -0.015539565997279204,
+        0.04256247590075657
+       ]
+      },
+      "death_rate_mean": 0.35000000000000003,
+      "gated_rate_mean": 0.07051090718081819,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.2923569038410265,
+       "se": 0.7232743792066472,
+       "n": 4,
+       "seed_values": [
+        0.4618078580640099,
+        1.2337317606725628,
+        -0.8079754157438885,
+        -2.0569918183567903
+       ]
+      },
+      "death_rate_mean": 0.525,
+      "gated_rate_mean": 0.06425014974543276,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.19714698141287115,
+       "se": 0.7195951518253937,
+       "n": 4,
+       "seed_values": [
+        -0.09232311698197668,
+        1.2337317606725628,
+        0.25488140723111974,
+        -2.1848779765731905
+       ]
+      },
+      "death_rate_mean": 0.5,
+      "gated_rate_mean": 0.07910583557204202,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f0.75_horizon": {
+    "fraction": 0.75,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": -0.05106834920674723,
+       "se": 0.417722960834614,
+       "n": 4,
+       "seed_values": [
+        0.023219506266361455,
+        0.8949372493762051,
+        0.018856048665148083,
+        -1.1412862011347036
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.06444547835676868,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.24779569460748488,
+       "se": 0.2313637338700662,
+       "n": 4,
+       "seed_values": [
+        0.023219506266361455,
+        0.9409403622601007,
+        -0.015539565997279204,
+        0.04256247590075657
+       ]
+      },
+      "death_rate_mean": 0.325,
+      "gated_rate_mean": 0.060510907180818196,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -0.311890925747826,
+       "se": 0.728337863772301,
+       "n": 4,
+       "seed_values": [
+        0.4593884714195529,
+        1.2337317606725628,
+        -0.8796332847234101,
+        -2.0610506503600097
+       ]
+      },
+      "death_rate_mean": 0.5,
+      "gated_rate_mean": 0.051868074273734646,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.2026664987766621,
+       "se": 0.7205337397388353,
+       "n": 4,
+       "seed_values": [
+        -0.1094664333325018,
+        1.2337317606725628,
+        0.25488140723111974,
+        -2.189812729677829
+       ]
+      },
+      "death_rate_mean": 0.5,
+      "gated_rate_mean": 0.07910583557204202,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f1_none": {
+    "fraction": 1.0,
+    "clip_mode": "none",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.00903177342363412,
+       "se": 0.045920195197102456,
+       "n": 4,
+       "seed_values": [
+        0.02214699148810769,
+        0.10799797544738911,
+        0.020283453257192986,
+        -0.1143013264981533
+       ]
+      },
+      "death_rate_mean": 0.4,
+      "gated_rate_mean": 0.07831361688763219,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": 0.05281022717815524,
+       "se": 0.5068228442453514,
+       "n": 4,
+       "seed_values": [
+        0.02214699148810769,
+        1.3422461449497698,
+        -0.01684707551127875,
+        -1.1363051522139778
+       ]
+      },
+      "death_rate_mean": 0.35,
+      "gated_rate_mean": 0.07809961068049497,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -1.049048753915255,
+       "se": 0.7183124982884082,
+       "n": 4,
+       "seed_values": [
+        -2.9081841574991243,
+        0.2001891568990933,
+        -0.040997291048050416,
+        -1.447202724012939
+       ]
+      },
+      "death_rate_mean": 0.3,
+      "gated_rate_mean": 0.07449758864622075,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.2656258562404701,
+       "se": 0.45968954669541484,
+       "n": 4,
+       "seed_values": [
+        -0.08635691345800578,
+        0.2001891568990933,
+        0.43128940293155826,
+        -1.6076250713345261
+       ]
+      },
+      "death_rate_mean": 0.475,
+      "gated_rate_mean": 0.08636553148038577,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   },
+   "f1_horizon": {
+    "fraction": 1.0,
+    "clip_mode": "horizon",
+    "cells": {
+     "control_d0/warm1": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 2,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "control_d0/warm3": {
+      "delta_per_ep": {
+       "mean": 0.0,
+       "se": 0.0,
+       "n": 4,
+       "seed_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "death_rate_mean": 0.275,
+      "gated_rate_mean": 0.055099225668845925,
+      "final_d_hat": {
+       "8101": 0,
+       "8202": 0,
+       "8303": 0,
+       "8404": 0
+      },
+      "exact_d_hat_rate": null
+     },
+     "d4/warm1": {
+      "delta_per_ep": {
+       "mean": 0.2719030238423289,
+       "se": 0.2975794652532506,
+       "n": 4,
+       "seed_values": [
+        0.02214699148810769,
+        1.1594829771221682,
+        0.020283453257192986,
+        -0.1143013264981533
+       ]
+      },
+      "death_rate_mean": 0.375,
+      "gated_rate_mean": 0.0747723269539372,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d4/warm3": {
+      "delta_per_ep": {
+       "mean": -0.2308235459944104,
+       "se": 0.30671839764226555,
+       "n": 4,
+       "seed_values": [
+        0.02214699148810769,
+        0.21028219983268076,
+        -0.01684707551127875,
+        -1.1388762997871513
+       ]
+      },
+      "death_rate_mean": 0.375,
+      "gated_rate_mean": 0.08188748946837375,
+      "final_d_hat": {
+       "8101": 4,
+       "8202": 4,
+       "8303": 4,
+       "8404": 4
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm1": {
+      "delta_per_ep": {
+       "mean": -1.105928842318113,
+       "se": 0.6637785246347346,
+       "n": 4,
+       "seed_values": [
+        -2.9137214802776406,
+        0.2001891568990933,
+        -0.5490474200167254,
+        -1.1611356258771799
+       ]
+      },
+      "death_rate_mean": 0.325,
+      "gated_rate_mean": 0.07405941922070955,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     },
+     "d6/warm3": {
+      "delta_per_ep": {
+       "mean": -0.2714032362090941,
+       "se": 0.45897427770444754,
+       "n": 4,
+       "seed_values": [
+        -0.1094664333325018,
+        0.2001891568990933,
+        0.43128940293155826,
+        -1.6076250713345261
+       ]
+      },
+      "death_rate_mean": 0.475,
+      "gated_rate_mean": 0.08636553148038577,
+      "final_d_hat": {
+       "8101": 6,
+       "8202": 6,
+       "8303": 6,
+       "8404": 6
+      },
+      "exact_d_hat_rate": 1
+     }
+    }
+   }
+  }
+ },
+ "development_selection": {
+  "selected_arm": "f1_none",
+  "selection_key": [
+   0.756790535544934,
+   1.4900710365775438,
+   -1.0,
+   0,
+   [
+    -102,
+    -49,
+    -95,
+    -110,
+    -111,
+    -110,
+    -101
+   ]
+  ],
+  "arm_stats": {
+   "f0_none": {
+    "min_noncontrol": 0.0,
+    "pooled_noncontrol": 0.0,
+    "values": {
+     "d4/warm1": 0.0,
+     "d4/warm3": 0.0,
+     "d6/warm1": 0.0,
+     "d6/warm3": 0.0
+    }
+   },
+   "f0_horizon": {
+    "min_noncontrol": 0.0,
+    "pooled_noncontrol": 0.0,
+    "values": {
+     "d4/warm1": 0.0,
+     "d4/warm3": 0.0,
+     "d6/warm1": 0.0,
+     "d6/warm3": 0.0
+    }
+   },
+   "f0.25_none": {
+    "min_noncontrol": -0.023418535120137578,
+    "pooled_noncontrol": 0.5140028865603523,
+    "values": {
+     "d4/warm1": 1.0783260305676716,
+     "d4/warm3": -0.023418535120137578,
+     "d6/warm1": 0.531796796150587,
+     "d6/warm3": 0.46930725464328843
+    }
+   },
+   "f0.25_horizon": {
+    "min_noncontrol": -0.023418535120137578,
+    "pooled_noncontrol": 0.5140028865603523,
+    "values": {
+     "d4/warm1": 1.0783260305676716,
+     "d4/warm3": -0.023418535120137578,
+     "d6/warm1": 0.531796796150587,
+     "d6/warm3": 0.46930725464328843
+    }
+   },
+   "f0.5_none": {
+    "min_noncontrol": -0.023143708696117492,
+    "pooled_noncontrol": 0.7521897144793549,
+    "values": {
+     "d4/warm1": 2.000306297983605,
+     "d4/warm3": -0.023143708696117492,
+     "d6/warm1": 0.08132425764137721,
+     "d6/warm3": 0.9502720109885548
+    }
+   },
+   "f0.5_horizon": {
+    "min_noncontrol": -0.023143708696117492,
+    "pooled_noncontrol": 0.7518683768797889,
+    "values": {
+     "d4/warm1": 2.000306297983605,
+     "d4/warm3": -0.023143708696117492,
+     "d6/warm1": 0.08003890724311347,
+     "d6/warm3": 0.9502720109885548
+    }
+   },
+   "f0.75_none": {
+    "min_noncontrol": 0.22355188749516874,
+    "pooled_noncontrol": 0.8761335254609344,
+    "values": {
+     "d4/warm1": 1.2573251395452985,
+     "d4/warm3": 1.5114120724191855,
+     "d6/warm1": 0.22355188749516874,
+     "d6/warm3": 0.5122450023840847
+    }
+   },
+   "f0.75_horizon": {
+    "min_noncontrol": 0.22166285895172455,
+    "pooled_noncontrol": 0.8750429597162381,
+    "values": {
+     "d4/warm1": 1.257062975208164,
+     "d4/warm3": 1.5114120724191855,
+     "d6/warm1": 0.22166285895172455,
+     "d6/warm3": 0.5100339322858788
+    }
+   },
+   "f1_none": {
+    "min_noncontrol": 0.756790535544934,
+    "pooled_noncontrol": 1.4900710365775438,
+    "values": {
+     "d4/warm1": 1.7112618751123838,
+     "d4/warm3": 2.2865530622225156,
+     "d6/warm1": 0.756790535544934,
+     "d6/warm3": 1.2056786734303417
+    }
+   },
+   "f1_horizon": {
+    "min_noncontrol": 0.7531646550943547,
+    "pooled_noncontrol": 1.4701033696138583,
+    "values": {
+     "d4/warm1": 1.7084485546696968,
+     "d4/warm3": 2.2865151444501373,
+     "d6/warm1": 0.7531646550943547,
+     "d6/warm3": 1.1322851242412446
+    }
+   }
+  }
+ },
+ "holdout_arm_stats": {
+  "f0_none": {
+   "min_noncontrol": 0.0,
+   "pooled_noncontrol": 0.0,
+   "values": {
+    "d4/warm1": 0.0,
+    "d4/warm3": 0.0,
+    "d6/warm1": 0.0,
+    "d6/warm3": 0.0
+   }
+  },
+  "f0_horizon": {
+   "min_noncontrol": 0.0,
+   "pooled_noncontrol": 0.0,
+   "values": {
+    "d4/warm1": 0.0,
+    "d4/warm3": 0.0,
+    "d6/warm1": 0.0,
+    "d6/warm3": 0.0
+   }
+  },
+  "f0.25_none": {
+   "min_noncontrol": -0.36687052016578064,
+   "pooled_noncontrol": 0.12098385225371174,
+   "values": {
+    "d4/warm1": 0.3220183817822443,
+    "d4/warm3": 0.3208518132861445,
+    "d6/warm1": -0.36687052016578064,
+    "d6/warm3": 0.2079357341122388
+   }
+  },
+  "f0.25_horizon": {
+   "min_noncontrol": -0.3668780301341111,
+   "pooled_noncontrol": 0.12098197476162913,
+   "values": {
+    "d4/warm1": 0.3220183817822443,
+    "d4/warm3": 0.3208518132861445,
+    "d6/warm1": -0.3668780301341111,
+    "d6/warm3": 0.2079357341122388
+   }
+  },
+  "f0.5_none": {
+   "min_noncontrol": -0.10745886607349632,
+   "pooled_noncontrol": 0.09177302202615428,
+   "values": {
+    "d4/warm1": 0.23187711975503697,
+    "d4/warm3": 0.24359184753943824,
+    "d6/warm1": -0.0009180131163617545,
+    "d6/warm3": -0.10745886607349632
+   }
+  },
+  "f0.5_horizon": {
+   "min_noncontrol": -0.10884684737481264,
+   "pooled_noncontrol": 0.0836545059253862,
+   "values": {
+    "d4/warm1": 0.23187711975503697,
+    "d4/warm3": 0.24359184753943824,
+    "d6/warm1": -0.03200409621811777,
+    "d6/warm3": -0.10884684737481264
+   }
+  },
+  "f0.75_none": {
+   "min_noncontrol": -0.2923569038410265,
+   "pooled_noncontrol": -0.0808563616797274,
+   "values": {
+    "d4/warm1": -0.06637792305900823,
+    "d4/warm3": 0.23245636159399632,
+    "d6/warm1": -0.2923569038410265,
+    "d6/warm3": -0.19714698141287115
+   }
+  },
+  "f0.75_horizon": {
+   "min_noncontrol": -0.311890925747826,
+   "pooled_noncontrol": -0.07945751978093761,
+   "values": {
+    "d4/warm1": -0.05106834920674723,
+    "d4/warm3": 0.24779569460748488,
+    "d6/warm1": -0.311890925747826,
+    "d6/warm3": -0.2026664987766621
+   }
+  },
+  "f1_none": {
+   "min_noncontrol": -1.049048753915255,
+   "pooled_noncontrol": -0.31320815238848393,
+   "values": {
+    "d4/warm1": 0.00903177342363412,
+    "d4/warm3": 0.05281022717815524,
+    "d6/warm1": -1.049048753915255,
+    "d6/warm3": -0.2656258562404701
+   }
+  },
+  "f1_horizon": {
+   "min_noncontrol": -1.105928842318113,
+   "pooled_noncontrol": -0.3340631501698222,
+   "values": {
+    "d4/warm1": 0.2719030238423289,
+    "d4/warm3": -0.2308235459944104,
+    "d6/warm1": -1.105928842318113,
+    "d6/warm3": -0.2714032362090941
+   }
+  }
+ },
+ "classification_details": {
+  "selected_arm": "f1_none",
+  "selected_pass_gates": {
+   "noncontrol_ok": false,
+   "warm3_positive": false,
+   "control_ok": true
+  },
+  "heldout_passing_arms_diagnostic_only": [],
+  "detector_exact_rates_reference": {
+   "d4/warm1": 1,
+   "d4/warm3": 1,
+   "d6/warm1": 1,
+   "d6/warm3": 1
+  },
+  "detector_invalid": false,
+  "mean_abs_control_drift_across_grid": 0.0,
+  "systemic_control_invalid": false
+ },
+ "verdict": "TRADE_OFF_REAL_HELDOUT",
+ "wall_seconds": 37.28403043746948,
+ "finished_at": "2026-12-13T23:47:09+0300",
+ "final": true
+}

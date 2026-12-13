@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T23:30:00+03:00",
+  "updated_eat": "2026-12-13T23:51:51+0300",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -4208,7 +4208,117 @@
       "implementation_sha256": "57f713f9b160d537d87cb03a547e08507ca2711c24211b76d8cb7fde682988d3",
       "wall_seconds": 139.77135920524597,
       "result": "RANKER_EDGE_SEMANTICS_SENSITIVE. Exact legacy reference protocol/hash validation passed. Frozen trt_w06_defer pooled shifted-ToM survival delta versus paired rules moved from +0.3889 under legacy semantics to -0.1389 under full repair (95% CI -0.2938..+0.0160; retention -0.357). Return gap under full repair was -1.348 and cash-negative-tail gap worsened by +0.208. This is a sensitivity bound on the strongest frozen synthetic learned arm, not proof that full-repair economics are correct and not independent qualification. Train-seed heterogeneity was substantial (s5101/s5202 zero survival in every full-repair eval seed; s5303 retained positive survival in three of four), but no action-trace mechanism claim is made."
+    },
+    {
+      "protocol": "awi-dec-v19-reserve-transform-sweep",
+      "status": "MEASURED",
+      "predeclared": "2026-12-13T23:42:26+0300",
+      "hypothesis": "A frozen deterministic reserve-fraction/horizon-clip grid can close the residual settle-lag engagement-transform negative on held-out seeds.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.structured_mechanism_constructor.reserve_transform",
+      "baselines": [
+        "mechanism-blind paired founder arm on identical environments",
+        "embedded promote/joint/triple reference points within the frozen grid",
+        "control_d0 zero-lag cells"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic economy settle-lag episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/awi_dec_v19_reserve_transform_sweep.py",
+        "cells": {
+          "control_d0": 0,
+          "d4": 4,
+          "d6": 6
+        },
+        "warm_eps": [
+          1,
+          3
+        ],
+        "horizon_months": 24,
+        "episodes_per_seed": 10,
+        "development_seeds": [
+          5101,
+          5202,
+          5303,
+          5404
+        ],
+        "holdout_seeds": [
+          8101,
+          8202,
+          8303,
+          8404
+        ],
+        "grid": {
+          "reserve_fraction": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0
+          ],
+          "clip_mode": [
+            "none",
+            "horizon"
+          ]
+        },
+        "transform": "engage only on promoted scan_settle_lag detections; reserve = (fraction * effective_lag + runway_floor) * burn, where effective_lag is D_hat for clip_mode none or min(D_hat, months_left) for clip_mode horizon",
+        "selection_rule": "on development seeds only, maximize the minimum mean paired delta across the four non-control cell x warm combinations; tie-break by higher pooled mean delta, then smaller reserve fraction, then horizon clip over none, then lexicographic arm id",
+        "confirmation_rule": "the single development-selected arm must have mean paired delta >= -0.02/ep in every non-control cell x warm combination on held-out seeds, positive pooled mean per D at warm3, and |control_d0| <= 0.05/ep"
+      },
+      "evaluation_metrics": [
+        "mean paired reward delta versus blind per cell/warm/seed",
+        "minimum non-control cell-warm delta",
+        "pooled mean delta",
+        "control_d0 drift",
+        "death rate and gated-proposal rate diagnostics",
+        "development-selected arm identity and held-out confirmation"
+      ],
+      "verdict_rule": "RESERVE_TRANSFORM_CLOSED_HELDOUT if the development-selected arm passes all frozen held-out gates. DEV_SELECTION_OVERFIT if it fails held-out but another frozen-grid arm passes those gates. TRADE_OFF_REAL_HELDOUT if no frozen-grid arm passes. CONTROL_OR_DETECTOR_INVALID if control drift or detection sanity checks invalidate the comparison.",
+      "failure_criteria": [
+        "using held-out seeds for selection",
+        "changing the grid after seeing results",
+        "treating synthetic transform improvement as real economic evidence",
+        "weakening canonical or frozen evaluation artifacts",
+        "claiming neural-architecture qualification from a deterministic baseline improvement"
+      ],
+      "expected_resource_consumption": "under 2 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/awi_dec_v19_reserve_transform_sweep.json",
+      "smoke_test": "passed SMOKE_PLUMBING_ONLY in 0.570s; scientific classification disabled for smoke",
+      "research_dependencies": [
+        "awi-dec-v2",
+        "awi-dec-v4",
+        "awi-dec-v5",
+        "awi-dec-v8"
+      ],
+      "known_limitations": [
+        "synthetic economy ontology only",
+        "scripted founder action distribution and hard survival gate shape the decision surface",
+        "episodes within a run share accumulated detection history, so seed-level uncertainty is conservative but still small-n",
+        "a passing transform is a stronger deterministic baseline, not evidence of neural architecture need or real-world validity"
+      ],
+      "pre_result_operationalization": {
+        "amended_before_results": "2026-12-13T23:46:21+0300",
+        "detector_invalid": "reference arm f1_horizon exact final-D rate below 0.75 in any non-control cell/warm on development seeds",
+        "systemic_control_invalid": "mean absolute control_d0 drift across the frozen grid on development seeds exceeds 0.05/ep",
+        "selected_control_gate": "selected arm absolute control_d0 drift must be <=0.05/ep in both warm conditions on held-out seeds; failure is a confirmation failure unless systemic invalidity is present"
+      },
+      "measured_at": "2026-12-13T23:47:09+0300",
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "smoke_artifact_sha256": "ef9fb777874ffd17792423b18d21d35bd51f7f18b64fda21dbe335c10ca5aa67",
+      "implementation_sha256": "aaeb20ce8b57602d3a9adee77e4e4be2d3afa2e4ea879b87e4f303a5ed5c1585",
+      "wall_seconds": 37.28403043746948,
+      "result": "TRADE_OFF_REAL_HELDOUT. Development-only maximin selection chose f1_none (minimum non-control delta +0.757/ep, pooled +1.490/ep). On disjoint held-out seeds the same arm failed badly (minimum -1.049/ep, pooled -0.313/ep; d6/warm1 -1.049/ep). No frozen-grid arm passed all held-out gates. Detector sanity was perfect (reference exact-D rate 1.0 in every non-control development cell) and control drift was zero, so the failure is isolated to the reserve-transform/seed interaction rather than detection or control leakage. The f0 floor-only arms were exactly zero, confirming that reserve sizing is the causal transform difference in this harness. This is a bounded synthetic negative for transform generalization, not real-world evidence and not a broad falsification of mechanism constructors."
     }
   ],
-  "updated_at": "2026-12-13T23:30:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

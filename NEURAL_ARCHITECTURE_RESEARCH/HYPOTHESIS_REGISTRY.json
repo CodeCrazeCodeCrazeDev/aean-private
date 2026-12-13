@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "hypotheses": [
     {
       "baselines": [
@@ -490,9 +490,47 @@
         "full_repair_p_cash_neg_gap_mean": 0.20833333333333337,
         "interpretation": "the predeclared sensitivity prediction was supported: the frozen synthetic survival edge is not robust across the declared full price/churn semantics bound; neither arm is validated economics"
       }
+    },
+    {
+      "hypothesis_id": "H-MECH-RESERVE-001",
+      "hypothesis": "A promote-gated deterministic reserve transform with a precommitted reserve fraction and horizon-clip rule can close the residual economy settle-lag decision negative on development seeds and confirm on held-out paired seeds; if no frozen-grid arm confirms, the reserve trade-off is intrinsic rather than an endpoint-tuning artifact.",
+      "experiment_protocol": "awi-dec-v19-reserve-transform-sweep",
+      "baselines": [
+        "mechanism-blind paired founder arm on identical environments",
+        "embedded references: promote (fraction 1, no clip), joint (fraction 1, horizon clip), triple (fraction 0.5, horizon clip)",
+        "control_d0 cells where the nominal zero-lag prior is correct"
+      ],
+      "falsification_criteria": [
+        "the development-selected arm fails the frozen held-out confirmation gates",
+        "control_d0 drift exceeds the predeclared tolerance",
+        "selection uses held-out results or post-hoc grid expansion",
+        "the detector rather than the reserve transform is shown to be the residual failure"
+      ],
+      "predeclared_prediction": "horizon clipping will dominate no clipping; the selected fraction will be 0.5 or 0.75, and exactly one frozen-grid arm will pass the held-out non-negativity gates. If several pass, prefer the simpler smaller fraction by the frozen tie rule. If none pass, the transform trade-off is real and this line should close.",
+      "status": "measured_falsified_bounded_seed_fragility",
+      "resource_budget": "under 2 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
+      "worker_lane": "W02 Economic World Modeling + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "measured_at": "2026-12-13T23:47:09+0300",
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "measured_result": {
+        "verdict": "TRADE_OFF_REAL_HELDOUT",
+        "selected_arm": "f1_none",
+        "development_min_noncontrol": 0.756790535544934,
+        "development_pooled_noncontrol": 1.4900710365775438,
+        "holdout_min_noncontrol": -1.049048753915255,
+        "holdout_pooled_noncontrol": -0.31320815238848393,
+        "heldout_passing_arms": [],
+        "detector_exact_rates_reference": {
+          "d4/warm1": 1,
+          "d4/warm3": 1,
+          "d6/warm1": 1,
+          "d6/warm3": 1
+        },
+        "interpretation": "the predeclared transform-generalization prediction was falsified: the development-selected reserve rule did not transfer to disjoint seeds and no frozen-grid arm confirmed; evidence is bounded to this synthetic economy decision surface"
+      }
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T23:30:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

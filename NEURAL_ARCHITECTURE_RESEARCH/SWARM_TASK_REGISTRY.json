@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -904,7 +904,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
-          "sha256": "489f0db9f3e893a03147bb6b019eed24b923837582918c3231cce783bcd10c33",
+          "sha256": "4b47fd4b018a078da6eea1e34a7deb89b5af9f54df5addb8deb52123f50615d4",
           "state": "registry_validated"
         }
       ],
@@ -1806,7 +1806,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "b88b826490a953eab7a4fdb853b6bf660f104509d709412249ca532a7af60a27",
+          "sha256": "5739b9f0d5e32909e1eca861bfc75e775b3f0951d3b244a607773744fadd3c49",
           "state": "rejected_hypothesis_and_execution_decision_register"
         },
         {
@@ -2761,9 +2761,106 @@
         "artifact does not contain action traces, so no mechanistic behavior claim is made",
         "legacy artifact was reused after exact hash/protocol validation rather than rerun"
       ]
+    },
+    {
+      "task_id": "T-20261213-reserve-transform-sweep",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W12"
+      ],
+      "state": "measured_tradeoff_real_heldout",
+      "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+      "candidate_architecture": "evaluation_infrastructure.structured_mechanism_constructor.reserve_transform",
+      "research_hypothesis": "A frozen deterministic reserve-fraction/horizon-clip grid can close the residual settle-lag engagement-transform negative on held-out seeds.",
+      "experiment_configuration": {
+        "protocol": "awi-dec-v19-reserve-transform-sweep",
+        "output": "data/awi_dec_v19_reserve_transform_sweep.json",
+        "smoke_output": "data/awi_dec_v19_reserve_transform_sweep_smoke.json",
+        "training": "none"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic economy settle-lag episodes",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "development": [
+          5101,
+          5202,
+          5303,
+          5404
+        ],
+        "holdout": [
+          8101,
+          8202,
+          8303,
+          8404
+        ],
+        "design": "disjoint development/held-out seeds fixed before results"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/awi_dec_v19_reserve_transform_sweep.json",
+          "sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+          "state": "measured_selected_artifact"
+        },
+        {
+          "path": "scripts/awi_dec_v19_reserve_transform_sweep.py",
+          "sha256": "aaeb20ce8b57602d3a9adee77e4e4be2d3afa2e4ea879b87e4f303a5ed5c1585",
+          "role": "implementation"
+        },
+        {
+          "path": "data/awi_dec_v19_reserve_transform_sweep_smoke.json",
+          "sha256": "ef9fb777874ffd17792423b18d21d35bd51f7f18b64fda21dbe335c10ca5aa67",
+          "role": "smoke artifact"
+        }
+      ],
+      "measured_result": {
+        "verdict": "TRADE_OFF_REAL_HELDOUT",
+        "selected_arm": "f1_none",
+        "development_min_noncontrol": 0.756790535544934,
+        "development_pooled_noncontrol": 1.4900710365775438,
+        "holdout_min_noncontrol": -1.049048753915255,
+        "holdout_pooled_noncontrol": -0.31320815238848393,
+        "heldout_passing_arms": [],
+        "detector_exact_rates_reference": {
+          "d4/warm1": 1,
+          "d4/warm3": 1,
+          "d6/warm1": 1,
+          "d6/warm3": 1
+        },
+        "wall_seconds": 37.28403043746948,
+        "interpretation": "detector exact and control clean, but reserve-transform benefit is seed-fragile; no deterministic frozen-grid rule confirmed"
+      },
+      "acceptance_criteria": {
+        "completion": "frozen grid measured on disjoint development/held-out seeds with precommitted selection and confirmation gates"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 2,
+        "measured_runtime_seconds": 37.28403043746948,
+        "max_runtime_minutes": 5,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "research_dependencies": [
+        "awi-dec-v2",
+        "awi-dec-v4",
+        "awi-dec-v5",
+        "awi-dec-v8"
+      ],
+      "known_limitations": [
+        "small seed count and high episode-level variance; failure means no frozen-grid arm confirmed, not that every possible transform is impossible",
+        "scripted founder action distribution and hard survival gate shape the decision surface",
+        "episodes within a run share detection history",
+        "synthetic economy only; no real-world evidence"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T23:30:00+03:00",
+  "updated_at": "2026-12-13T23:51:51+0300",
   "workers": [
     {
       "active_task": null,

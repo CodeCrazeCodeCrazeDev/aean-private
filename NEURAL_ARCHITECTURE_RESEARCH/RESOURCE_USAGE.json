@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "boundaries": {
     "external_actions": "none",
     "neural_training": "inactive except explicitly budgeted synthetic diagnostics; current wave uses no neural training",
@@ -130,6 +130,15 @@
       "paid_credits": 0,
       "training": "none",
       "note": "eval-only frozen-checkpoint sensitivity-bound test; legacy cells reused after exact hash/protocol validation"
+    },
+    "awi-dec-v19-reserve-transform-sweep": {
+      "status": "measured",
+      "actual_wall_seconds": 37.28403043746948,
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "external_actions": false,
+      "paid_credits": 0,
+      "training": "none",
+      "note": "deterministic eval-only reserve-transform sweep with disjoint development/holdout seeds"
     }
   },
   "hardware": {
@@ -163,5 +172,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T23:32:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

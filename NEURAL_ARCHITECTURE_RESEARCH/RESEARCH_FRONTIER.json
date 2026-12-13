@@ -1,7 +1,7 @@
 {
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
-  "current_wave": "3 constructor residual and sensitivity-aware evaluation design",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+  "current_wave": "4 whale-churn hedging and sensitivity-aware evaluation design",
   "frontier_questions": [
     {
       "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
@@ -114,13 +114,15 @@
         "opportunity_cost": 2
       },
       "selected_experiments": [
-        "mechanism-counterfactual-ordering-v1"
+        "mechanism-counterfactual-ordering-v1",
+        "awi-dec-v19-reserve-transform-sweep"
       ],
-      "status": "retired_endpoint_invalid_before_full_not_falsified",
+      "status": "measured_constructor_decision_transform_seed_fragile",
       "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is already closed; redesign toward cash-trough/spend-safety action ordering because valuation endpoints are artifact-suspect",
       "endpoint_redesign": "cash-trough-margin pairwise ordering with oracle/triviality/specificity gates",
-      "measured_outcome": "cash-trough ordering/headroom endpoints were rejected as measurement instruments before full execution; no architecture verdict. Natural audit: D6 wait-unsafe 0.610, zero nonmonotonicity, gate saturation 0.311-0.375.",
-      "next_decision": "do not repair this endpoint ad hoc; use prior binary safety/headroom evidence as the bounded mechanism-decision result and shift to continuous-cash residual headroom"
+      "measured_outcome": "Mechanism detection remains exact, but the residual economy reserve transform is seed-fragile: development-selected f1_none moved from +0.757 minimum/+1.490 pooled development delta to -1.049 minimum/-0.313 pooled held-out delta, and no frozen-grid arm confirmed. Constructor evidence is therefore weaker at decision level than earlier same-seed transform sweeps suggested.",
+      "next_decision": "do not repair this endpoint ad hoc; use prior binary safety/headroom evidence as the bounded mechanism-decision result and shift to continuous-cash residual headroom",
+      "reserve_transform_artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f"
     },
     {
       "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
@@ -194,5 +196,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-13T23:30:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

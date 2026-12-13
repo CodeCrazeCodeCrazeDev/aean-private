@@ -175,3 +175,19 @@ A notable secondary pattern is train-seed heterogeneity: s5101 and s5202 had zer
 Scientific consequence: stop valuation-ranker probes on any single simulator-semantics arm. The next constructive lane should strengthen deterministic constructor baselines and/or design sensitivity-aware endpoints, not retrain a ranker merely to chase the repaired bound.
 
 **Metadata integrity correction.** I initially wrote the manual predeclaration timestamp as 23:40 even though the registry filemtime and execution timeline show predeclaration occurred before implementation at about 23:19 and the result completed at 23:25. I corrected the registry timestamp to 23:19. This was a clerical timestamp error, not a post-hoc protocol change; the protocol text, checkpoints, seeds and verdict rule were fixed before execution. Future registry writes must use system time rather than hand-entered timestamps.
+
+## 2026-12-13 next constructor experiment — reserve transform as a held-out design question
+
+I predeclared `awi-dec-v19-reserve-transform-sweep`. This is intentionally not a neural experiment. The settle-lag detector is already exonerated; the residual negative is the deterministic engagement transform. Closing that residual is high-value because it sharpens the strongest simple baseline. If even a frozen two-dimensional deterministic sweep cannot generalize to held-out seeds, then the economy reserve channel is intrinsically trade-off-bound at this decision surface and should not be used to motivate recurrent/neural memory. If a transform does confirm, any future learned mechanism must beat it.
+
+The design guards against the endpoint-mining error I made in the retired ordering/headroom lane. The grid is fixed before results: reserve fractions {0, 0.25, 0.5, 0.75, 1.0} times clip modes {none, horizon}. Development seeds select exactly one arm by a frozen maximin rule; disjoint held-out seeds confirm or reject it. Existing v8 seeds are not reused for selection. No post-hoc grid expansion is allowed.
+
+Prediction: horizon clipping will dominate no clipping, the selected fraction will be 0.5 or 0.75, and one arm will pass held-out non-negativity. A failure would be scientifically useful: it would say the transform trade-off is real rather than merely unexplored.
+
+## 2026-12-13 reserve-transform sweep — a useful falsification of transform robustness `[MEASURED]`
+
+`awi-dec-v19-reserve-transform-sweep` completed in 37.28s with verdict `TRADE_OFF_REAL_HELDOUT`. My pre-run prediction was wrong on every important point: horizon clipping did not dominate, the selected fraction was 1.0 rather than 0.5/0.75, and no arm passed held-out confirmation. Development-only maximin selected `f1_none` at minimum +0.757/ep and pooled +1.490/ep, but on disjoint seeds the same arm fell to minimum -1.049/ep and pooled -0.313/ep. No frozen-grid arm confirmed.
+
+The controls make this result informative rather than merely noisy. Reference detection was exact in every development non-control cell, control_d0 drift was zero, and f0 floor-only arms were exactly zero, so the effect really is reserve sizing. The failure is therefore in the transform/seed interaction, not detection. At the same time, the small seed count and high episode variance mean this is a bounded negative: it does not prove every possible reserve rule is impossible. It proves that the tested deterministic grid did not robustly close the residual.
+
+Research-taste update: same-seed sweep victories are weak evidence. The earlier triple-rule all-positive result now has to be demoted to seed-local. The correct response is not to tune another reserve grid — that would be seed mining. The next constructive mechanism question is whale-churn hedging, because it tests a different and more fundamental distinction: whether an event can be unpredictable ex ante yet still decision-relevant through robust hedging or diversification.

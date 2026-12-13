@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "entries": [
     {
       "evidence_refs": [
@@ -127,9 +127,19 @@
       ],
       "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
       "lesson": "a positive edge inside one simulator-semantics arm is not architectural evidence when the sign reverses across explicit competitor-price/churn bounds; future ranker evaluation must use sensitivity-aware endpoints rather than a single frozen economy semantics"
+    },
+    {
+      "hypothesis_id": "H-MECH-RESERVE-001",
+      "hypothesis": "a frozen deterministic reserve-fraction/horizon-clip rule can generalize across disjoint economy settle-lag seed sets",
+      "status": "rejected_bounded_seed_fragility",
+      "evidence_refs": [
+        "data/awi_dec_v19_reserve_transform_sweep.json"
+      ],
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "lesson": "detector correctness does not imply decision-transform robustness; same-seed transform gains can reverse under disjoint confirmation seeds, so future mechanism decision claims require held-out seeds and downside diagnostics"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T23:32:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

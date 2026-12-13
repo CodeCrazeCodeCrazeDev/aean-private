@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "candidates": [
     {
       "candidate_id": "cand-a-structured-probabilistic-world-model",
@@ -24,13 +24,14 @@
       "known_weaknesses": [
         "mechanism may not be load-bearing outside settlement-lag environments",
         "implementation complexity",
-        "synthetic-only evidence"
+        "synthetic-only evidence",
+        "economy reserve-transform decision gains are seed-fragile under held-out confirmation"
       ],
-      "ranking_basis": "highest-value unblocked constructor-baseline lane after ranker sensitivity closure; original ordering endpoint remains retired, but settle-lag reserve/whale-hedging residuals are measurable",
+      "ranking_basis": "still the strongest constructor baseline family for detection/forecasting, but decision-level economy evidence weakened by held-out transform failure",
       "source_refs": [
         "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001"
       ],
-      "status": "active_constructor_residual_baseline_not_neural_qualification"
+      "status": "bounded_constructor_baseline_decision_value_seed_fragile"
     },
     {
       "candidate_id": "cand-model-free-constrained-operator",
@@ -124,5 +125,5 @@
       "evidence_ref": "data/ranker_price_semantics_sensitivity.json"
     }
   ],
-  "updated_at": "2026-12-13T23:32:00+03:00"
+  "updated_at": "2026-12-13T23:51:51+0300"
 }

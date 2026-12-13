@@ -1562,4 +1562,23 @@ Coverage matrix — complete on all three ontologies:
 | decision | v1-v16 | v1, v17 | **v18** |
 | composition | v16 | v17 | (v18 bound) |
 
+# awi-dec-v19 — reserve-transform held-out sweep: TRADE_OFF_REAL_HELDOUT [MEASURED]
 
+Frozen grid: reserve fraction {0,0.25,0.5,0.75,1} x clip {none,horizon};
+promote-gated scan_settle_lag engagement; disjoint development seeds
+(5101..5404) and holdout seeds (8101..8404), d4/d6/control_d0 x warm {1,3}.
+
+Development-only maximin selected `f1_none` (min +0.757/ep, pooled
++1.490/ep). Held-out confirmation failed decisively: the same arm fell to
+min -1.049/ep, pooled -0.313/ep; d6/warm1 was -1.049/ep. No frozen-grid
+arm passed every held-out gate. Detector sanity was clean (reference exact-D
+rate 1.0 in every development non-control cell) and control_d0 drift was 0.
+The f0 floor-only arms were exactly zero, isolating reserve sizing as the
+transform difference.
+
+Interpretation: the economy reserve-transform benefit is seed-fragile. The
+earlier triple-rule all-positive result was real on its seeds but does not
+generalize under this disjoint-seed confirmation protocol. Detection remains
+exonerated; decision-level constructor evidence is weaker than same-seed
+transform sweeps implied. Artifact data/awi_dec_v19_reserve_transform_sweep.json
+sha256 75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f.

@@ -23,4 +23,4 @@ def test_registry_summary_identifies_unblocked_direction():
     out = summary(load_registry())
     assert out["capabilities"] == 10
     assert out["candidate_families"] == 9
-    assert "cash-flow-residual" in out["highest_value_unblocked"]
+    assert "whale-churn hedging" in out["highest_value_unblocked"]
