@@ -53,6 +53,13 @@
       "status": "measured",
       "training": "none; fixed synthetic policies only"
     },
+    "ranker-tom-response-ablation-v1": {
+      "actual_cpu_seconds": 0,
+      "estimated_cpu_seconds": 1800,
+      "parallelism": "single_process",
+      "status": "predeclared_queued_after_defer_spec_jitter",
+      "training": "none; frozen checkpoint evaluation only"
+    },
     "tom-price-response-sensitivity-v1": {
       "actual_cpu_seconds": 4.3,
       "artifact_sha256": "5c167aafff6acf2298750065bd231025884b065d1be578f15895ca3070506059",
@@ -89,5 +96,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T13:16:32+03:00"
+  "updated_at": "2026-12-13T13:20:50+03:00"
 }

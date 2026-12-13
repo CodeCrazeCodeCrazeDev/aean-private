@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T13:16:32+03:00",
+  "updated_eat": "2026-12-13T13:20:50+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3290,6 +3290,80 @@
       "artifact_sha256": "5c167aafff6acf2298750065bd231025884b065d1be578f15895ca3070506059",
       "wall_seconds": 4.304,
       "result": "Predeclared verdict MIXED_RESPONSE_SENSITIVITY because the price-aware control retained a small positive survival difference. Scientifically, however, the 72-month valuation/return advantage collapsed in both controls: legacy excess +40.73 versus no_price_response -5.54 and price_aware_undercut -0.34. Legacy share excess +0.122 became -0.322 and -0.155. The persistent shifted-ToM pricing return edge is therefore primarily dependent on the exact legacy competitor response, while residual survival effects need separate downside analysis."
+    },
+    {
+      "protocol": "ranker-tom-response-ablation-v1",
+      "status": "PREDECLARED",
+      "predeclared": "2026-12-13T13:20:50+03:00",
+      "hypothesis": "If the frozen ranker promotion depends on the same recursive-competitor PRICE-response artifact, its shifted-ToM survival edge will collapse under no-response and price-aware-undercut controls; if it persists, the architecture may capture strategic value beyond the artifact.",
+      "target_project": "AEAN",
+      "candidate_architecture": "ranker_ordering_trt_w06_defer.frozen_mechanism_ablation",
+      "baselines": [
+        "rules_policy fresh within each response mode",
+        "legacy exact response replication control"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic paired shifted-ToM episodes using frozen checkpoints",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "arm": "trt_w06_defer",
+        "table": "shifted_tom",
+        "response_modes": [
+          "legacy",
+          "no_price_response",
+          "price_aware_undercut"
+        ],
+        "ckpts": [
+          "data/ranker_ordering_trt_s5101.pt",
+          "data/ranker_ordering_trt_s5202.pt",
+          "data/ranker_ordering_trt_s5303.pt"
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001
+        ],
+        "episodes_per_table": 6,
+        "horizon": 24,
+        "sims": 16,
+        "depth": 2,
+        "transition": "persist",
+        "implementation": "scripts/ranker_tom_response_ablation.py"
+      },
+      "evaluation_metrics": [
+        "mean paired survival delta over 12 train/eval cells",
+        "paired return gap",
+        "P(cash<0) gap",
+        "per-cell values"
+      ],
+      "verdict_rule": "RANKER_TOM_EDGE_RESPONSE_ARTIFACT if legacy mean survival delta >=+0.15 and both controls fall below zero or to <=20% of it; RANKER_TOM_EDGE_ROBUST_TO_RESPONSE if both controls remain >=+0.15; otherwise RANKER_TOM_EDGE_MIXED_OR_UNREPLICATED. Diagnostic only.",
+      "failure_criteria": [
+        "using this single-table synthetic ablation as independent qualification",
+        "altering response semantics after results",
+        "treating failure to replicate legacy exactly as a minor implementation detail rather than a verdict-relevant result"
+      ],
+      "expected_resource_consumption": "20-40 CPU-minutes on this workstation",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/ranker_tom_response_ablation.json",
+      "smoke_test": "not yet run",
+      "research_dependencies": [
+        "tom-price-response-sensitivity-v1",
+        "price-horizon-endpoint-audit-v1"
+      ],
+      "known_limitations": [
+        "shifted_tom only",
+        "survival horizon remains 24 months",
+        "response controls are mechanism counterfactuals, not validated real market behavior"
+      ]
     }
   ]
 }

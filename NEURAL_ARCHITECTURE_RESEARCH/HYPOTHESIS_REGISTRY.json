@@ -148,6 +148,17 @@
       "measured_outcome": "both competitor-response controls eliminated the positive 72h return excess, supporting the response-artifact hypothesis for valuation; formal verdict mixed because undercut retained +0.0625 survival difference",
       "predeclared_prediction": "no_price_response and price_aware_undercut will remove most of the 72-month excess return and survival advantage; if they do not, price-insensitive installed-customer churn becomes the dominant suspect.",
       "status": "measured_supported_for_return_edge"
+    },
+    {
+      "expected_information_gain": "directly tests whether the only promoted neural decision edge is a simulator-response artifact",
+      "experiment_protocol": "ranker-tom-response-ablation-v1",
+      "falsification_criteria": [
+        "both controls preserve mean survival delta >=+0.15"
+      ],
+      "hypothesis": "The frozen ranker's shifted-ToM survival edge depends materially on the legacy recursive-competitor PRICE-response artifact.",
+      "hypothesis_id": "H-RANKER-MECH-001",
+      "predeclared_prediction": "legacy shifted_tom replication will remain positive, but both response controls will reduce mean survival delta below the +0.15 promotion threshold; complete collapse below zero is possible but less certain because the ranker may use non-price strategic behavior.",
+      "status": "predeclared"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
