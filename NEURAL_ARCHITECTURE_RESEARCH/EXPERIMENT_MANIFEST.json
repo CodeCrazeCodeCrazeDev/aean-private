@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T13:10:59+03:00",
+  "updated_eat": "2026-12-13T13:16:32+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3210,7 +3210,7 @@
     },
     {
       "protocol": "tom-price-response-sensitivity-v1",
-      "status": "PREDECLARED",
+      "status": "MEASURED",
       "predeclared": "2026-12-13T13:10:59+03:00",
       "hypothesis": "If the persistent shifted-ToM moderate-price advantage is driven by the legacy RecursiveCompetitor response, removing or making that response price-aware will collapse most of the 72-month excess return and survival advantage.",
       "target_project": "AEAN",
@@ -3285,7 +3285,11 @@
         "mechanism controls are experimenter-designed counterfactuals, not validated economic truth",
         "only first two ToM competitors controlled",
         "fixed moderate-price policy is open-loop"
-      ]
+      ],
+      "measured_at": "2026-12-13T13:16:32+03:00",
+      "artifact_sha256": "5c167aafff6acf2298750065bd231025884b065d1be578f15895ca3070506059",
+      "wall_seconds": 4.304,
+      "result": "Predeclared verdict MIXED_RESPONSE_SENSITIVITY because the price-aware control retained a small positive survival difference. Scientifically, however, the 72-month valuation/return advantage collapsed in both controls: legacy excess +40.73 versus no_price_response -5.54 and price_aware_undercut -0.34. Legacy share excess +0.122 became -0.322 and -0.155. The persistent shifted-ToM pricing return edge is therefore primarily dependent on the exact legacy competitor response, while residual survival effects need separate downside analysis."
     }
   ]
 }
