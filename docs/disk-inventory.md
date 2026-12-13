@@ -203,3 +203,92 @@ caches, pip interrupted-install residue, old Claude versions, and —
 only when the corresponding applications are closed — Devin/Chrome cache
 rows. Even that batch is expected to recover only about **3.2 GB**, not
 15 GB.
+
+## Exact storage-recovery approval list (2026-12-13)
+
+This section is a read-only approval list prepared from checkpoint
+`6026c5cbcf206e226618f06c5bbfaef799655b45`. **Nothing listed here has
+been deleted.** The agent must not delete any row unless the operator
+explicitly approves that row by ID, and even then only after the row's
+preconditions are rechecked. Reply in the form `APPROVE SR-001` or
+`KEEP SR-001`; unmentioned rows mean keep.
+
+Sizes below are exact byte counts measured on 2026-12-13. "Reversible"
+means re-downloadable or rebuildable; deletion itself is not undoable.
+Browser user data, Devin session history, OS files, source code, raw
+datasets, checkpoints, research evidence, private communications and
+AlphaAlgo/AEAN evidence are deliberately excluded.
+
+Unless the row names a package-manager cache-cleaning command, the
+space-recovery action is operator-approved manual removal of only the exact
+path in that row after its preconditions are rechecked. The method column
+also states how the item can be restored or rebuilt because deletion itself
+is irreversible. No deletion command is pre-authorized by this document.
+
+### Tier A — lowest-risk disposable or verified redundant artifacts
+
+Combined maximum recovery if every Tier A row is approved:
+**3,266,073,318 bytes** (about 3.27 GB decimal / 3.04 GiB).
+
+| ID | exact path and measured size | verification and dependencies | space-recovery action / restoration method | deletion risk / required precondition |
+|---|---|---|---|---|
+| SR-001 | `C:/Users/peterson/AppData/Local/Temp/windsurf-stable-user-x64` — **334,134,320 bytes**, 1 file | contains only `WindsurfSetup-stable-fd34b432f577cc995a45a16b9f07301b287dc589.exe`, an update installer downloaded 2026-12-10 | let the Windsurf updater download the installer again, or download Windsurf manually | may cancel or force re-download of a pending Windsurf update; approve only when no Windsurf installer/update is running |
+| SR-002 | `C:/Users/peterson/AppData/Local/Temp/vscode-stable-user-x64` — **260,070,947 bytes**, 3 files | contains `CodeSetup-stable-c1c08d4bc39acf595a956a93846b9cd257d466af.exe`, `.flag` and `update-metadata.json`; metadata identifies VS Code 1.150.0 and sha256 `1161ab3a843639b8551f28cd0b2c054dbb8da76efcb19dc313f01aa6485fc105`; installed `Code.exe` already reports ProductVersion 1.150.0, so this is post-update installer residue rather than the active application | let the VS Code updater download the installer again using the preserved public update metadata, or download VS Code manually | low; removes a redundant installer and forces re-download only if VS Code must be reinstalled, but still approve only when no VS Code installer/update is running |
+| SR-003 | `C:/Users/peterson/AppData/Local/Programs/Microsoft VS Code/661626d0e7` — **886,127,691 bytes**, 3,291 files | previous VS Code 1.148.0 application-resource tree; current update tree `c1c08d4bc3` is version 1.150.0, matches the downloaded update commit prefix, and current `Code.exe` reports ProductVersion 1.150.0 | reinstall or repair VS Code; the current version remains in `c1c08d4bc3` and the installer can be re-downloaded | removes the prior version rollback copy; manual deletion while VS Code or its installer is active can break the install, so close VS Code and verify `c1c08d4bc3` still exists first |
+| SR-004 | `C:/Users/peterson/AppData/Local/Programs/Microsoft VS Code/old_Code.exe` — **236,933,952 bytes**; `old_Code.VisualElementsManifest.xml` — **398 bytes** | explicitly renamed prior outer executable/manifest; `old_Code.exe` reports ProductVersion 1.148.0 while current outer `Code.exe` reports ProductVersion 1.150.0 | reinstall or repair VS Code if rollback is ever needed | removes prior-version rollback launcher; close VS Code/installer and verify current `Code.exe` exists first |
+| SR-005 | `C:/Users/peterson/.local/bin/claude.exe.old.1781621730603` — **245,856,928 bytes** | updater backup; sha256 `408ddf27d45fc6b6516843c0513072bc0f474d7bface60ae8bbbc633bef9feb2`, byte-identical to archived version 2.1.177; current `claude.exe` sha256 `8e82516a82511cb321f3aabe696e5fa6a318c43c2a74d657b867d70adf5e699b` and is byte-identical to version 2.1.178 | reinstall or update the Claude CLI; 2.1.177 remains unless SR-006 is also approved | removes one rollback copy of Claude 2.1.177; verify current Claude CLI starts before deletion |
+| SR-006 | `C:/Users/peterson/.local/share/claude/versions/2.1.177` — **245,856,928 bytes** | archived prior Claude version; sha256 is identical to SR-005 and differs from current 2.1.178 | reinstall Claude CLI or re-download that version if rollback is required | removes the other rollback copy of Claude 2.1.177; do not approve together with SR-005 unless losing 2.1.177 rollback is acceptable |
+| SR-007 | `C:/Users/peterson/.local/share/claude/versions/2.1.150` — **234,248,864 bytes** | older archived Claude version; sha256 `904de86d9f93b753fb00c7536b36fa47e552a18832471b40ad3193b49a878df8`; current verified version is 2.1.178 | reinstall Claude CLI or re-download the older version if ever required | removes rollback to a much older CLI version; verify current Claude CLI starts before deletion |
+| SR-008 | `C:/Users/peterson/.windsurf/extensions/ms-vscode.powershell-2025.2.0-universal` — **315,808,549 bytes**, 288 files | duplicate older PowerShell extension; newer `ms-vscode.powershell-2025.4.0-universal` exists and `extensions.json` marks 2025.4.0 as updated | reinstall the PowerShell extension from the marketplace; Windsurf can also regenerate extension metadata | may remove rollback/fallback extension version and can require restarting/reinstalling the extension; close Windsurf first |
+| SR-009 | five stale Devin VSIX download files in `C:/Users/peterson/AppData/Roaming/devin/CachedExtensionVSIXs`: `.1f908aca-98e2-4d8d-91b6-a145fa5adef3` **8,898,865 bytes**, `.4c688fb8-8c1b-4dea-8afc-50466b38a7c9` **11,525,303 bytes**, `.76100ae6-ff6b-4f4c-a467-23d40be06ade` **64,260,544 bytes**, `.8816c0a2-835b-4c6b-8362-64ad6eba9c82` **22,257,848 bytes**, `.ea663a3a-4dda-4e8e-80e3-33d1639f13c9` **71,011,968 bytes** — combined **177,954,528 bytes** | dot-prefixed UUID files with mtimes from 2026-08 through 2026-10; each starts with ZIP magic but fails `zipfile.is_zipfile`, verifying incomplete VSIX downloads rather than usable extension archives or session history | Devin/VS Code can re-download extensions from the marketplace | may force extension re-download; close Devin before deletion and do not touch `sessions.db` or other Devin state |
+| SR-010 | `C:/Users/peterson/AppData/Roaming/devin/CachedExtensionVSIXs/.trash/ms-python.python-2026.14.0-win32-x64` — **9,195,399 bytes** | already inside Devin's `.trash` cache location; cached extension installer, not session history | Devin/VS Code can re-download the extension | low, but still application-managed; close Devin before deletion |
+| SR-011 | four old files under `C:/Users/peterson/.codeium/windsurf/implicit`: `2ae4f2e1-db05-46ed-81d6-7e143cc7dc83.f7b2d79d-1aa8-4e28-86ff-d41984a5f00e.tmp` **21,377,017 bytes**, `9b9cd995-4555-4d8c-bfe2-42e29ed354c8.0300297f-cdec-44fd-9ae8-aaa829f45e79.tmp` **49,951,958 bytes**, `9b9cd995-4555-4d8c-bfe2-42e29ed354c8.9e4eb713-94e7-4b10-8e87-7a067d566c25.tmp` **49,953,012 bytes**, `becaf1c3-80f8-4a1e-9614-e03373aac86d.33621ad0-74ea-49f4-8438-67a4ef564328.tmp` **2,204,849 bytes** — combined **123,486,836 bytes** | explicit `.tmp` files last modified 2025-09-25 through 2026-02-09 | Windsurf/Codeium can recreate temporary data; no user document recovery is expected | possible loss of stale autocomplete/upload temporary state; contents were not inspected for privacy, so the operator must accept unknown temporary-content loss; close Windsurf before deletion |
+| SR-012 | four pip interrupted-install residue directories in shared Python `site-packages`: `~gboost` **83,091,968 bytes** containing only `lib/xgboost.dll`; `~rch` **382,976 bytes** containing only `univariate/recursions.cp313-win_amd64.pyd`; `~aml` **263,680 bytes** containing only `_yaml.cp313-win_amd64.pyd`; `~ebsockets` **11,776 bytes** containing only `speedups.cp313-win_amd64.pyd` — combined **83,750,400 bytes** | tilde-prefixed names are not importable Python package names; canonical `xgboost`, `arch` and `websockets` files exist; PyYAML is installed and the residue is optional accelerator residue | reinstall the affected packages (`xgboost`, `arch`, `PyYAML`, `websockets`) if a package-manager verification later reports damage | low, but removal is manual site-packages surgery; approve only when no pip/python package operation is active |
+| SR-013 | `C:/Users/peterson/AppData/Local/pip/cache` — **14,150,630 bytes**, 44 files | pip download/cache directory | space recovery: `python -m pip cache purge`; restoration: pip re-downloads packages as needed | no dependency loss, but future installs may need network/time; no pip operation may be active |
+| SR-014 | `C:/Users/peterson/AppData/Local/npm-cache` — **18,105,305 bytes**, 75 files | npm cache directory | space recovery: `npm cache clean --force`; restoration: npm re-downloads packages as needed | no dependency loss, but future installs may need network/time; no npm operation may be active |
+| SR-015 | `C:/Users/peterson/AppData/Local/Temp/pytest-of-peterson` — **68,684,717 bytes**, 1,460 files | pytest temporary directory | pytest recreates it on future runs | deleting during a test run can fail tests or lose diagnostic artifacts; approve only when no pytest/python test process is active |
+| SR-016 | `C:/Users/peterson/AppData/Local/Temp/devin.exe-overflows` — **11,706,926 bytes**, 8,766 files | transient terminal-output overflow directory, currently active because this Devin session is running | Devin CLI recreates it as needed | deleting during this active session can lose current command-output diagnostics and is not safe until Devin CLI is closed |
+
+
+Highest-confidence first approval subset: **SR-002, SR-003, SR-004,
+SR-005, SR-006, SR-007, SR-009, SR-012, SR-013 and SR-014**. These are
+post-update installer/application residue, hash-verified redundant Claude
+binaries, verified incomplete VSIX downloads, pip residue, and package
+caches. Combined measured recovery: **2,403,056,571 bytes** (about 2.40 GB
+decimal / 2.24 GiB). SR-001 and SR-010 are also strong candidates but are
+left outside the first subset because the Windsurf installer's current
+update state is less completely verified and Devin should be closed before
+cache-trash removal.
+
+### Tier B — larger rebuildable dependency environments, conditional rather than lowest-risk
+
+These are not recommended for the first cleanup batch even though they are
+largely rebuildable. They can break working applications until recreated,
+and exact recovery depends on package locks or a freeze export. Combined
+maximum recovery if every Tier B row is approved: **6,530,625,488 bytes**
+(about 6.53 GB decimal / 6.08 GiB).
+
+| ID | exact path and measured size | verification and dependencies | space-recovery action / restoration method | deletion risk / required precondition |
+|---|---|---|---|---|
+| SR-101 | `C:/Users/peterson/aean-v1-venvtest` — **896,346,187 bytes**, 31,001 files | standalone virtualenv with only `Include`, `Lib`, `Scripts`, `share`, `pyvenv.cfg`; no source checkout; no checkpoint/research evidence found in a read-only scan beyond normal package test fixtures | before deletion, export `Scripts/python.exe -m pip freeze` outside the venv; recreate a Python 3.11 venv and install that freeze or the authoritative project requirements | medium: no authoritative requirements file was found inside the standalone venv, so exact recreation requires a freeze export; operator must confirm this test environment is unused |
+| SR-102 | `C:/Users/peterson/aean-clean-checkout/.venv` — **688,402,616 bytes**, 21,809 files | virtualenv inside a source checkout; top level is standard venv material; checkout contains `requirements.lock.txt`; no research evidence found beyond normal package fixtures | close processes using it; recreate a Python 3.11 virtualenv and run `python -m pip install -r requirements.lock.txt` from `aean-clean-checkout` after reviewing its editable git dependencies | medium: breaks that checkout until rebuilt; do not delete the checkout itself because it has untracked material |
+| SR-103 | `C:/Users/peterson/trading bot-merge-six/.venv` — **1,505,385,227 bytes**, 42,255 files | virtualenv only; project has `requirements.txt`, `pyproject.toml` and `poetry.lock`; scan found package fixtures, not separate research evidence, but manual packages may exist | before deletion, export pip freeze; README recovery path is `python -m venv .venv` then `pip install -r requirements.txt` in `trading bot-merge-six`, with `poetry.lock` available for review | medium-high: breaks the trading project until rebuilt; never delete `var`, `alphaalgo_data`, source, logs or research evidence |
+| SR-104 | `C:/Users/peterson/AppData/Local/hermes/hermes-agent/venv` — **3,191,712,401 bytes**, 89,355 files | Hermes dependency environment; `pyproject.toml` and `uv.lock` exist; scan found only package fixture-like data files, but also editable-install links for Hermes/trading tooling | documented recovery path in `hermes-agent/README.md` is `uv pip install -e ".[all,dev]"` after recreating/entering the venv; verify Hermes before deletion | high operational impact: breaks Hermes and dependent editable tooling until rebuilt; do not delete Hermes auth/config/state/history |
+| SR-105 | `C:/Users/peterson/AppData/Local/hermes/hermes-agent/node_modules` — **248,779,057 bytes**, 19,520 files | Node dependency tree; `package-lock.json` exists | run the Hermes project's documented npm workspace install workflow, or `npm ci` where appropriate, after verifying the correct Node version | medium-high: breaks Hermes Node components until reinstalled; requires network and correct Node version |
+
+### Explicitly excluded from this approval list
+
+- `C:/Users/peterson/AppData/Roaming/devin/cli/sessions.db`, its WAL/SHM
+  files, Devin summaries/logs and session locks.
+- `C:/Users/peterson/AppData/Roaming/devin/CachedData` for now: it may be
+  cache-like, but it is active application-managed state and needs separate
+  verification while Devin is closed.
+- All Chrome/Edge/Firefox profile data, including cache directories in this
+  cleanup round, because the operator instruction says to preserve browser
+  user data.
+- AEAN and AlphaAlgo source, raw datasets, research evidence, checkpoints,
+  evaluation artifacts, venture ledgers, private communications and Git
+  history.
+- Windows, Program Files, pagefile, hibernation, Recycle Bin and installed
+  global Python packages such as TensorFlow. Those require separate operator
+  decisions and are not represented as low-risk disposable cleanup.
