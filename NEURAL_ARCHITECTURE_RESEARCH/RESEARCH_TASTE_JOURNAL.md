@@ -88,7 +88,7 @@ Two additional evaluation weaknesses are now explicit. First, the planner action
 
 Research-taste update: before crediting or discarding architectural intelligence, enumerate what the agent was *allowed* to choose. A narrow action space can manufacture apparent behavioral preferences just as surely as a narrow endpoint can manufacture apparent value.
 
-## Entry 013 � evaluation validity is broader than one constant
+## Entry 013 — evaluation validity is broader than one constant
 
 Two independent read-only scouts sharpened the validity problem. First, the constructor-versus-learned prediction comparison is already closed: re-running that layer inside `mechanism-counterfactual-ordering-v1` would be redundant. Its only live content is decision-relevant action ordering, and the valuation endpoint is artifact-suspect. The right redesign is cash-trough/spend-safety ordering with oracle/pooled controls and delayed-horizon labels, not another return-ranking probe.
 
@@ -96,21 +96,21 @@ Second, simulator inspection shows the competitor-price defect is broader than t
 
 Research-taste update: evaluation validity is now the primary bottleneck. The direct ranker ablation remains worth running because it tests whether the measured promotion depends on the recursive response specifically, but even a positive outcome would not rescue the endpoint. Architecture discovery must shift toward mechanism-aware cash/safety decision quality and simulator repairs behind new protocol IDs. Prediction: legacy replication will remain positive and at least the no-response control will fall below the promotion threshold; if the undercut control preserves a survival edge, that will indicate robustness to harsher competition, not economic validity.
 
-## Entry 014 � jitter outcome falsified my robustness prediction
+## Entry 014 — jitter outcome falsified my robustness prediction
 
-`defer-spec-jitter-v1` completed the full balanced matrix in 3535.42s. The script-level verdict is `INCONCLUSIVE_OR_MIXED`, but the important measured fact is sharper: the shifted-ToM survival edge did **not** degrade under the tested jitter family. Deltas were +0.403, +0.403, +0.375 and +0.389 under axes10, axes25, config25 and combined25 versus +0.389 exact, all Holm-significant, with no citizen regression. My predeclared prediction of degradation or sign instability at �25% was wrong. The mixed verdict arises because in-distribution axes10/axes25 remain below the +0.15 threshold, not because the ToM edge is fragile.
+`defer-spec-jitter-v1` completed the full balanced matrix in 3535.42s. The script-level verdict is `INCONCLUSIVE_OR_MIXED`, but the important measured fact is sharper: the shifted-ToM survival edge did **not** degrade under the tested jitter family. Deltas were +0.403, +0.403, +0.375 and +0.389 under axes10, axes25, config25 and combined25 versus +0.389 exact, all Holm-significant, with no citizen regression. My predeclared prediction of degradation or sign instability at ±25% was wrong. The mixed verdict arises because in-distribution axes10/axes25 remain below the +0.15 threshold, not because the ToM edge is fragile.
 
 Research-taste update: I must stop using exact-spec fragility as the explanation for this synthetic promotion. The edge is robust inside the tested simulator-family perturbations. That does not rescue it: the response-sensitivity measurements already show the valuation channel depends on the legacy recursive-competitor artifact. The correct synthesis is **robust exploitation of a misspecified market mechanism**, pending the direct ranker ablation. This is a more serious simulator-validity problem than simple test-set overfitting.
 
-## Entry 015 � direct ablation outcome: survival robust, valuation artifact-sensitive
+## Entry 015 — direct ablation outcome: survival robust, valuation artifact-sensitive
 
 `ranker-tom-response-ablation-v1` completed in 1806.48s. My pre-run prediction was half wrong. I expected at least the no-response control to fall below the +0.15 survival threshold; instead the frozen ranker edge remained positive under both controls: legacy +0.389, no-response +0.264, undercut +0.319. The formal script verdict is therefore `RANKER_TOM_EDGE_ROBUST_TO_RESPONSE`. The simple hypothesis that the entire survival edge is a recursive-response artifact is falsified.
 
 The more important nuance is the return channel: mean return gap collapsed from +36.80 legacy to +0.56 under no-response and +4.08 under price-aware undercut. Thus most valuation improvement was artifact-dependent even though survival was not. Rules survival is unchanged across modes because rules rarely/never trigger the PRICE response; the delta differences come from ranker behavior. This experiment therefore separates two claims that I had previously compressed: **survival adaptation may be real within the simulator family**, but **valuation quality is mostly simulator exploitation**.
 
-Research-taste update: do not declare the ranker economically intelligent � broader defects still make the environment invalid, especially the fact that no competitor can actually cut price, price-insensitive aggregate churn, and the founder's hike-only action grid. Do redirect constructive architecture work toward endpoints with clearer decision semantics: cash-trough/spend-safety counterfactual ordering and continuous cash-flow residuals. The next experiment should not be another valuation-ranking probe.
+Research-taste update: do not declare the ranker economically intelligent — broader defects still make the environment invalid, especially the fact that no competitor can actually cut price, price-insensitive aggregate churn, and the founder's hike-only action grid. Do redirect constructive architecture work toward endpoints with clearer decision semantics: cash-trough/spend-safety counterfactual ordering and continuous cash-flow residuals. The next experiment should not be another valuation-ranking probe.
 
-## Entry 016 � mechanism ordering redesign predeclared
+## Entry 016 — mechanism ordering redesign predeclared
 
 Before implementation, `mechanism-counterfactual-ordering-v1` was redesigned away from valuation/return ordering. The endpoint is now pairwise ordering of feasible candidate actions by realized minimum cash margin under WAIT followup, using paired `env.restore` counterfactual replay. This is the cleanest current test of whether explicit mechanism construction has decision-relevant counterfactual value, because it avoids the corrupted competitor-price/valuation channel.
 
@@ -149,3 +149,29 @@ The corrected v2 sensitivity protocol classified the pricing endpoint `PRICE_END
 The one-shot controls prevent an overbroad conclusion. They do not say “all price increases are artifacts.” In legacy shifted-ToM, a one-shot 10% hike slightly beat a one-shot 10% cut (+10.00 vs +9.22); in full repair the ordering reversed and the cut beat the hike (+2.66 vs +1.85). The correct interpretation is a sensitivity bound: repeated-compounding price behavior and valuation-ranker gains are not stable evidence of economic intelligence across explicit market-semantics arms. None of the repair arms is validated economic truth; ratio mode may itself overcorrect into race-to-bottom dynamics.
 
 Research-taste lesson: negative control design should separate “mechanism implementation failed” from “the conceptual guard was false.” v1 was not wasted because it exposed exactly that difference. v2 was justified only because it added new one-shot controls and a corrected predeclared sensitivity question; simply relabeling v1 would have been endpoint mining.
+
+## 2026-12-13 post-price frontier synthesis — why the ranker gets one bounded retest
+
+Three independent read-only scouts were used after the price-semantics lane. Their answers disagreed in a useful way. The continual-learning scout correctly rejected a forgetting probe: there is no stable, decision-valid learned baseline worth preserving. The mechanism-constructor scout identified useful residual lanes, especially the deterministic settle-lag reserve-transform sweep and whale-churn hedging, but those strengthen the structured-constructor baseline more than they decide whether existing neural evidence means anything. The architecture/end-point scout identified the non-redundant residual of Q-VALIDITY-001: all learned decision verdicts were measured under legacy pricing semantics now proven sensitive.
+
+I therefore selected `ranker-price-semantics-sensitivity-v1`, not as another valuation-ranking probe and not as a qualification attempt, but as a bounded robustness audit of the frozen `trt_w06_defer` survival edge. It reuses exact legacy cells from `ranker-tom-response-ablation-v1` after hash/protocol validation and measures only full-repair semantics with fresh paired rules. This design deliberately avoids re-running unchanged legacy cells and avoids the threefold cost of single-mechanism attribution; fixed-policy v2 already attributes most compounding behavior to ratio semantics and churn. If the ranker edge collapses, the strongest synthetic learned-arm evidence is further bounded. If it remains robust, the only justified claim is narrow strategic adaptation within an explicit sensitivity family, still not economic validity.
+
+Pre-run prediction recorded in `HYPOTHESIS_REGISTRY.json`: survival delta will attenuate materially and likely fall below +0.15 because price-sensitive churn punishes repeated hikes; return gap will remain near zero or negative. A robust outcome would surprise me and would force a more serious look at what behavior the ranker is using beyond price exploitation.
+
+Opportunity cost: the mechanism-transform sweep is cheaper and should follow if this audit closes or bounds the ranker lane. The carve byte-LM decomposition is not worth immediate compute because the carve branch is terminal for decision purposes; it would mostly satisfy mechanism-attribution curiosity.
+
+## 2026-12-13 hygiene correction — encoding and architecture-drift record
+
+`RESEARCH_TASTE_JOURNAL.md` had mixed Windows-1252 punctuation bytes embedded in mostly UTF-8 text. It was normalized to valid UTF-8 without changing intended wording. Separately, the final 10-hour report's statement that four `tests/test_full_system_architecture.py` failures remained unresolved was stale: those failures had already been traced to documentation/contract-index drift plus a stray retired-provider file, and the current focused test is green (13 passed). No substantive architecture contract violation is currently indicated by that test file.
+
+## 2026-12-13 ranker price-semantics sensitivity — the survival edge does not transfer `[MEASURED]`
+
+`ranker-price-semantics-sensitivity-v1` completed in 139.77s with verdict `RANKER_EDGE_SEMANTICS_SENSITIVE`. The exact legacy reference artifact passed hash and protocol validation, so the comparison did not rerun unchanged legacy cells. Under legacy semantics the frozen `trt_w06_defer` pooled survival delta versus paired rules was +0.3889. Under full repair it became -0.1389 (95% CI -0.2938..+0.0160), retention -0.357. The full-repair return gap was -1.348 and the cash-negative-tail gap worsened by +0.208.
+
+The pre-run prediction was supported. This does **not** prove the ranker is harmful in a real economy, nor that the repaired simulator is economically correct. It proves something narrower and important: the strongest frozen synthetic learned-arm evidence is not robust across an explicit competitor-price/churn semantics sensitivity bound. Therefore it cannot carry architecture-promotion interpretation. The experiment evaluates frozen checkpoints only; it does not test whether retraining under a semantics ensemble could adapt.
+
+A notable secondary pattern is train-seed heterogeneity: s5101 and s5202 had zero survival in every full-repair eval seed, while s5303 retained positive survival in three of four. Because the artifact has no action traces, I will not claim a mechanism. This heterogeneity is a warning against treating the pooled learned arm as one stable architecture behavior.
+
+Scientific consequence: stop valuation-ranker probes on any single simulator-semantics arm. The next constructive lane should strengthen deterministic constructor baselines and/or design sensitivity-aware endpoints, not retrain a ranker merely to chase the repaired bound.
+
+**Metadata integrity correction.** I initially wrote the manual predeclaration timestamp as 23:40 even though the registry filemtime and execution timeline show predeclaration occurred before implementation at about 23:19 and the result completed at 23:25. I corrected the registry timestamp to 23:19. This was a clerical timestamp error, not a post-hoc protocol change; the protocol text, checkpoints, seeds and verdict rule were fixed before execution. Future registry writes must use system time rather than hand-entered timestamps.

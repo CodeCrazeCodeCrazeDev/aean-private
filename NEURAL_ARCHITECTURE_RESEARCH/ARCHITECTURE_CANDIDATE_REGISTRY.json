@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "candidates": [
     {
       "candidate_id": "cand-a-structured-probabilistic-world-model",
@@ -26,11 +26,11 @@
         "implementation complexity",
         "synthetic-only evidence"
       ],
-      "ranking_basis": "highest-value unblocked extension of measured constructor successes",
+      "ranking_basis": "highest-value unblocked constructor-baseline lane after ranker sensitivity closure; original ordering endpoint remains retired, but settle-lag reserve/whale-hedging residuals are measurable",
       "source_refs": [
         "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001"
       ],
-      "status": "new_predeclared_synthetic_diagnostic_not_implemented"
+      "status": "active_constructor_residual_baseline_not_neural_qualification"
     },
     {
       "candidate_id": "cand-model-free-constrained-operator",
@@ -117,7 +117,12 @@
       "evidence_ref": "data/ssm_dynamics_hidden_lag.json",
       "family": "diagonal_state_space_hidden_lag_exact_bin",
       "status": "bounded_negative_screen"
+    },
+    {
+      "family": "single_semantics_ordering_ranker_promotion",
+      "status": "terminal_as_architecture_evidence_under_declared_sensitivity_bound",
+      "evidence_ref": "data/ranker_price_semantics_sensitivity.json"
     }
   ],
-  "updated_at": "2026-12-13T12:01:17+03:00"
+  "updated_at": "2026-12-13T23:32:00+03:00"
 }

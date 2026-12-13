@@ -1,0 +1,1466 @@
+{
+ "protocol": {
+  "id": "ranker-price-semantics-sensitivity-v1",
+  "arm": "trt_w06_defer",
+  "table": "shifted_tom",
+  "measured_semantics": {
+   "full_repair": {
+    "competitor_price_param_mode": "ratio",
+    "churn_price_sensitivity": 0.05,
+    "tom_min_observations": 3,
+    "tom_counts_windowed": true
+   }
+  },
+  "legacy_reference": "data/ranker_tom_response_ablation.json",
+  "legacy_reference_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+  "ckpts": [
+   "data/ranker_ordering_trt_s5101.pt",
+   "data/ranker_ordering_trt_s5202.pt",
+   "data/ranker_ordering_trt_s5303.pt"
+  ],
+  "eval_seeds": [
+   710001,
+   711001,
+   712001,
+   713001
+  ],
+  "episodes_per_table": 6,
+  "horizon": 24,
+  "sims": 16,
+  "depth": 2,
+  "transition": "persist",
+  "paired_design": "fresh rules controls inside full-repair semantics; exact legacy cells reused after hash/protocol validation",
+  "thresholds": {
+   "promotion_delta": 0.15,
+   "retention_floor": 0.5
+  },
+  "scope": "synthetic sensitivity-bound eval only; full repair is not validated economics; no independent qualification",
+  "smoke": false
+ },
+ "reference_check": {
+  "sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+  "checks": {
+   "id": true,
+   "arm": true,
+   "table": true,
+   "eval_seeds": true,
+   "episodes_per_table": true,
+   "horizon": true,
+   "sims": true,
+   "depth": true,
+   "ckpts": true,
+   "legacy_mode": true
+  }
+ },
+ "legacy_summary_reference": {
+  "survival_delta": {
+   "mean": 0.38888888888888895,
+   "se": 0.06267511942419625,
+   "ci95": [
+    0.26604565481746434,
+    0.5117321229603136
+   ],
+   "n": 12,
+   "values": [
+    0.5,
+    0.33333333333333337,
+    0.33333333333333337,
+    0.6666666666666667,
+    0.5,
+    0.6666666666666667,
+    0.33333333333333337,
+    0.6666666666666667,
+    0.0,
+    0.16666666666666666,
+    0.16666666666666674,
+    0.33333333333333337
+   ]
+  },
+  "return_gap": {
+   "mean": 36.798040466888494,
+   "se": 11.296870209213196,
+   "ci95": [
+    14.656174856830631,
+    58.93990607694636
+   ],
+   "n": 12,
+   "values": [
+    38.30553316553901,
+    25.968572064032127,
+    105.52597954937225,
+    27.69262672835471,
+    53.00546986844836,
+    22.479621181416743,
+    114.47088545519584,
+    51.2517254080141,
+    1.675769634636254,
+    0.32467699290488067,
+    -0.578599727505622,
+    1.454225282253261
+   ]
+  },
+  "p_cash_neg_gap": {
+   "mean": -0.2638888888888889,
+   "se": 0.03216600808802272,
+   "ci95": [
+    -0.3269342647414134,
+    -0.20084351303636439
+   ],
+   "n": 12,
+   "values": [
+    -0.16666666666666666,
+    -0.3333333333333333,
+    -0.16666666666666666,
+    -0.3333333333333333,
+    -0.16666666666666666,
+    -0.5,
+    -0.16666666666666666,
+    -0.3333333333333333,
+    -0.16666666666666666,
+    -0.3333333333333333,
+    -0.16666666666666666,
+    -0.3333333333333333
+   ]
+  },
+  "cells": {
+   "5101/710001": {
+    "survival_delta": 0.5,
+    "return_gap": 38.30553316553901,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5101/711001": {
+    "survival_delta": 0.33333333333333337,
+    "return_gap": 25.968572064032127,
+    "p_cash_neg_gap": -0.3333333333333333
+   },
+   "5101/712001": {
+    "survival_delta": 0.33333333333333337,
+    "return_gap": 105.52597954937225,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5101/713001": {
+    "survival_delta": 0.6666666666666667,
+    "return_gap": 27.69262672835471,
+    "p_cash_neg_gap": -0.3333333333333333
+   },
+   "5202/710001": {
+    "survival_delta": 0.5,
+    "return_gap": 53.00546986844836,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5202/711001": {
+    "survival_delta": 0.6666666666666667,
+    "return_gap": 22.479621181416743,
+    "p_cash_neg_gap": -0.5
+   },
+   "5202/712001": {
+    "survival_delta": 0.33333333333333337,
+    "return_gap": 114.47088545519584,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5202/713001": {
+    "survival_delta": 0.6666666666666667,
+    "return_gap": 51.2517254080141,
+    "p_cash_neg_gap": -0.3333333333333333
+   },
+   "5303/710001": {
+    "survival_delta": 0.0,
+    "return_gap": 1.675769634636254,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5303/711001": {
+    "survival_delta": 0.16666666666666666,
+    "return_gap": 0.32467699290488067,
+    "p_cash_neg_gap": -0.3333333333333333
+   },
+   "5303/712001": {
+    "survival_delta": 0.16666666666666674,
+    "return_gap": -0.578599727505622,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5303/713001": {
+    "survival_delta": 0.33333333333333337,
+    "return_gap": 1.454225282253261,
+    "p_cash_neg_gap": -0.3333333333333333
+   }
+  }
+ },
+ "rules_full": {
+  "710001": {
+   "episodes": [
+    {
+     "died": true,
+     "death": "competitor_crush",
+     "ret": -0.988128202672228,
+     "months": 11,
+     "val": 0.011871797327771993,
+     "min_cash": -0.00946642409118173,
+     "neg_cash": true,
+     "dec_ms": 0.0034909105372869153
+    },
+    {
+     "died": true,
+     "death": "competitor_crush",
+     "ret": -0.9850540047226616,
+     "months": 16,
+     "val": 0.014945995277338328,
+     "min_cash": -0.03186680381116895,
+     "neg_cash": true,
+     "dec_ms": 0.002387500217082561
+    },
+    {
+     "died": true,
+     "death": "competitor_crush",
+     "ret": -0.9956806135643422,
+     "months": 11,
+     "val": 0.0043193864356576355,
+     "min_cash": -0.08902552931778215,
+     "neg_cash": true,
+     "dec_ms": 0.002136364690324461
+    },
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.402468219665629,
+     "months": 24,
+     "val": 0.097531780334371,
+     "min_cash": 0.3385196864055392,
+     "neg_cash": false,
+     "dec_ms": 0.0016999997569655534
+    },
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.3506595643506135,
+     "months": 24,
+     "val": 0.1493404356493865,
+     "min_cash": 0.43978021054591,
+     "neg_cash": false,
+     "dec_ms": 0.00306249982410615
+    },
+    {
+     "died": true,
+     "death": "regulated_out",
+     "ret": -0.974774648657019,
+     "months": 13,
+     "val": 0.025225351342980925,
+     "min_cash": -0.029572209164799773,
+     "neg_cash": true,
+     "dec_ms": 0.001553846511971922
+    }
+   ],
+   "survival": 0.0,
+   "p_cash_neg": 0.6666666666666666,
+   "mean_min_cash": 0.10306148842775277,
+   "mean_return": -0.782794208938749,
+   "mean_months": 16.5,
+   "mean_dec_ms": 0.002388520256289594
+  },
+  "711001": {
+   "episodes": [
+    {
+     "died": true,
+     "death": "bankrupt",
+     "ret": -0.9554156365883347,
+     "months": 20,
+     "val": 0.04458436341166539,
+     "min_cash": -0.025144797686518353,
+     "neg_cash": true,
+     "dec_ms": 0.0021200008632149547
+    },
+    {
+     "died": true,
+     "death": "competitor_crush",
+     "ret": -0.990202030421074,
+     "months": 12,
+     "val": 0.009797969578926043,
+     "min_cash": -0.1184984634116879,
+     "neg_cash": true,
+     "dec_ms": 0.00244999985928492
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 2.989765551546821,
+     "months": 24,
+     "val": 1.4948827757734104,
+     "min_cash": 0.9387439178504511,
+     "neg_cash": false,
+     "dec_ms": 0.0021583333970435583
+    },
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.32289574883233463,
+     "months": 24,
+     "val": 0.17710425116766534,
+     "min_cash": 0.585956482831699,
+     "neg_cash": false,
+     "dec_ms": 0.0011874991893516078
+    },
+    {
+     "died": true,
+     "death": "regulated_out",
+     "ret": -0.9913872572662001,
+     "months": 22,
+     "val": 0.00861274273379976,
+     "min_cash": -0.024767358688537827,
+     "neg_cash": true,
+     "dec_ms": 0.0013318179050904953
+    },
+    {
+     "died": true,
+     "death": "competitor_crush",
+     "ret": -0.9904617343317055,
+     "months": 12,
+     "val": 0.009538265668294585,
+     "min_cash": -0.09235099314276134,
+     "neg_cash": true,
+     "dec_ms": 0.0013833335591092084
+    }
+   ],
+   "survival": 0.16666666666666666,
+   "p_cash_neg": 0.6666666666666666,
+   "mean_min_cash": 0.21065646462544077,
+   "mean_return": -0.21009947598213805,
+   "mean_months": 19.0,
+   "mean_dec_ms": 0.0017718307955157907
+  },
+  "712001": {
+   "episodes": [
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.24521964308454086,
+     "months": 24,
+     "val": 0.25478035691545914,
+     "min_cash": 0.6192979987663385,
+     "neg_cash": false,
+     "dec_ms": 0.00262916667755538
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 3.5029186458845647,
+     "months": 24,
+     "val": 1.7514593229422823,
+     "min_cash": 0.9585736983698164,
+     "neg_cash": false,
+     "dec_ms": 0.0017416664377378765
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 19.867455750325995,
+     "months": 24,
+     "val": 9.933727875162997,
+     "min_cash": 1.3500960814802339,
+     "neg_cash": false,
+     "dec_ms": 0.0017749997217227549
+    },
+    {
+     "died": true,
+     "death": "bankrupt",
+     "ret": -0.9568666963764855,
+     "months": 24,
+     "val": 0.04313330362351455,
+     "min_cash": -0.021481704466667556,
+     "neg_cash": true,
+     "dec_ms": 0.0015041667514500052
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 3.456304594215988,
+     "months": 24,
+     "val": 1.728152297107994,
+     "min_cash": 0.6742614230135943,
+     "neg_cash": false,
+     "dec_ms": 0.0022333330586358593
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 3.0089489218551217,
+     "months": 24,
+     "val": 1.5044744609275609,
+     "min_cash": 1.1183359276238025,
+     "neg_cash": false,
+     "dec_ms": 0.002425000275252387
+    }
+   ],
+   "survival": 0.6666666666666666,
+   "p_cash_neg": 0.16666666666666666,
+   "mean_min_cash": 0.7831805707978531,
+   "mean_return": 4.77225692880344,
+   "mean_months": 24.0,
+   "mean_dec_ms": 0.002051388820392377
+  },
+  "713001": {
+   "episodes": [
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.4222177173572595,
+     "months": 24,
+     "val": 0.07778228264274051,
+     "min_cash": 0.23546026950057403,
+     "neg_cash": false,
+     "dec_ms": 0.0022124995666672476
+    },
+    {
+     "died": false,
+     "death": null,
+     "ret": 2.593508384523435,
+     "months": 24,
+     "val": 1.2967541922617174,
+     "min_cash": 0.9137914737089948,
+     "neg_cash": false,
+     "dec_ms": 0.0025583338659392516
+    },
+    {
+     "died": true,
+     "death": "bankrupt",
+     "ret": -0.9782026240860842,
+     "months": 14,
+     "val": 0.0217973759139158,
+     "min_cash": -0.06891624998516901,
+     "neg_cash": true,
+     "dec_ms": 0.002128570745948569
+    },
+    {
+     "died": true,
+     "death": "regulated_out",
+     "ret": -0.9627282854106421,
+     "months": 16,
+     "val": 0.0372717145893579,
+     "min_cash": -0.00766067992807834,
+     "neg_cash": true,
+     "dec_ms": 0.0020250001853128197
+    },
+    {
+     "died": true,
+     "death": "no_demand",
+     "ret": -0.3368233252574778,
+     "months": 24,
+     "val": 0.16317667474252215,
+     "min_cash": 0.5741033860756917,
+     "neg_cash": false,
+     "dec_ms": 0.002104166469507618
+    },
+    {
+     "died": true,
+     "death": "regulated_out",
+     "ret": -0.9797730598834301,
+     "months": 11,
+     "val": 0.020226940116569985,
+     "min_cash": -0.07666849552773795,
+     "neg_cash": true,
+     "dec_ms": 0.0021272723891095
+    }
+   ],
+   "survival": 0.16666666666666666,
+   "p_cash_neg": 0.5,
+   "mean_min_cash": 0.26168495064071257,
+   "mean_return": -0.18103943791190988,
+   "mean_months": 18.833333333333332,
+   "mean_dec_ms": 0.0021926405370808343
+  }
+ },
+ "ranker_full": {
+  "5101": {
+   "710001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9987150021231685,
+      "months": 13,
+      "val": 0.0012849978768314306,
+      "min_cash": -0.10798212394813805,
+      "neg_cash": true,
+      "dec_ms": 121.68013076958371
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9991410052904595,
+      "months": 15,
+      "val": 0.0008589947095405332,
+      "min_cash": -0.0036936125024790156,
+      "neg_cash": true,
+      "dec_ms": 126.87790666653504
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9995563881767496,
+      "months": 12,
+      "val": 0.0004436118232504665,
+      "min_cash": -0.025553272136589755,
+      "neg_cash": true,
+      "dec_ms": 131.61683333358573
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9991782842343915,
+      "months": 20,
+      "val": 0.0008217157656084367,
+      "min_cash": -0.08197742462202427,
+      "neg_cash": true,
+      "dec_ms": 88.65745499988407
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9998643223303767,
+      "months": 20,
+      "val": 0.00013567766962317308,
+      "min_cash": -0.008864499485525687,
+      "neg_cash": true,
+      "dec_ms": 150.89540499957366
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9956652853033892,
+      "months": 8,
+      "val": 0.0043347146966108505,
+      "min_cash": -0.04791914426091637,
+      "neg_cash": true,
+      "dec_ms": 67.76495000030991
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.04599834615927886,
+    "mean_return": -0.9986867145764226,
+    "mean_months": 14.666666666666666,
+    "mean_dec_ms": 114.58211346157869
+   },
+   "711001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.99865530407424,
+      "months": 14,
+      "val": 0.0013446959257599378,
+      "min_cash": -0.11233757556517257,
+      "neg_cash": true,
+      "dec_ms": 97.55977857145938
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9983684648108595,
+      "months": 13,
+      "val": 0.001631535189140431,
+      "min_cash": -0.032527342897497605,
+      "neg_cash": true,
+      "dec_ms": 79.48046923103483
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9996330103164011,
+      "months": 21,
+      "val": 0.00036698968359900934,
+      "min_cash": -0.0363024420950038,
+      "neg_cash": true,
+      "dec_ms": 80.7029047620225
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9994009902310459,
+      "months": 21,
+      "val": 0.0005990097689541272,
+      "min_cash": -0.095039267182908,
+      "neg_cash": true,
+      "dec_ms": 85.8380809522281
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9989797933989646,
+      "months": 9,
+      "val": 0.0010202066010353383,
+      "min_cash": -0.06451505767860898,
+      "neg_cash": true,
+      "dec_ms": 73.36484444426281
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9978999510871043,
+      "months": 14,
+      "val": 0.002100048912895641,
+      "min_cash": -0.053763088271530216,
+      "neg_cash": true,
+      "dec_ms": 148.57162142834568
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.06574746228178686,
+    "mean_return": -0.9988229189864359,
+    "mean_months": 15.333333333333334,
+    "mean_dec_ms": 94.25294989822555
+   },
+   "712001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9996978513290045,
+      "months": 20,
+      "val": 0.0003021486709955497,
+      "min_cash": -0.035853096621055985,
+      "neg_cash": true,
+      "dec_ms": 121.89146500004426
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9998639719201845,
+      "months": 24,
+      "val": 0.00013602807981555527,
+      "min_cash": -0.12370425064379448,
+      "neg_cash": true,
+      "dec_ms": 136.36754166645915
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.49882359206115706,
+      "months": 24,
+      "val": 0.0011764079388429216,
+      "min_cash": 1.5798247112217,
+      "neg_cash": false,
+      "dec_ms": 88.79045833327837
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9977296073444767,
+      "months": 19,
+      "val": 0.002270392655523419,
+      "min_cash": -0.007449952147587743,
+      "neg_cash": true,
+      "dec_ms": 81.45803157898818
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9979034479778401,
+      "months": 18,
+      "val": 0.002096552022159804,
+      "min_cash": -0.02055962267282331,
+      "neg_cash": true,
+      "dec_ms": 74.62234444372167
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9988741435819933,
+      "months": 21,
+      "val": 0.001125856418006757,
+      "min_cash": -0.10667349528772002,
+      "neg_cash": true,
+      "dec_ms": 103.98527142873111
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 0.8333333333333334,
+    "mean_min_cash": 0.21426404897478646,
+    "mean_return": -0.9154821023691092,
+    "mean_months": 21.0,
+    "mean_dec_ms": 101.1858520752038
+   },
+   "713001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9994878448851283,
+      "months": 19,
+      "val": 0.000512155114871597,
+      "min_cash": -0.05756629391840111,
+      "neg_cash": true,
+      "dec_ms": 112.91927368457485
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.998834005806329,
+      "months": 19,
+      "val": 0.0011659941936710925,
+      "min_cash": -0.03197689395412183,
+      "neg_cash": true,
+      "dec_ms": 91.98438421012007
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9970600569710018,
+      "months": 16,
+      "val": 0.002939943028998253,
+      "min_cash": -0.08397654995930556,
+      "neg_cash": true,
+      "dec_ms": 116.0936687499543
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9980883605736702,
+      "months": 14,
+      "val": 0.0019116394263297774,
+      "min_cash": -0.035944335184624795,
+      "neg_cash": true,
+      "dec_ms": 116.8221142852417
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9990775286258471,
+      "months": 18,
+      "val": 0.0009224713741528246,
+      "min_cash": -0.04991876913573061,
+      "neg_cash": true,
+      "dec_ms": 129.0333222227168
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9961424680474615,
+      "months": 12,
+      "val": 0.003857531952538398,
+      "min_cash": -0.07577720262106985,
+      "neg_cash": true,
+      "dec_ms": 101.26942500028235
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.05586000746220896,
+    "mean_return": -0.998115044151573,
+    "mean_months": 16.333333333333332,
+    "mean_dec_ms": 111.35369802548168
+   }
+  },
+  "5202": {
+   "710001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9988869949314119,
+      "months": 13,
+      "val": 0.0011130050685880424,
+      "min_cash": -0.07435077339092536,
+      "neg_cash": true,
+      "dec_ms": 101.24480769193795
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9997274727599588,
+      "months": 17,
+      "val": 0.00027252724004125174,
+      "min_cash": -0.03790581652337703,
+      "neg_cash": true,
+      "dec_ms": 80.07939999986453
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9997139431518725,
+      "months": 13,
+      "val": 0.0002860568481275576,
+      "min_cash": -0.07338939499752667,
+      "neg_cash": true,
+      "dec_ms": 82.78343076968807
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9999814935701619,
+      "months": 22,
+      "val": 1.850642983816069e-05,
+      "min_cash": -0.03805312566238919,
+      "neg_cash": true,
+      "dec_ms": 81.80762272769987
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -1.0,
+      "months": 18,
+      "val": 0.0,
+      "min_cash": -0.02122057300718362,
+      "neg_cash": true,
+      "dec_ms": 85.7592333332933
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9982637061513749,
+      "months": 9,
+      "val": 0.0017362938486250572,
+      "min_cash": -0.06912169384711188,
+      "neg_cash": true,
+      "dec_ms": 141.77786666793205
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.052340229571418956,
+    "mean_return": -0.99942893509413,
+    "mean_months": 15.333333333333334,
+    "mean_dec_ms": 95.57539353173597
+   },
+   "711001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9987083520310729,
+      "months": 14,
+      "val": 0.0012916479689269685,
+      "min_cash": -0.05926908660809585,
+      "neg_cash": true,
+      "dec_ms": 106.43817142824575
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9987696237607492,
+      "months": 13,
+      "val": 0.001230376239250819,
+      "min_cash": -0.019444150527070603,
+      "neg_cash": true,
+      "dec_ms": 147.97815384652216
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9999919612056909,
+      "months": 23,
+      "val": 8.038794309118171e-06,
+      "min_cash": -0.007216685149012719,
+      "neg_cash": true,
+      "dec_ms": 165.13591739124462
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9999711628613752,
+      "months": 21,
+      "val": 2.8837138624813748e-05,
+      "min_cash": -0.10962195334884524,
+      "neg_cash": true,
+      "dec_ms": 148.13769047603793
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9993303612760452,
+      "months": 9,
+      "val": 0.0006696387239547659,
+      "min_cash": -0.05103648755437787,
+      "neg_cash": true,
+      "dec_ms": 73.52577777863998
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9990436017820908,
+      "months": 14,
+      "val": 0.0009563982179092446,
+      "min_cash": -0.03207014318006801,
+      "neg_cash": true,
+      "dec_ms": 75.00254999987581
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.04644308439457837,
+    "mean_return": -0.9993025104861708,
+    "mean_months": 15.666666666666666,
+    "mean_dec_ms": 119.3697101534277
+   },
+   "712001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.49926239984996057,
+      "months": 24,
+      "val": 0.0007376001500393909,
+      "min_cash": 0.6350354485942513,
+      "neg_cash": false,
+      "dec_ms": 133.60992916614123
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.4994486840468057,
+      "months": 24,
+      "val": 0.000551315953194345,
+      "min_cash": 0.45715702878916276,
+      "neg_cash": false,
+      "dec_ms": 92.55052083320454
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.49822162298513556,
+      "months": 24,
+      "val": 0.0017783770148644374,
+      "min_cash": 0.7395067365627432,
+      "neg_cash": false,
+      "dec_ms": 88.67220833326428
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9988456609867798,
+      "months": 19,
+      "val": 0.0011543390132202078,
+      "min_cash": -0.00188093619750411,
+      "neg_cash": true,
+      "dec_ms": 84.22652105237879
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -1.0,
+      "months": 20,
+      "val": 1.8589948126783727e-30,
+      "min_cash": -0.015075071069958396,
+      "neg_cash": true,
+      "dec_ms": 71.2390000002415
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9997831965688838,
+      "months": 22,
+      "val": 0.0002168034311163135,
+      "min_cash": -0.07997580209125549,
+      "neg_cash": true,
+      "dec_ms": 99.53817272732769
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 0.5,
+    "mean_min_cash": 0.28912790076457323,
+    "mean_return": -0.7492602607395943,
+    "mean_months": 22.166666666666668,
+    "mean_dec_ms": 94.97272535209301
+   },
+   "713001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -1.0,
+      "months": 19,
+      "val": 0.0,
+      "min_cash": -0.06712598773767772,
+      "neg_cash": true,
+      "dec_ms": 117.17119999976651
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9998279131232382,
+      "months": 20,
+      "val": 0.00017208687676171567,
+      "min_cash": -0.09263816184398074,
+      "neg_cash": true,
+      "dec_ms": 118.99837499968271
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9989187823500598,
+      "months": 16,
+      "val": 0.0010812176499402166,
+      "min_cash": -0.06083245584160436,
+      "neg_cash": true,
+      "dec_ms": 117.85785625011158
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9988718586796747,
+      "months": 15,
+      "val": 0.0011281413203253579,
+      "min_cash": -0.06683578350978069,
+      "neg_cash": true,
+      "dec_ms": 88.1467333335119
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9999425178389717,
+      "months": 19,
+      "val": 5.748216102831397e-05,
+      "min_cash": -0.09166771186307768,
+      "neg_cash": true,
+      "dec_ms": 80.02354736871845
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9972826621135773,
+      "months": 13,
+      "val": 0.0027173378864226018,
+      "min_cash": -0.07687497053902673,
+      "neg_cash": true,
+      "dec_ms": 79.02101538386958
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 1.0,
+    "mean_min_cash": -0.07599584522252466,
+    "mean_return": -0.9991406223509204,
+    "mean_months": 17.0,
+    "mean_dec_ms": 100.20312122261011
+   }
+  },
+  "5303": {
+   "710001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9864833227000658,
+      "months": 19,
+      "val": 0.013516677299934268,
+      "min_cash": -0.061411142139045465,
+      "neg_cash": true,
+      "dec_ms": 90.53985263170416
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.4596599785965596,
+      "months": 24,
+      "val": 0.040340021403440444,
+      "min_cash": 0.5107486652138573,
+      "neg_cash": false,
+      "dec_ms": 160.47150416640457
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9945613027632894,
+      "months": 17,
+      "val": 0.005438697236710685,
+      "min_cash": -0.057466779718126706,
+      "neg_cash": true,
+      "dec_ms": 90.76226470578523
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.20035492457848247,
+      "months": 24,
+      "val": 0.2996450754215175,
+      "min_cash": 0.9539091731724808,
+      "neg_cash": false,
+      "dec_ms": 87.45279583323888
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.2504126234066185,
+      "months": 24,
+      "val": 0.24958737659338148,
+      "min_cash": 0.9246064288886738,
+      "neg_cash": false,
+      "dec_ms": 94.95187083348355
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9816050019758702,
+      "months": 13,
+      "val": 0.018394998024129798,
+      "min_cash": -0.017001758061813817,
+      "neg_cash": true,
+      "dec_ms": 129.9624153848876
+     }
+    ],
+    "survival": 0.0,
+    "p_cash_neg": 0.5,
+    "mean_min_cash": 0.37556409789267103,
+    "mean_return": -0.645512859003481,
+    "mean_months": 20.166666666666668,
+    "mean_dec_ms": 109.02345059258403
+   },
+   "711001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.32306546699407557,
+      "months": 24,
+      "val": 0.17693453300592446,
+      "min_cash": 0.7829523495287342,
+      "neg_cash": false,
+      "dec_ms": 97.51813333347552
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9880658956906961,
+      "months": 19,
+      "val": 0.011934104309303802,
+      "min_cash": -0.04564648933503403,
+      "neg_cash": true,
+      "dec_ms": 77.26934736829686
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 2.331813159080875,
+      "months": 24,
+      "val": 1.1659065795404375,
+      "min_cash": 1.1944990537894289,
+      "neg_cash": false,
+      "dec_ms": 112.03785416698035
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 0.7566437305732818,
+      "months": 24,
+      "val": 0.3783218652866409,
+      "min_cash": 1.1334261852475125,
+      "neg_cash": false,
+      "dec_ms": 121.79785833359347
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9950254454450047,
+      "months": 10,
+      "val": 0.004974554554995156,
+      "min_cash": -0.05438866262111301,
+      "neg_cash": true,
+      "dec_ms": 80.92352000021492
+     },
+     {
+      "died": true,
+      "death": "competitor_crush",
+      "ret": -0.9876328561356358,
+      "months": 20,
+      "val": 0.012367143864364303,
+      "min_cash": -0.027370155701731957,
+      "neg_cash": true,
+      "dec_ms": 76.37718499954644
+     }
+    ],
+    "survival": 0.3333333333333333,
+    "p_cash_neg": 0.5,
+    "mean_min_cash": 0.49724538015129943,
+    "mean_return": -0.034222129101875866,
+    "mean_months": 20.166666666666668,
+    "mean_dec_ms": 94.32064970035127
+   },
+   "712001": {
+    "episodes": [
+     {
+      "died": false,
+      "death": null,
+      "ret": 0.7353315397848983,
+      "months": 24,
+      "val": 0.36766576989244915,
+      "min_cash": 0.9856465597289849,
+      "neg_cash": false,
+      "dec_ms": 95.37288750001001
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 2.984831294159764,
+      "months": 24,
+      "val": 1.492415647079882,
+      "min_cash": 1.2455529603570266,
+      "neg_cash": false,
+      "dec_ms": 84.93372083330541
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 8.643314919736836,
+      "months": 24,
+      "val": 4.321657459868418,
+      "min_cash": 1.6322968579190813,
+      "neg_cash": false,
+      "dec_ms": 148.90110000017862
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.29574770439209164,
+      "months": 24,
+      "val": 0.2042522956079084,
+      "min_cash": 0.7023996905455249,
+      "neg_cash": false,
+      "dec_ms": 91.43315833352972
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 2.695747009288675,
+      "months": 24,
+      "val": 1.3478735046443375,
+      "min_cash": 0.47682367904248935,
+      "neg_cash": false,
+      "dec_ms": 86.45660416626318
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 2.884894333955573,
+      "months": 24,
+      "val": 1.4424471669777865,
+      "min_cash": 1.0331171266487493,
+      "neg_cash": false,
+      "dec_ms": 85.46508750032444
+     }
+    ],
+    "survival": 0.8333333333333334,
+    "p_cash_neg": 0.0,
+    "mean_min_cash": 1.0126394790403093,
+    "mean_return": 2.9413952320889423,
+    "mean_months": 24.0,
+    "mean_dec_ms": 98.76042638893523
+   },
+   "713001": {
+    "episodes": [
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.34230991976322195,
+      "months": 24,
+      "val": 0.15769008023677805,
+      "min_cash": 0.9199825723715019,
+      "neg_cash": false,
+      "dec_ms": 95.63044166710218
+     },
+     {
+      "died": false,
+      "death": null,
+      "ret": 2.449964362871495,
+      "months": 24,
+      "val": 1.2249821814357476,
+      "min_cash": 1.1974794115613456,
+      "neg_cash": false,
+      "dec_ms": 87.80652083320699
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.45609402074714794,
+      "months": 24,
+      "val": 0.043905979252852084,
+      "min_cash": 0.252434933499316,
+      "neg_cash": false,
+      "dec_ms": 98.62035833354336
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.3663750617810662,
+      "months": 24,
+      "val": 0.13362493821893376,
+      "min_cash": 0.6957100625295087,
+      "neg_cash": false,
+      "dec_ms": 137.36361666633456
+     },
+     {
+      "died": true,
+      "death": "no_demand",
+      "ret": -0.20622785841266367,
+      "months": 24,
+      "val": 0.29377214158733633,
+      "min_cash": 1.0365621551633952,
+      "neg_cash": false,
+      "dec_ms": 88.70764583343771
+     },
+     {
+      "died": true,
+      "death": "regulated_out",
+      "ret": -0.9732990669301224,
+      "months": 19,
+      "val": 0.026700933069877766,
+      "min_cash": -0.006039022251979623,
+      "neg_cash": true,
+      "dec_ms": 71.80891052638272
+     }
+    ],
+    "survival": 0.16666666666666666,
+    "p_cash_neg": 0.16666666666666666,
+    "mean_min_cash": 0.6826883521455147,
+    "mean_return": 0.01760973920621221,
+    "mean_months": 23.166666666666668,
+    "mean_dec_ms": 96.65624897666792
+   }
+  }
+ },
+ "full_repair_summary": {
+  "survival_delta": {
+   "mean": -0.13888888888888887,
+   "se": 0.07901256488465665,
+   "ci95": [
+    -0.29375351606281586,
+    0.01597573828503815
+   ],
+   "n": 12,
+   "values": [
+    0.0,
+    -0.16666666666666666,
+    -0.6666666666666666,
+    -0.16666666666666666,
+    0.0,
+    -0.16666666666666666,
+    -0.6666666666666666,
+    -0.16666666666666666,
+    0.0,
+    0.16666666666666666,
+    0.16666666666666674,
+    0.0
+   ]
+  },
+  "return_gap": {
+   "mean": -1.3478283786230407,
+   "se": 0.5976880630421708,
+   "ci95": [
+    -2.519296982185695,
+    -0.17635977506038603
+   ],
+   "n": 12,
+   "values": [
+    -0.2158925056376736,
+    -0.7887234430042979,
+    -5.6877390311725495,
+    -0.8170756062396631,
+    -0.21663472615538104,
+    -0.7892030345040327,
+    -5.521517189543034,
+    -0.8181011844390105,
+    0.13728134993526797,
+    0.1758773468802622,
+    -1.8308616967144977,
+    0.19864917711812208
+   ]
+  },
+  "p_cash_neg_gap": {
+   "mean": 0.20833333333333337,
+   "se": 0.09429206364266968,
+   "ci95": [
+    0.0235208885937008,
+    0.3931457780729659
+   ],
+   "n": 12,
+   "values": [
+    0.33333333333333337,
+    0.33333333333333337,
+    0.6666666666666667,
+    0.5,
+    0.33333333333333337,
+    0.33333333333333337,
+    0.33333333333333337,
+    0.5,
+    -0.16666666666666663,
+    -0.16666666666666663,
+    -0.16666666666666666,
+    -0.33333333333333337
+   ]
+  },
+  "cells": {
+   "5101/710001": {
+    "survival_delta": 0.0,
+    "return_gap": -0.2158925056376736,
+    "p_cash_neg_gap": 0.33333333333333337
+   },
+   "5101/711001": {
+    "survival_delta": -0.16666666666666666,
+    "return_gap": -0.7887234430042979,
+    "p_cash_neg_gap": 0.33333333333333337
+   },
+   "5101/712001": {
+    "survival_delta": -0.6666666666666666,
+    "return_gap": -5.6877390311725495,
+    "p_cash_neg_gap": 0.6666666666666667
+   },
+   "5101/713001": {
+    "survival_delta": -0.16666666666666666,
+    "return_gap": -0.8170756062396631,
+    "p_cash_neg_gap": 0.5
+   },
+   "5202/710001": {
+    "survival_delta": 0.0,
+    "return_gap": -0.21663472615538104,
+    "p_cash_neg_gap": 0.33333333333333337
+   },
+   "5202/711001": {
+    "survival_delta": -0.16666666666666666,
+    "return_gap": -0.7892030345040327,
+    "p_cash_neg_gap": 0.33333333333333337
+   },
+   "5202/712001": {
+    "survival_delta": -0.6666666666666666,
+    "return_gap": -5.521517189543034,
+    "p_cash_neg_gap": 0.33333333333333337
+   },
+   "5202/713001": {
+    "survival_delta": -0.16666666666666666,
+    "return_gap": -0.8181011844390105,
+    "p_cash_neg_gap": 0.5
+   },
+   "5303/710001": {
+    "survival_delta": 0.0,
+    "return_gap": 0.13728134993526797,
+    "p_cash_neg_gap": -0.16666666666666663
+   },
+   "5303/711001": {
+    "survival_delta": 0.16666666666666666,
+    "return_gap": 0.1758773468802622,
+    "p_cash_neg_gap": -0.16666666666666663
+   },
+   "5303/712001": {
+    "survival_delta": 0.16666666666666674,
+    "return_gap": -1.8308616967144977,
+    "p_cash_neg_gap": -0.16666666666666666
+   },
+   "5303/713001": {
+    "survival_delta": 0.0,
+    "return_gap": 0.19864917711812208,
+    "p_cash_neg_gap": -0.33333333333333337
+   }
+  }
+ },
+ "classification_details": {
+  "legacy_mean": 0.38888888888888895,
+  "full_mean": -0.13888888888888887,
+  "retention": -0.35714285714285704,
+  "full_ci95": [
+   -0.29375351606281586,
+   0.01597573828503815
+  ],
+  "promotion_delta": 0.15,
+  "retention_floor": 0.5
+ },
+ "verdict": "RANKER_EDGE_SEMANTICS_SENSITIVE",
+ "wall_seconds": 139.77135920524597,
+ "finished_at": "2026-12-13T23:25:49+0300",
+ "final": true
+}

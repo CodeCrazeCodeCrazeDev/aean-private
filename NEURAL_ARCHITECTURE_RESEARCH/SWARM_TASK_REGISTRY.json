@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -904,7 +904,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
-          "sha256": "53e4452c624f32cd27655927b1035a8ea72fc016c145a3a72617c8d7d7ec6442",
+          "sha256": "489f0db9f3e893a03147bb6b019eed24b923837582918c3231cce783bcd10c33",
           "state": "registry_validated"
         }
       ],
@@ -1806,7 +1806,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "97e58d96cec1cfa645fe1f6cedab774279d5531059fca021f631bae01ce949b0",
+          "sha256": "b88b826490a953eab7a4fdb853b6bf660f104509d709412249ca532a7af60a27",
           "state": "rejected_hypothesis_and_execution_decision_register"
         },
         {
@@ -2675,9 +2675,95 @@
         "one-shot policies are simple controls rather than adaptive pricing strategies",
         "does not re-evaluate learned rankers"
       ]
+    },
+    {
+      "task_id": "T-20261213-ranker-price-semantics-sensitivity",
+      "worker_ids": [
+        "W06",
+        "W12"
+      ],
+      "state": "measured_semantics_sensitive",
+      "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+      "candidate_architecture": "ranker_ordering_trt_w06_defer.frozen_price_semantics_sensitivity",
+      "research_hypothesis": "The frozen trt_w06_defer shifted-ToM survival edge is not robust across declared competitor-price/churn semantics sensitivity bounds.",
+      "experiment_configuration": {
+        "protocol": "ranker-price-semantics-sensitivity-v1",
+        "output": "data/ranker_price_semantics_sensitivity.json",
+        "smoke_output": "data/ranker_price_semantics_sensitivity_smoke.json",
+        "training": "none",
+        "reference_input": "data/ranker_tom_response_ablation.json"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic paired shifted-ToM episodes using frozen checkpoints",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "design": "predeclared canonical eval seeds and frozen training checkpoints; no post-hoc selection"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/ranker_price_semantics_sensitivity.json",
+          "sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+          "state": "measured_selected_artifact"
+        },
+        {
+          "path": "scripts/ranker_price_semantics_sensitivity.py",
+          "sha256": "57f713f9b160d537d87cb03a547e08507ca2711c24211b76d8cb7fde682988d3",
+          "role": "implementation"
+        },
+        {
+          "path": "data/ranker_price_semantics_sensitivity_smoke.json",
+          "sha256": "cb2abc4bd181a9fc937a729e4c9a8fc8eeccce827ffe4ba531914c5bdd33f2ae",
+          "role": "smoke artifact"
+        },
+        {
+          "path": "data/ranker_tom_response_ablation.json",
+          "sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+          "role": "exact legacy reference artifact"
+        }
+      ],
+      "measured_result": {
+        "verdict": "RANKER_EDGE_SEMANTICS_SENSITIVE",
+        "legacy_survival_delta_mean": 0.38888888888888895,
+        "full_repair_survival_delta_mean": -0.13888888888888887,
+        "full_repair_survival_delta_ci95": [
+          -0.29375351606281586,
+          0.01597573828503815
+        ],
+        "retention": -0.35714285714285704,
+        "full_repair_return_gap_mean": -1.3478283786230407,
+        "full_repair_p_cash_neg_gap_mean": 0.20833333333333337,
+        "wall_seconds": 139.77135920524597,
+        "interpretation": "strongest frozen synthetic ranker evidence is not robust across the declared semantics bound; this closes valuation-ranker promotion interpretation further but does not validate full-repair economics"
+      },
+      "acceptance_criteria": {
+        "completion": "exact legacy reference validated; full-repair paired rules and frozen checkpoints measured across all predeclared cells; verdict classified under frozen thresholds"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 10,
+        "measured_runtime_seconds": 139.77135920524597,
+        "max_runtime_minutes": 20,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "research_dependencies": [
+        "ranker-tom-response-ablation-v1",
+        "econ-price-repair-sensitivity-v2"
+      ],
+      "known_limitations": [
+        "only shifted_ToM horizon24 defer context",
+        "full repair is a sensitivity bound rather than validated economics",
+        "evaluates frozen checkpoints only; does not measure whether retraining under a semantics ensemble could adapt",
+        "artifact does not contain action traces, so no mechanistic behavior claim is made",
+        "legacy artifact was reused after exact hash/protocol validation rather than rerun"
+      ]
     }
   ],
-  "updated_at": "2026-12-13T23:25:00+03:00",
+  "updated_at": "2026-12-13T23:30:00+03:00",
   "workers": [
     {
       "active_task": null,

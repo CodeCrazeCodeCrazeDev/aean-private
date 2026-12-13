@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "boundaries": {
     "external_actions": "none",
     "neural_training": "inactive except explicitly budgeted synthetic diagnostics; current wave uses no neural training",
@@ -121,6 +121,15 @@
       "paid_credits": 0,
       "training": "none",
       "note": "corrected fixed-policy sensitivity-bound replication with one-shot controls"
+    },
+    "ranker-price-semantics-sensitivity-v1": {
+      "status": "measured",
+      "actual_wall_seconds": 139.77135920524597,
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+      "external_actions": false,
+      "paid_credits": 0,
+      "training": "none",
+      "note": "eval-only frozen-checkpoint sensitivity-bound test; legacy cells reused after exact hash/protocol validation"
     }
   },
   "hardware": {
@@ -154,5 +163,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T23:25:00+03:00"
+  "updated_at": "2026-12-13T23:32:00+03:00"
 }

@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "hypotheses": [
     {
       "baselines": [
@@ -456,9 +456,43 @@
       "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
       "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
       "measured_outcome": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE; exact legacy overlap replication max diff 0.0; ratio mode produced downward moves in both tables. Only two overlapping repeated-hike cells had positive legacy h72 excess: in-distribution price_mod +0.597 and shifted-ToM price_mod +43.735. Both became negative under ratio_only, churn_only and full_repair; tom_repair_only did not attenuate. One-shot diagnostics reversed ordering across semantics: legacy shifted-ToM one-shot hike exceeded cut (+10.00 vs +9.22), while full-repair cut exceeded hike (+2.66 vs +1.85)."
+    },
+    {
+      "hypothesis_id": "H-RANKER-SEMPRICE-001",
+      "hypothesis": "The frozen trt_w06_defer shifted-ToM survival edge is not robust across the declared competitor-price/churn semantics sensitivity bound: under full repair its paired survival advantage over fresh rules will fall below the +0.15 promotion threshold or below half of its legacy effect, while its return gap remains near zero or negative.",
+      "experiment_protocol": "ranker-price-semantics-sensitivity-v1",
+      "baselines": [
+        "fresh rules_policy inside full-repair semantics",
+        "exact legacy cells reused from ranker-tom-response-ablation-v1 after protocol/hash validation",
+        "same frozen trt_w06 checkpoints and canonical eval seeds"
+      ],
+      "falsification_criteria": [
+        "legacy reference artifact protocol does not match exactly",
+        "full-repair survival delta remains at least +0.15, retains at least half the legacy effect, and has positive lower 95% CI",
+        "implementation mutates frozen checkpoints or canonical artifacts"
+      ],
+      "predeclared_prediction": "survival delta will attenuate materially and likely fall below +0.15 because price-sensitive churn punishes repeated hikes; return gap will remain near zero or negative; if survival instead remains strong, the ranker retains a bounded strategic-adaptation claim within the sensitivity family",
+      "status": "measured_supported_bounded_sensitivity",
+      "resource_budget": "about 10 CPU-minutes expected; eval-only, no training/network/spend",
+      "worker_lane": "W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "measured_at": "2026-12-13T23:25:49+03:00",
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+      "measured_result": {
+        "verdict": "RANKER_EDGE_SEMANTICS_SENSITIVE",
+        "legacy_survival_delta_mean": 0.38888888888888895,
+        "full_repair_survival_delta_mean": -0.13888888888888887,
+        "full_repair_survival_delta_ci95": [
+          -0.29375351606281586,
+          0.01597573828503815
+        ],
+        "retention": -0.35714285714285704,
+        "full_repair_return_gap_mean": -1.3478283786230407,
+        "full_repair_p_cash_neg_gap_mean": 0.20833333333333337,
+        "interpretation": "the predeclared sensitivity prediction was supported: the frozen synthetic survival edge is not robust across the declared full price/churn semantics bound; neither arm is validated economics"
+      }
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T23:25:00+03:00"
+  "updated_at": "2026-12-13T23:30:00+03:00"
 }

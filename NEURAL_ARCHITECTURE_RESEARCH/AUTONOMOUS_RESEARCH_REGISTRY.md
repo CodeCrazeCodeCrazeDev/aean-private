@@ -13,7 +13,7 @@ No neural architecture is qualified for AEAN's operating policy. The operating b
 | Branch | State | Evidence and scope | Next action |
 |---|---|---|---|
 | Deterministic rules + statistical forecast/controller | `QUALIFIED_WITH_SCOPE` as current baseline | Rules remain safest general baseline in tested economy; neural forecast loses to persistence on most fields `[MEASURED]` | Preserve as control in every experiment |
-| `trt_w06_defer` ordering-trained ranker + citizen gate | `QUALIFIED_WITH_SCOPE` narrowed — advantage is artifact-mediated | First arm to clear frozen promotion rule; replicated ToM survival wins. Three defect probes measured: cap halves mix but loses edge (action-mix-audit-v1); reachable cut ignored (grid-cut-mix-v1); delayed-return labels de-spam but destroy the edge 1:1 (ranker-delayed-reward-v1) — the advantage decomposes to myopic price aggression `[MEASURED]` | Do not deploy; the ToM edge is a myopia artifact, not decision intelligence; rules/statistical baseline is the honest default for this endpoint |
+| `trt_w06_defer` ordering-trained ranker + citizen gate | `SYNTHETIC_EDGE_NOT_SEMANTICS_ROBUST` — no architecture-promotion evidence | First arm to clear frozen promotion rule; replicated ToM survival wins. Three defect probes measured: cap halves mix but loses edge (action-mix-audit-v1); reachable cut ignored (grid-cut-mix-v1); delayed-return labels de-spam but destroy the edge 1:1 (ranker-delayed-reward-v1) — the advantage decomposes to myopic price aggression `[MEASURED]` | Do not deploy or promote; the edge is not robust across declared price/churn sensitivity bounds and rules/statistical controls remain the honest default |
 | Counterfactual ordering representation | `RESEARCH_CANDIDATE_IDENTIFIED`; ordinary token-sequence GRU retained | Head-level gated-write transfer replicated (+0.0546), but paired raw-PUCT and defer-context tests failed: pooled gated-vs-GRU survival -0.079 and -0.037 respectively `[MEASURED]` | Keep GRU head-level baseline; close this gated-write decision branch without a new mechanism hypothesis |
 | Looped-deliberation GRU (`gru2`) | `REJECTED` | No table cleared +0.15 paired survival; DELETE-L3 verdict `[MEASURED]` | Do not revive without new mechanism hypothesis |
 | Loop Transformer central loop | `REJECTED` at tiny tested scale | loop-ablation-v1 LOOP-NEUTRAL; convert-then-loop v2 CONVERT-NEUTRAL `[MEASURED]` | No further loop-only scaling |
@@ -110,6 +110,13 @@ hypothesis.
 Until a re-open condition is met, the program's correct state is
 `NO_QUALIFIED_ARCHITECTURE` with rules+statistical controls as the
 operating baseline — not continued architecture screening.
+
+
+## Post-report ranker sensitivity closure (2026-12-13) `[MEASURED]`
+
+`ranker-price-semantics-sensitivity-v1` adds the missing learned-arm sensitivity measurement to the endpoint bound. Exact legacy reference validation passed, but frozen `trt_w06_defer` moved from +0.3889 paired survival delta under legacy semantics to -0.1389 under full price/churn repair (95% CI -0.2938..+0.0160). Verdict `RANKER_EDGE_SEMANTICS_SENSITIVE`. This supersedes any residual reading of the synthetic promotion as architecture evidence. It is a frozen-checkpoint sensitivity result only: it does not validate the repaired economy, does not test retraining under a semantics ensemble, and does not count toward independent qualification.
+
+Decision consequence: valuation-ranker probes on a single simulator-semantics arm are closed as low-information. Constructor residuals and sensitivity-aware evaluation design are now the active unblocked frontier.
 
 ## Executable neural-research decision (2026-12-12) `[MEASURED]`/`[REPO]`
 

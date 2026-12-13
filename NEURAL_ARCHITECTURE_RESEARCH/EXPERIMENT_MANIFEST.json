@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T23:25:00+03:00",
+  "updated_eat": "2026-12-13T23:30:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -4120,7 +4120,95 @@
       "implementation_sha256": "3fa6dd066434ff62a178627cb4281c5ebc6ae817913f3df80edd2f6a74a658c4",
       "wall_seconds": 40.8249626159668,
       "result": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE. Legacy replication exact (max diff 0.0). In both positive legacy repeated-moderate-hike cells, excess over WAIT became negative under ratio_only, churn_only and full_repair; recursive cold-start/window repair alone did not attenuate. One-shot controls show the endpoint is not simply \u201call price increases are artifactual\u201d: full-repair shifted-ToM h72 cut outperforming hike (+2.66 vs +1.85) is directionally plausible, whereas legacy favors hike (+10.00 vs +9.22). Interpretation is a sensitivity bound: repeated-compounding ranker/price conclusions are not stable across explicit simulator-semantics arms."
+    },
+    {
+      "protocol": "ranker-price-semantics-sensitivity-v1",
+      "status": "MEASURED",
+      "predeclared": "2026-12-13T23:19:00+03:00",
+      "hypothesis": "The frozen trt_w06_defer ToM survival edge is not robust across declared price/churn semantics sensitivity bounds.",
+      "target_project": "AEAN",
+      "candidate_architecture": "ranker_ordering_trt_w06_defer.frozen_price_semantics_sensitivity",
+      "baselines": [
+        "fresh rules_policy within full-repair semantics",
+        "exact legacy paired cells reused from ranker-tom-response-ablation-v1",
+        "same frozen GRU checkpoints"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic paired shifted-ToM episodes using frozen checkpoints",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time plus data/ranker_tom_response_ablation.json",
+        "source_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1"
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/ranker_price_semantics_sensitivity.py",
+        "arm": "trt_w06_defer",
+        "table": "shifted_tom",
+        "measured_semantics": {
+          "full_repair": {
+            "competitor_price_param_mode": "ratio",
+            "churn_price_sensitivity": 0.05,
+            "tom_min_observations": 3,
+            "tom_counts_windowed": true
+          }
+        },
+        "reference_semantics": "legacy cells reused exactly from ranker-tom-response-ablation-v1",
+        "ckpts": [
+          "data/ranker_ordering_trt_s5101.pt",
+          "data/ranker_ordering_trt_s5202.pt",
+          "data/ranker_ordering_trt_s5303.pt"
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001
+        ],
+        "episodes_per_table": 6,
+        "horizon": 24,
+        "sims": 16,
+        "depth": 2,
+        "transition": "persist"
+      },
+      "evaluation_metrics": [
+        "paired survival delta versus rules",
+        "return gap",
+        "p_cash_neg gap",
+        "per-cell deltas",
+        "legacy-reference protocol/hash validation"
+      ],
+      "verdict_rule": "RANKER_EDGE_SEMANTICS_ROBUST_BOUNDED if full-repair mean survival delta >= +0.15, retains >=50% of legacy mean +0.3889, and lower 95% CI > 0. RANKER_EDGE_SEMANTICS_SENSITIVE if mean < +0.15, retention <50%, or upper CI <=0. Otherwise RANKER_EDGE_SEMANTICS_MIXED. Return/cash-tail gaps are secondary diagnostics.",
+      "failure_criteria": [
+        "altering canonical artifacts or checkpoints",
+        "treating full repair as validated economic truth",
+        "claiming independent qualification from either outcome",
+        "changing eval seeds/checkpoints after results"
+      ],
+      "expected_resource_consumption": "about 10 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/ranker_price_semantics_sensitivity.json",
+      "smoke_test": "passed SMOKE_PLUMBING_ONLY in 0.165s; scientific classification disabled for smoke",
+      "research_dependencies": [
+        "ranker-tom-response-ablation-v1",
+        "econ-price-repair-sensitivity-v2"
+      ],
+      "known_limitations": [
+        "only shifted_ToM horizon24 defer context",
+        "full repair is a sensitivity bound, not validated economics",
+        "does not measure raw PUCT or other architecture families",
+        "legacy cells are reused rather than rerun because exact legacy semantics are preserved"
+      ],
+      "measured_at": "2026-12-13T23:25:49+03:00",
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+      "smoke_artifact_sha256": "cb2abc4bd181a9fc937a729e4c9a8fc8eeccce827ffe4ba531914c5bdd33f2ae",
+      "implementation_sha256": "57f713f9b160d537d87cb03a547e08507ca2711c24211b76d8cb7fde682988d3",
+      "wall_seconds": 139.77135920524597,
+      "result": "RANKER_EDGE_SEMANTICS_SENSITIVE. Exact legacy reference protocol/hash validation passed. Frozen trt_w06_defer pooled shifted-ToM survival delta versus paired rules moved from +0.3889 under legacy semantics to -0.1389 under full repair (95% CI -0.2938..+0.0160; retention -0.357). Return gap under full repair was -1.348 and cash-negative-tail gap worsened by +0.208. This is a sensitivity bound on the strongest frozen synthetic learned arm, not proof that full-repair economics are correct and not independent qualification. Train-seed heterogeneity was substantial (s5101/s5202 zero survival in every full-repair eval seed; s5303 retained positive survival in three of four), but no action-trace mechanism claim is made."
     }
   ],
-  "updated_at": "2026-12-13T23:25:00+03:00"
+  "updated_at": "2026-12-13T23:30:00+03:00"
 }

@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "entries": [
     {
       "evidence_refs": [
@@ -116,9 +116,20 @@
       ],
       "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
       "lesson": "do not interpret repeated price-compounding behavior or ranker valuation gains as economic intelligence unless conclusions survive explicit competitor-price/churn semantics; sensitivity bounds are not validation of any one repaired economy"
+    },
+    {
+      "hypothesis_id": "H-RANKER-SEMPRICE-001-ROBUSTNESS",
+      "hypothesis": "the frozen trt_w06_defer synthetic survival edge is robust enough across declared simulator price/churn semantics to remain architecture-promotion evidence",
+      "status": "rejected_bounded_sensitivity_family",
+      "evidence_refs": [
+        "data/ranker_price_semantics_sensitivity.json",
+        "data/ranker_tom_response_ablation.json"
+      ],
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+      "lesson": "a positive edge inside one simulator-semantics arm is not architectural evidence when the sign reverses across explicit competitor-price/churn bounds; future ranker evaluation must use sensitivity-aware endpoints rather than a single frozen economy semantics"
     }
   ],
   "interpretation": "index of bounded/terminal negative hypotheses; authoritative narrative remains NEGATIVE_RESULTS_REGISTRY.md and raw artifacts",
   "schema": "failed-hypotheses-index-v1",
-  "updated_at": "2026-12-13T23:25:00+03:00"
+  "updated_at": "2026-12-13T23:32:00+03:00"
 }

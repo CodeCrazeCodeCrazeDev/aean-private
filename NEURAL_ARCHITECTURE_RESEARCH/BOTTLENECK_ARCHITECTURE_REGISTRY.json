@@ -1,7 +1,7 @@
 {
   "registry_id": "bottleneck-architecture-registry-v1",
-  "updated_at": "2026-12-13T14:20:00+03:00",
-  "baseline_commit": "25f3d26",
+  "updated_at": "2026-12-13T23:30:00+03:00",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "qualification_boundary": {
     "entries_are_hypotheses_not_approved_implementation_targets": true,
@@ -219,15 +219,19 @@
         {
           "evidence": "synthetic citizens/cohorts are not validated human populations",
           "label": "REPO"
+        },
+        {
+          "label": "MEASURED",
+          "evidence": "ranker-price-semantics-sensitivity-v1: frozen trt_w06_defer survival delta moved from +0.3889 legacy to -0.1389 under full price/churn repair, verdict RANKER_EDGE_SEMANTICS_SENSITIVE"
         }
       ],
       "bottleneck_assessment": "the key weakness is substrate/generalization mismatch: adaptive opponent structure does not transfer automatically to population-level demand",
       "simple_or_data_resolution": "separate opponent-aware and demand-aware controllers, then compare against rules with matched budgets",
       "neural_advantage_hypothesis": "a compact opponent/demand representation could be tested if it predicts the measured substrate mismatch better than hand-specified regime features",
-      "status": "validity_artifact_blocking_interpretation",
+      "status": "semantics_sensitivity_blocking_architecture_interpretation",
       "permitted_research_class": "executable_using_small_synthetic_diagnostic_experiments",
       "blockers": [],
-      "next_validated_step": "complete direct frozen-ranker competitor-response ablation; then repair/flag competitor pricing and response semantics under new protocol IDs"
+      "next_validated_step": "do not retrain or promote rankers on either single semantics arm; use sensitivity-aware endpoint design and strengthen deterministic constructor baselines first"
     },
     {
       "capability_id": "stakeholder_aware_optimization",
@@ -441,11 +445,12 @@
     }
   ],
   "highest_value_unblocked_research_direction": {
-    "task": "redesign mechanism counterfactual ordering around cash-trough/spend-safety endpoints; keep continuous cash-flow-residual endpoint analysis as the cheap sequence-memory gate",
-    "constraint": "no new neural training; preserve frozen artifacts; treat all synthetic outcomes as validity diagnostics rather than qualifying evidence",
-    "reason": "direct ranker response ablation is now measured; survival is robust to recursive-response controls but valuation is artifact-sensitive, so constructive architecture evidence must use cleaner cash/safety endpoints"
+    "task": "close the deterministic settle-lag cash-flow-residual decision residual with a precommitted (D,horizon)-coupled reserve-fraction transform sweep on held-out seeds; keep whale-churn hedging as the next family-level unmeasured decision surface",
+    "constraint": "no new neural training; preserve frozen artifacts; all simulator outcomes are sensitivity/methodology diagnostics, not qualification evidence",
+    "reason": "the strongest frozen ranker edge is now measured as semantics-sensitive, so further valuation-ranker probes are low-information; constructor residuals are cheaper and sharpen the baseline any future neural architecture must beat"
   },
   "do_not_do": [
+    "do not retrain or re-promote frozen rankers on a single simulator-semantics arm after the measured sensitivity reversal",
     "do not interpret synthetic valuation/ranker improvements as architectural evidence until competitor-price and endpoint validity controls are resolved",
     "do not tune GRU/SSM further on the frozen hidden-lag exact-bin endpoint",
     "do not combine architecture families into one large system",

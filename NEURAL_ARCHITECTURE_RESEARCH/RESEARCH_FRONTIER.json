@@ -1,7 +1,7 @@
 {
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "b7069dcbe0d80b5ca74f7674ecb1e2c223569452",
-  "current_wave": "2a synthesize post-price-validity frontier and select non-redundant architecture lane",
+  "baseline_commit": "b4b57c897e00361c316e3b67d426cda21641213a",
+  "current_wave": "3 constructor residual and sensitivity-aware evaluation design",
   "frontier_questions": [
     {
       "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
@@ -44,17 +44,19 @@
         "tom-price-response-sensitivity-v1",
         "ranker-tom-response-ablation-v1",
         "econ-price-semantics-repair-validation-v1",
-        "econ-price-repair-sensitivity-v2"
+        "econ-price-repair-sensitivity-v2",
+        "ranker-price-semantics-sensitivity-v1"
       ],
-      "status": "measured_price_endpoint_semantics_sensitive_ranker_revaluation_blocked",
+      "status": "measured_primary_ranker_edge_semantics_sensitive",
       "direct_ablation_artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
-      "measured_outcome": "v2 exact legacy replication max diff 0.0; every positive legacy repeated-moderate-hike h72 excess became negative under ratio_only, churn_only and full_repair. One-shot controls show semantics-dependent price ordering. Synthetic valuation-ranker evidence is therefore not decision-valid until re-evaluated under declared sensitivity bounds.",
+      "measured_outcome": "The strongest frozen synthetic learned arm is not robust across the declared full price/churn sensitivity bound: trt_w06_defer survival delta versus paired rules moved from +0.3889 legacy to -0.1389 full repair (CI -0.2938..+0.0160), with negative return gap and worse cash-negative tail. Synthetic learned-arm evidence therefore cannot be interpreted as decision-valid architecture evidence in either semantics arm; full repair is only a bound, not validated economics.",
       "repo_validity_findings": [
         "competitor C_PRICE semantics make every literal competitor price parameter a hike, not a cut",
         "recursive competitor cold-start predicts PRICE and action counts never decay within the claimed bounded window",
         "aggregate churn is price-insensitive while citizen churn is price-sensitive, creating substrate asymmetry",
         "hike-only action grid prevents genuine price cuts"
-      ]
+      ],
+      "ranker_sensitivity_artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf"
     },
     {
       "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
