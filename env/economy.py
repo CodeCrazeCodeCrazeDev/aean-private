@@ -138,6 +138,27 @@ class EconomyConfig:
     demand_season_phase: float = 0.0           #   (1+amp*sin(2pi(m+phi)/P))
     regime_step_month: int | None = None       # deterministic regime
     regime_step_to: int | None = None          #   override at month
+    competitor_price_param_mode: str = "offset"
+                                       # offset: exact legacy competitor
+                                       # semantics, multiplier 0.6+p[0].
+                                       # ratio: params[0] is the price
+                                       # multiplier for scripted/recursive
+                                       # competitors; checkpoint competitors
+                                       # convert founder p to 0.5+p first.
+    churn_price_sensitivity: float = 0.0       # aggregate-substrate extra churn
+                                       # per unit effective price above 1.0;
+                                       # 0 preserves exact legacy dynamics.
+    tom_min_observations: int = 0              # recursive competitors wait for
+                                       # this many realized founder actions
+                                       # before acting on a prediction; 0 is
+                                       # the Laplace-tie legacy cold start.
+    tom_counts_windowed: bool = False          # True: recursive founder-action
+                                       # counts forget observations leaving
+                                       # the bounded 12-action window.
+    action_grid_extra_cells: tuple = ()        # optional protocol-declared
+                                       # planner cells appended by
+                                       # trace.action_grid(env); empty tuple
+                                       # preserves the frozen canonical grid.
 
 
 @dataclass
@@ -173,6 +194,12 @@ class CompetitorFirm:
 class EconomyEnv:
     def __init__(self, cfg: EconomyConfig | None = None):
         self.cfg = cfg or EconomyConfig()
+        if self.cfg.competitor_price_param_mode not in ("offset", "ratio"):
+            raise ValueError("competitor_price_param_mode must be 'offset' or 'ratio'")
+        if self.cfg.churn_price_sensitivity < 0:
+            raise ValueError("churn_price_sensitivity must be nonnegative")
+        if self.cfg.tom_min_observations < 0:
+            raise ValueError("tom_min_observations must be nonnegative")
         self.rng = random.Random(self.cfg.seed)
         self.investor = InvestorAgent(self.rng)
 
@@ -200,6 +227,7 @@ class EconomyEnv:
                                              self.cfg.citizen_population)
                            if self.cfg.citizen_population else None)
         self._citizen_events = []
+        self.competitor_price_moves = {"up": 0, "down": 0, "flat": 0}
         self.trajectory = []
         self.trace = []
         return self.state
@@ -223,7 +251,10 @@ class EconomyEnv:
         comps = []
         for i in range(self.spec.competitor_count):
             strat = self.rng.choice(HeuristicCompetitor.STRATEGIES)
-            agent = (RecursiveCompetitor(self.rng)
+            agent = (RecursiveCompetitor(
+                         self.rng,
+                         min_observations=self.cfg.tom_min_observations,
+                         counts_windowed=self.cfg.tom_counts_windowed)
                      if i < self.cfg.tom_competitors
                      else HeuristicCompetitor(strat, self.rng))
             comps.append({
@@ -408,7 +439,20 @@ class EconomyEnv:
             c["last_obs"] = obs          # conditioning obs at decision time
             c["last_action"] = act       # realized rival action (for ToM)
             if act == C_PRICE:
-                f.price = min(50.0, max(0.2, f.price * (0.6 + params[0])))
+                old_price = f.price
+                if self.cfg.competitor_price_param_mode == "ratio":
+                    from .agents import CheckpointAgent
+                    ratio = (0.5 + params[0]
+                             if isinstance(agent, CheckpointAgent)
+                             else params[0])
+                    mult = min(1.6, max(0.2, ratio))
+                else:
+                    mult = 0.6 + params[0]
+                f.price = min(50.0, max(0.2, f.price * mult))
+                key = ("down" if f.price < old_price - 1e-12
+                       else "up" if f.price > old_price + 1e-12
+                       else "flat")
+                self.competitor_price_moves[key] += 1
             elif act == C_BUILD and f.cash > 0.5:
                 f.quality = min(1.0, f.quality + 0.05)
                 f.cash -= 0.2
@@ -501,7 +545,11 @@ class EconomyEnv:
                 c["firm"].share = (c["firm"].share * 0.9
                                    + (cs / max(total_score, 1e-9)) * 0.1)
             # churn (whales churn catastrophically and rarely)
-            churned = self.customers[i] * seg.churn_base
+            churn_rate = seg.churn_base
+            if self.cfg.churn_price_sensitivity > 0:
+                churn_rate += (self.cfg.churn_price_sensitivity *
+                               max(0.0, s.eff_price - 1.0))
+            churned = self.customers[i] * churn_rate
             if seg.whale_fraction > 0 and self.customers[i] > 0:
                 if self.rng.random() < seg.whale_fraction * 0.02:
                     churned += self.customers[i] * seg.whale_fraction
@@ -712,5 +760,9 @@ class EconomyEnv:
                        "base_growth": self.spec.base_growth,
                        "settle_delay": self.cfg.settle_delay_months,
                        "receivables": sum(a for _, a in self._recv),
-                       "price_latency": self.cfg.price_latency_months},
+                       "price_latency": self.cfg.price_latency_months,
+                       "competitor_price_param_mode": self.cfg.competitor_price_param_mode,
+                       "churn_price_sensitivity": self.cfg.churn_price_sensitivity,
+                       "tom_min_observations": self.cfg.tom_min_observations,
+                       "tom_counts_windowed": self.cfg.tom_counts_windowed},
         }

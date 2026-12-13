@@ -467,3 +467,6 @@ counts remain **0 decisions / 0 ventures**.
   surface. Instrument: scripts/swarm_hypothesis_scan.py
   (idempotent — excludes own artifact), 4 tests green.
   Artifact: data/swarm_hypothesis_scan.json.
+## Post-report simulator-validity checkpoint (2026-12-13 late) `[MEASURED]`
+
+`econ-price-semantics-repair-validation-v1` is measured. Formal verdict: `REPAIR_MECHANISM_FAILED` because the auxiliary legacy-no-downward-moves assumption was false; exact legacy replication max diff was 0.0. Secondary readout strongly supports the core price-endpoint artifact hypothesis: ratio-only and churn-only separately attenuate repeated hikes, and shifted-ToM h72 moderate-hike excess falls from +43.735 legacy to -3.510 full repair. Do not relabel v1 as a clean validation. Next scientific step, if this lane continues: predeclare a corrected v2 gate that treats legacy downward moves as possible, counts only cells with positive legacy hike excess, and separates moderate adaptive pricing from extreme open-loop monthly price moves.

@@ -117,20 +117,30 @@ class RecursiveCompetitor:
       else                          -> optimizer-style default
     """
 
-    def __init__(self, rng):
+    def __init__(self, rng, min_observations: int = 0,
+                 counts_windowed: bool = False):
         self.rng = rng
+        self.min_observations = min_observations
+        self.counts_windowed = counts_windowed
         self.founder_actions = deque(maxlen=12)
         self._action_counts = [1.0] * 11      # Laplace-smoothed counts
+        self._observations = 0
 
     def observe_founder(self, action_idx: int):
+        if (self.counts_windowed and self.founder_actions.maxlen is not None
+                and len(self.founder_actions) == self.founder_actions.maxlen):
+            self._action_counts[self.founder_actions[0]] -= 1
         self.founder_actions.append(action_idx)
         self._action_counts[action_idx] += 1
+        self._observations += 1
 
     def predict_founder(self) -> int:
         """Posterior mode of the founder's action distribution."""
         return max(range(11), key=lambda a: self._action_counts[a])
 
     def act(self, obs: dict) -> tuple:
+        if self._observations < self.min_observations:
+            return C_WAIT, [0.0]
         pred = self.predict_founder()
         if pred == 0:                                  # PRICE cut coming
             return C_PRICE, [0.85]

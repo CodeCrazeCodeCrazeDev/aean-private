@@ -2963,3 +2963,11 @@ Bounded research-swarm continuation — no production change, no external action
 5. `ssm-dynamics-hidden-lag-v1` completed: primary scale 8 lag3 exact next-bin cash miss persistence 0.2903, ridge 0.5188, MLP 0.7124, GRU 0.6935, SSM 0.7312. Verdict `SEQUENCE_MEMORY_NOT_SUPPORTED_SCREEN`. SSM was cheaper/stable but not accuracy-competitive. Bounded synthetic negative only; no real-world intelligence or qualification claim `[MEASURED]`.
 
 Validation `[MEASURED]`: research-focused suite 35 passed/1 failed in 233.10s; the single failure was a stale backlog expectation, updated, then `tests/test_research_dependency_graph.py` passed 4/4 in 0.89s. Dependency graph, swarm registry and real-world evidence validators all `valid:true`; `ai_research_strategy verify` `valid:true`; `eval_track verify` pins intact; py_compile clean for touched research modules. Whole-repo suite `[NOT RUN]` in this cycle due severe RAM/disk constraints and narrow research-file scope.
+
+## post-report simulator-validity repair validation (2026-12-13, branch `devin/research-swarm-jepa-controls`)
+
+Implemented protocol-gated simulator repair infrastructure without changing legacy defaults: `competitor_price_param_mode`, `churn_price_sensitivity`, `tom_min_observations`, `tom_counts_windowed`, competitor price-move counters, and opt-in `action_grid_extra_cells`. The frozen canonical action grid and default legacy competitor arithmetic remain unchanged `[REPO]`.
+
+`econ-price-semantics-repair-validation-v1` measured 6 arms × 2 tables × 2 horizons × 5 fixed policies in 26.00s. Formal verdict: `REPAIR_MECHANISM_FAILED` because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves). Exact legacy replication against `price-horizon-endpoint-audit-v1` was perfect (max abs diff 0.0). Secondary measured readout: ratio-only and churn-only separately attenuate repeated hikes; shifted-ToM h72 moderate-hike excess over WAIT falls from +43.735 legacy to -3.510 full repair. This is synthetic simulator-validity evidence only, not architecture qualification `[MEASURED]`.
+
+Focused verification: 29 passed in 16.21s across price-repair, ToM-response, bandit and AWI mechanism tests `[MEASURED]`; full suite not run `[NOT RUN]`.

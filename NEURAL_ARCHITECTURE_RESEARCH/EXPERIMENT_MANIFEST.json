@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "project": "AEAN",
-  "updated_eat": "2026-12-13T14:45:00+03:00",
+  "updated_eat": "2026-12-13T23:05:00+03:00",
   "experiments": [
     {
       "protocol": "substrate-upgrade-v5-carve-replication",
@@ -3910,7 +3910,123 @@
         "synthetic aggregate economy only",
         "wrong-lag diagnostic is not a deployable baseline because instant-settlement accounting uses information unavailable at decision time"
       ]
+    },
+    {
+      "protocol": "econ-price-semantics-repair-validation-v1",
+      "status": "MEASURED_FORMAL_GATE_FAILED",
+      "predeclared": "2026-12-13T22:55:00+03:00",
+      "hypothesis": "If the price endpoint is a simulator artifact, explicit repair arms will attenuate the long-horizon fixed price-hike advantage while exact legacy defaults reproduce the frozen reference.",
+      "target_project": "AEAN",
+      "candidate_architecture": "evaluation_infrastructure.price_semantics_repair",
+      "baselines": [
+        "exact legacy environment arm",
+        "wait_hold fixed policy",
+        "rules_policy",
+        "price-horizon-endpoint-audit-v1 frozen legacy reference"
+      ],
+      "dataset": {
+        "identity": "repository-generated synthetic fixed-policy episodes",
+        "license": "repository-generated synthetic; never counts as real evidence",
+        "source_artifact": "generated at run time",
+        "source_sha256": null
+      },
+      "experiment_configuration": {
+        "implementation": "scripts/price_semantics_repair_validation.py",
+        "tables": {
+          "in_distribution": {},
+          "shifted_tom": {
+            "tom_competitors": 2
+          }
+        },
+        "arms": {
+          "legacy": {},
+          "ratio_only": {
+            "competitor_price_param_mode": "ratio"
+          },
+          "churn_only": {
+            "churn_price_sensitivity": 0.05
+          },
+          "ratio_churn": {
+            "competitor_price_param_mode": "ratio",
+            "churn_price_sensitivity": 0.05
+          },
+          "tom_repair_only": {
+            "tom_min_observations": 3,
+            "tom_counts_windowed": true
+          },
+          "full_repair": {
+            "competitor_price_param_mode": "ratio",
+            "churn_price_sensitivity": 0.05,
+            "tom_min_observations": 3,
+            "tom_counts_windowed": true
+          }
+        },
+        "policies": [
+          "wait_hold",
+          "price_cut_p02",
+          "price_mod_p06",
+          "price_max_p10",
+          "rules"
+        ],
+        "horizons": [
+          24,
+          72
+        ],
+        "eval_seeds": [
+          710001,
+          711001,
+          712001,
+          713001,
+          910001,
+          911001,
+          912001,
+          913001
+        ],
+        "episodes_per_seed": 4,
+        "mechanism_changes": "one mechanism per ablation arm; combined arm is explicitly separate"
+      },
+      "evaluation_metrics": [
+        "legacy reference replication error",
+        "competitor upward/downward price-move counts",
+        "mean competitor end price",
+        "survival",
+        "mean return",
+        "end share/customers/revenue/cash",
+        "72-month hike excess over wait_hold"
+      ],
+      "verdict_rule": "REPAIR_MECHANISM_FAILED if legacy replication drifts or ratio mode cannot produce downward moves; REPAIR_VALIDATED_ENDPOINT_ATTENUATED if mechanism checks pass and full_repair removes at least half of positive 72h hike excess (or makes it nonpositive) in at least three of four price_mod/price_max x table cells; otherwise REPAIR_IMPLEMENTED_ENDPOINT_RESISTANT. Diagnostic only.",
+      "failure_criteria": [
+        "changing legacy defaults or frozen artifacts",
+        "using repaired simulator results as real-world economic evidence",
+        "widening the canonical action grid without a new protocol",
+        "combining all repairs without separable ablation arms"
+      ],
+      "expected_resource_consumption": "under 2 CPU-minutes",
+      "authority": {
+        "external_actions": false,
+        "paid_credits": false,
+        "modifies_frozen_artifacts": false,
+        "independent_qualification": false
+      },
+      "raw_output": "data/price_semantics_repair_validation.json",
+      "smoke_test": "not yet run",
+      "research_dependencies": [
+        "price-horizon-endpoint-audit-v1",
+        "tom-price-response-sensitivity-v1",
+        "ranker-tom-response-ablation-v1"
+      ],
+      "known_limitations": [
+        "repairs are methodological hypotheses about simulator validity, not validated economic truth",
+        "fixed-policy open-loop controls only",
+        "does not re-evaluate any learned architecture"
+      ],
+      "measured_at": "2026-12-13T23:05:00+03:00",
+      "artifact_sha256": "34f1e9a14266d1b9060dd175b09b7d41e35e39ba6d352cf45258f14e299cf94b",
+      "smoke_artifact_sha256": "e8e59afeccf65ffcf109e429b3ef287c46ce07a788f29ebdfbde860cc7051e57",
+      "implementation_sha256": "ca71f49666a57ea0fc6d049d60ff871f87160961c3faf69c75b54b1cbfe2dddf",
+      "wall_seconds": 25.99711847305298,
+      "result": "REPAIR_MECHANISM_FAILED under the predeclared rule: exact legacy replication succeeded (max diff 0.0), but the auxiliary gate was scientifically wrong because legacy fast-follower ratios below 0.4 can already produce downward moves (414 across the matrix). The measured matrix nevertheless strongly supports the core endpoint-artifact hypothesis: ratio-only and churn-only separately attenuate repeated hikes; shifted-ToM h72 moderate-hike excess falls from +43.735 legacy to -0.30-vs-+2.51 ratio_only (excess -2.81) and -1.00-vs-+2.51 full repair (excess -3.51). Repeated hikes are not robustly advantageous once competitors can cut or aggregate churn is price-sensitive. This remains synthetic simulator-validity evidence only."
     }
   ],
-  "updated_at": "2026-12-13T22:31:00+03:00"
+  "updated_at": "2026-12-13T23:05:00+03:00"
 }

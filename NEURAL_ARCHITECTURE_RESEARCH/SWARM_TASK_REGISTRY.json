@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "baseline_commit": "3f3bf0024c43d124b80f916a5bcb4c99b590c8e9",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -2503,9 +2503,89 @@
         "W08",
         "W12"
       ]
+    },
+    {
+      "task_id": "T-20261213-price-semantics-repair-validation",
+      "worker_ids": [
+        "W02",
+        "W06",
+        "W12"
+      ],
+      "state": "measured_formal_gate_failed_core_artifact_supported",
+      "baseline_commit": "3f3bf0024c43d124b80f916a5bcb4c99b590c8e9",
+      "research_hypothesis": "The synthetic price-hike endpoint is primarily a simulator-semantics artifact once competitor cuts, price-sensitive churn and recursive cold-start accounting are representable.",
+      "experiment_configuration": {
+        "protocol": "econ-price-semantics-repair-validation-v1",
+        "output": "data/price_semantics_repair_validation.json",
+        "smoke_output": "data/price_semantics_repair_validation_smoke.json",
+        "training": "none"
+      },
+      "dataset": {
+        "identity": "repository-generated synthetic fixed-policy episodes",
+        "license": "synthetic/repository artifact only"
+      },
+      "random_seeds": {
+        "design": "predeclared canonical eval seeds; no post-hoc selection"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/price_semantics_repair_validation.json",
+          "sha256": "34f1e9a14266d1b9060dd175b09b7d41e35e39ba6d352cf45258f14e299cf94b",
+          "state": "measured_gitignored_artifact"
+        },
+        {
+          "path": "scripts/price_semantics_repair_validation.py",
+          "sha256": "ca71f49666a57ea0fc6d049d60ff871f87160961c3faf69c75b54b1cbfe2dddf",
+          "role": "implementation"
+        },
+        {
+          "path": "data/price_semantics_repair_validation_smoke.json",
+          "sha256": "e8e59afeccf65ffcf109e429b3ef287c46ce07a788f29ebdfbde860cc7051e57",
+          "role": "smoke artifact"
+        }
+      ],
+      "measured_result": {
+        "verdict": "REPAIR_MECHANISM_FAILED",
+        "legacy_reference_max_abs_diff": 0.0,
+        "legacy_down_moves": 414,
+        "ratio_down_moves": {
+          "in_distribution": 432,
+          "shifted_tom": 3954
+        },
+        "shifted_tom_h72_price_mod_excess": {
+          "legacy": 43.734856176259754,
+          "full_repair": -3.510050573507941
+        },
+        "interpretation": "the formal endpoint gate failed because its no-legacy-downstream-move assumption was false, but the primary measured readout strongly supports the price-endpoint artifact hypothesis"
+      },
+      "acceptance_criteria": {
+        "completion": "legacy replication plus separable repair arms measured; formal verdict recorded without relabeling"
+      },
+      "resource_budget": {
+        "expected_runtime_minutes": 2,
+        "max_runtime_minutes": 10,
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_synthetic_or_methodological_diagnostic_only",
+      "research_dependencies": [
+        "price-horizon-endpoint-audit-v1",
+        "tom-price-response-sensitivity-v1",
+        "ranker-tom-response-ablation-v1"
+      ],
+      "known_limitations": [
+        "formal v1 gate invalid due erroneous legacy-no-downstream-move assumption",
+        "repair arms are methodological hypotheses, not validated economics",
+        "deep monthly price cuts are extreme open-loop policies and their poor performance does not reject moderate price cuts",
+        "does not re-evaluate learned rankers"
+      ],
+      "candidate_architecture": "evaluation_infrastructure.price_semantics_repair"
     }
   ],
-  "updated_at": "2026-12-13T22:40:00+03:00",
+  "updated_at": "2026-12-13T23:05:00+03:00",
   "workers": [
     {
       "active_task": null,

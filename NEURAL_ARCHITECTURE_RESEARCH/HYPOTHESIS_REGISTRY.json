@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "3c47d9e4e6aac4c7e94d52fe760746f61bc5c2d7",
+  "baseline_commit": "3f3bf0024c43d124b80f916a5bcb4c99b590c8e9",
   "hypotheses": [
     {
       "baselines": [
@@ -409,9 +409,33 @@
       "status": "measured_not_supported_bounded_one_step_linear_gate",
       "resource_budget": "seconds; no neural training/network/spend",
       "worker_lane": "W04 Temporal Intelligence and Memory"
+    },
+    {
+      "hypothesis_id": "H-SIM-PRICE-001",
+      "hypothesis": "The synthetic price-hike endpoint is primarily a simulator-semantics artifact: once competitor price parameters can represent cuts, aggregate churn is price-sensitive, and recursive competitors do not hallucinate a founder price move before evidence, repeated founder price hikes will lose much of their long-horizon advantage.",
+      "experiment_protocol": "econ-price-semantics-repair-validation-v1",
+      "baselines": [
+        "exact legacy environment arm replicated against price-horizon-endpoint-audit-v1",
+        "ratio-semantics-only arm",
+        "price-sensitive-churn-only arm",
+        "recursive-competitor-repair-only arm",
+        "combined full-repair arm",
+        "wait_hold and rules fixed-policy controls"
+      ],
+      "falsification_criteria": [
+        "legacy arm differs from the frozen reference beyond floating-point tolerance",
+        "competitor ratio mode produces no downward price moves",
+        "the full-repair arm preserves at least half of the positive 72-month hike excess in three or more of four hike cells",
+        "mechanism effects cannot be attributed because arms are not separable"
+      ],
+      "predeclared_prediction": "ratio semantics will create downward competitor moves and reduce shifted-ToM hike returns; price-sensitive churn will further reduce long-horizon price_max_p10 advantage; recursive cold-start repair will mostly affect early shifted-ToM dynamics rather than in-distribution tables",
+      "status": "measured_formal_gate_failed_secondary_evidence_supports_core_artifact_hypothesis",
+      "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
+      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
+      "measured_outcome": "formal verdict REPAIR_MECHANISM_FAILED because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves); exact legacy replication was perfect (max diff 0.0). Secondary preplanned readout: ratio mode produced downward moves in both tables; shifted-ToM 72m moderate-hike excess over WAIT collapsed from +43.735 legacy to -3.510 full repair; churn-only also collapsed repeated hikes to zero survival. The endpoint-artifact hypothesis is strongly supported, but the v1 formal gate is invalid and must not be relabeled as a clean validation."
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T22:31:00+03:00"
+  "updated_at": "2026-12-13T23:05:00+03:00"
 }

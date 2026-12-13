@@ -96,7 +96,7 @@ def action_grid(env) -> list:
     is a coverage bound on every planner result produced over this
     grid, not an oversight; widening it changes the frozen canonical
     comparison and goes through a declared protocol change."""
-    return [(a, p) for a, p in [
+    grid = [(a, p) for a, p in [
         (0, [1.0, 0, 0, 0]), (0, [0.6, 0, 0, 0]),
         (1, [0.1, 0, 0, 0]), (1, [0.25, 0, 0, 0]),
         (3, [0.1, 0, 0, 0]), (4, [0.15, 0, 0, 0]),
@@ -104,3 +104,7 @@ def action_grid(env) -> list:
         (7, [0.5, 0, 0, 0]), (8, [0.5, 0, 0, 0]),
         (10, [0.0, 0, 0, 0]),
     ]]
+    extra = getattr(getattr(env, "cfg", None), "action_grid_extra_cells", ())
+    for a, p in extra:
+        grid.append((a, list(p)))
+    return grid
