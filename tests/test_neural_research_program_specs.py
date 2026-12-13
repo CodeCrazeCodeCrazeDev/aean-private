@@ -65,10 +65,19 @@ def test_architecture_builders_are_deterministic_and_match_committed_artifacts()
 
 def test_dataset_access_package_is_operator_ready_but_inactive():
     artifact = load("NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json")
-    assert artifact["status"] == "prepared_not_sent_not_approved"
+    assert artifact["status"] == "operator_gmail_transmissions_reconciled_substantive_permissions_pending_not_approved"
     assert artifact["communications_sent"] == []
     assert artifact["accounts_created"] == []
     assert artifact["agreements_accepted"] == []
+    reconciliation = artifact["transmission_reconciliation"]
+    assert reconciliation["dataset_clarification_outgoing_messages"] == 4
+    assert reconciliation["dataset_clarification_intents_covered"] == 3
+    assert reconciliation["causee_duplicate_transmissions"] == 1
+    assert reconciliation["substantive_permission_responses_received"] == 0
+    assert reconciliation["locally_archived_sent_copies"] == 0
+    assert reconciliation["icpsr_acknowledgment"]["ticket"] == "USERS-34416"
+    assert reconciliation["icpsr_acknowledgment"]["not_neural_training_permission"] is True
+    assert reconciliation["do_not_resend"] is True
     assert len(artifact["sources"]) == 4
     ids = {source["source_id"] for source in artifact["sources"]}
     assert ids == {

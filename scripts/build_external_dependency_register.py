@@ -17,6 +17,8 @@ COMMS_PRIVATE = "data/private/external_clarification_communications_2026-12-12.j
 COMMS_PRIVATE_SHA256 = "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9"
 REVIEW_PRIVATE = "data/private/independent_review_recruitment_2026-12-12.json"
 REVIEW_PRIVATE_SHA256 = "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b"
+RECONCILIATION_PRIVATE = "data/private/external_evidence_reconciliation_2026-12-13.json"
+RECONCILIATION_PRIVATE_SHA256 = "c66db772f1fefd3fd863012d3e58f47932dc8c4f0e4373a2630cdafd971ab640"
 BASELINE_COMMIT = "a5dc21238f91981c81bfe3a6f38509438ec0f7d0"
 
 
@@ -53,8 +55,133 @@ def dataset_dependency(dataset_id: str, title: str, verification_url: str,
     }
 
 
+def apply_operator_gmail_reconciliation(register: dict) -> None:
+    """Apply the operator-supplied Gmail transmission reconciliation.
+
+    This is transmission-status evidence only. It must not be represented as
+    locally archived message content, licensing permission, reviewer acceptance
+    or institutional sponsorship.
+    """
+    evidence = {
+        "evidence_source": "operator connected Gmail account independently verified by the operator",
+        "evidence_class": "Gmail-verified transmission status only; complete sent messages and replies are not locally archived",
+        "transmission_date": "2026-12-13",
+        "private_reconciliation_path": RECONCILIATION_PRIVATE,
+        "private_reconciliation_sha256": RECONCILIATION_PRIVATE_SHA256,
+        "locally_archived_sent_copies": 0,
+        "locally_archived_replies": 0,
+        "total_outgoing_messages": 10,
+        "unique_intended_communications": 9,
+        "duplicate_outgoing_messages": 1,
+        "counting_explanation": "dataset-clarification outgoing objects are four because CAUSEE was transmitted twice and one combined World Bank request covered Kenya and Togo; six reviewer invitations make ten total outgoing messages",
+        "do_not_send_duplicate_causee": True,
+        "acknowledgment_interpretation": "ICPSR ticket USERS-34416 is an acknowledgment only, not licensing approval, neural-training permission or institutional sponsorship",
+    }
+    register["generated_at_utc"] = "2026-12-13T07:24:39Z"
+    register["operator_gmail_reconciliation"] = evidence
+    register["communications_summary"].update({
+        "transmitted": 4,
+        "dataset_clarification_outgoing_messages": 4,
+        "dataset_clarification_intents_covered": 3,
+        "prepared_not_transmitted": 0,
+        "prepared_message_bodies_exactly_verified_transmitted": 0,
+        "prepared_worldbank_individual_messages_superseded_by_combined_request": 2,
+        "prepared_not_transmitted_counting_basis": "zero means every dataset clarification intent has some Gmail-verified transmission coverage; it does not prove the exact prepared body bytes were sent",
+        "responses_received": 1,
+        "acknowledgments_received": 1,
+        "substantive_permission_responses_received": 0,
+        "reviewer_recruitment_transmitted": 6,
+        "reviewer_candidates_identified_not_contacted": 0,
+        "reviewer_invitations_transmitted": 6,
+        "reviewer_acceptances_received": 0,
+        "reviewer_conflict_disclosures_received": 0,
+        "total_outgoing_messages": 10,
+        "unique_intended_communications": 9,
+        "duplicate_outgoing_messages": 1,
+        "locally_archived_sent_copies": 0,
+        "locally_archived_replies": 0,
+        "agent_transmission_boundary": "the agent did not send or resend messages; the operator transmitted through the operator-connected Gmail account and supplied the verified status",
+    })
+
+    common = {
+        "gmail_verified_transmitted": True,
+        "transmission_date": "2026-12-13",
+        "evidence_source": "operator connected Gmail account independently verified by the operator",
+        "locally_archived_sent_copy": False,
+        "exact_outgoing_gmail_message_ids_supplied": False,
+        "prepared_body_sha256_is_not_transmitted_byte_proof": True,
+    }
+    by_id = {row["dependency_id"]: row for row in register["dataset_dependencies"]}
+
+    causee = by_id["causee-qut-access-license"]
+    causee["status"] = "gmail_verified_transmitted_twice_no_response_license_pending_local_copy_not_archived"
+    causee["communications_transmitted"] = 2
+    causee["responses_received"] = 0
+    causee["substantive_permission_responses_received"] = 0
+    causee["operator_action_required"] = "do not send further duplicates; preserve the complete sent copies and any reply in the private evidence directory when supplied; await substantive written licensing permission"
+    causee["transmission_reconciliation"] = common | {
+        "outgoing_message_count": 2,
+        "duplicate_transmission_count": 1,
+        "further_duplicates_prohibited": True,
+    }
+
+    psed = by_id["psed-icpsr-access-license"]
+    psed["status"] = "gmail_verified_transmitted_acknowledged_support_ticket_only_license_pending_local_copy_not_archived"
+    psed["communications_transmitted"] = 1
+    psed["responses_received"] = 1
+    psed["acknowledgments_received"] = 1
+    psed["substantive_permission_responses_received"] = 0
+    psed["operator_action_required"] = "do not resend; track ICPSR ticket USERS-34416, preserve the complete sent copy and acknowledgment in the private evidence directory when supplied, and await substantive written licensing permission"
+    psed["transmission_reconciliation"] = common | {
+        "outgoing_message_count": 1,
+        "duplicate_transmission_count": 0,
+    }
+    psed["acknowledgment"] = {
+        "received": True,
+        "kind": "support_ticket_acknowledgment_only",
+        "ticket": "USERS-34416",
+        "gmail_message_id": "1a26e30af10c048d",
+        "complete_reply_locally_archived": False,
+        "not_dataset_licensing_approval": True,
+        "not_neural_training_permission": True,
+        "not_institutional_sponsorship": True,
+    }
+
+    wb_common = {
+        "outgoing_message_count": 1,
+        "duplicate_transmission_count": 0,
+        "shared_combined_worldbank_request": True,
+        "separate_permission_determination_requested": True,
+        "counting_basis": "the same combined Gmail message covers both World Bank dependencies; it is counted once in the top-level outgoing-message total and once per covered dependency row",
+    }
+    for dep_id, other in [
+        ("worldbank-kenya-get-ahead-access-license", "worldbank-togo-personal-initiative-access-license"),
+        ("worldbank-togo-personal-initiative-access-license", "worldbank-kenya-get-ahead-access-license"),
+    ]:
+        row = by_id[dep_id]
+        row["status"] = "gmail_verified_transmitted_combined_request_no_response_license_pending_local_copy_not_archived"
+        row["communications_transmitted"] = 1
+        row["responses_received"] = 0
+        row["substantive_permission_responses_received"] = 0
+        row["operator_action_required"] = "do not resend; preserve the complete combined sent copy and any reply in the private evidence directory when supplied; await a separate substantive written permission determination for this dataset"
+        row["transmission_reconciliation"] = common | wb_common | {"shared_outgoing_message_with": other}
+
+    review = register["independent_review_dependencies"]
+    review["status"] = "invitations_gmail_verified_transmitted_no_acceptances_disclosures_or_reviews"
+    review["invitations_transmitted"] = 6
+    review["acceptances_received"] = 0
+    review["conflict_disclosures_received"] = 0
+    review["written_reviews_received"] = 0
+    review["locally_archived_sent_copies"] = 0
+    review["locally_archived_replies"] = 0
+    review["transmission_reconciliation"] = common | {
+        "outgoing_message_count": 6,
+        "operator_action_required": "do not resend invitations; preserve complete sent copies, acceptances, declines and conflict disclosures in the private evidence directory when supplied",
+    }
+
+
 def build_register(commit: str = BASELINE_COMMIT) -> dict:
-    return {
+    register = {
         "schema": "external-evidence-dependency-register-v1",
         "generated_at_utc": "2026-12-12T17:10:00Z",
         "baseline_commit": commit,
@@ -171,6 +298,8 @@ def build_register(commit: str = BASELINE_COMMIT) -> dict:
             "eliminated_candidates_reopened": False,
         },
     }
+    apply_operator_gmail_reconciliation(register)
+    return register
 
 
 def main(argv=None) -> int:

@@ -5,36 +5,60 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
-**NEURAL ACTIVATION CRITICAL PATH — exact approvals now needed (2026-12-12 UTC)** `[REPO]`:
+**NEURAL EXTERNAL EVIDENCE RECONCILIATION — transmissions verified; do not resend (2026-12-13 UTC)** `[USER]+[REPO]`:
 
-The agent has now prepared exact external clarification communications,
-identified independent-reviewer candidates without contacting them, implemented
-the synthetic-only prospective security boundary, and hardened activation/export
-authorization: mandatory approvals are explicit, authenticated and strictly
-Boolean; activation is bound to the exact workspace/storage/retention state; and
-active export authorization is bound to that activation chain and control plane.
-The frozen count is unchanged: **0 verified decisions / 0 ventures**. No training,
-recruitment, personal-data collection, external communication, account creation,
-terms acceptance, payment or restricted download occurred. The scientific activation
-state remains **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external
-gates below are resolved.
-Exact operator actions:
+You independently verified transmission status through the operator-connected Gmail
+account. Repository evidence now records **10 outgoing messages / 9 unique intended
+communications**: CAUSEE twice, PSED once, Kenya+Togo once as a combined request,
+and six reviewer invitations once each. The agent did not send or resend anything.
+The current operator actions are narrower than the superseded pretransmission
+instructions below:
 
-1. **Dataset licensing/access** — review and transmit the exact messages in
-   `data/private/external_clarification_communications_2026-12-12.json` from an
-   authorized operator-controlled mailbox. CAUSEE is first priority. The public
-   package is `NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json`;
-   the dependency register is
-   `NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json`.
-   For Kenya, choose the World Bank path or the separate AEA/ICPSR CC-BY
-   replication path before any download. Preserve complete sent copies and written answers.
-   The agent did not send them because repository guardrails require operator execution.
-2. **Independent reviewer recruitment** — review candidate suitability/priority in
-   `data/private/independent_review_recruitment_2026-12-12.json`, transmit appropriate
-   recruitment messages yourself, and obtain written independence/conflict disclosures.
-   Six candidates were identified across economic methodology, causal ML, security,
-   privacy/ethics, entrepreneurship statistics and statistical confidentiality; none
-   has been contacted and none is yet independent review evidence.
+1. **Do not resend** any dataset clarification or reviewer invitation. In
+   particular, do not send another CAUSEE duplicate.
+2. **Preserve/supply evidence** by placing complete Gmail sent copies and complete
+   replies in the approved private evidence location when you choose to supply
+   them. At reconciliation time, locally archived sent copies **0** and locally
+   archived replies **0**; the private reconciliation record is
+   `data/private/external_evidence_reconciliation_2026-12-13.json` (gitignored).
+3. **Treat ICPSR ticket `USERS-34416` / Gmail message `1a26e30af10c048d` as an
+   acknowledgment only** — not licensing approval, neural-training permission or
+   institutional sponsorship.
+4. **Await substantive evidence** before any activation claim: written dataset
+   permission/licensing determinations, reviewer acceptances, independence and
+   conflict-of-interest disclosures, and written independent reviews are all still
+   absent. Neural training remains inactive and all authorization gates remain pending.
+
+**NEURAL ACTIVATION CRITICAL PATH — original pretransmission package — superseded by the 2026-12-13 reconciliation above (2026-12-12 UTC)** `[REPO]`:
+
+At the original pretransmission preparation time, the agent had prepared exact
+external clarification communications, identified independent-reviewer candidates
+without contacting them, implemented the synthetic-only prospective security
+boundary, and hardened activation/export authorization: mandatory approvals are
+explicit, authenticated and strictly Boolean; activation is bound to the exact
+workspace/storage/retention state; and active export authorization is bound to
+that activation chain and control plane. The frozen count remains **0 verified
+decisions / 0 ventures**. The agent still has performed no training, recruitment,
+personal-data collection, external communication, account creation, terms
+acceptance, payment or restricted download. Operator transmissions were separately
+verified on 2026-12-13 and are reconciled above. The scientific activation state
+remains **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`** until the external gates
+below are resolved.
+Remaining operator actions:
+
+1. **Dataset licensing/access** — the original prepared messages remain in
+   `data/private/external_clarification_communications_2026-12-12.json`, but they
+   are now a reference record, not a resend instruction. Use the public package
+   `NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json` and
+   dependency register `NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json`
+   to track substantive replies. For Kenya, keep the World Bank versus separate
+   AEA/ICPSR CC-BY replication-path distinction open until written clarification.
+   Preserve complete sent copies and written answers; do not send duplicates.
+2. **Independent reviewer recruitment** — candidate records remain in
+   `data/private/independent_review_recruitment_2026-12-12.json`. Invitations are
+   operator-Gmail-verified as transmitted; do not resend them. Await written
+   acceptances plus independence/conflict disclosures. No reviewer acceptance,
+   disclosure or written independent review exists yet.
 3. **Evidence-separated research amendment** — arrange independent review of
    `AMD-2026-12-11-evidence-separated-nondecision-research` using
    `NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json`,

@@ -1,32 +1,38 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-12 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `a5dc21238f91981c81bfe3a6f38509438ec0f7d0`).
+Updated 2026-12-13 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `a5dc21238f91981c81bfe3a6f38509438ec0f7d0`).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
-## Activation critical path (2026-12-12 UTC)
+## Activation critical path (2026-12-13 UTC)
 
-External activation preparation advanced again without external transmission:
-activation approvals are now Ed25519-signed, strictly Boolean, timezone-aware and
-bound to the exact workspace/storage/retention/chain state; active export
-authorization is bound to that activation chain and workspace control plane;
-active secure exports reuse keyed pseudonymous references; candidate feasibility
-now carries exact reference dimensions/parameter counts; and the archived
-continuous-cash synthetic evidence was reused instead of manufacturing another
-training run. The executable-research decision is **no new neural training is
-scientifically justified or authorized**: pooled 10x-budget GRU remains worse
-than persistence and explicit construction on the archived continuous endpoint.
-No neural training ran; no real evidence collection is active; qualification is
-unchanged at `NO_QUALIFIED_ARCHITECTURE` with 0 verified decisions / 0 ventures.
-Cycle state is **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The
-hash-checked cycle report is `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`;
-the resource report is `RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
+External activation preparation has now been reconciled with operator-connected
+Gmail evidence. Dataset-clarification outgoing messages total four: CAUSEE/QUT
+was transmitted twice (a duplicate that must not be repeated), PSED/ICPSR once,
+and one combined World Bank request covered Kenya and Togo while seeking separate
+permission determinations. All six independent reviewer invitations were also
+transmitted. Total outgoing messages: 10; unique intended communications: 9.
+ICPSR acknowledged ticket `USERS-34416` (Gmail message ID `1a26e30af10c048d`) —
+an acknowledgment only, not licensing approval, neural-training permission or
+institutional sponsorship. Complete sent/reply copies are not yet locally archived.
+No substantive written licensing permission, reviewer acceptance, conflict
+disclosure or independent review decision is verified.
 
-**Next highest-value action:** operator/independent external activation —
-transmit or legally resolve the prepared license/access clarifications (CAUSEE first),
-recruit independent reviewers, review
-`AMD-2026-12-11-evidence-separated-nondecision-research`, and complete independent
+The executable-research decision remains **no new neural training is
+scientifically justified or authorized**. No neural training ran; no real evidence
+collection is active; qualification is unchanged at `NO_QUALIFIED_ARCHITECTURE`
+with 0 verified decisions / 0 ventures. Cycle state is
+**`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The hash-checked cycle report is
+`RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`; the resource report is
+`RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json`.
+
+**Next highest-value action:** preserve/supply complete Gmail sent copies and
+replies in the private evidence directory; do not send further CAUSEE duplicates
+or reviewer resends; await substantive written licensing/neural-training
+permissions and written reviewer acceptances/independence/conflict disclosures.
+Then complete independent review of
+`AMD-2026-12-11-evidence-separated-nondecision-research` and independent
 security/ethics/methodology review of the prospective system. Do not start neural
 training on unresolved-license data. If those external gates remain unresolved,
 the correct program state is evidence/authorization blocked rather than manufactured

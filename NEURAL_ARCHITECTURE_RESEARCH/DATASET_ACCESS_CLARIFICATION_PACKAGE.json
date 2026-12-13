@@ -1,9 +1,16 @@
 {
   "accounts_created": [],
+  "accounts_created_interpretation": "empty means the agent created no accounts; no new operator account evidence was supplied during reconciliation",
   "agreements_accepted": [],
+  "agreements_accepted_interpretation": "empty means the agent accepted no agreements; no new operator terms-acceptance evidence was supplied during reconciliation",
   "baseline_commit": "2b39fea604a625e1e24b2ecba79fd97129a9239d",
   "communications_sent": [],
+  "communications_sent_interpretation": "empty because the agent sent no communications; operator-Gmail transmission-status evidence is recorded separately in transmission_reconciliation",
   "cross_source_actions_for_operator": [
+    {
+      "action": "do not resend transmitted clarification requests; preserve or supply complete Gmail sent copies and replies",
+      "reason": "transmission is already operator-Gmail-verified and another CAUSEE duplicate or repeated World Bank/ICPSR request could create confusion"
+    },
     {
       "action": "choose the intended legal/access path for each source",
       "reason": "the agent cannot create accounts, accept terms or determine legal rights"
@@ -56,8 +63,8 @@
         "https://research.qut.edu.au/ace/projects/comprehensive-australian-study-of-entrepreneurial-emergence/"
       ],
       "operator_actions_required": [
-        "decide whether to send the drafted clarification through the official QUT contact route or commission legal review",
-        "if access is granted, preserve the written answer with date and respondent identity in the evidence registry",
+        "do not send further duplicates; preserve or supply the complete Gmail sent copies and any reply, or commission legal review if no substantive answer arrives",
+        "if a substantive written response is received, preserve it with date and respondent role in the private evidence registry",
         "do not authorize training or downstream use until the answer is reviewed"
       ],
       "permission_matrix": {
@@ -80,7 +87,15 @@
         "privacy/confidentiality review",
         "independent schema and overlap review before counting or training"
       ],
-      "source_id": "causee-qut-2012"
+      "source_id": "causee-qut-2012",
+      "transmission_reconciliation": {
+        "duplicate_transmission_count": 1,
+        "gmail_verified_transmitted": true,
+        "locally_archived_sent_copy": false,
+        "outgoing_message_count": 2,
+        "responses_received": 0,
+        "substantive_permission_responses_received": 0
+      }
     },
     {
       "access_requirements": "freely available to users at ICPSR member institutions; nonmember path requires ICPSR guidance; account/login and personal acceptance of ICPSR terms are required before download",
@@ -107,10 +122,10 @@
         "https://www.icpsr.umich.edu/sites/icpsr/about/policies/terms-of-use"
       ],
       "operator_actions_required": [
-        "identify whether the operator has ICPSR member-institution access",
+        "identify whether the operator has ICPSR member-institution access without creating new unauthorized access",
         "personally create/login to the account and accept terms only after deciding the intended use is permitted",
-        "send or authorize the clarification request if terms remain ambiguous",
-        "supply lawfully obtained files for local read-only schema extraction"
+        "do not resend; track ticket USERS-34416, preserve or supply the complete sent copy and acknowledgment, and await substantive written clarification",
+        "supply lawfully obtained files for local read-only schema extraction only after authorization"
       ],
       "permission_matrix": {
         "aggregate_statistics_publication": "subject_to_icpsr_confidentiality_and_terms_review",
@@ -133,7 +148,17 @@
         "legal review of neural/downstream use",
         "privacy and overlap review including CAUSEE duplication"
       ],
-      "source_id": "psed-five-cohort-icpsr38154"
+      "source_id": "psed-five-cohort-icpsr38154",
+      "transmission_reconciliation": {
+        "acknowledgment_is_not_permission": true,
+        "acknowledgment_received": true,
+        "acknowledgment_ticket": "USERS-34416",
+        "duplicate_transmission_count": 0,
+        "gmail_verified_transmitted": true,
+        "locally_archived_sent_copy": false,
+        "outgoing_message_count": 1,
+        "substantive_permission_responses_received": 0
+      }
     },
     {
       "access_requirements": "World Bank metadata/access page requires registration/login and acceptance of applicable terms; a distinct AEA/ICPSR replication package is marked CC BY 4.0 and may have a different access/legal path, requiring deduplication and separate review",
@@ -159,9 +184,9 @@
         "https://www.icpsr.umich.edu/sites/aea/view/studies/119063/versions/V1.0"
       ],
       "operator_actions_required": [
-        "choose the World Bank or AEA/ICPSR access path before any download",
-        "personally complete account/terms steps if using gated access",
-        "send or authorize the clarification request if the license path is ambiguous",
+        "choose the World Bank or AEA/ICPSR access path only after written clarification and before any download",
+        "personally complete account/terms steps if using gated access and only after deciding the intended use is permitted",
+        "do not resend; preserve or supply the complete combined World Bank sent copy and any separate reply for this dataset",
         "commission privacy/overlap review before use"
       ],
       "permission_matrix": {
@@ -185,7 +210,18 @@
         "legal review of the two license paths",
         "privacy review and independent schema review"
       ],
-      "source_id": "worldbank-kenya-get-ahead-1985"
+      "source_id": "worldbank-kenya-get-ahead-1985",
+      "transmission_reconciliation": {
+        "duplicate_transmission_count": 0,
+        "gmail_verified_transmitted": true,
+        "locally_archived_sent_copy": false,
+        "outgoing_message_count": 1,
+        "responses_received": 0,
+        "separate_permission_determination_requested": true,
+        "shared_combined_worldbank_request": true,
+        "shared_outgoing_message_with": "worldbank-togo-personal-initiative-2860",
+        "substantive_permission_responses_received": 0
+      }
     },
     {
       "access_requirements": "World Bank registration/login and acceptance of applicable terms are required before microdata download",
@@ -210,8 +246,8 @@
         "https://datacatalog.worldbank.org/public-licenses"
       ],
       "operator_actions_required": [
-        "personally complete registration/login and terms review if choosing this path",
-        "send or authorize the clarification request before training-oriented use",
+        "personally complete registration/login and terms review if choosing this path and only after deciding the intended use is permitted",
+        "do not resend; preserve or supply the complete combined World Bank sent copy and any separate reply for this dataset",
         "commission privacy/schema/independent review after lawful acquisition"
       ],
       "permission_matrix": {
@@ -233,10 +269,46 @@
         "legal review of neural/downstream use",
         "privacy and independent schema review"
       ],
-      "source_id": "worldbank-togo-personal-initiative-2860"
+      "source_id": "worldbank-togo-personal-initiative-2860",
+      "transmission_reconciliation": {
+        "duplicate_transmission_count": 0,
+        "gmail_verified_transmitted": true,
+        "locally_archived_sent_copy": false,
+        "outgoing_message_count": 1,
+        "responses_received": 0,
+        "separate_permission_determination_requested": true,
+        "shared_combined_worldbank_request": true,
+        "shared_outgoing_message_with": "worldbank-kenya-get-ahead-1985",
+        "substantive_permission_responses_received": 0
+      }
     }
   ],
-  "status": "prepared_not_sent_not_approved",
+  "status": "operator_gmail_transmissions_reconciled_substantive_permissions_pending_not_approved",
+  "transmission_reconciliation": {
+    "causee_duplicate_transmissions": 1,
+    "combined_worldbank_request_covers": [
+      "worldbank-kenya-get-ahead-1985",
+      "worldbank-togo-personal-initiative-2860"
+    ],
+    "dataset_clarification_intents_covered": 3,
+    "dataset_clarification_outgoing_messages": 4,
+    "do_not_resend": true,
+    "duplicate_outgoing_messages": 1,
+    "evidence_class": "transmission-status evidence only; complete sent messages and replies are not locally archived",
+    "evidence_source": "operator connected Gmail account independently verified by the operator",
+    "icpsr_acknowledgment": {
+      "gmail_message_id": "1a26e30af10c048d",
+      "kind": "support_ticket_acknowledgment_only",
+      "not_dataset_licensing_approval": true,
+      "not_institutional_sponsorship": true,
+      "not_neural_training_permission": true,
+      "ticket": "USERS-34416"
+    },
+    "locally_archived_replies": 0,
+    "locally_archived_sent_copies": 0,
+    "reconciled_at_utc": "2026-12-13T07:24:39Z",
+    "substantive_permission_responses_received": 0
+  },
   "verified_eligible_counts_unchanged": {
     "decisions": 0,
     "ventures": 0

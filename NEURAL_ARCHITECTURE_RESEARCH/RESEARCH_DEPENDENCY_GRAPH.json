@@ -21,7 +21,7 @@
       "sha256": "3c8cbb1191e74ec85d24f45bb441141c4a1aea5ead9aaa5e21dd198f96a97ba8",
       "state": "versioned_blueprint_v2_no_qualification"
     },
-    "as_of_utc": "2026-12-12T19:20:00Z",
+    "as_of_utc": "2026-12-13T07:24:39Z",
     "candidate_feasibility": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json",
       "sha256": "0f7373ac6553ee0fe2482277eb305b4702147d6d093d3259c9ec271b018eca30",
@@ -33,22 +33,30 @@
       "state": "implemented_synthetic_fail_closed"
     },
     "dataset_clarification_messages": {
+      "acknowledgments_received": 1,
+      "causee_duplicate_transmissions": 1,
+      "dataset_clarification_outgoing_messages": 4,
+      "locally_archived_replies": 0,
+      "locally_archived_sent_copies": 0,
       "prepared_count": 4,
       "private_record_path": "data/private/external_clarification_communications_2026-12-12.json",
       "private_record_sha256": "a7da4aa79d3b980e1ade47210c0ef8fde8674e28c400528f2225463e88559fa9",
-      "responses_received": 0,
-      "state": "prepared_not_transmitted",
-      "transmitted_count": 0
+      "responses_received": 1,
+      "state": "gmail_verified_transmitted_license_permissions_pending_complete_copies_not_locally_archived",
+      "substantive_permission_responses_received": 0,
+      "transmitted_count": 4,
+      "unique_dataset_clarification_message_intents": 3,
+      "worldbank_combined_request_dataset_count": 2
     },
     "executable_neural_research_decision": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-      "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+      "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
       "state": "no_new_training_justified_archived_synthetic_constructor_persistence_ordering_decisive"
     },
     "external_dependency_register": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-      "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
-      "state": "prepared_not_transmitted"
+      "sha256": "6eff06b341b977e4aaa81b65a717fca328e44e4a0b6188eafbe17b9aa4d7c49e",
+      "state": "operator_gmail_transmissions_reconciled_permissions_pending"
     },
     "future_experiment_contracts": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json",
@@ -61,17 +69,30 @@
       "state": "prepared_not_activated"
     },
     "independent_reviewer_recruitment": {
+      "acceptances_received": 0,
       "candidate_count": 6,
-      "messages_transmitted": 0,
+      "conflict_disclosures_received": 0,
+      "locally_archived_replies": 0,
+      "locally_archived_sent_copies": 0,
+      "messages_transmitted": 6,
       "private_record_path": "data/private/independent_review_recruitment_2026-12-12.json",
       "private_record_sha256": "b5a5de21dd566938ff27c0846ba455f85ea5385c08200e15d691afe811478f8b",
-      "state": "candidates_identified_not_contacted"
+      "state": "invitations_gmail_verified_transmitted_no_acceptances_disclosures_or_reviews",
+      "written_reviews_received": 0
     },
     "neural_training_executed": false,
     "operator_access_action_package": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
-      "state": "prepared_not_sent"
+      "sha256": "712fc016da85336624c81198e1299b5a7d4bb9db70ee79649f86819cdb6ab46d",
+      "state": "operator_action_package_gmail_reconciled_no_resend"
+    },
+    "operator_gmail_reconciliation": {
+      "duplicate_outgoing_messages": 1,
+      "path": "data/private/external_evidence_reconciliation_2026-12-13.json",
+      "sha256": "c66db772f1fefd3fd863012d3e58f47932dc8c4f0e4373a2630cdafd971ab640",
+      "state": "operator_gmail_transmission_status_reconciled_complete_message_copies_not_locally_archived",
+      "total_outgoing_messages": 10,
+      "unique_intended_communications": 9
     },
     "real_participant_collection_activated": false,
     "secure_payload_store": {
@@ -111,7 +132,8 @@
       "blocks_all_exploration": false,
       "blocks_formal_qualification": true,
       "kind": "external_review",
-      "status": "operator_dependent"
+      "measured_state": "all six reviewer invitations are operator-Gmail-verified transmitted; no written acceptance, independence/conflict disclosure or review decision is verified",
+      "status": "invitations_transmitted_awaiting_independent_acceptance_disclosure_and_decision"
     },
     {
       "blocker_id": "B-compute-resource",
@@ -149,8 +171,8 @@
       "blocks_dataset_incorporation_and_formal_qualification": true,
       "blocks_metadata_and_local_read_only_schema_audit": false,
       "kind": "license_and_downstream_use",
-      "measured_state": "official CAUSEE/PSED/World Bank contact routes are verified and exact clarification messages are prepared in the private operator package, but no communication has been transmitted and no written answer has been received",
-      "status": "operator_transmission_or_qualified_legal_review_required"
+      "measured_state": "operator-connected Gmail evidence verifies CAUSEE transmission twice, PSED/ICPSR transmission once, and one combined World Bank Kenya/Togo request; ICPSR acknowledgment ticket USERS-34416 is not authorization; no substantive licensing or neural-training permission response is verified and complete sent/reply copies are not locally archived",
+      "status": "awaiting_substantive_written_permissions_no_duplicates_or_resends"
     },
     {
       "blocker_id": "B-psed-authorized-access",
@@ -158,8 +180,8 @@
       "blocks_metadata_review": false,
       "blocks_row_level_schema_and_evidence_validation": true,
       "kind": "external_dataset_access",
-      "measured_state": "ICPSR support route is verified and clarification text is prepared; no account was created, terms accepted, microdata downloaded or response received",
-      "status": "operator_account_or_institutional_access_required"
+      "measured_state": "ICPSR acknowledged the request under support ticket USERS-34416 with Gmail message ID 1a26e30af10c048d; this is an acknowledgment only, not licensing approval, neural-training permission or institutional sponsorship; no account was created, terms accepted or restricted microdata downloaded by the agent",
+      "status": "acknowledged_support_ticket_only_substantive_permission_pending"
     },
     {
       "blocker_id": "B-decision-time-semantics",
@@ -195,8 +217,8 @@
     },
     "dataset_access_clarification_package": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
-      "state": "prepared_not_sent"
+      "sha256": "ac98cdc0692b8b85be77931ae94f04d39e6518c1c66231054b2a8922377fd264",
+      "state": "operator_gmail_transmissions_reconciled_permissions_pending"
     },
     "evidence_separated_architecture": {
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EVIDENCE_SEPARATED_ARCHITECTURE.json",
@@ -334,8 +356,8 @@
       "dependency_id": "D-dataset-access-clarification-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-      "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
-      "status": "operator_ready_license_clarification_package_not_sent"
+      "sha256": "ac98cdc0692b8b85be77931ae94f04d39e6518c1c66231054b2a8922377fd264",
+      "status": "operator_gmail_transmissions_reconciled_permissions_pending"
     },
     {
       "dependency_id": "D-alternative-decision-evidence-registry",
@@ -389,7 +411,7 @@
       "dependency_id": "D-operator-evidence-access-action-package",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
+      "sha256": "712fc016da85336624c81198e1299b5a7d4bb9db70ee79649f86819cdb6ab46d",
       "status": "prepared_exact_operator_actions_not_sent"
     },
     {
@@ -438,15 +460,15 @@
       "dependency_id": "D-external-dependency-register-builder",
       "kind": "artifact",
       "path": "scripts/build_external_dependency_register.py",
-      "sha256": "c6209b0604265d722412aa2cecb2f007adb602b340bd8b3d064a5854e5ed6edd",
+      "sha256": "a410dc54cf90269673242ec437e9fc145f6cb990e5764844b7bff434dbed02c8",
       "status": "implemented_deterministic_dependency_register_builder"
     },
     {
       "dependency_id": "D-external-evidence-dependency-register",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-      "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
-      "status": "external_dependencies_registered_prepared_not_transmitted"
+      "sha256": "6eff06b341b977e4aaa81b65a717fca328e44e4a0b6188eafbe17b9aa4d7c49e",
+      "status": "operator_gmail_transmissions_reconciled_permissions_pending"
     },
     {
       "dependency_id": "D-prospective-system-security-spec-update",
@@ -480,7 +502,7 @@
       "dependency_id": "D-executable-neural-research-decision",
       "kind": "artifact",
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-      "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+      "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
       "status": "current_training_proposition_rejected_no_new_neural_training_justified"
     }
   ],
@@ -1085,16 +1107,16 @@
       "class": "dependent_on_operator_authorization",
       "hypothesis_id": "H-real-world-evidence-acquisition",
       "rank": 1,
-      "reason": "exact CAUSEE/PSED/World Bank contact routes, messages and access actions are now packaged; only the operator can send requests, create accounts, accept terms or obtain legal review",
-      "status": "blocked_external_operator_action",
+      "reason": "clarification requests are Gmail-verified transmitted; complete copies/replies still need archival and substantive written licensing/neural-training permissions remain pending",
+      "status": "blocked_external_permission_response",
       "task_id": "T-operator-license-access-clarification"
     },
     {
       "class": "dependent_on_external_reviewers",
       "hypothesis_id": "H-evidence-separated-learning-programs",
       "rank": 2,
-      "reason": "independent reviewer must accept/reject/require changes before the nondecision observational amendment can be operator-approved",
-      "status": "blocked_external_review_package_ready",
+      "reason": "reviewer invitations are Gmail-verified transmitted; written acceptance, independence/conflict disclosure and review decision remain pending",
+      "status": "blocked_external_reviewer_response",
       "task_id": "T-evidence-separated-amendment-independent-review"
     },
     {
@@ -1161,5 +1183,5 @@
     ],
     "unnecessary_serialization_found": true
   },
-  "updated_at": "2026-12-12T20:10:00Z"
+  "updated_at": "2026-12-13T07:24:39Z"
 }

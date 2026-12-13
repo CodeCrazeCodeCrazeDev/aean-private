@@ -194,13 +194,21 @@ The program has shifted from infrastructure expansion to external activation rea
    certificates and makes prior exports stale; incident quarantine blocks exports.
    Production KMS/RBAC/ACLs, backup/derived-artifact deletion propagation, scanner
    validation and independent security/ethics review remain unresolved.
-3. Exact CAUSEE/PSED/World Bank clarification communications are prepared in the
+3. Exact CAUSEE/PSED/World Bank clarification communications were prepared in the
    gitignored operator file `data/private/external_clarification_communications_2026-12-12.json`.
-   Communications transmitted: **0**; responses received: **0**. The committed public
-   package and dependency register omit personal contact details.
+   On 2026-12-13 the operator independently verified Gmail transmission of four
+   dataset-clarification outgoing messages: CAUSEE twice (a duplicate that must not
+   be repeated), PSED/ICPSR once, and one combined World Bank request covering Kenya
+   and Togo while seeking separate permission determinations. ICPSR acknowledged
+   ticket `USERS-34416` only; this is not licensing approval, neural-training
+   permission or sponsorship. Complete sent/reply copies are not yet locally archived,
+   no substantive permission response is verified, and the committed public package
+   and dependency register omit personal contact details.
 4. Six independent-reviewer candidates are identified in the gitignored operator file
-   `data/private/independent_review_recruitment_2026-12-12.json`. None has been
-   contacted; no independent review exists and internal agent checks are not a substitute.
+   `data/private/independent_review_recruitment_2026-12-12.json`. Operator-connected
+   Gmail evidence verifies that all six invitations were transmitted on 2026-12-13.
+   No acceptance, independence/conflict disclosure or review decision is verified;
+   internal agent checks are not a substitute.
 5. `AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json` prepares the inactive
    evidence-separated nondecision amendment for genuine independent review. It
    does not weaken the frozen gate.
@@ -215,9 +223,11 @@ selection **59 passed in 49.74s**, broad evidence/research selection **168 passe
 artifact reproducibility/hash tests **8 passed in 0.72s**; the full repository suite was
 not run and is not claimed. `RESEARCH_CYCLE_2026-12-12_NEURAL_ACTIVATION.json`
 records the state as **`BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`**. The next
-highest-value action is external operator action: transmit or legally resolve the
-prepared license/access clarifications, recruit independent reviewers, and complete
-independent amendment/security/ethics/methodology review. No meaningful internal neural
+highest-value action is external evidence completion: preserve/supply complete Gmail
+sent copies and replies, await substantive written licensing and neural-training
+permissions without further CAUSEE duplicates or reviewer resends, collect written
+reviewer acceptances and conflict disclosures, and complete independent
+amendment/security/ethics/methodology review. No meaningful internal neural
 training is justified before those gates.
 
 

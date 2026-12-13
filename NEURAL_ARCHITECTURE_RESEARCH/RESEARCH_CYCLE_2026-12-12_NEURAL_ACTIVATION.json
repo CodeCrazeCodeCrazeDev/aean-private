@@ -62,28 +62,40 @@
       "state": "prospective_backend_and_cli_regression"
     },
     {
-      "bytes": 90524,
+      "bytes": 92221,
       "path": "scripts/build_activation_review_packages.py",
-      "sha256": "ec37c68f0aefac84c40d71561a8926ce66b7ff54a6c7a2d1e1c42c1cd4c4396a",
+      "sha256": "99d91538c8bba40457d4898ccb51088e5bb6262440827e1a0a2ddf7daa1f0599",
       "state": "deterministic_review_package_builder"
     },
     {
-      "bytes": 11915,
+      "bytes": 19520,
       "path": "scripts/build_external_dependency_register.py",
-      "sha256": "c6209b0604265d722412aa2cecb2f007adb602b340bd8b3d064a5854e5ed6edd",
-      "state": "deterministic_external_dependency_register_builder"
+      "sha256": "a410dc54cf90269673242ec437e9fc145f6cb990e5764844b7bff434dbed02c8",
+      "state": "deterministic_external_dependency_register_builder_gmail_reconciled"
     },
     {
-      "bytes": 25924,
+      "bytes": 28651,
+      "path": "scripts/build_dataset_access_package.py",
+      "sha256": "1876311e7cd5fb6050dc0aa30ebd6e88aeed18b833df355af5953291b085d25f",
+      "state": "deterministic_dataset_access_package_builder_gmail_reconciled"
+    },
+    {
+      "bytes": 27094,
       "path": "scripts/build_activation_cycle_report.py",
-      "sha256": "68539c998e85148df65230afb4ef2fd75da1cc3f158d1ac434f498683e36d366",
+      "sha256": "f2eca161d1905e406ae2683fb8b868b45e964dea5f65390f221209a6e91c140c",
       "state": "deterministic_activation_cycle_report_builder"
     },
     {
-      "bytes": 18813,
+      "bytes": 24187,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
+      "sha256": "ac98cdc0692b8b85be77931ae94f04d39e6518c1c66231054b2a8922377fd264",
+      "state": "dataset_access_package_gmail_reconciled_no_resend"
+    },
+    {
+      "bytes": 20249,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
-      "state": "prepared_not_sent"
+      "sha256": "712fc016da85336624c81198e1299b5a7d4bb9db70ee79649f86819cdb6ab46d",
+      "state": "operator_action_package_gmail_reconciled_no_resend"
     },
     {
       "bytes": 10762,
@@ -110,9 +122,9 @@
       "state": "versioned_evidence_supported_architecture_blueprint"
     },
     {
-      "bytes": 53139,
+      "bytes": 54669,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-      "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+      "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
       "state": "rejected_hypothesis_and_executable_research_decision_register"
     },
     {
@@ -134,27 +146,27 @@
       "state": "updated_security_boundary_spec_inactive"
     },
     {
-      "bytes": 13045,
+      "bytes": 19664,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-      "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
-      "state": "external_dependencies_register_prepared_not_transmitted"
+      "sha256": "6eff06b341b977e4aaa81b65a717fca328e44e4a0b6188eafbe17b9aa4d7c49e",
+      "state": "external_dependencies_register_operator_gmail_transmissions_reconciled_permissions_pending"
     },
     {
-      "bytes": 53440,
+      "bytes": 55219,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json",
-      "sha256": "f997050628a35aaab68d1ba3630d925a7df354f448cbccb92cb9a6640e3f68c9",
-      "state": "updated_validated"
+      "sha256": "93bd89cd49cc2fe211aa3129bf3b26326e2e26d2e2257a5e0c415b1c78348321",
+      "state": "updated_validated_operator_gmail_reconciled"
     },
     {
-      "bytes": 89429,
+      "bytes": 91271,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
-      "sha256": "5f482f26e9060eb1dc27819c4ba4af784bd4c3c2a3f1ffd60e6575a62aeb53dc",
-      "state": "updated_validated"
+      "sha256": "6875dd8b011ff4520218396057dbac40fb8c193005f388441528a3f5fd520279",
+      "state": "updated_validated_operator_gmail_reconciled"
     },
     {
-      "bytes": 3358,
+      "bytes": 3359,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json",
-      "sha256": "2ce9fb3b8ae1a548e53512abfd8b026d34d12ac2ea6043e7a2f1246432f2ad14",
+      "sha256": "797ea9b037d4caf74426c57d9f8f55a127fb52dd3b39f4c4e9b7db951f72c754",
       "state": "resource_report"
     }
   ],
@@ -162,9 +174,9 @@
   "branch": "devin/research-swarm-jepa-controls",
   "cycle_id": "2026-12-12-external-evidence-activation-security-boundary",
   "exact_operator_blockers": [
-    "review and transmit the exact CAUSEE/PSED/World Bank clarification messages in data/private/external_clarification_communications_2026-12-12.json from an authorized operator-controlled mailbox, or commission qualified legal review; preserve complete written answers",
-    "choose the World Bank versus AEA/ICPSR access path for Kenya before any download",
-    "review the candidate list in data/private/independent_review_recruitment_2026-12-12.json, transmit appropriate reviewer recruitment messages, and obtain written independence/conflict disclosures",
+    "preserve or supply complete Gmail sent copies and replies in the private evidence directory; do not send further CAUSEE duplicates or resend reviewer invitations",
+    "await substantive written licensing and neural-training permission responses; treat ICPSR ticket USERS-34416 as acknowledgment only and choose the Kenya access path only after clarification",
+    "collect written reviewer acceptances, independence statements and conflict-of-interest disclosures before any amendment reliance",
     "arrange independent review and then approve or reject inactive amendment AMD-2026-12-11-evidence-separated-nondecision-research",
     "arrange independent security, ethics and methodology review of the prospective system, including KMS/key rotation, RBAC/ACLs, retention/deletion propagation, scanner validation and incident response",
     "approve or reject the prospective evidence protocol, consent path, reviewer authority and deletion/withdrawal plan before recruitment or personal-data collection",
@@ -179,7 +191,7 @@
     "verified_eligible_decisions": 0,
     "verified_eligible_ventures": 0
   },
-  "generated_at_utc": "2026-12-12T19:28:13Z",
+  "generated_at_utc": "2026-12-13T08:00:37Z",
   "governance_boundaries_preserved": {
     "accounts_created": 0,
     "agreements_accepted": 0,
@@ -194,7 +206,7 @@
   },
   "next_highest_value_actions": {
     "do_not_do": "do not train observational models on unresolved licenses, implement shortlisted candidates, reinterpret activities as decisions, recruit participants or weaken the frozen gate",
-    "highest_operator_action": "transmit or legally resolve the prepared license/access clarifications and recruit independent reviewers using the private operator packages",
+    "highest_operator_action": "archive or supply complete sent messages/replies, then await substantive dataset permissions and written reviewer acceptances/conflict disclosures",
     "highest_unblocked_agent_action": "no further neural architecture training or speculative infrastructure expansion is currently justified; maintain regression integrity and respond to independent review findings"
   },
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
@@ -263,15 +275,24 @@
       "synthetic_or_observational_success_is_causal_decision_intelligence": false
     },
     "D_external_dependency_resolution": {
-      "agent_transmission_boundary": "repository guardrails require operator execution of external communications",
+      "acknowledgments_received": 1,
+      "agent_transmission_boundary": "the agent did not send or resend messages; operator-connected Gmail transmission status was reconciled as evidence",
       "artifact": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-      "communications_sent": 0,
+      "communications_sent": 4,
+      "dataset_clarification_outgoing_messages": 4,
       "dependency_register": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
+      "duplicate_outgoing_messages": 1,
       "exact_private_communication_record": "data/private/external_clarification_communications_2026-12-12.json",
-      "priority_source": "CAUSEE because public observations were already acquired and audited",
-      "responses_received": 0,
-      "reviewer_messages_sent": 0,
-      "status": "exact_operator_actions_prepared_nothing_sent_no_dependencies_resolved"
+      "locally_archived_replies": 0,
+      "locally_archived_sent_copies": 0,
+      "operator_gmail_reconciliation_record": "data/private/external_evidence_reconciliation_2026-12-13.json",
+      "priority_source": "CAUSEE because public observations were already acquired and audited; no further CAUSEE duplicates may be sent",
+      "responses_received": 1,
+      "reviewer_messages_sent": 6,
+      "status": "operator_gmail_transmissions_reconciled_permissions_pending_no_local_message_archive",
+      "substantive_permission_responses_received": 0,
+      "total_outgoing_messages": 10,
+      "unique_intended_communications": 9
     },
     "E_architecture_delivery": {
       "architecture_direction": "governed hybrid evidence/decision system first; neural substrate replaceable and unproven",
@@ -300,9 +321,12 @@
       "artifact": "NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json",
       "frozen_gate_preserved": true,
       "independent_reviewer_candidates_identified": 6,
-      "reviewer_messages_sent": 0,
+      "reviewer_acceptances_received": 0,
+      "reviewer_conflict_disclosures_received": 0,
+      "reviewer_messages_sent": 6,
       "reviewer_recruitment_record": "data/private/independent_review_recruitment_2026-12-12.json",
-      "status": "prepared_not_activated_not_self_authorized_reviewer_candidates_identified_not_contacted"
+      "status": "proposed_not_activated_not_self_authorized_invitations_transmitted_no_acceptances_or_reviews",
+      "written_reviews_received": 0
     },
     "prospective_security_readiness": {
       "artifact": "NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json",
@@ -339,15 +363,15 @@
   "verification": {
     "evidence_research_broad_regression": {
       "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_decision_corpus.py tests/test_first_learning_rehearsal.py tests/test_maps_close_rehearsal.py tests/test_decision_outcome_field_mapping.py tests/test_experiment_identifiability.py tests/test_bottleneck_architecture_registry.py tests/test_causee_schema.py tests/test_real_world_evidence.py tests/test_research_dependency_graph.py tests/test_research_swarm_registry.py tests/test_neural_research_program_specs.py tests/test_prospective_decision_log.py tests/test_prospective_export.py tests/test_prospective_security_boundary.py tests/test_prospective_activation_controls.py tests/test_activation_review_packages.py tests/test_corpus_gate.py tests/test_venture_metric_close.py tests/test_workspace_review.py tests/test_outcome_loop.py tests/test_audit_replay.py",
-      "result": "187 passed in 75.82s"
+      "result": "187 passed in 83.08s"
     },
     "export_prospective_corpus_focused_regression": {
       "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_prospective_export.py tests/test_prospective_security_boundary.py tests/test_prospective_activation_controls.py tests/test_prospective_decision_log.py tests/test_decision_corpus.py",
-      "result": "78 passed in 48.56s"
+      "result": "78 passed in 33.44s"
     },
     "program_status_constitution_regression": {
       "command": "PYTHONPATH=. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -p pytest_timeout --timeout 900 tests/test_program_status.py tests/test_cockpit_program.py tests/test_aean_constitution.py",
-      "result": "48 passed in 16.75s"
+      "result": "48 passed in 19.33s"
     },
     "validators": {
       "aean_constitution": "valid true, errors []",

@@ -32,7 +32,7 @@ def test_committed_artifacts_match_reproducible_builder_payloads():
 
 def test_access_package_is_operator_ready_without_self_activation():
     pkg = load(ACCESS_OUT)
-    assert pkg["status"] == "prepared_not_sent_no_accounts_no_terms_accepted"
+    assert pkg["status"] == "operator_gmail_transmissions_reconciled_substantive_permissions_pending"
     assert pkg["priority_order"][0] == "causee-qut-2012"
     assert len(pkg["sources"]) == 4
     for source in pkg["sources"]:
@@ -41,12 +41,20 @@ def test_access_package_is_operator_ready_without_self_activation():
         assert source["verified_contact_route"]["official_verification_url"].startswith("https://")
         assert source["permission_status"]["neural_training"].startswith("unresolved")
     assert pkg["not_performed"] == [
-        "no communications sent",
-        "no accounts created",
-        "no terms accepted",
-        "no restricted downloads performed",
+        "agent sent no communications",
+        "agent created no accounts",
+        "agent accepted no terms",
+        "agent performed no restricted downloads",
         "no training authorized",
     ]
+    reconciliation = pkg["transmission_reconciliation"]
+    assert reconciliation["total_outgoing_messages"] == 10
+    assert reconciliation["unique_intended_communications"] == 9
+    assert reconciliation["causee_duplicate_transmissions"] == 1
+    assert reconciliation["substantive_permission_responses_received"] == 0
+    assert reconciliation["locally_archived_sent_copies"] == 0
+    assert reconciliation["icpsr_acknowledgment"]["ticket"] == "USERS-34416"
+    assert reconciliation["icpsr_acknowledgment"]["not_neural_training_permission"] is True
 
 
 def test_amendment_review_preserves_decision_gate_and_requires_independence():
@@ -132,13 +140,33 @@ def test_readiness_review_does_not_overclaim_hash_chain_or_statistical_adequacy(
     assert pkg["activation_decision"].startswith("do_not_activate")
 
 
-def test_external_dependency_register_is_reproducible_and_preserves_zero_activation():
+def test_external_dependency_register_is_reproducible_and_preserves_blocked_activation():
     assert load(DEPENDENCY_OUT) == build_register()
     register = load(DEPENDENCY_OUT)
-    assert register["communications_summary"]["transmitted"] == 0
-    assert register["communications_summary"]["prepared_not_transmitted"] == 4
-    assert register["communications_summary"]["responses_received"] == 0
+    summary = register["communications_summary"]
+    assert summary["transmitted"] == 4
+    assert summary["dataset_clarification_outgoing_messages"] == 4
+    assert summary["dataset_clarification_intents_covered"] == 3
+    assert summary["prepared_not_transmitted"] == 0
+    assert summary["prepared_message_bodies_exactly_verified_transmitted"] == 0
+    assert summary["prepared_worldbank_individual_messages_superseded_by_combined_request"] == 2
+    assert summary["responses_received"] == 1
+    assert summary["acknowledgments_received"] == 1
+    assert summary["substantive_permission_responses_received"] == 0
+    assert summary["reviewer_invitations_transmitted"] == 6
+    assert summary["total_outgoing_messages"] == 10
+    assert summary["unique_intended_communications"] == 9
+    assert summary["duplicate_outgoing_messages"] == 1
+    assert summary["locally_archived_sent_copies"] == 0
+    assert summary["locally_archived_replies"] == 0
+    psed = {row["dependency_id"]: row for row in register["dataset_dependencies"]}[
+        "psed-icpsr-access-license"
+    ]
+    assert psed["acknowledgment"]["ticket"] == "USERS-34416"
+    assert psed["acknowledgment"]["kind"] == "support_ticket_acknowledgment_only"
+    assert psed["acknowledgment"]["not_neural_training_permission"] is True
     assert register["neural_activation_gates"]["all_required_gates_passed"] is False
+    assert all(value is False for value in register["neural_activation_gates"].values())
     assert register["eligible_evidence_counts"] == {
         "verified_eligible_decisions": 0,
         "verified_eligible_ventures": 0,

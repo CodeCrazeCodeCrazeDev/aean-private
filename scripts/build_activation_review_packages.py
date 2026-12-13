@@ -41,7 +41,7 @@ def access_action_package(commit: str) -> dict:
     """Minimal operator package for lawful evidence access activation."""
     doc = _common("operator-evidence-access-action-package-v1", commit)
     doc.update({
-        "status": "prepared_not_sent_no_accounts_no_terms_accepted",
+        "status": "operator_gmail_transmissions_reconciled_substantive_permissions_pending",
         "pii_minimization_note": (
             "Publicly listed personal contact details are not copied into this repository. "
             "Use the exact official record or shared institutional mailbox cited below. This "
@@ -334,8 +334,8 @@ def access_action_package(commit: str) -> dict:
             },
             {
                 "action_id": "OA2",
-                "action": "send or authorize the clarification messages through the official routes, or commission qualified legal review instead",
-                "reason": "the agent cannot send communications, accept terms or determine legal rights",
+                "action": "do not resend the transmitted clarification requests; preserve or supply complete Gmail sent copies and replies, or commission qualified legal review if substantive answers remain absent",
+                "reason": "transmission has been operator-Gmail-verified; duplicates—especially the already duplicated CAUSEE request—can create confusion, and the agent cannot determine legal rights",
             },
             {
                 "action_id": "OA3",
@@ -348,11 +348,39 @@ def access_action_package(commit: str) -> dict:
                 "reason": "lawful access alone does not make observations eligible for training or the frozen corpus",
             },
         ],
+        "transmission_reconciliation": {
+            "reconciled_at_utc": "2026-12-13T07:24:39Z",
+            "evidence_source": "operator connected Gmail account independently verified by the operator",
+            "evidence_class": "transmission-status evidence only; complete sent messages and replies are not locally archived",
+            "dataset_clarification_outgoing_messages": 4,
+            "reviewer_invitation_outgoing_messages": 6,
+            "total_outgoing_messages": 10,
+            "unique_intended_communications": 9,
+            "duplicate_outgoing_messages": 1,
+            "causee_duplicate_transmissions": 1,
+            "worldbank_combined_request_covers": [
+                "worldbank-kenya-get-ahead-1985",
+                "worldbank-togo-personal-initiative-2860",
+            ],
+            "icpsr_acknowledgment": {
+                "ticket": "USERS-34416",
+                "gmail_message_id": "1a26e30af10c048d",
+                "kind": "support_ticket_acknowledgment_only",
+                "not_dataset_licensing_approval": True,
+                "not_neural_training_permission": True,
+                "not_institutional_sponsorship": True,
+            },
+            "substantive_permission_responses_received": 0,
+            "reviewer_acceptances_received": 0,
+            "reviewer_conflict_disclosures_received": 0,
+            "locally_archived_sent_copies": 0,
+            "locally_archived_replies": 0,
+        },
         "not_performed": [
-            "no communications sent",
-            "no accounts created",
-            "no terms accepted",
-            "no restricted downloads performed",
+            "agent sent no communications",
+            "agent created no accounts",
+            "agent accepted no terms",
+            "agent performed no restricted downloads",
             "no training authorized",
         ],
     })

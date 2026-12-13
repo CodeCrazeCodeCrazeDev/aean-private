@@ -24,6 +24,19 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | focused verification | **green** | 17 passed in 15.31s for paired/control/registry tests; earlier research subset 50 passed in 1012.06s `[MEASURED]` |
 | remaining autonomous neural work | **none currently justified** | input-integrity utility needs an operator/domain cost model; neural re-entry needs >=500 real decisions/outcomes; RAM/disk/API-session limits persist `[REPO]+[MEASURED]` |
 
+## Neural external-evidence reconciliation checkpoint (2026-12-13 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| operator Gmail reconciliation | **done; transmission-status evidence only** | operator-verified Gmail evidence records **10 outgoing messages / 9 unique intended communications**: CAUSEE transmitted twice, PSED once, Kenya+Togo once as a combined request, and six reviewer invitations once each. Complete sent copies and replies are not locally archived `[USER]+[REPO]` |
+| duplicate transmission control | **no-resend boundary active** | the extra CAUSEE transmission is recorded as one duplicate; no further CAUSEE or other duplicate messages may be sent `[REPO]` |
+| ICPSR response | **acknowledgment only** | ticket `USERS-34416`, Gmail message ID `1a26e30af10c048d`; it is not licensing approval, neural-training permission or institutional sponsorship `[USER]+[REPO]` |
+| dataset permission gates | **all pending** | substantive permission/licensing responses **0**; all neural activation gates remain false and verified eligible counts remain **0 decisions / 0 ventures** `[REPO]` |
+| independent review | **invitations transmitted; no review evidence** | reviewer acceptances **0**, conflict disclosures **0**, written independent reviews **0** `[USER]+[REPO]` |
+| operator action package | **updated to prevent accidental resend** | `OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json` now treats transmission as reconciled and replaces the send instruction with evidence-preservation/no-resend instructions `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+| verification | **green focused post-regeneration checks** | activation-package/dependency-graph/swarm-registry/dataset-access selection **23 passed in 4.00s**; broader reconciliation selection **187 passed in 83.08s**; program/status/constitution selection **48 passed in 19.33s**; full repository suite not claimed `[MEASURED]` |
+
 ## Neural activation critical-path checkpoint (2026-12-12 UTC)
 
 | Item | Status | Evidence |

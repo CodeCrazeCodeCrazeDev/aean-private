@@ -111,6 +111,22 @@
     "decide whether existing operator-controlled venture ledgers should be matured prospectively under the approved protocol",
     "name an authorized compute/session provider and budget only if genuine parallel execution or larger replication is desired"
   ],
+  "operator_gmail_reconciliation": {
+    "as_of_utc": "2026-12-13T07:24:39Z",
+    "dataset_clarification_outgoing_messages": 4,
+    "duplicate_outgoing_messages": 1,
+    "evidence_class": "operator-connected Gmail transmission-status evidence; complete message copies not locally archived",
+    "icpsr_acknowledgment_ticket": "USERS-34416",
+    "neural_training_authorized": false,
+    "private_record_path": "data/private/external_evidence_reconciliation_2026-12-13.json",
+    "private_record_sha256": "c66db772f1fefd3fd863012d3e58f47932dc8c4f0e4373a2630cdafd971ab640",
+    "reviewer_acceptances_received": 0,
+    "reviewer_conflict_disclosures_received": 0,
+    "reviewer_invitation_outgoing_messages": 6,
+    "substantive_permission_responses_received": 0,
+    "total_outgoing_messages": 10,
+    "unique_intended_communications": 9
+  },
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "protected_evaluation_policy": {
     "frozen_artifacts_append_only": true,
@@ -1017,8 +1033,8 @@
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json",
-          "sha256": "5d2384a8df2690af777ac502fe32cef85e21284f8861365dc398fe900bf33dd3",
-          "state": "prepared_not_sent"
+          "sha256": "ac98cdc0692b8b85be77931ae94f04d39e6518c1c66231054b2a8922377fd264",
+          "state": "operator_gmail_transmissions_reconciled_permissions_pending"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/ALTERNATIVE_DECISION_EVIDENCE_REGISTRY.json",
@@ -1042,7 +1058,7 @@
       "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
       "known_limitations": [
         "specifications are not implementation approval",
-        "license requests were not sent",
+        "license requests were not sent by the agent during original preparation; operator Gmail transmissions were reconciled later",
         "same-session review is not independent qualification"
       ],
       "measured_result": {
@@ -1226,12 +1242,12 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-          "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
+          "sha256": "712fc016da85336624c81198e1299b5a7d4bb9db70ee79649f86819cdb6ab46d",
           "state": "operator_action_package"
         },
         {
           "path": "scripts/build_activation_review_packages.py",
-          "sha256": "ec37c68f0aefac84c40d71561a8926ce66b7ff54a6c7a2d1e1c42c1cd4c4396a",
+          "sha256": "99d91538c8bba40457d4898ccb51088e5bb6262440827e1a0a2ddf7daa1f0599",
           "state": "reproducible_builder"
         }
       ],
@@ -1266,7 +1282,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_operator_action_package_prepared_not_sent",
+      "state": "completed_operator_action_package_historical_pretransmission",
       "task_id": "T-20261211-operator-evidence-access-action-package",
       "worker_ids": [
         "W06",
@@ -1457,13 +1473,13 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json",
-          "sha256": "76cad40de2d021c5804279e98e7a11d5cc22eaebe5411373df17e286c81f4ef6",
+          "sha256": "712fc016da85336624c81198e1299b5a7d4bb9db70ee79649f86819cdb6ab46d",
           "state": "updated_public_operator_package"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-          "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
-          "state": "dependency_register"
+          "sha256": "6eff06b341b977e4aaa81b65a717fca328e44e4a0b6188eafbe17b9aa4d7c49e",
+          "state": "dependency_register_operator_gmail_reconciled_permissions_pending"
         }
       ],
       "experiment_configuration": {
@@ -1471,10 +1487,17 @@
       },
       "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
       "known_limitations": [
-        "no messages transmitted because repository guardrails require operator execution",
-        "no responses received",
+        "agent transmitted no messages during preparation; operator Gmail transmissions were reconciled later",
+        "no substantive permission responses received; ICPSR acknowledgment only",
         "legal/license uncertainty unchanged"
       ],
+      "measured_result": {
+        "accounts_created": 0,
+        "communications_sent": 0,
+        "locally_archived_sent_copies": 0,
+        "operator_gmail_transmissions_reconciled_post_completion": 4,
+        "terms_accepted": 0
+      },
       "random_seeds": {
         "analysis": "deterministic"
       },
@@ -1491,7 +1514,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_prepared_not_transmitted_operator_action_required",
+      "state": "completed_preparation_historical_operator_gmail_transmission_reconciled_separately",
       "task_id": "T-20261212-external-clarification-communications",
       "worker_ids": [
         "W06",
@@ -1516,8 +1539,8 @@
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json",
-          "sha256": "9c5fe05ebb50a83f088ad7ec3881d02e72872edf7dc72e95ec41dfc77ebffc7c",
-          "state": "review_dependency_register"
+          "sha256": "6eff06b341b977e4aaa81b65a717fca328e44e4a0b6188eafbe17b9aa4d7c49e",
+          "state": "dependency_register_operator_gmail_reconciled_permissions_pending"
         }
       ],
       "experiment_configuration": {
@@ -1525,10 +1548,18 @@
       },
       "independent_qualification_status": "not_qualified_methodological_infrastructure_or_metadata_artifact_only",
       "known_limitations": [
-        "candidates not contacted",
+        "agent did not contact candidates during preparation; operator Gmail invitations were reconciled later but no acceptance/disclosure is verified",
         "independence and conflicts unconfirmed",
         "$0 review budget may cause declines"
       ],
+      "measured_result": {
+        "accounts_created": 0,
+        "communications_sent": 0,
+        "locally_archived_sent_copies": 0,
+        "operator_gmail_invitations_reconciled_post_completion": 6,
+        "reviewer_acceptances_received": 0,
+        "terms_accepted": 0
+      },
       "random_seeds": {
         "analysis": "deterministic"
       },
@@ -1545,7 +1576,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_candidates_identified_not_contacted",
+      "state": "completed_preparation_historical_operator_gmail_invitations_reconciled_separately",
       "task_id": "T-20261212-independent-reviewer-recruitment-preparation",
       "worker_ids": [
         "W10",
@@ -1708,7 +1739,7 @@
       "evidence_artifacts": [
         {
           "path": "scripts/build_activation_review_packages.py",
-          "sha256": "ec37c68f0aefac84c40d71561a8926ce66b7ff54a6c7a2d1e1c42c1cd4c4396a",
+          "sha256": "99d91538c8bba40457d4898ccb51088e5bb6262440827e1a0a2ddf7daa1f0599",
           "state": "deterministic_feasibility_builder"
         },
         {
@@ -1718,7 +1749,7 @@
         },
         {
           "path": "tests/test_activation_review_packages.py",
-          "sha256": "7f25de2bfe14ba2f6b69b24dcdba3b2f81003aec8479bbf9737769343260e03e",
+          "sha256": "e908df45db6a315c231c361e93eaa05128e25ecf9b68af1ecac73f8da938fac9",
           "state": "artifact_reproducibility_regression"
         }
       ],
@@ -1773,7 +1804,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "ecf5d52aa68eb29bab7a83fc7ff31cc0b5611b806e8af4c1595efe4a29089dad",
+          "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
           "state": "rejected_hypothesis_and_execution_decision_register"
         },
         {
@@ -1826,7 +1857,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-12T20:10:00Z",
+  "updated_at": "2026-12-13T07:24:39Z",
   "workers": [
     {
       "active_task": null,

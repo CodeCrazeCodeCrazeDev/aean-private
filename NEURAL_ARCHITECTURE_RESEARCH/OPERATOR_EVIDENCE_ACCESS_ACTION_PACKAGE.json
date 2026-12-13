@@ -7,9 +7,9 @@
       "reason": "legal rights differ by path, especially Kenya World Bank versus AEA/ICPSR replication files"
     },
     {
-      "action": "send or authorize the clarification messages through the official routes, or commission qualified legal review instead",
+      "action": "do not resend the transmitted clarification requests; preserve or supply complete Gmail sent copies and replies, or commission qualified legal review if substantive answers remain absent",
       "action_id": "OA2",
-      "reason": "the agent cannot send communications, accept terms or determine legal rights"
+      "reason": "transmission has been operator-Gmail-verified; duplicates\u2014especially the already duplicated CAUSEE request\u2014can create confusion, and the agent cannot determine legal rights"
     },
     {
       "action": "preserve complete written answers with dates, respondent roles and official URLs",
@@ -25,10 +25,10 @@
   "generated_at_utc": "2026-12-11T23:30:00Z",
   "legal_notice": "Preparation artifact only; not legal advice. No neural training, commercial downstream use, redistribution or derived-model use is authorized by this package.",
   "not_performed": [
-    "no communications sent",
-    "no accounts created",
-    "no terms accepted",
-    "no restricted downloads performed",
+    "agent sent no communications",
+    "agent created no accounts",
+    "agent accepted no terms",
+    "agent performed no restricted downloads",
     "no training authorized"
   ],
   "pii_minimization_note": "Publicly listed personal contact details are not copied into this repository. Use the exact official record or shared institutional mailbox cited below. This keeps committed artifacts free of unnecessary personal contact data while still giving the operator a deterministic contact path.",
@@ -217,7 +217,35 @@
       }
     }
   ],
-  "status": "prepared_not_sent_no_accounts_no_terms_accepted",
+  "status": "operator_gmail_transmissions_reconciled_substantive_permissions_pending",
+  "transmission_reconciliation": {
+    "causee_duplicate_transmissions": 1,
+    "dataset_clarification_outgoing_messages": 4,
+    "duplicate_outgoing_messages": 1,
+    "evidence_class": "transmission-status evidence only; complete sent messages and replies are not locally archived",
+    "evidence_source": "operator connected Gmail account independently verified by the operator",
+    "icpsr_acknowledgment": {
+      "gmail_message_id": "1a26e30af10c048d",
+      "kind": "support_ticket_acknowledgment_only",
+      "not_dataset_licensing_approval": true,
+      "not_institutional_sponsorship": true,
+      "not_neural_training_permission": true,
+      "ticket": "USERS-34416"
+    },
+    "locally_archived_replies": 0,
+    "locally_archived_sent_copies": 0,
+    "reconciled_at_utc": "2026-12-13T07:24:39Z",
+    "reviewer_acceptances_received": 0,
+    "reviewer_conflict_disclosures_received": 0,
+    "reviewer_invitation_outgoing_messages": 6,
+    "substantive_permission_responses_received": 0,
+    "total_outgoing_messages": 10,
+    "unique_intended_communications": 9,
+    "worldbank_combined_request_covers": [
+      "worldbank-kenya-get-ahead-1985",
+      "worldbank-togo-personal-initiative-2860"
+    ]
+  },
   "verified_eligible_decisions": 0,
   "verified_eligible_ventures": 0
 }

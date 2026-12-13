@@ -4,14 +4,14 @@
   "current_light_snapshot": {
     "cuda_available": false,
     "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
-    "disk_free_bytes": 978886656,
+    "disk_free_bytes": 9077104640,
     "disk_total_bytes": 127330410496,
-    "disk_used_percent": 99.2,
+    "disk_used_percent": 92.9,
     "logical_cpus": 4,
-    "measured_at_unix": 1797103693.3047438,
-    "ram_available_bytes": 1105072128,
+    "measured_at_unix": 1797148837.9555595,
+    "ram_available_bytes": 1055035392,
     "ram_total_bytes": 8475332608,
-    "ram_used_percent": 87.0
+    "ram_used_percent": 87.6
   },
   "cycle": "neural-activation-and-evidence-critical-path-closure",
   "cycle_activity_profile": {
@@ -24,7 +24,7 @@
     "participant_data_bytes_collected": 0,
     "row_level_restricted_microdata_committed": 0
   },
-  "generated_at_utc": "2026-12-12T19:28:13Z",
+  "generated_at_utc": "2026-12-13T08:00:37Z",
   "infrastructure_controls": [
     "synthetic-only prospective validation workspaces",
     "signed reviewer, activation-approval and export-authorization verification for active-mode export fixtures",
@@ -52,17 +52,17 @@
     "evidence_research_broad_regression": {
       "result": "passed",
       "tests": 187,
-      "wall_seconds": 75.82
+      "wall_seconds": 83.08
     },
     "export_prospective_corpus_focused_regression": {
       "result": "passed",
       "tests": 78,
-      "wall_seconds": 48.56
+      "wall_seconds": 33.44
     },
     "program_status_constitution_regression": {
       "result": "passed",
       "tests": 48,
-      "wall_seconds": 16.75
+      "wall_seconds": 19.33
     },
     "validators_and_compile": "seconds-scale; dependency graph, swarm registry, bottleneck registry, real-world evidence registry, constitution and changed-Python compile checks exited zero"
   }
