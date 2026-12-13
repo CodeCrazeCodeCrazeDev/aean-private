@@ -3070,7 +3070,19 @@
       "experiment_configuration": {
         "design": "contextual bandit over the existing small action grid with cash-floor/defer safety constraints and conservative prior toward rules",
         "comparison": "paired survival and downside against rules/ranker",
-        "analysis": "whether gains reproduce myopic price aggression or robust long-horizon benefit"
+        "analysis": "whether gains reproduce myopic price aggression or robust long-horizon benefit",
+        "algorithm": "conservative episodic-online linear softmax contextual bandit over the exact 11-candidate action grid",
+        "hyperparameters": {
+          "lr": 0.1,
+          "baseline_lr": 0.2,
+          "rules_bias": 2.0,
+          "advantage_clip": 1.0,
+          "weight_decay": 0.0001
+        },
+        "safety_constraints": "runway<6 allows only RAISE/WAIT; runway<12 masks spend actions with magnitude >0.1; guarded arm defers to exact rules under observable citizen shift",
+        "online_scope": "fresh bandit per table/eval-seed cell; adaptation persists only across episodes inside that cell; deferred exact-rules actions are not on-policy bandit updates",
+        "eval_seeds": "canonical eval seeds plus fresh replication seeds 910001,911001,912001,913001",
+        "implementation": "eval/bandit.py + scripts/model_free_bandit_control.py"
       },
       "evaluation_metrics": [
         "paired survival delta",
@@ -3096,7 +3108,7 @@
         "independent_qualification": false
       },
       "raw_output": "data/model_free_bandit_control.json",
-      "smoke_test": "not yet run",
+      "smoke_test": "implementation complete; not yet run",
       "research_dependencies": [
         "H-BANDIT-001"
       ],
