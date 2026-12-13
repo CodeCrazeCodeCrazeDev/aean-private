@@ -115,14 +115,18 @@
   },
   "mission_started_at": "2026-12-13T12:01:17+03:00",
   "parallel_execution": {
-    "actual_parallel_research_scouts_completed": 4,
+    "actual_parallel_research_scouts_completed": 5,
     "experiment_execution_mode": "parent-coordinated sequential or carefully bounded parallel; no claim of independent qualification",
     "parallelism_misrepresented": false,
     "scout_agent_ids": [
       "7b414e78",
       "4fa27f57",
       "7e7665d8",
-      "9b17744c"
+      "9b17744c",
+      "136d515d"
+    ],
+    "endpoint_critique_scopes": [
+      "mechanism cash-headroom counterfactual endpoint critique (136d515d)"
     ]
   },
   "schema": "resource-usage-v1",
@@ -132,5 +136,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-13T22:31:00+03:00"
+  "updated_at": "2026-12-13T22:40:00+03:00"
 }
