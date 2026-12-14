@@ -11,6 +11,10 @@ distance to learning for every preregistered prediction:
   labelled provisional, never a result
 - the blocking chain in order: proposal unreviewed -> not due ->
   no denominator -> closable-but-awaiting-operator
+- ``dependency`` is metric-denominator-dependency-v1: exact present-tense
+  selector equality between a denominator and another registry metric's
+  numerator. It does not change lifecycle state, infer unattainability,
+  recommend outreach, close anything, or rewrite preregistrations.
 
 Never closes a metric, never writes a result, never counts a simulated
 or provisional value as an outcome.
@@ -18,6 +22,7 @@ or provisional value as an outcome.
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import date
 from pathlib import Path
@@ -34,6 +39,77 @@ def _ledger_block(view) -> dict:
             "semantic_ok": view.semantic_verified,
             "verification_error": view.verification_error,
             "warnings": view.warnings}
+
+
+def _selector_key(selector) -> str | None:
+    if not isinstance(selector, dict):
+        return None
+    try:
+        return json.dumps(selector, sort_keys=True, separators=(",", ":"),
+                          allow_nan=False)
+    except (TypeError, ValueError):
+        return None
+
+
+def _selector_event_count(comp: dict) -> int:
+    """Raw evidence count matching a numerator selector before join
+    filtering. ``matched_evidence`` plus ``orphaned_numerator`` is the
+    selector class; downstream denominators are still counted directly."""
+    return (len(comp.get("matched_evidence") or [])
+            + len(comp.get("orphaned_numerator") or []))
+
+
+def denominator_dependency(spec: dict, index: int, specs: list[dict],
+                           comps: list[dict], proposal_views: dict,
+                           results_by_pid: dict) -> dict | None:
+    """Present-tense denominator evidence-supply context.
+
+    The only structural relation inferred here is exact selector equality:
+    this metric's denominator selector is also used as another registry
+    metric's numerator selector. No attainability forecast is made: an
+    upstream metric closing does not prevent later evidence from arriving,
+    and downstream n is always counted directly rather than copied from the
+    upstream metric.
+    """
+    denom = spec.get("denominator") if isinstance(spec, dict) else None
+    if denom is None:
+        return None
+    key = _selector_key(denom)
+    shared = []
+    if key is not None:
+        for other_index, other in enumerate(specs):
+            if other_index == index:
+                continue
+            if _selector_key(other.get("numerator")) != key:
+                continue
+            other_comp = comps[other_index]
+            other_pid = other.get("proposal_id")
+            proposal_view = proposal_views.get(other_pid)
+            result = results_by_pid.get(other_pid)
+            shared.append({
+                "metric": other.get("id"),
+                "role": "numerator",
+                "proposal_id": other_pid,
+                "state": (proposal_view.state if proposal_view else "missing"),
+                "k": other_comp.get("k"),
+                "n": other_comp.get("n"),
+                "selector_event_count": _selector_event_count(other_comp),
+                "result_metric_value": (result.get("metric_value")
+                                        if result else None),
+            })
+    feeding = comps[index].get("n")
+    note = ("no other registry numerator uses this denominator selector"
+            if not shared else
+            "denominator shares an evidence selector with the listed "
+            "metric numerator(s); feeding_evidence_count is this metric's "
+            "current denominator count. Upstream closure does not prevent "
+            "future evidence; this is a present-tense observation, not a "
+            "prediction of unattainability")
+    return {"contract": "metric-denominator-dependency-v1",
+            "denominator_selector": denom,
+            "shared_with": shared,
+            "feeding_evidence_count": feeding,
+            "note": note}
 
 
 def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
@@ -104,18 +180,28 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
                 if e.get("kind") == "review"
                 and e.get("approved") is True
                 and isinstance(e.get("proposal_id"), str)}
+    results_by_pid = {e.get("proposal_id"): e for e in events
+                      if e.get("kind") == "result"
+                      and isinstance(e.get("proposal_id"), str)}
+    proposal_views = {p.event.get("id"): p for p in view.proposals()
+                      if isinstance(p.event.get("id"), str)}
+    comps = [metrics.compute(events, spec) for spec in specs]
     out["available"] = True
 
     rows = []
-    for spec in specs:
+    for spec_index, spec in enumerate(specs):
         pid = spec.get("proposal_id")
         proposal = proposals.get(pid)
-        comp = metrics.compute(events, spec)
+        comp = comps[spec_index]
+        dependency = denominator_dependency(
+            spec, spec_index, specs, comps, proposal_views, results_by_pid)
         row = {"metric": spec.get("id"), "proposal_id": pid,
                "min_n": spec.get("min_n"),
                "stop_after": spec.get("stop_after"),
                "n": comp.get("n"), "k": comp.get("k"),
                "denominator_missing": comp.get("denominator_missing")}
+        if dependency is not None:
+            row["dependency"] = dependency
         if pid in results:
             row["state"] = "closed"
             rows.append(row)

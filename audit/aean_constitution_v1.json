@@ -808,6 +808,22 @@
    "risks": "_cancel_dependents is internal rather than a public lifecycle API; cancellation remains dependent-only and does not prove compensation or external rollback. The pin is hash evidence for the reviewed diff, not a full-file semantic proof.",
    "selected": "Factor the descendant-cancellation loop into Operator._cancel_dependents and have the fabric invoke only that cascade after the kernel has already failed the task. fail_task still raises on terminal tasks, preserving protection against hidden lifecycle regressions. ops/kernel.py is re-pinned for this reviewed hardening change.",
    "title": "Failed-task dependent cascade factored without weakening terminal transitions"
+  },
+  {
+   "alternatives": [
+    "do nothing",
+    "infer a denominator_starved or blocked lifecycle state",
+    "forecast maximum attainable denominator before stop",
+    "disclose exact selector equality and current feeding evidence read-only"
+   ],
+   "evidence": "[MEASURED] live scan on 2026-12-14 shows problem_confirm_rate and pilot_optin_rate at n=0 with feeding_evidence_count=0 sharing a selector with closed reply_rate; focused readiness/founder/status/power/report regression 134 passed. [REPO] downstream n is computed directly rather than copied from upstream k.",
+   "id": "ADR-012",
+   "problem": "Gate-1 conditional metrics use reply_class=human as their denominator while closed reply_rate uses the same evidence class as its numerator. Rendering the conditional metrics as ordinary maturing metrics can misleadingly imply passive waiting is evidence collection when the current shared evidence count is zero.",
+   "rejected": "denominator_starved or blocking states and maximum-attainability forecasts are not licensed by selector equality because late or future evidence can still arrive; reusing upstream numerator k is invalid because joins, ids, source filters and corrections can diverge; recommending sends would bypass action-specific approval.",
+   "reversal_criteria": "Demonstrated misuse as a blocking or closure signal, a superior join-aware evidence-flow model with predeclared semantics, or registry redesign that makes dependencies explicit in the preregistration schema.",
+   "risks": "Exact selector equality is not causal dependency proof and misses semantically equivalent but non-identical selectors; the disclosure still depends on operator interpretation and does not remove the need to disposition stale conditional metrics.",
+   "selected": "metric-denominator-dependency-v1: disclose exact selector equality, shared metric identity/lifecycle state and directly recomputed downstream feeding count as descriptive current-state context. Lifecycle states are unchanged. No closure, suppression, registry rewrite, outreach authorization or attainability prediction is inferred.",
+   "title": "Conditional metric denominator dependency is disclosed as present-tense context, never a lifecycle state"
   }
  ],
  "domains": [

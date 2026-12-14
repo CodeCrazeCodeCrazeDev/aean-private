@@ -5,6 +5,20 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**CONDITIONAL METRIC DENOMINATOR WARNING — passive waiting does not create new evidence (2026-12-14)** `[MEASURED]+[REPO]`:
+
+`problem_confirm_rate` and `pilot_optin_rate` remain approved and unclosed at
+n=0. Their denominator is exactly `reply_class=human`, the same evidence class
+used as the numerator of the now-closed `reply_rate` metric. Current feeding
+evidence for that denominator is **0**; `reply_rate` closed at realized value
+0.0. This does **not** prove future replies cannot arrive, does not close or
+rewrite the conditional metrics, and does not authorize outreach. It means the
+operator decision should be explicit: wait for late replies within the
+preregistered stop rule, separately approve a new upstream evidence-collection
+experiment, or deliberately disposition these conditional metrics. Passive
+waiting does not create new evidence, but late replies can still arrive and
+be recorded.
+
 **METRIC PRECISION WARNING — registered minimum counts are not statistical power (2026-12-14)** `[MEASURED]+[REPO]`:
 
 The read-only audit `data/venture_metric_power_audit.json` shows all three

@@ -262,3 +262,40 @@ def test_main_rejects_invalid_venture_id():
     from scripts import founder_tick
     with pytest.raises(SystemExit):
         founder_tick.main(["--venture", "../escape"])
+
+
+def test_learning_window_closed_dependency_caveat_is_bounded():
+    view = _view([])
+    dep = {"feeding_evidence_count": 0,
+           "shared_with": [{"metric": "reply_rate", "state": "closed"}]}
+    readiness = _readiness("maturing", metric="problem_confirm_rate",
+                           dependency=dep)
+    out = tick({"ledger": view, "registry": [], "today": "2026-01-01",
+                "learning_readiness": readiness})
+    card = next(c for c in out["cards"] if c["kind"] == "learning_window")
+    assert "closed metric(s) reply_rate" in card["detail"]
+    assert "does not prevent future evidence" in card["detail"]
+    assert "separately approval-gated" in card["detail"]
+    assert "denominator_starved" not in card["detail"]
+
+
+def test_continue_experiment_closed_dependency_does_not_recommend_more_action():
+    view = _view([
+        {"kind": "proposal", "id": "p-cond", "metric": "problem_confirm_rate",
+         "predicted_value": 0.5},
+        {"kind": "review", "id": "r-cond", "proposal_id": "p-cond",
+         "approved": True},
+    ])
+    spec = _spec("p-cond")
+    spec["id"] = "problem_confirm_rate"
+    dep = {"feeding_evidence_count": 0,
+           "shared_with": [{"metric": "reply_rate", "state": "closed"}]}
+    readiness = _readiness("maturing", metric="problem_confirm_rate",
+                           dependency=dep)
+    out = tick({"ledger": view, "registry": [spec], "today": "2026-01-01",
+                "learning_readiness": readiness})
+    card = next(c for c in out["cards"] if c["kind"] == "continue_experiment")
+    assert "next VoI-positive move" not in card["detail"]
+    assert "passive waiting does not create new evidence" in card["detail"]
+    assert "separately approving upstream evidence collection" in card["detail"]
+    assert "this card does none of those" in card["detail"]

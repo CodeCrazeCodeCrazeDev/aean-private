@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -1806,7 +1806,7 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "6126c37f2f1c17486cd7e654c30181eae15113c29ce5f039dd8721916a6aed4c",
+          "sha256": "ee56d7ae246932c1089b27f5e29331bcebc8e6f9cbd50dece80d964ab8204aa6",
           "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_precision_audit"
         },
         {
@@ -3079,9 +3079,191 @@
         "W04",
         "W10"
       ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "lifecycle-aware audit artifact generated; untrusted ledgers excluded; width/span weakened to a coarse screening heuristic; focused regression green; live registry unchanged"
+      },
+      "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
+      "candidate_architecture": "evaluation_infrastructure.metric_statistical_precision_audit",
+      "dataset": {
+        "identity": "committed aean-beta venture metric registry plus hash-chained ledger",
+        "license": "operator-private repository records; read-only analysis only"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/venture_metric_power_audit.json",
+          "sha256": "b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f",
+          "state": "measured_committed_artifact"
+        },
+        {
+          "path": "ops/metric_power.py",
+          "role": "implementation",
+          "sha256": "a9ebfb44ae71272ab76669e847c18b859ed643adb22c8a80170ca57160b06fb6"
+        },
+        {
+          "path": "ops/power.py",
+          "role": "planning primitives",
+          "sha256": "1d1ee87b1a5cf698cc6f581f6da7ae980f6821dd2a56040efc325890f52ed372"
+        },
+        {
+          "path": "tests/test_metric_power_audit.py",
+          "role": "focused tests",
+          "sha256": "ed8d89da8c2a5c751a7d9e20cc755d9e6697186700bcf2d5b3c2e4290145cc3f"
+        }
+      ],
+      "experiment_configuration": {
+        "audit": "PYTHONPATH=. python scripts/venture_metric_power_audit.py --venture aean-beta",
+        "output": "data/venture_metric_power_audit.json",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_only",
+      "known_limitations": [
+        "coarse Wilson width/threshold-span heuristic is neither necessary nor sufficient for exact decision resolution",
+        "not exact power analysis or statistical adequacy approval",
+        "does not alter live preregistrations or past closures",
+        "full repository suite not completed in that checkpoint"
+      ],
+      "measured_result": {
+        "artifact_payload_sha256": "0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8",
+        "commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
+        "focused_verification": "219 passed in 57.25s",
+        "full_suite": "not completed; no pass claimed"
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "research_dependencies": [],
+      "research_hypothesis": "Registered Gate-1 metric minimum counts are count floors rather than derived statistical power and will fail a coarse planning-precision screen.",
+      "resource_budget": {
+        "expected_runtime_minutes": 5,
+        "external_actions": false,
+        "max_runtime_minutes": 30,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_committed_measurement_infrastructure",
+      "task_id": "T-20261214-gate1-metric-power-audit",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "dependency blocks emitted for exact selector equality; downstream n recomputed directly; lifecycle state unchanged; late-reply/open/mismatch/superseded fixtures pass; report/founder/status copy explicitly non-authorizing"
+      },
+      "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
+      "candidate_architecture": "evaluation_infrastructure.metric_denominator_dependency_disclosure",
+      "dataset": {
+        "identity": "committed aean-beta venture metric registry plus hash-chained ledger",
+        "license": "operator-private repository records; read-only analysis only"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/ventures/aean-beta-decision-report.md",
+          "sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+          "state": "measured_rendered_operator_report"
+        },
+        {
+          "path": "ops/learning_readiness.py",
+          "role": "implementation",
+          "sha256": "235fc9dc5736f5492aa9341862e84522db31e34212d5200197584f1cb82397fb"
+        },
+        {
+          "path": "ops/founder_tick.py",
+          "role": "bounded card rendering",
+          "sha256": "4ed6a16963a81be2938c1432f9e87b2b489fa96491a352992e4ba57a34888dd1"
+        },
+        {
+          "path": "scripts/program_status.py",
+          "role": "status rendering",
+          "sha256": "dc4b38bcfe5fa0a7c3e28f66d11dd5963bb754d30f8e31f81896279ec198b0a6"
+        },
+        {
+          "path": "scripts/venture_decision_report.py",
+          "role": "report rendering",
+          "sha256": "4603a74ac4af387452a2f979f18dc4ad4455749d8b27d6f7c6317410350d817f"
+        },
+        {
+          "path": "tests/test_learning_readiness.py",
+          "role": "focused readiness/report tests",
+          "sha256": "b7be2cc5fe65057f817abddd9f41a32761110af5ea53ac78cff9b809a8aef6d8"
+        },
+        {
+          "path": "tests/test_founder_tick.py",
+          "role": "focused card tests",
+          "sha256": "090c50c4470190793af697deb0283e0889e633356323fe36e8fe6949d3ddb3ae"
+        },
+        {
+          "path": "tests/test_program_status.py",
+          "role": "focused status-rendering tests",
+          "sha256": "4a712c48b664ea719980d01915256aa00b2537bd9ffe98d19dd4ab13a9583fe5"
+        }
+      ],
+      "experiment_configuration": {
+        "report": "PYTHONPATH=. python scripts/venture_decision_report.py --venture aean-beta",
+        "scan": "PYTHONPATH=. python scripts/learning_readiness.py --venture aean-beta",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_only",
+      "known_limitations": [
+        "exact selector equality only; semantically equivalent but non-identical selectors are missed",
+        "evidence-supply context is not causal dependency proof",
+        "upstream closure does not prevent future evidence",
+        "no maximum-attainability forecast is identified",
+        "operator disposition remains external and approval-gated"
+      ],
+      "measured_result": {
+        "focused_verification": "134 passed",
+        "full_suite": "not yet completed for this checkpoint",
+        "live_scan": {
+          "pilot_optin_rate": {
+            "feeding_evidence_count": 0,
+            "n": 0,
+            "shared_upstream": "reply_rate",
+            "state": "maturing",
+            "upstream_state": "closed"
+          },
+          "problem_confirm_rate": {
+            "feeding_evidence_count": 0,
+            "n": 0,
+            "shared_upstream": "reply_rate",
+            "state": "maturing",
+            "upstream_state": "closed"
+          },
+          "signup_rate": "no denominator; no dependency block"
+        },
+        "report_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+        "scan_wall_seconds": 0.0122757
+      },
+      "random_seeds": {
+        "analysis": "deterministic"
+      },
+      "research_dependencies": [
+        "T-20261214-gate1-metric-power-audit"
+      ],
+      "research_hypothesis": "Exact selector-equality disclosure can expose current denominator evidence supply without changing closure semantics or implying permanent unattainability.",
+      "resource_budget": {
+        "expected_runtime_minutes": 10,
+        "external_actions": false,
+        "max_runtime_minutes": 60,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_descriptive_disclosure_focused_verified_pending_commit",
+      "task_id": "T-20261214-metric-denominator-dependency-disclosure",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
     }
   ],
-  "updated_at": "2026-12-14T04:07:00+0300",
+  "updated_at": "2026-12-14T05:04:12+03:00",
   "workers": [
     {
       "active_task": null,

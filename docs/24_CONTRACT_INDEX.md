@@ -143,6 +143,7 @@ Status `[REPO]` = verified by reading code + tests this session.
 | learning-readiness-v1 | `ops/learning_readiness.py` + `scripts/learning_readiness.py` | read-only distance-to-learning per preregistered metric; provisional values never results, closure operator-gated (`test_learning_readiness.py`) |
 | power-v1 | `ops/power.py` | stdlib-only planning approximations (Wilson precision, one/two-proportion required n, cluster effective n); explicit screening arithmetic, never adequacy certification (`test_power.py`) |
 | metric-power-audit-v1 | `ops/metric_power.py` + `scripts/venture_metric_power_audit.py` | read-only lifecycle-aware precision screen over metric registries; untrusted ledger predictions are not consumed, live preregistrations never rewritten (`test_metric_power_audit.py`) |
+| metric-denominator-dependency-v1 | `ops/learning_readiness.py` + decision-report/founder-tick/status rendering | exact present-tense selector-equality disclosure when a conditional metric denominator shares evidence class with another registry numerator; never a blocking state, closure, attainability forecast or authorization (`test_learning_readiness.py`, `test_founder_tick.py`, `test_program_status.py`) |
 
 
 ## Research-intelligence face

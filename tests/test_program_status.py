@@ -437,3 +437,27 @@ def test_main_rejects_invalid_venture_id():
     from scripts import program_status
     with pytest.raises(SystemExit):
         program_status.main(["--venture", "../escape"])
+
+
+def test_render_discloses_zero_feed_closed_denominator_dependency():
+    nearest = {
+        "metric": "problem_confirm_rate", "state": "maturing",
+        "n": 0, "min_n": 5, "days_to_stop": 8,
+        "dependency": {
+            "feeding_evidence_count": 0,
+            "shared_with": [{"metric": "reply_rate", "state": "closed"}],
+        },
+    }
+    text = render({
+        "generated_at": "2026-12-14T00:00:00Z",
+        "current_stage": "S1",
+        "stage_status": "blocked_on_operator",
+        "gate_b": {"checklist": [], "next_operator_action": None},
+        "learning_readiness": {
+            "available": True, "metrics": [nearest],
+            "nearest_learning_event": nearest,
+            "summary": {"closed": 1, "total": 4},
+        },
+    })
+    assert "denominator feed 0 (reply_rate closed)" in text
+    assert "denominator_starved" not in text

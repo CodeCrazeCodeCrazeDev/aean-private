@@ -9,13 +9,15 @@ value-of-information beat every learned ranker measured so far.
 Card kinds, in priority order:
   pause_sends        harm signal (≥2 opt-outs or a complaint) — p0
   operator_decision  pending approvals are waiting — p1
-  close_metric       metric has power or passed stop_after — p1
+  close_metric       metric reached its registered minimum count or
+                     passed stop_after — p1
   followup_due       pilot 14/30-day follow-up checkpoint passed with
                      no recorded outcome — p1
   iterate_or_pivot   closed result below weaken_below — p1
   design_partner     problem-confirm + pilot-opt-in ≥ support — p2
   review_experiment  drafted proposal awaiting operator — p2
-  continue_experiment approved metric still underpowered — p3
+  continue_experiment approved metric still below its registered
+                     minimum count — p3
   begin_outreach     no sends yet, eligible contacts exist — p3
   advance_lifecycle  venture position + next stage gate — p2
                      (emitted only when ctx["lifecycle"] is supplied)
@@ -44,6 +46,25 @@ def _card(kind: str, priority: int, title: str, detail: str,
           **kw) -> dict:
     return {"kind": kind, "priority": priority, "title": title,
             "detail": detail, "basis": VERSION, **kw}
+
+
+def _closed_dependency_note(row: dict | None) -> str:
+    """Careful present-tense caveat for a denominator whose only current
+    feed class is also a closed upstream numerator. This neither closes
+    the downstream metric nor predicts that evidence can never arrive."""
+    dep = (row or {}).get("dependency") or {}
+    if dep.get("feeding_evidence_count") != 0:
+        return ""
+    closed = [s for s in dep.get("shared_with") or []
+              if s.get("state") == "closed"]
+    if not closed:
+        return ""
+    names = ", ".join(str(s.get("metric")) for s in closed)
+    return (" Denominator feeding evidence is currently 0 and shares an "
+            f"evidence selector with closed metric(s) {names}. Closure "
+            "does not prevent future evidence, but passive waiting does not "
+            "create new evidence; any new upstream outreach remains "
+            "separately approval-gated.")
 
 
 def tick(ctx: dict) -> dict:
@@ -198,14 +219,30 @@ def tick(ctx: dict) -> dict:
                   "--dry-run to lock prediction-vs-outcome.",
                 proposal_id=spec["proposal_id"], computed=comp))
         elif pv.state == "approved_pending":
+            readiness_row = next(
+                (m for m in (ctx.get("learning_readiness") or {})
+                 .get("metrics") or []
+                 if m.get("metric") == spec.get("id")), None)
+            dependency_note = _closed_dependency_note(readiness_row)
+            base_detail = (
+                "Approved but not enough denominator evidence yet — the "
+                "registered minimum is a count floor, not statistical power")
+            if dependency_note:
+                detail = (base_detail + "." + dependency_note +
+                          " Operator choices include waiting for late "
+                          "replies within the preregistered stop rule, "
+                          "separately approving upstream evidence collection, "
+                          "or explicitly dispositioning this metric; this "
+                          "card does none of those.")
+            else:
+                detail = (base_detail +
+                          "; the next VoI-positive move is more of the "
+                          "approved action, not a new idea.")
             cards.append(_card(
                 "continue_experiment", 3,
                 f"{spec['id']} below registered minimum ({comp['n'] or 0}/"
                 f"{spec.get('min_n')})",
-                "Approved but not enough denominator evidence yet — the "
-                "registered minimum is a count floor, not statistical power; "
-                "the next VoI-positive move is more of the approved action, "
-                "not a new idea.",
+                detail,
                 proposal_id=spec["proposal_id"]))
 
     # --- design-partner gate: both demand signals over support ---
@@ -344,7 +381,8 @@ def tick(ctx: dict) -> dict:
                     "statistical power) — it will close at "
                     "whatever evidence exists unless the denominator grows. "
                     "Evidence collection is the operator's call; the "
-                    "measurement layer only reports the window.",
+                    "measurement layer only reports the window."
+                    + _closed_dependency_note(m),
                     metric=metric))
 
     # --- lifecycle position: the strategic frame for the cards ---

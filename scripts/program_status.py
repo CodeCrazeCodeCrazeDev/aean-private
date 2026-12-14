@@ -725,6 +725,12 @@ def render(doc: dict) -> str:
             if near.get("provisional_error") is not None:
                 detail += f", provisional err "
                 detail += f"{near['provisional_error']:+.2f}"
+            dep = near.get("dependency") or {}
+            closed_shared = [s.get("metric") for s in dep.get("shared_with") or []
+                             if s.get("state") == "closed"]
+            if (dep.get("feeding_evidence_count") == 0 and closed_shared):
+                detail += (", denominator feed 0 "
+                           f"({', '.join(map(str, closed_shared))} closed)")
             screen = near.get("precision_screen") or {}
             if (screen.get("status") == "width_exceeds_threshold_span"
                     and screen.get("width_to_threshold_span_ratio") is not None):

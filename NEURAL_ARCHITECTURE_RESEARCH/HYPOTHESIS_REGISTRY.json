@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
   "hypotheses": [
     {
       "baselines": [
@@ -608,9 +608,61 @@
       "prediction": "fixed-probe cells add zero incremental rank beyond calendar fixed effects; random-probe cells add three ranks; randomized-cell observational IRFs approximate oracle IRFs within normalized RMSE 0.5 in at least 6/8 seeds; zero-dose oracle effects remain zero",
       "statement": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects in this synthetic economy; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
       "status": "measured_supported_bounded_synthetic_identifiability"
+    },
+    {
+      "baselines": [
+        "pre-change learning-readiness rows with no dependency context",
+        "direct ops.metrics denominator computation",
+        "append-only superseded-evidence exclusion"
+      ],
+      "experiment_protocol": "metric-denominator-dependency-v1",
+      "falsification_criteria": [
+        "dependency context changes lifecycle state merely by existing",
+        "downstream n is copied from upstream k rather than recomputed",
+        "a late reply arrives but feeding_evidence_count does not increase",
+        "selector mismatch still reports shared upstream evidence",
+        "superseded reply evidence remains counted"
+      ],
+      "hypothesis": "Exact selector-equality disclosure can expose current denominator evidence supply for conditional metrics without changing lifecycle semantics or implying that closed upstream evidence channels are permanently unavailable.",
+      "hypothesis_id": "H-MEAS-DEPENDENCY-001",
+      "measured_at": "2026-12-14T05:04:12+03:00",
+      "measured_result": {
+        "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+        "fixture_results": [
+          "closed upstream did not change downstream state",
+          "late human reply increased downstream n and feeding count to 1",
+          "open upstream produced no closed-upstream claim",
+          "selector mismatch produced empty shared_with",
+          "superseded human reply was excluded",
+          "scan failure is explicit rather than empty proof"
+        ],
+        "focused_verification": "134 passed across readiness, founder tick, program status, precision audit, power primitives and decision-report tests",
+        "live_pilot_optin_rate": {
+          "feeding_evidence_count": 0,
+          "n": 0,
+          "shared_upstream": "reply_rate",
+          "state": "maturing",
+          "upstream_result": 0.0,
+          "upstream_state": "closed"
+        },
+        "live_problem_confirm_rate": {
+          "feeding_evidence_count": 0,
+          "n": 0,
+          "shared_upstream": "reply_rate",
+          "state": "maturing",
+          "upstream_result": 0.0,
+          "upstream_state": "closed"
+        },
+        "scan_wall_seconds": 0.0122757,
+        "verdict": "SUPPORTED_AS_DESCRIPTIVE_MEASUREMENT_CONTEXT_ONLY"
+      },
+      "predeclared_prediction": "a closed upstream numerator with zero matching evidence will produce a descriptive dependency block while downstream state remains maturing; late matching replies will increase directly recomputed downstream denominator n; open upstreams and selector mismatches will not produce closed-upstream wording; superseded evidence will not count",
+      "resource_budget": "minutes; no training/network/spend",
+      "status": "measured_supported_descriptive_infrastructure",
+      "worker_lane": "W10 Independent Scientific Evaluation / W11 Adversarial Research and Security"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T03:25:39+0300"
+  "updated_at": "2026-12-14T05:04:12+03:00"
 }

@@ -237,3 +237,182 @@ def test_scan_rejects_invalid_venture_id(tmp_path):
         assert out["available"] is False
         assert "invalid venture id" in out["reason"]
         assert out["metrics"] == []
+
+
+def _dependency_workspace(tmp_path, *, close_upstream=True,
+                          mismatch=False):
+    """Two-metric fixture: downstream denominator is exactly the
+    upstream metric's numerator selector (or a nonmatching selector
+    when mismatch=True)."""
+    vdir = tmp_path / "ventures"
+    vdir.mkdir(exist_ok=True)
+    ws = VentureWorkspace(str(vdir / "v1.jsonl"), "v1",
+                          business_type="svc")
+    premise = ws.add_evidence(
+        "owners report missed follow-up", "premise:1", "2026-10-01",
+        "2026-10-01", "observed")
+    upstream = ws.draft_experiment(
+        "callbacks produce replies", "reply_rate", 0.2, 10.0,
+        "stop after 10 sends", ["do nothing"], [premise["id"]],
+        what_would_change="reply_rate below 0.05",
+        failure_modes=["list too small"],
+        permissions_needed=["email_send"])
+    downstream = ws.draft_experiment(
+        "human replies confirm the problem", "problem_confirm_rate", 0.5,
+        10.0, "stop after 5 human replies", ["do nothing"],
+        [premise["id"]],
+        what_would_change="confirmation below 0.15",
+        failure_modes=["few replies"],
+        permissions_needed=[])
+    _send(ws, "c0")
+    for proposal in (upstream, downstream):
+        ws.review_experiment(proposal["id"], "operator", approve=True,
+                             approved_budget=10.0)
+    if close_upstream:
+        today = date.today().isoformat()
+        ws.record_result(upstream["id"], 0.0, source_id="operator:close",
+                         observed_at=today, known_at=today)
+    shared_selector = {"kind": "evidence", "field": "reply_class",
+                       "value": "human"}
+    downstream_denominator = ({"kind": "evidence", "field": "reply_class",
+                               "value": "autoresponder"}
+                              if mismatch else dict(shared_selector))
+    specs = [
+        {"id": "reply_rate", "proposal_id": upstream["id"], "min_n": 1,
+         "stop_after": "2026-12-20",
+         "numerator": dict(shared_selector),
+         "denominator": {"kind": "evidence", "field": "send_completed",
+                         "value": "sent"},
+         "join_on": "to_alias"},
+        {"id": "problem_confirm_rate", "proposal_id": downstream["id"],
+         "min_n": 2, "stop_after": "2026-12-25",
+         "numerator": {"kind": "evidence", "field": "problem_confirmed",
+                       "value": True},
+         "denominator": downstream_denominator,
+         "join_on": "to_alias"},
+    ]
+    _write_registry(vdir, specs)
+    return vdir, upstream, downstream, ws
+
+
+def test_dependency_discloses_closed_shared_selector_without_state_change(
+        tmp_path):
+    vdir, upstream, _downstream, _ws = _dependency_workspace(tmp_path)
+    out = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in out["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    dep = row["dependency"]
+    assert row["state"] == "maturing"
+    assert row["n"] == 0
+    assert dep["feeding_evidence_count"] == 0
+    shared = dep["shared_with"]
+    assert len(shared) == 1
+    assert shared[0]["metric"] == "reply_rate"
+    assert shared[0]["state"] == "closed"
+    assert shared[0]["proposal_id"] == upstream["id"]
+    assert shared[0]["k"] == 0
+    assert shared[0]["selector_event_count"] == 0
+    assert shared[0]["result_metric_value"] == 0.0
+    assert "not a prediction of unattainability" in dep["note"]
+    # The dependency contract is descriptive only: lifecycle state and
+    # nearest-learning selection are unchanged by this context.
+    assert "denominator_starved" not in row
+    assert row["state"] != "denominator_starved"
+
+
+def test_dependency_feeding_count_is_recomputed_when_late_reply_arrives(
+        tmp_path):
+    vdir, _upstream, _downstream, ws = _dependency_workspace(tmp_path)
+    before = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in before["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    assert row["dependency"]["feeding_evidence_count"] == 0
+    _reply(ws, "c0", reply_class="human")
+    after = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in after["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    assert row["n"] == 1
+    assert row["dependency"]["feeding_evidence_count"] == 1
+    shared = row["dependency"]["shared_with"][0]
+    assert shared["selector_event_count"] == 1
+    assert shared["state"] == "closed"  # closure is historical, not a feed ban
+
+
+def test_dependency_open_upstream_has_no_closed_upstream_claim(tmp_path):
+    vdir, _upstream, _downstream, _ws = _dependency_workspace(
+        tmp_path, close_upstream=False)
+    out = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in out["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    shared = row["dependency"]["shared_with"][0]
+    assert shared["state"] == "approved_pending"
+    assert shared["result_metric_value"] is None
+
+
+def test_dependency_selector_mismatch_has_empty_shared_with(tmp_path):
+    vdir, _upstream, _downstream, _ws = _dependency_workspace(
+        tmp_path, mismatch=True)
+    out = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in out["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    assert row["dependency"]["shared_with"] == []
+    assert row["dependency"]["feeding_evidence_count"] == 0
+    assert "no other registry numerator" in row["dependency"]["note"]
+
+
+def test_dependency_excludes_superseded_selector_evidence(tmp_path):
+    vdir, _upstream, _downstream, ws = _dependency_workspace(tmp_path)
+    reply = _reply(ws, "c0", reply_class="human")
+    # Append-only correction: the replacement evidence supersedes the
+    # original, so the original no longer counts for either selector.
+    ws.add_evidence(
+        "reply recoded as autoresponder", "reply:c0", DAY, DAY,
+        "reported_by_source",
+        fields={"reply_class": _field("autoresponder", "reply:c0"),
+                "to_alias": _field("c0", "reply:c0"),
+                "supersedes": _field(reply["id"], "operator:correction")})
+    out = scan(str(vdir), "v1", today="2026-12-14")
+    row = next(r for r in out["metrics"]
+               if r["metric"] == "problem_confirm_rate")
+    assert row["n"] == 0
+    assert row["dependency"]["feeding_evidence_count"] == 0
+    assert row["dependency"]["shared_with"][0]["selector_event_count"] == 0
+
+
+def test_decision_report_dependency_disposition_is_bounded(tmp_path):
+    from scripts.venture_decision_report import (
+        metric_dependency_context, report)
+
+    vdir, _upstream, _downstream, ws = _dependency_workspace(tmp_path)
+    context = metric_dependency_context("v1", str(vdir))
+    assert "problem_confirm_rate" in context
+    md = report(ws.events, True, "v1", dependency_context=context)
+    assert "denominator currently has 0 feeding events" in md
+    assert "closed upstream metric(s) `reply_rate`" in md
+    assert "does not authorize outreach" in md
+    assert "waiting for late replies within the preregistered stop rule" in md
+    assert "does not close or rewrite" in md
+    assert "denominator_starved" not in md
+    assert "separately approving a new upstream evidence-collection" in md
+
+
+def test_decision_report_open_dependency_uses_original_recommendation(
+        tmp_path):
+    from scripts.venture_decision_report import (
+        metric_dependency_context, report)
+
+    vdir, _upstream, _downstream, ws = _dependency_workspace(
+        tmp_path, close_upstream=False)
+    context = metric_dependency_context("v1", str(vdir))
+    md = report(ws.events, True, "v1", dependency_context=context)
+    assert "denominator currently has 0 feeding events" not in md
+    assert "operator executes approved problem_confirm_rate experiment" in md
+
+
+def test_dependency_context_scan_failure_is_explicit_not_empty_proof(
+        tmp_path):
+    from scripts.venture_decision_report import metric_dependency_context
+
+    context = metric_dependency_context("v1", str(tmp_path))
+    assert "_scan_error" in context
+    assert context != {}

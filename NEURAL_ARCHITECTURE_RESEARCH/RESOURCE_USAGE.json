@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
   "boundaries": {
     "external_actions": "none",
     "neural_training": "inactive except explicitly budgeted synthetic diagnostics; current wave uses no neural training",
@@ -106,6 +106,16 @@
       "status": "retired_before_full_endpoint_invalid",
       "training": "none beyond smoke GRU plumbing"
     },
+    "metric-denominator-dependency-v1": {
+      "actual_wall_seconds": 0.0122757,
+      "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+      "external_actions": false,
+      "note": "read-only learning-readiness scan dependency context plus rendering; measured artifact is the regenerated operator decision report, not a new experiment result",
+      "paid_credits": 0,
+      "parallelism": "single_process",
+      "status": "measured",
+      "training": "none"
+    },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,
       "actual_wall_seconds": 31.565409183502197,
@@ -200,5 +210,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-14T04:45:00+0300"
+  "updated_at": "2026-12-14T05:04:12+03:00"
 }

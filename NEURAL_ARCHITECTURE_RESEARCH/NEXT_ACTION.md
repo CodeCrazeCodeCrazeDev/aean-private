@@ -1,6 +1,6 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-14 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `d7a639b271f043c14aa8cbffb42db0776b5dc55c` pending statistical-adequacy commit).
+Updated 2026-12-14 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `48c806d35e5f8d557b7f6682e67eae6d73eae738` statistical-adequacy commit).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -54,19 +54,26 @@ blocked-close report was not reproducible in isolation, so the demo now preserve
 the close reason in its log for future diagnosis rather than loosening closure
 semantics.
 
-**Next executable action:** commit/push this checkpoint with the exact focused
-verification disclosure (219 passed; full suite not completed), then implement
-the bounded `metric-denominator-dependency-v1` disclosure lane: expose — as
-present-tense interpretation context only — when a metric denominator selector
-shares an evidence class with another metric's numerator. The live case is
-`problem_confirm_rate`/`pilot_optin_rate`, whose `reply_class=human` denominator
-currently has zero feeding evidence after `reply_rate` closed at 0/25. Do not
-call this starvation or unattainability, do not change metric state or closure
-rules, and do not recommend unapproved outreach. Afterward, preserve the
-evidence-blocked state unless a genuinely new predeclared bottleneck appears;
-external dataset/reviewer gates remain the critical path. Do not reopen
-settlement-lag, ordering-endpoint, scan-repair, synthetic probe-adoption or
-one-step temporal tuning lanes.
+**Denominator-dependency lane implemented in this checkpoint.** Learning
+readiness now emits `metric-denominator-dependency-v1` blocks for exact selector
+equality, and the operator decision report/founder cards/program status render
+bounded non-authorizing warnings. Live scan `[MEASURED]`: `problem_confirm_rate`
+and `pilot_optin_rate` remain `maturing` at n=0 with `feeding_evidence_count=0`,
+sharing `reply_class=human` with the closed `reply_rate` numerator (selector
+event count 0, result 0.0). This is not starvation, unattainability, closure,
+causal proof or outreach authorization. Fixture tests verify late replies,
+open upstream state, selector mismatch and superseded-correction exclusion;
+focused verification is **134 passed** `[MEASURED]`.
+
+**Next executable action after this checkpoint:** run full repository
+verification on the committed tree or document the concrete blocker, then select
+the next legitimate research/hardening lane. The leading candidate remains
+predeclaration of `econ-price-semantics-repair-v1` only if it is scoped as a
+fresh simulator-semantics repair experiment rather than another valuation-ranker
+probe on one semantics arm. Do not reopen settlement-lag, ordering-endpoint,
+scan-repair, synthetic probe-adoption or one-step temporal tuning lanes. Preserve
+the evidence-blocked state unless a genuinely new predeclared bottleneck appears;
+external dataset/reviewer gates remain the critical path.
 
 ## Activation critical path (2026-12-13 UTC)
 

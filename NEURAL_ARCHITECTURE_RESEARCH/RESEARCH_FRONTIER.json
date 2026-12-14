@@ -1,17 +1,16 @@
 {
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
+  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
   "current_focus": {
-    "artifact_payload_sha256": "0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8",
-    "artifact_sha256": "b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f",
-    "boundary": "read-only planning precision infrastructure; no live registry rewrite, no metric closure, no exact-power claim, no external evidence, no neural training or production change",
-    "implemented_deliverable": "power-v1 primitives, lifecycle-aware metric-power-audit-v1 precision screening, read-only venture audit artifact with input/payload hashes, readiness/decision-report surfacing, and correction of ignored alpha/power plus explicit one-sided/two-sided required_n semantics",
-    "lane": "gate1-statistical-adequacy-infrastructure",
-    "measured_artifact": "data/venture_metric_power_audit.json",
-    "next_deliverable": "commit/push statistical adequacy checkpoint with no-full-suite disclosure; then implement metric-denominator-dependency-v1 as present-tense evidence-supply context without changing closure semantics",
-    "status": "MEASURED_INFRASTRUCTURE_IMPLEMENTED_FOCUSED_VERIFIED_PENDING_COMMIT",
-    "updated_at": "2026-12-14T04:45:00+0300",
-    "why_now": "after the experimental-design schema checkpoint, the highest-value non-redundant lane was endpoint-specific statistical adequacy for the live founder workflow rather than another synthetic neural probe"
+    "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+    "boundary": "present-tense evidence-supply context only; no denominator-starved state, no attainability forecast, no closure recommendation, no registry rewrite, no outreach authorization and no 500/20 evidence credit",
+    "implemented_deliverable": "exact selector-equality dependency blocks on learning-readiness rows plus bounded decision-report, founder-tick and program-status rendering; lifecycle state and closure rules unchanged",
+    "lane": "metric-denominator-dependency-v1",
+    "measured_artifact": "data/ventures/aean-beta-decision-report.md",
+    "next_deliverable": "commit/push dependency-disclosure checkpoint with focused verification disclosure; run or explicitly document full-suite verification; then reassess the highest-value legitimate lane without reopening archived synthetic endpoints",
+    "status": "MEASURED_DESCRIPTIVE_DISCLOSURE_IMPLEMENTED_FOCUSED_VERIFIED_PENDING_COMMIT",
+    "updated_at": "2026-12-14T05:04:12+03:00",
+    "why_now": "the statistical precision audit exposed low-resolution registered counts, and the live conditional metrics also have zero current denominator-feeding evidence after reply_rate closed; hiding that dependency would make passive waiting look like measurement progress"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -241,6 +240,30 @@
         "venture-metric-power-audit-v1"
       ],
       "status": "measured_live_registry_low_resolution"
+    },
+    {
+      "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+      "boundary": "descriptive exact-selector context only; not causal dependency proof, not a blocking state, not a prediction that future evidence cannot arrive",
+      "measured_outcome": "live scan shows problem_confirm_rate and pilot_optin_rate remain maturing with n=0 and feeding_evidence_count=0, sharing exact reply_class=human denominator selectors with the closed reply_rate numerator (selector_event_count 0, result 0.0). Fixture tests verify late replies increase downstream n, open upstreams produce no closed-upstream claim, selector mismatches have empty shared_with, superseded evidence is excluded and lifecycle state remains unchanged.",
+      "next_decision": "operator disposition of conditional metrics remains external; future registry designs may make evidence-flow dependencies explicit rather than inferred from selector equality",
+      "question": "When a conditional metric denominator exactly shares an evidence selector with another metric numerator, how should AEAN represent evidence supply without overstating closure or attainability?",
+      "question_id": "Q-MEAS-DEP-001",
+      "rationale": "the live Gate-1 reply-dependent metrics can otherwise appear to be maturing even though their current denominator-feeding evidence count is zero after the upstream reply_rate metric closed",
+      "scores": {
+        "architectural_novelty": 1,
+        "baseline_strength": 4,
+        "computational_frugality": 5,
+        "downstream_unlock": 3,
+        "falsifiability": 5,
+        "generalization_relevance": 3,
+        "information_gain": 4,
+        "mission_relevance": 4,
+        "opportunity_cost": 1
+      },
+      "selected_experiments": [
+        "metric-denominator-dependency-v1"
+      ],
+      "status": "measured_present_tense_disclosure_implemented"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",
@@ -259,5 +282,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T04:45:00+0300"
+  "updated_at": "2026-12-14T05:04:12+03:00"
 }

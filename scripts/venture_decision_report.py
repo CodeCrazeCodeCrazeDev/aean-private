@@ -162,7 +162,37 @@ def metric_power_lines(venture: str,
     return L
 
 
-def report(recs, chain_ok, vid, extra_lines=None):
+def metric_dependency_context(venture: str,
+                              ventures_dir: str = "data/ventures") -> dict:
+    """Read-only denominator evidence-supply context by metric id.
+
+    Returns a metric-to-dependency mapping when the scan is trusted. Scan
+    failure returns a reserved ``_scan_error`` entry so the caller can disclose
+    that dependency wording is missing; absence must never be rendered as proof
+    that a dependency does not exist. This is present-tense measurement context
+    only."""
+    try:
+        from ops.learning_readiness import scan
+        readiness = scan(ventures_dir, venture)
+    except Exception as exc:
+        return {"_scan_error":
+                f"{type(exc).__name__}: {str(exc)[:160]}"}
+    if not readiness.get("available") or readiness.get("ledger_untrusted"):
+        reason = readiness.get("reason") or             "learning readiness unavailable or ledger untrusted"
+        return {"_scan_error": reason}
+    return {row.get("metric"): row.get("dependency")
+            for row in readiness.get("metrics") or []
+            if row.get("metric") and row.get("dependency")}
+
+
+def _closed_shared_metrics(dep: dict | None) -> list[str]:
+    if not dep or dep.get("feeding_evidence_count") != 0:
+        return []
+    return [str(s.get("metric")) for s in dep.get("shared_with") or []
+            if s.get("state") == "closed" and s.get("metric")]
+
+
+def report(recs, chain_ok, vid, extra_lines=None, dependency_context=None):
     v = next(r for r in recs if r["kind"] == "venture")
     ev = {r["id"]: r for r in recs if r["kind"] == "evidence"}
     props = [r for r in recs if r["kind"] == "proposal"]
@@ -245,12 +275,31 @@ def report(recs, chain_ok, vid, extra_lines=None):
               and reviews.get(p["id"], {}).get("approved")]
     L += ["", "## Recommended next action", ""]
     if open_p:
+        dependency_context = dependency_context or {}
         for p in open_p:
-            L.append(f"- `{p['id']}`: operator executes approved "
-                     f"{p['metric']} experiment — {p['stop_rule']}; "
-                     "log each send/reply per the operator checklist, "
-                     "then re-run this report to compare realized vs "
-                     "preregistered prediction.")
+            dep = dependency_context.get(p["metric"])
+            closed_shared = _closed_shared_metrics(dep)
+            if closed_shared:
+                names = ", ".join(f"`{name}`" for name in closed_shared)
+                L.append(
+                    f"- `{p['id']}`: approved `{p['metric']}` measurement "
+                    "remains open, but its denominator currently has 0 "
+                    "feeding events and shares an evidence selector with "
+                    f"closed upstream metric(s) {names}. This does not "
+                    "make future evidence impossible, does not close or "
+                    "rewrite the conditional metric, and does not "
+                    "authorize outreach; passive waiting does not create "
+                    "new evidence. Operator choices include waiting for "
+                    "late replies within the preregistered stop rule, "
+                    "separately approving a new upstream evidence-collection "
+                    "experiment, or explicitly dispositioning this "
+                    "conditional metric.")
+            else:
+                L.append(f"- `{p['id']}`: operator executes approved "
+                         f"{p['metric']} experiment — {p['stop_rule']}; "
+                         "log each send/reply per the operator checklist, "
+                         "then re-run this report to compare realized vs "
+                         "preregistered prediction.")
     else:
         L.append("- no approved-open proposals; draft the next "
                  "experiment or close the venture.")
@@ -281,7 +330,14 @@ def main():
     extra = marketplace_lines(args.marketplace, args.db,
                               args.venture, principal_id=args.principal)
     extra += metric_power_lines(args.venture)
-    md = report(recs, ok, args.venture, extra_lines=extra)
+    dependency_context = metric_dependency_context(args.venture)
+    if dependency_context.get("_scan_error"):
+        extra += ["", "## Conditional denominator dependencies", "",
+                  "- dependency scan unavailable: "
+                  f"{dependency_context['_scan_error']}; absence of "
+                  "dependency wording is not evidence of independence"]
+    md = report(recs, ok, args.venture, extra_lines=extra,
+                dependency_context=dependency_context)
     out = args.out or f"data/ventures/{args.venture}-decision-report.md"
     with open(out, "w", encoding="utf-8") as f:
         f.write(md)

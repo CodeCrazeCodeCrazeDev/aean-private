@@ -106,8 +106,8 @@
 
 ## Recommended next action
 
-- `5c4543800bee009b`: operator executes approved problem_confirm_rate experiment — close when all received replies are coded or 14 days after last reply; log each send/reply per the operator checklist, then re-run this report to compare realized vs preregistered prediction.
-- `f9380ae70a02a198`: operator executes approved pilot_optin_rate experiment — close when all received replies are coded or 14 days after last reply; log each send/reply per the operator checklist, then re-run this report to compare realized vs preregistered prediction.
+- `5c4543800bee009b`: approved `problem_confirm_rate` measurement remains open, but its denominator currently has 0 feeding events and shares an evidence selector with closed upstream metric(s) `reply_rate`. This does not make future evidence impossible, does not close or rewrite the conditional metric, and does not authorize outreach; passive waiting does not create new evidence. Operator choices include waiting for late replies within the preregistered stop rule, separately approving a new upstream evidence-collection experiment, or explicitly dispositioning this conditional metric.
+- `f9380ae70a02a198`: approved `pilot_optin_rate` measurement remains open, but its denominator currently has 0 feeding events and shares an evidence selector with closed upstream metric(s) `reply_rate`. This does not make future evidence impossible, does not close or rewrite the conditional metric, and does not authorize outreach; passive waiting does not create new evidence. Operator choices include waiting for late replies within the preregistered stop rule, separately approving a new upstream evidence-collection experiment, or explicitly dispositioning this conditional metric.
 - `3f07b6fe47d405d5`: operator executes approved signup_rate experiment — stop after 200 qualified visits or 30 days; log each send/reply per the operator checklist, then re-run this report to compare realized vs preregistered prediction.
 
 ## Marketplace & approvals
