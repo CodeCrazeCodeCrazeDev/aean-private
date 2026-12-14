@@ -20,7 +20,7 @@ Live read-only dry runs are unchanged: `reply_rate` remains k=0/n=25 with zero c
 
 Live read-only dry runs: `reply_rate` remains k=0/n=25 on 2026-12-09 with zero censored rows; one day earlier the second-wave rows are hidden and n=19 with six censored rows. This does **not** validate or invalidate the preregistered delivered-send stop rule, rewrite the closed result, or disposition hard-bounce denominator semantics.
 
-**Next executable action:** commit/push this post-verification metadata update (intermediate commit `03d1386` and hardening commit `08e6d36` are preserved, not rewritten). Then assess/predeclare only the narrowly bounded inbound server-arrival provenance repair, or preserve the external-evidence-blocked state if it cannot be scoped without semantic redesign. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat this infrastructure repair as architecture evidence.
+**Historical continuation state:** the post-verification metadata update was committed as `2130d10`; the inbound server-arrival lane was then predeclared as `d2b452b` and implemented as `0d1b445`. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat these infrastructure repairs as architecture evidence.
 
 ## Identifiability-preflight checkpoint (2026-12-14 EAT)
 
