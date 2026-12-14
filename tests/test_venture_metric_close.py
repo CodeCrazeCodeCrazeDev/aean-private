@@ -91,6 +91,27 @@ def test_registry_mode_dry_run_does_not_record(tmp_path, capsys):
     assert not any(e.get("kind") == "result" for e in ws.events)
 
 
+def test_registry_dry_run_censors_evidence_known_after_observed_at(
+        tmp_path, capsys):
+    ws = _venture(tmp_path)
+    prop = _proposal(ws)
+    _registry(tmp_path, "v", prop["id"])
+    _send_reply_evidence(ws)
+    observed = (datetime.date.today()
+                - datetime.timedelta(days=1)).isoformat()
+    assert vmc.main(["--venture", "v", "--metric", "reply_rate",
+                     "--ventures-dir", str(tmp_path),
+                     "--observed-at", observed, "--known-at", TODAY,
+                     "--dry-run"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["n"] == 0
+    assert out["k"] == 0
+    assert out["evidence_as_of"] == observed
+    assert out["censored_ledger_evidence_count"] == 4
+    assert out["evidence_censoring_basis"] == (
+        "close_observed_at_not_preregistered_stop_rule")
+
+
 def test_registry_mode_blocked_until_operator_review(tmp_path, capsys):
     ws = _venture(tmp_path)
     prop = _proposal(ws)

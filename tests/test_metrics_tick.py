@@ -67,6 +67,79 @@ def test_compute_selectors_and_wilson(tmp_path):
     assert comp["underpowered"] is False      # min_n=2, n=3
 
 
+def test_compute_as_of_censors_evidence_known_later(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    def send(src, day):
+        ws.add_evidence(f"send {src}", src, day, day,
+                        basis="observed",
+                        fields={"send_completed": {
+                            "value": "sent", "basis": "observed",
+                            "known_at": day, "source_id": src}})
+    send("r:early", "2026-01-01")
+    send("r:late", "2026-01-02")
+    spec = _registry(prop["id"])[0]
+
+    uncensored = metrics.compute(ws.events, spec)
+    censored = metrics.compute(ws.events, spec, as_of="2026-01-01")
+
+    assert uncensored["n"] == 2
+    assert censored["n"] == 1
+    assert censored["evidence_as_of"] == "2026-01-01"
+    assert censored["censored_ledger_evidence_count"] == 2
+    assert censored["evidence_censoring_scope"] == (
+        "evidence_rows_only_not_lifecycle_reconstruction")
+
+
+def test_compute_as_of_applies_only_corrections_visible_then(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    first = ws.add_evidence("send first", "r:1", "2026-01-01",
+                            "2026-01-01", basis="observed",
+                            fields={"send_completed": {
+                                "value": "sent", "basis": "observed",
+                                "known_at": "2026-01-01",
+                                "source_id": "r:1"}})
+    ws.add_evidence("send second", "r:2", "2026-01-02",
+                    "2026-01-02", basis="observed",
+                    fields={"send_completed": {
+                        "value": "sent", "basis": "observed",
+                        "known_at": "2026-01-02", "source_id": "r:2"}})
+    ws.add_evidence("operator correction", "corr:1", "2026-01-03",
+                    "2026-01-03", basis="reported_by_source",
+                    fields={"supersedes": {
+                        "value": first["id"],
+                        "basis": "reported_by_source",
+                        "known_at": "2026-01-03", "source_id": "corr:1"}})
+    spec = _registry(prop["id"])[0]
+
+    before_correction = metrics.compute(ws.events, spec,
+                                        as_of="2026-01-02")
+    after_correction = metrics.compute(ws.events, spec,
+                                       as_of="2026-01-03")
+
+    assert before_correction["n"] == 2
+    assert after_correction["n"] == 1
+
+
+def test_events_known_by_fails_closed_on_malformed_provenance():
+    visible, censored = metrics.events_known_by([
+        {"kind": "evidence", "id": "bad", "known_at": "not-a-date"},
+        {"kind": "evidence", "id": "empty", "known_at": ""},
+        {"kind": "evidence", "id": "append-only",
+         "created_at": "2026-01-01T12:00:00+00:00"},
+        {"kind": "proposal", "id": "lifecycle-pass-through"},
+    ], "2026-01-01")
+    assert [e["id"] for e in visible] == [
+        "append-only", "lifecycle-pass-through"]
+    assert censored == 2
+
+
+def test_compute_as_of_rejects_invalid_cutoff(tmp_path):
+    ws, ev, prop = _ws(tmp_path)
+    with pytest.raises(ValueError, match="as_of"):
+        metrics.compute(ws.events, _registry(prop["id"])[0],
+                        as_of="not-a-date")
+
+
 def test_compute_ignores_malformed_evidence_rows(tmp_path):
     ws, ev, prop = _ws(tmp_path)
     ws.add_evidence("Reply from contact-001: hi", "mailbox:1",
@@ -169,6 +242,34 @@ def test_execute_then_sync_marks_dry_run_not_sent(tmp_path):
     comp = metrics.compute(ws.events, _registry(prop["id"])[0])
     assert comp["n"] == 0        # dry_run never feeds the denominator
     assert appr.orphan_receipts() == []
+
+
+def test_sync_send_evidence_uses_receipt_completion_date(tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    item = appr.request(vid, "email_send",
+                        {"to_alias": "contact-001", "subject": "s",
+                         "body": "b"}, requested_by="system")
+    appr.decide(item, True, decided_by="operator")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+    assert appr.execute(item, reg)["status"] == "executed"
+    receipt_id = op.db.execute(
+        "SELECT id FROM tool_receipts ORDER BY id DESC LIMIT 1"
+    ).fetchone()["id"]
+    import time
+    completed = time.time() - 86400
+    op.db.execute("UPDATE tool_receipts SET completed_at=? WHERE id=?",
+                  (completed, receipt_id))
+    op.db.commit()
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+
+    synced = [e for e in ws.events
+              if e.get("source_id") == f"kernel-receipt:{receipt_id}"]
+    assert len(synced) == 1
+    expected_day = datetime.datetime.utcfromtimestamp(completed).date()
+    assert synced[0]["observed_at"] == expected_day.isoformat()
+    assert synced[0]["fields"]["observed_time_basis"]["value"] == (
+        "tool_receipt_completed_at")
 
 
 def test_sync_send_evidence_scopes_to_ledger_venture(tmp_path):

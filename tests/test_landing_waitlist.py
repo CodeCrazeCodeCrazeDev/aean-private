@@ -147,6 +147,34 @@ def test_no_consent_quarantine_does_not_block_later_consent(env):
     assert ev["fields"]["waitlist_signup"]["value"] is True
 
 
+def test_waitlist_signup_uses_submission_date(env):
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    r = waitlist.ingest({"email": "dated@x.com", "consent": "yes",
+                         "source_id": "netlify-form:dated",
+                         "submitted_at": "2026-01-03T12:34:56Z"}, ctx)
+    assert r["action"] == "ingested"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == "2026-01-03"
+    assert ev["fields"]["observed_time_basis"]["value"] == (
+        "submission_submitted_at")
+
+
+def test_waitlist_invalid_submission_date_discloses_fallback(env):
+    from ops.inbound import today
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    r = waitlist.ingest({"email": "bad-date@x.com", "consent": "yes",
+                         "source_id": "netlify-form:bad-date",
+                         "submitted_at": "not-a-date"}, ctx)
+    assert r["action"] == "ingested"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == today()
+    basis = ev["fields"]["observed_time_basis"]
+    assert basis["value"] == "ingest_date_fallback_invalid_submitted_at"
+    assert basis["basis"] == "inferred"
+
+
 def test_waitlist_csv_import(env):
     csv_path = env["tmp"] / "subs.csv"
     csv_path.write_text(

@@ -105,7 +105,7 @@ def _close_registry(args, path: str, recs: list[dict],
                      f"{args.venture}", "registry": registry_path},
             indent=1, sort_keys=True))
         return 1
-    comp = metrics.compute(recs, spec)
+    comp = metrics.compute(recs, spec, as_of=args.observed_at)
     due = metrics.due(spec, comp, args.observed_at)
     payload = {
         "mode": "registry", "venture": args.venture,
@@ -118,6 +118,12 @@ def _close_registry(args, path: str, recs: list[dict],
         "due": due, "already_closed": _already_closed(
             recs, spec["proposal_id"]),
         "observed_at": args.observed_at, "known_at": args.known_at,
+        "evidence_as_of": comp.get("evidence_as_of"),
+        "censored_ledger_evidence_count": comp.get(
+            "censored_ledger_evidence_count"),
+        "evidence_censoring_scope": comp.get("evidence_censoring_scope"),
+        "evidence_censoring_basis": (
+            "close_observed_at_not_preregistered_stop_rule"),
         "dry_run": args.dry_run,
     }
     if args.dry_run:
@@ -168,7 +174,9 @@ def _close_outreach(args, path: str, recs: list[dict]) -> int:
                                    f"{prop['id']}"}, indent=1))
         return 1
 
-    sends, replies = outreach_events(recs)
+    measurement_recs, censored_count = metrics.events_known_by(
+        recs, args.observed_at)
+    sends, replies = outreach_events(measurement_recs)
     if args.metric == "reply_rate":
         if not sends:
             print(json.dumps({"error": "no outreach-N-send evidence "
@@ -211,6 +219,12 @@ def _close_outreach(args, path: str, recs: list[dict]) -> int:
         "preregistered_prediction": pred,
         "abs_error": abs(value - pred) if pred is not None else None,
         "provenance": provenance,
+        "evidence_as_of": args.observed_at,
+        "censored_ledger_evidence_count": censored_count,
+        "evidence_censoring_scope": (
+            "evidence_rows_only_not_lifecycle_reconstruction"),
+        "evidence_censoring_basis": (
+            "close_observed_at_not_preregistered_stop_rule"),
         "dry_run": args.dry_run,
     }
     if args.dry_run:
@@ -241,6 +255,20 @@ def main(argv=None) -> int:
     ap.add_argument("--ventures-dir", default="data/ventures")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
+
+    try:
+        observed_day = date.fromisoformat(args.observed_at)
+        known_day = date.fromisoformat(args.known_at)
+    except (TypeError, ValueError) as exc:
+        print(json.dumps({"error": f"invalid close date: {exc}"},
+                         indent=1, sort_keys=True))
+        return 1
+    if observed_day > known_day or known_day > date.today():
+        print(json.dumps({
+            "error": "close dates must satisfy observed_at <= known_at <= today",
+            "observed_at": args.observed_at,
+            "known_at": args.known_at}, indent=1, sort_keys=True))
+        return 1
 
     try:
         path = ledger_read.workspace_for(args.ventures_dir, args.venture)

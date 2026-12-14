@@ -9,7 +9,10 @@ Three entry points, one ingestion path:
 Consent is checked on the raw submission: no consent checkbox, no
 contact row and no ledger evidence — the row goes to quarantine for
 audit. Honeypot hits are dropped silently. Raw submissions are stored
-in the private dir; the ledger only sees the alias + source id.
+in the private dir; the ledger only sees the alias + source id. Ledger
+``observed_at`` uses the source-reported submission date when it is a
+valid non-future ISO date/datetime; otherwise it falls back to the
+ingestion date and ``observed_time_basis`` discloses that fallback.
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ import csv
 import json
 import os
 import time
+from datetime import date as _date
 
 from aean.memory import file_lock, fsync_dir
 from .ledger_read import VID_RE
@@ -67,16 +71,53 @@ def _note_seen(private_dir: str, venture: str, source_id: str,
         fsync_dir(os.path.dirname(path))
 
 
-def _signup_evidence(ws, alias: str, source_id: str):
+def _submission_day(value) -> str | None:
+    if not isinstance(value, str) or len(value) < 10:
+        return None
+    if len(value) > 10 and value[10] not in ("T", " "):
+        return None
+    try:
+        return _date.fromisoformat(value[:10]).isoformat()
+    except ValueError:
+        return None
+
+
+def _signup_evidence(ws, alias: str, source_id: str, submitted_at=None):
     from .inbound import today
+    src = f"waitlist:{source_id}"
+    if any(e.get("kind") == "evidence" and e.get("source_id") == src
+           for e in ws.events):
+        return
+    sync_day = today()
+    source_day = _submission_day(submitted_at)
+    time_basis_kind = "reported_by_source"
+    if source_day is not None and source_day <= sync_day:
+        observed_day = source_day
+        time_basis = "submission_submitted_at"
+    elif source_day is not None:
+        observed_day = sync_day
+        time_basis = "ingest_date_fallback_future_submitted_at"
+        time_basis_kind = "inferred"
+    elif submitted_at in (None, ""):
+        observed_day = sync_day
+        time_basis = "ingest_date_fallback_missing_submitted_at"
+        time_basis_kind = "inferred"
+    else:
+        observed_day = sync_day
+        time_basis = "ingest_date_fallback_invalid_submitted_at"
+        time_basis_kind = "inferred"
     ws.add_evidence(
         f"Waitlist opt-in from {alias} via {source_id}",
-        f"waitlist:{source_id}", today(), today(),
+        src, observed_day, sync_day,
         basis="reported_by_source",
         fields={"waitlist_signup": {
             "value": True, "basis": "reported_by_source",
-            "known_at": today(),
-            "source_id": f"waitlist:{source_id}"}})
+            "known_at": sync_day,
+            "source_id": src},
+            "observed_time_basis": {
+            "value": time_basis, "basis": time_basis_kind,
+            "known_at": sync_day,
+            "source_id": src}})
 
 
 def ingest(sub: dict, ctx: dict) -> dict:
@@ -146,12 +187,13 @@ def ingest(sub: dict, ctx: dict) -> dict:
         # waitlist-ingested — this consented submission is still a
         # signup; record the evidence under the existing alias.
         if ws is not None:
-            _signup_evidence(ws, existing["alias"], source_id)
+            _signup_evidence(ws, existing["alias"], source_id,
+                             sub.get("submitted_at"))
         _note_seen(private_dir, venture, source_id, sha)
         return {"action": "ingested", "existing_contact": True,
                 "alias": existing["alias"], "source_id": source_id}
     if ws is not None:
-        _signup_evidence(ws, alias, source_id)
+        _signup_evidence(ws, alias, source_id, sub.get("submitted_at"))
     _note_seen(private_dir, venture, source_id, sha)
     return {"action": "ingested", "alias": alias,
             "source_id": source_id}

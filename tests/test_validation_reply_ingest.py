@@ -24,17 +24,17 @@ def _write(path, text):
     return str(path)
 
 
-def _send(ws, alias, n):
+def _send(ws, alias, n, day=TODAY):
     src = f"send-{alias}"
-    ws.add_evidence(f"send to {alias}", src, TODAY, TODAY,
-                    basis="observed",
-                    fields={
-                        "send_completed": {
-                            "value": "sent", "basis": "observed",
-                            "known_at": TODAY, "source_id": src},
-                        "to_alias": {
-                            "value": alias, "basis": "observed",
-                            "known_at": TODAY, "source_id": src}})
+    return ws.add_evidence(f"send to {alias}", src, day, day,
+                           basis="observed",
+                           fields={
+                               "send_completed": {
+                                   "value": "sent", "basis": "observed",
+                                   "known_at": day, "source_id": src},
+                               "to_alias": {
+                                   "value": alias, "basis": "observed",
+                                   "known_at": day, "source_id": src}})
 
 
 def test_parse_operator_codings_and_optional_table_fields(tmp_path):
@@ -111,6 +111,115 @@ def test_ingest_appends_registry_compatible_evidence(tmp_path):
             {"field": "reply_class", "value": "human"}})
         assert comp["n"] == 2
         assert comp["k"] == (2 if metric == "reply_rate" else 1)
+
+
+def test_row_observed_date_overrides_batch_observed_date(tmp_path):
+    ws = _workspace(tmp_path)
+    _send(ws, "c01", 1)
+    row = {"source_id": "r1", "summary": "deidentified reply",
+           "contact_alias": "c01", "problem_confirmed": True,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "none", "amount": None, "currency": None,
+           "workaround": "", "cost_time": "", "notes": "",
+           "observed_at": "2026-12-01"}
+    out = ingest(ws, [row], TODAY, TODAY)
+    assert len(out["appended"]) == 1
+    ev = [e for e in ws.events if e.get("kind") == "evidence"
+          and e.get("source_id") == "r1"][0]
+    assert ev["observed_at"] == "2026-12-01"
+    assert ev["fields"]["observed_time_basis"]["value"] == (
+        "row_observed_at")
+
+
+def test_parse_row_observed_date(tmp_path):
+    path = _write(tmp_path / "private" / "replies.txt",
+                  "r1 | deidentified summary | contact=c01 "
+                  "| observed_at=2026-12-01\n")
+    row = parse_replies(path)[0]
+    assert row["observed_at"] == "2026-12-01"
+    bad = _write(tmp_path / "private" / "bad.txt",
+                 "r1 | deidentified summary | contact=c01 "
+                 "| observed_at=not-a-date\n")
+    with pytest.raises(ReplyInputError, match="observed_at"):
+        parse_replies(bad)
+
+
+def test_invalid_row_observed_date_fails_before_any_append(tmp_path):
+    ws = _workspace(tmp_path)
+    _send(ws, "c01", 1)
+    _send(ws, "c02", 2)
+    base = {"source_id": "r1", "summary": "deidentified reply",
+            "contact_alias": "c01", "problem_confirmed": True,
+            "pilot_optin": False, "interview_completed": True,
+            "commitment_type": "none", "amount": None, "currency": None,
+            "workaround": "", "cost_time": "", "notes": "",
+            "observed_at": "2026-12-01"}
+    bad = dict(base, source_id="r2", contact_alias="c02",
+               observed_at="2026-12-03")
+    before = len(ws.events)
+    with pytest.raises(ReplyInputError, match="observed_at"):
+        ingest(ws, [base, bad], "2026-12-01", "2026-12-02")
+    assert len(ws.events) == before
+
+
+def test_reply_observed_before_first_send_fails_before_any_append(tmp_path):
+    ws = _workspace(tmp_path)
+    _send(ws, "c01", 1, day="2026-12-10")
+    row = {"source_id": "r1", "summary": "deidentified reply",
+           "contact_alias": "c01", "problem_confirmed": True,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "none", "amount": None, "currency": None,
+           "workaround": "", "cost_time": "", "notes": "",
+           "observed_at": "2026-12-09"}
+    before = len(ws.events)
+    with pytest.raises(ReplyInputError, match="precede"):
+        ingest(ws, [row], TODAY, TODAY)
+    assert len(ws.events) == before
+
+
+def test_superseded_send_does_not_qualify_reply_alias(tmp_path):
+    ws = _workspace(tmp_path)
+    send = _send(ws, "c01", 1)
+    ws.add_evidence("send correction", "send-c01-correction", TODAY, TODAY,
+                    basis="reported_by_source",
+                    fields={"supersedes": {
+                        "value": send["id"], "basis": "reported_by_source",
+                        "known_at": TODAY,
+                        "source_id": "send-c01-correction"}})
+    row = {"source_id": "r1", "summary": "deidentified reply",
+           "contact_alias": "c01", "problem_confirmed": True,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "none", "amount": None, "currency": None,
+           "workaround": "", "cost_time": "", "notes": ""}
+    out = ingest(ws, [row], TODAY, TODAY)
+    assert out["appended"] == []
+    assert "send_completed" in out["skipped"][0]["reason"]
+
+
+def test_multiple_active_reply_rows_fail_closed_for_correction(tmp_path):
+    ws = _workspace(tmp_path)
+    _send(ws, "c01", 1)
+    for source in ("old-r1", "old-r2"):
+        ws.add_evidence("existing reply", source, TODAY, TODAY,
+                        basis="reported_by_source",
+                        fields={
+                            "reply_class": {
+                                "value": "human",
+                                "basis": "reported_by_source",
+                                "known_at": TODAY, "source_id": source},
+                            "to_alias": {
+                                "value": "c01", "basis": "observed",
+                                "known_at": TODAY, "source_id": source}})
+    row = {"source_id": "r1", "summary": "corrected coding",
+           "contact_alias": "c01", "problem_confirmed": False,
+           "pilot_optin": False, "interview_completed": True,
+           "commitment_type": "none", "amount": None, "currency": None,
+           "workaround": "", "cost_time": "", "notes": ""}
+    before = len(ws.events)
+    out = ingest(ws, [row], TODAY, TODAY, correct=True)
+    assert out["appended"] == []
+    assert "multiple active" in out["skipped"][0]["reason"]
+    assert len(ws.events) == before
 
 
 def test_ingest_requires_a_real_send_for_the_coded_alias(tmp_path):

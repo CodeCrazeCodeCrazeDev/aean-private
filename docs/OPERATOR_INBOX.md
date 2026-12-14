@@ -5,6 +5,12 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**TEMPORAL PROVENANCE / STOP-RULE DISPOSITION NEEDED (2026-12-14 UTC)** `[MEASURED]+[REPO]`:
+
+The agent repaired future temporal censoring without rewriting history: backdated metric closes now exclude evidence whose `known_at` is after the stated measurement cutoff, and send/waitlist/operator-coded reply evidence preserves available observed-time provenance. A read-only dry run reproduces `reply_rate` n=25 on its 2026-12-09 close date and n=19 one day earlier before the second send wave.
+
+This does **not** decide the remaining protocol question: whether the preregistered phrase “20 delivered sends” means SMTP-accepted sends, non-hard-bounced sends, or operator-confirmed deliveries; whether hard bounces belong in the interpretation of the denominator; and whether the existing registry `min_n`/`stop_after` rule faithfully encoded the proposal's relative stop rule. The closed `0/25` result remains append-only history. Operator choices: explicitly accept the close as faithful, record an append-only interpretation/correction for future reads, or leave it as a low-resolution preregistered result with the caveat visible. Do not rewrite the ledger.
+
 **CONDITIONAL METRIC DENOMINATOR WARNING — passive waiting does not create new evidence (2026-12-14)** `[MEASURED]+[REPO]`:
 
 `problem_confirm_rate` and `pilot_optin_rate` remain approved and unclosed at

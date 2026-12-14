@@ -701,9 +701,45 @@
       },
       "status": "adopted_bounded_retrospective_desk_check_only",
       "worker_lane": "independent scientific evaluation / evaluation infrastructure"
+    },
+    {
+      "baselines": [
+        "uncensored metrics.compute over all ledger evidence",
+        "sync-date send observed_at",
+        "ingestion-date waitlist observed_at",
+        "batch-only validation-reply observed_at"
+      ],
+      "experiment_protocol": "gate1-temporal-provenance-repair-v1",
+      "falsification_criteria": [
+        "backdated close still counts later-known evidence",
+        "a correction invisible at cutoff suppresses old evidence anyway",
+        "receipt/waitlist/reply evidence continues using ingestion date when a valid source timestamp exists",
+        "the live closed ledger or metric result is rewritten",
+        "focused regression tests fail"
+      ],
+      "hypothesis": "Gate-1 metric measurement can be made temporally safer with a narrow evidence-censoring and writer-provenance repair, without schema redesign, history rewrite or reinterpretation of live preregistered stop rules.",
+      "hypothesis_id": "H-TEMPORAL-001",
+      "measured_at": "2026-12-14T12:03:25.834476+00:00",
+      "measured_result": {
+        "artifact_path": "data/gate1_temporal_provenance_repair_v1.json",
+        "artifact_sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
+        "boundary": "measurement infrastructure only; no production, external action, training, real-evidence credit or qualification",
+        "focused_tests": "105 passed in 14.18s",
+        "live_close_date": "n=25 censored=0 on 2026-12-09, matching the existing count without validating stop-rule fidelity",
+        "live_previous_day": "n=19 censored=6 on 2026-12-08"
+      },
+      "predeclared_prediction": "backdated dry-run closure will hide second-wave sends before 2026-12-09 but reproduce the existing 0/25 count on the close date; writer provenance repairs will not change live history",
+      "resource_budget": {
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "status": "implemented_bounded_measurement_infrastructure",
+      "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T06:20:00+03:00"
+  "updated_at": "2026-12-14T12:03:25.834476+00:00"
 }

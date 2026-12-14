@@ -2,14 +2,15 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "current_focus": {
-    "artifact_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
-    "boundary": "methodology only; no training, external evidence collection, production use, positive architecture license or 500/20 evidence credit; desk-check is retrospective consistency, not independent validation",
-    "implemented_deliverable": "deterministic predictive/interventional identifiability preflight with endpoint-validity gates, status precedence, positive-headroom signature, candidate licensing map, versioned falsification criteria and same-simulator desk-check scope",
-    "lane": "identifiability-preflight-spec-v1",
-    "measured_artifact": "NEURAL_ARCHITECTURE_RESEARCH/IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md",
-    "next_deliverable": "commit/push this bounded methodology checkpoint, then either repair Gate-1 temporal provenance/censoring prerequisites or preserve the external-evidence-blocked state; do not manufacture a synthetic positive to exercise the spec",
-    "status": "METHODOLOGY_SPEC_ADOPTED_BOUNDED_RETROSPECTIVE_DESK_CHECK_ONLY",
-    "why_now": "frozen future-neural contracts required identifiability assessment but provided no operational gate; this closes that contract hole without reopening archived synthetic endpoints"
+    "artifact_sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
+    "boundary": "measurement infrastructure only; no rewrite of live history, no stop-rule reinterpretation, no resolution of delivered-send semantics, no training/external action/production change/500/20 credit",
+    "implemented_deliverable": "close-time evidence censoring by known_at, correction-visibility censoring, receipt/submission/row-level observed-time provenance and explicit non-authorizing censoring disclosures",
+    "lane": "gate1-temporal-provenance-repair-v1",
+    "measured_artifact": "data/gate1_temporal_provenance_repair_v1.json",
+    "measured_outcome": "focused suite 105 passed; live read-only dry run reproduces n=25 on 2026-12-09 and shows n=19 with six censored evidence rows on 2026-12-08",
+    "next_deliverable": "commit/push this checkpoint; then either address operator-gated stop-rule/denominator disposition or preserve the external-evidence-blocked state without manufacturing synthetic experiments",
+    "status": "MEASUREMENT_INFRASTRUCTURE_IMPLEMENTED_NO_HISTORY_REWRITE",
+    "why_now": "temporal provenance and censoring were Gate-1 endpoint-validity prerequisites identified by the identifiability preflight"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -285,6 +286,29 @@
         "identifiability-preflight-spec-v1"
       ],
       "status": "methodology_spec_adopted_retrospective_desk_check_only"
+    },
+    {
+      "artifact_sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
+      "boundary": "does not resolve relative stop-rule semantics, delivered-send denominator meaning, inbound original-arrival timestamps or operator disposition of the closed reply_rate result",
+      "measured_outcome": "backdated closes now censor evidence rows by known_at and disclose the censoring basis; send/waitlist/validation writers preserve available observed-time provenance; live dry-run count is unchanged on the close date but correctly censors six second-wave evidence rows one day earlier",
+      "question": "Can Gate-1 metric computation avoid counting evidence that was not knowable at the stated measurement date while preserving append-only history?",
+      "question_id": "Q-TEMPORAL-001",
+      "rationale": "temporal validity is a prerequisite for using the live founder loop as evidence; this infrastructure question dominated speculative synthetic architecture work after the identifiability preflight",
+      "scores": {
+        "architectural_novelty": 1,
+        "baseline_strength": 4,
+        "computational_frugality": 5,
+        "downstream_unlock": 4,
+        "falsifiability": 5,
+        "generalization_relevance": 4,
+        "information_gain": 4,
+        "mission_relevance": 5,
+        "opportunity_cost": 1
+      },
+      "selected_experiments": [
+        "gate1-temporal-provenance-repair-v1"
+      ],
+      "status": "implemented_bounded_no_history_rewrite"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",
@@ -303,5 +327,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T06:20:00+03:00"
+  "updated_at": "2026-12-14T12:03:25.834476+00:00"
 }

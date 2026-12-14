@@ -30,6 +30,15 @@ an afterthought. Evidence carrying a ``supersedes`` field is the
 append-only correction mechanism: the referenced earlier evidence id is
 excluded from selector counting, so corrected coding does not double
 count a contact.
+
+``compute(..., as_of=...)`` censors evidence rows by their ``known_at``
+date (falling back to ledger append time only when ``known_at`` is
+absent). This prevents a backdated close from silently counting evidence
+that was not yet known at the stated measurement date. It is not a full
+historical reconstruction of proposal/review lifecycle state, and the
+close-time cutoff is not a reinterpretation of a proposal stop rule.
+Send evidence uses the kernel receipt completion date as ``observed_at``
+when available and records that provenance in ``observed_time_basis``.
 """
 from __future__ import annotations
 
@@ -37,6 +46,9 @@ import json
 import math
 import os
 import re
+from datetime import date as _date
+from datetime import datetime as _datetime
+from datetime import timezone as _timezone
 
 
 def load_registry(path: str) -> list[dict]:
@@ -50,6 +62,8 @@ def load_registry(path: str) -> list[dict]:
                 s.get("denominator_caveat") or "").strip():
             raise ValueError(
                 f"registry entry has no denominator and no caveat: {s}")
+        if s.get("stop_after") is not None:
+            _parse_iso_day(s["stop_after"], "stop_after")
     return specs
 
 
@@ -87,6 +101,53 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, mid - half), min(1.0, mid + half))
 
 
+def _parse_iso_day(value, label: str):
+    if not isinstance(value, str):
+        raise ValueError(f"invalid {label} ISO date")
+    try:
+        return _date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"invalid {label} ISO date") from exc
+
+
+def _event_known_day(event: dict):
+    if "known_at" in event:
+        stamp = event.get("known_at")
+        if not isinstance(stamp, str):
+            return None
+    else:
+        created = event.get("created_at")
+        stamp = created[:10] if isinstance(created, str) else ""
+    try:
+        return _date.fromisoformat(stamp)
+    except ValueError:
+        return None
+
+
+def events_known_by(events: list[dict],
+                    as_of: str) -> tuple[list[dict], int]:
+    """Return events with evidence censored to knowledge available by as_of.
+
+    This is an evidence-censoring view, not a full reconstruction of the
+    lifecycle state at a historical date: non-evidence rows pass through
+    unchanged. Evidence with missing or malformed knowledge provenance is
+    excluded rather than optimistically counted.
+    """
+    cutoff = _parse_iso_day(as_of, "as_of")
+    visible = []
+    censored = 0
+    for event in events:
+        if event.get("kind") != "evidence":
+            visible.append(event)
+            continue
+        known_day = _event_known_day(event)
+        if known_day is not None and known_day <= cutoff:
+            visible.append(event)
+        else:
+            censored += 1
+    return visible, censored
+
+
 def superseded_ids(events: list[dict]) -> set:
     out = set()
     for event in events:
@@ -98,7 +159,11 @@ def superseded_ids(events: list[dict]) -> set:
     return out
 
 
-def compute(events: list[dict], spec: dict) -> dict:
+def compute(events: list[dict], spec: dict,
+            as_of: str | None = None) -> dict:
+    censored_count = 0
+    if as_of is not None:
+        events, censored_count = events_known_by(events, as_of)
     superseded = superseded_ids(events)
     ev = [e for e in events if e.get("kind") == "evidence"
           and isinstance(e.get("id"), str) and e.get("id")
@@ -123,15 +188,21 @@ def compute(events: list[dict], spec: dict) -> dict:
         num_matches = joined
     k = len(num_matches)
     lo, hi = wilson(k, n) if n else (None, None)
-    return {"id": spec["id"], "proposal_id": spec["proposal_id"],
-            "k": k, "n": n, "value": (k / n if n else None),
-            "wilson_lo": lo, "wilson_hi": hi,
-            "min_n": spec.get("min_n", 0),
-            "underpowered": (n is not None
-                             and n < spec.get("min_n", 0)),
-            "denominator_missing": denom_sel is None,
-            "matched_evidence": [e["id"] for e in num_matches],
-            "orphaned_numerator": [e["id"] for e in orphaned]}
+    out = {"id": spec["id"], "proposal_id": spec["proposal_id"],
+           "k": k, "n": n, "value": (k / n if n else None),
+           "wilson_lo": lo, "wilson_hi": hi,
+           "min_n": spec.get("min_n", 0),
+           "underpowered": (n is not None
+                            and n < spec.get("min_n", 0)),
+           "denominator_missing": denom_sel is None,
+           "matched_evidence": [e["id"] for e in num_matches],
+           "orphaned_numerator": [e["id"] for e in orphaned]}
+    if as_of is not None:
+        out["evidence_as_of"] = as_of
+        out["censored_ledger_evidence_count"] = censored_count
+        out["evidence_censoring_scope"] = (
+            "evidence_rows_only_not_lifecycle_reconstruction")
+    return out
 
 
 def due(spec: dict, comp: dict, today: str) -> bool:
@@ -197,7 +268,8 @@ def sync_send_evidence(ws, op, principal_id=None) -> int:
         return 0
     op.require_tenant_read(venture["id"], principal_id, "process")
     rows = op.db.execute(
-        "SELECT p.id AS item_id, p.payload_json, tr.id AS receipt_id "
+        "SELECT p.id AS item_id, p.payload_json, tr.id AS receipt_id, "
+        "tr.started_at, tr.completed_at, tr.result_json "
         "FROM pending_items p JOIN tool_receipts tr "
         "ON tr.id=p.receipt_id WHERE p.kind='email_send' "
         "AND p.status='executed' AND p.venture_id=? "
@@ -214,13 +286,10 @@ def sync_send_evidence(ws, op, principal_id=None) -> int:
                     "mailbox-self-test-")):
             continue
         alias = payload.get("to_alias", "unknown")
-        status = op.db.execute(
-            "SELECT result_json FROM tool_receipts WHERE id=?",
-            (r["receipt_id"],)).fetchone()
         val = "sent"
-        if status and status["result_json"]:
+        if r["result_json"]:
             try:
-                res = json.loads(status["result_json"])
+                res = json.loads(r["result_json"])
                 if res.get("dry_run"):
                     val = "dry_run"
                 elif res.get("status") == "unknown":
@@ -228,14 +297,51 @@ def sync_send_evidence(ws, op, principal_id=None) -> int:
             except json.JSONDecodeError:
                 pass
         from .inbound import today
+        sync_day = today()
+        observed_day = None
+        time_basis = None
+        time_basis_kind = "observed"
+        invalid_timestamp = False
+        for column in ("completed_at", "started_at"):
+            raw_stamp = r[column]
+            try:
+                stamp = float(raw_stamp)
+            except (TypeError, ValueError):
+                if raw_stamp is not None:
+                    invalid_timestamp = True
+                continue
+            if not math.isfinite(stamp) or stamp <= 0:
+                invalid_timestamp = True
+                continue
+            try:
+                candidate_day = _datetime.fromtimestamp(
+                    stamp, tz=_timezone.utc).date().isoformat()
+            except (OverflowError, OSError, ValueError):
+                invalid_timestamp = True
+                continue
+            if candidate_day > sync_day:
+                invalid_timestamp = True
+                continue
+            observed_day = candidate_day
+            time_basis = f"tool_receipt_{column}"
+            break
+        if observed_day is None:
+            observed_day = sync_day
+            time_basis = ("sync_date_fallback_invalid_receipt_timestamp"
+                          if invalid_timestamp else
+                          "sync_date_fallback_missing_receipt_timestamp")
+            time_basis_kind = "inferred"
         ws.add_evidence(
             f"Approved send to {alias} recorded ({val})",
-            src, today(), today(), basis="observed",
+            src, observed_day, sync_day, basis="observed",
             fields={"send_completed": {
                 "value": val, "basis": "observed",
-                "known_at": today(), "source_id": src},
+                "known_at": sync_day, "source_id": src},
                 "to_alias": {
                 "value": alias, "basis": "observed",
-                "known_at": today(), "source_id": src}})
+                "known_at": sync_day, "source_id": src},
+                "observed_time_basis": {
+                "value": time_basis, "basis": time_basis_kind,
+                "known_at": sync_day, "source_id": src}})
         added += 1
     return added

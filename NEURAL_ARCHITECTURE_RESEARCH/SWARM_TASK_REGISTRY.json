@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "eb34d0fe835c7c248db19585cf127c008e8203666bc5be6d6b8513d02c8dd2d9",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_precision_audit_living_hash_refreshed"
+          "sha256": "a11fdfa88134641cc6fff4e9afebafba8a209396cf004951cd74f2d773cb4aad",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_provenance_checkpoint"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3321,9 +3321,71 @@
         "W10",
         "W11"
       ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "backdated close censors later-known evidence; corrections apply only when visible at cutoff; send/waitlist/validation writers expose observed-time provenance; live history and closed metric results unchanged; focused regression suite green"
+      },
+      "baseline_commit": "173e409b13648ef76f4e1e1a0bc6325dd70c0bf8",
+      "candidate_architecture": "evaluation_infrastructure.temporal_provenance_and_evidence_censoring",
+      "dataset": {
+        "identity": "fixture ledgers plus read-only dry-run inspection of the live aean-beta ledger; no private message content committed",
+        "license": "repository/local operator evidence only; no new external data collection"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "data/gate1_temporal_provenance_repair_v1.json",
+          "sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
+          "state": "implemented_bounded_measurement_infrastructure"
+        }
+      ],
+      "experiment_configuration": {
+        "execution": "audit -> failing regression tests -> focused writer/censoring repair -> read-only live dry-run measurement",
+        "spec": "data/gate1_temporal_provenance_repair_v1.json",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_measurement_infrastructure_only",
+      "known_limitations": [
+        "close_observed_at censoring is not a reconstruction of the preregistered stop rule",
+        "events_known_by censors evidence rows only, not proposal/review lifecycle state",
+        "delivered-send meaning and hard-bounce denominator treatment remain operator-gated semantics",
+        "IMAP/dropdir original message-arrival time remains unresolved because no trusted original timestamp is currently captured",
+        "date-granular schema cannot represent intra-day ordering",
+        "same-session implementation/review is not independent scientific qualification"
+      ],
+      "measured_result": {
+        "focused_tests": "105 passed in 14.18s",
+        "history_rewrite": "none",
+        "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
+        "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
+        "training": "none"
+      },
+      "random_seeds": {
+        "analysis": "deterministic; no stochastic experiment"
+      },
+      "research_dependencies": [
+        "T-20261214-identifiability-preflight-spec",
+        "T-20261214-metric-denominator-dependency-disclosure"
+      ],
+      "research_hypothesis": "A narrow temporal-provenance repair can prevent backdated metric closes from counting not-yet-known evidence and can make send/waitlist/reply observed dates truthful without rewriting live history or reinterpreting preregistered stop rules.",
+      "resource_budget": {
+        "expected_runtime_minutes": 45,
+        "external_actions": false,
+        "max_runtime_minutes": 90,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_bounded_measurement_infrastructure_no_history_rewrite",
+      "task_id": "T-20261214-gate1-temporal-provenance-repair",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
     }
   ],
-  "updated_at": "2026-12-14T06:20:00+03:00",
+  "updated_at": "2026-12-14T12:08:50.358554+00:00",
   "workers": [
     {
       "active_task": null,

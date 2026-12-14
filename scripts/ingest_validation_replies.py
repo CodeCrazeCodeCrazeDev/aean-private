@@ -13,9 +13,11 @@ Input is a pipe-delimited private file, one reply per line:
 problem/pilot/interview accept yes, no or unclear. commitment accepts
 none, verbal_interest, scheduled_paid_start, deposit_commitment,
 payment_commitment or unclear. Optional key=value fields: amount=29,
-currency=USD, workaround=..., cost_time=..., notes=... . Text fields
-must be de-identified and are capped before they enter the committed
-ledger. A first-time contact alias must already have a sent
+currency=USD, workaround=..., cost_time=..., notes=...,
+observed_at=YYYY-MM-DD. A row-level observed_at is the operator-coded
+reply date and overrides the batch --observed-at for that row. Text
+fields must be de-identified and are capped before they enter the
+committed ledger. A first-time contact alias must already have a sent
 send_completed receipt; dry-run sends do not qualify. Use a fresh
 source-id and --correct to supersede an earlier coding for the same
 contact.
@@ -103,6 +105,7 @@ def parse_replies(path: str) -> list[dict]:
                 "workaround": "",
                 "cost_time": "",
                 "notes": "",
+                "observed_at": None,
             }
             for part in parts[2:]:
                 if "=" not in part:
@@ -145,6 +148,13 @@ def parse_replies(path: str) -> list[dict]:
                         raise ReplyInputError(
                             f"line {line_no}: currency must be a 3-letter code")
                     rec["currency"] = value
+                elif key in ("observed", "observed_at", "reply_date"):
+                    try:
+                        date.fromisoformat(value)
+                    except ValueError as exc:
+                        raise ReplyInputError(
+                            f"line {line_no}: observed_at must be an ISO date") from exc
+                    rec["observed_at"] = value
                 elif key in TEXT_KEYS:
                     rec[key] = _clean_text(value, key, TEXT_KEYS[key])
                 elif key:
@@ -158,6 +168,20 @@ def parse_replies(path: str) -> list[dict]:
                     f"line {line_no}: amount and currency must appear together")
             out.append(rec)
     return out
+
+
+def _input_day(value, label: str):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError) as exc:
+        raise ReplyInputError(f"{label} must be an ISO date") from exc
+
+
+def _iso_day_or_none(value):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _entry(value, basis: str, known_at: str, source_id: str) -> dict:
@@ -179,6 +203,9 @@ def evidence_fields(rec: dict, known_at: str,
             rec["interview_completed"], "observed", known_at, src),
         "commitment_type": _entry(
             rec["commitment_type"], "inferred", known_at, src),
+        "observed_time_basis": _entry(
+            "row_observed_at" if rec.get("observed_at") else
+            "batch_observed_at", "reported_by_source", known_at, src),
     }
     if rec["amount"] is not None:
         fields["commitment_amount"] = _entry(
@@ -204,44 +231,78 @@ def _inside(path: str, root: str) -> bool:
 
 
 def _reply_evidence(ws: VentureWorkspace) -> list[dict]:
+    superseded = metrics.superseded_ids(ws.events)
     return [e for e in ws.events if e.get("kind") == "evidence"
+            and e.get("id") not in superseded
             and ((e.get("fields") or {}).get("reply_class") or {})
             .get("value") == "human"]
 
 
-def _sent_aliases(ws: VentureWorkspace) -> set[str]:
-    """Aliases that have a real send receipt — dry runs do not qualify."""
-    out = set()
+def _sent_alias_days(ws: VentureWorkspace) -> dict[str, date]:
+    """Earliest real-send date by alias; corrected sends do not qualify."""
+    superseded = metrics.superseded_ids(ws.events)
+    out = {}
     for event in ws.events:
-        if event.get("kind") != "evidence":
+        if (event.get("kind") != "evidence"
+                or event.get("id") in superseded):
             continue
         fields = event.get("fields") or {}
         sent = (fields.get("send_completed") or {}).get("value")
         if sent != "sent":
             continue
         alias = (fields.get("to_alias") or {}).get("value")
-        if isinstance(alias, str):
-            out.add(alias)
+        day = _iso_day_or_none(event.get("observed_at"))
+        if not isinstance(alias, str) or day is None:
+            continue
+        out[alias] = min(day, out.get(alias, day))
     return out
 
 
 def ingest(ws: VentureWorkspace, replies: list[dict], observed_at: str,
            known_at: str, correct: bool = False,
            dry_run: bool = False) -> dict:
+    known_day = _input_day(known_at, "known_at")
+    batch_observed_day = _input_day(observed_at, "observed_at")
+    if batch_observed_day > known_day:
+        raise ReplyInputError("observed_at cannot exceed known_at")
+    if known_day > date.today():
+        raise ReplyInputError("known_at cannot be in the future")
     existing_sources = {e.get("source_id") for e in ws.events
                         if e.get("kind") == "evidence"}
-    existing_by_alias = {}
+    replies_by_alias = {}
     for e in _reply_evidence(ws):
         alias = ((e.get("fields") or {}).get("to_alias") or {}).get("value")
         if alias:
-            existing_by_alias[alias] = e
-    sent_aliases = _sent_aliases(ws)
+            replies_by_alias.setdefault(alias, []).append(e)
+    ambiguous_aliases = {alias for alias, evidence in replies_by_alias.items()
+                         if len(evidence) > 1}
+    existing_by_alias = {alias: evidence[-1]
+                         for alias, evidence in replies_by_alias.items()
+                         if len(evidence) == 1}
+    sent_days = _sent_alias_days(ws)
+    for rec in replies:
+        row_day = _input_day(rec.get("observed_at") or observed_at,
+                             "observed_at")
+        if row_day > known_day:
+            raise ReplyInputError(
+                "row observed_at cannot exceed known_at")
+        first_send_day = sent_days.get(rec["contact_alias"])
+        if first_send_day is not None and row_day < first_send_day:
+            raise ReplyInputError(
+                "row observed_at cannot precede the contact's first "
+                "sent evidence")
     appended, skipped, rows = [], [], []
     seen_sources, seen_aliases = set(), set()
     for rec in replies:
         alias = rec["contact_alias"]
         prior = existing_by_alias.get(alias)
-        if alias not in sent_aliases and prior is None:
+        if alias in ambiguous_aliases:
+            skipped.append({"source_id": rec["source_id"],
+                            "contact_alias": alias,
+                            "reason": "multiple active reply evidence rows; "
+                                      "manual reconciliation required"})
+            continue
+        if alias not in sent_days and prior is None:
             skipped.append({"source_id": rec["source_id"],
                             "contact_alias": alias,
                             "reason": "contact has no sent send_completed "
@@ -259,11 +320,12 @@ def ingest(ws: VentureWorkspace, replies: list[dict], observed_at: str,
             continue
         supersedes = prior["id"] if prior is not None else None
         fields = evidence_fields(rec, known_at, supersedes=supersedes)
+        row_observed_at = rec.get("observed_at") or observed_at
         claim = (f"Validation reply from {alias}: {rec['summary']}")
         event = None
         if not dry_run:
             event = ws.add_evidence(
-                claim, rec["source_id"], observed_at, known_at,
+                claim, rec["source_id"], row_observed_at, known_at,
                 basis="reported_by_source", fields=fields)
             appended.append({"id": event["id"],
                              "source_id": rec["source_id"],
