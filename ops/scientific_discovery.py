@@ -8,8 +8,9 @@ Invariants:
 - A strategy claim always competes with a null and with measurement and
   selection explanations; it is never tested alone.
 - Designs are hash-locked before results; any post-lock change invalidates.
-- Sample size comes from ``SelfImproveLoop.required_n``; an unaffordable
-  design is reported as such, never silently shrunk.
+- Sample size comes from the shared power-v1 two-proportion planning
+  calculation using the design's preregistered directional one-sided test;
+  an unaffordable design is reported as such, never silently shrunk.
 - Results must be ``observed``; simulated/counterfactual/proxy counts are
   invalid as support. Results recorded before the lock are invalid.
 - Sample-ratio mismatch, impossible counts or a metric switch -> invalid.
@@ -21,8 +22,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from statistics import NormalDist
 from typing import Any, Mapping
+
+from ops.power import required_n_two_proportions
 
 PROTOCOL = "scientific-discovery-v1"
 VERDICTS = ("supported", "rejected", "inconclusive", "invalid")
@@ -72,15 +74,11 @@ def generate_hypotheses(claim: Mapping[str, Any]) -> list[dict]:
 
 
 def _required_n(p0, effect, alpha, power) -> int:
-    """Two-proportion normal-approximation n per arm (same formula as
-    ``SelfImproveLoop.required_n``) with alpha and power honoured."""
-    z_a = NormalDist().inv_cdf(1 - alpha / 2)
-    z_b = NormalDist().inv_cdf(power)
-    p1 = min(1.0, p0 + effect)
-    pbar = (p0 + p1) / 2
-    num = (z_a * (2 * pbar * (1 - pbar)) ** 0.5
-           + z_b * (p0 * (1 - p0) + p1 * (1 - p1)) ** 0.5)
-    return math.ceil((num / effect) ** 2)
+    """Two-proportion normal-approximation n per arm for this protocol's
+    preregistered directional one-sided analysis, delegated to the shared
+    power-v1 implementation so alpha/power cannot diverge."""
+    return required_n_two_proportions(p0, effect, alpha=alpha, power=power,
+                                      sides=1)
 
 
 def design_experiment(hypothesis: Mapping[str, Any], *, baseline_rate: float,

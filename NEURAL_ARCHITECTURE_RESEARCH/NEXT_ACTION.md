@@ -1,6 +1,6 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-13 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `a5dc21238f91981c81bfe3a6f38509438ec0f7d0`).
+Updated 2026-12-14 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `d7a639b271f043c14aa8cbffb42db0776b5dc55c` pending statistical-adequacy commit).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
@@ -12,6 +12,61 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 **Interpretation boundary:** this is not independent causal truth, passive-scan repair, decision-value evidence, real marketing evidence, production authorization or architecture qualification. The estimand is gated intent-to-treat; trailing marketing effects and post-terminal zero-flow encoding bound interpretation.
 
 **Current research decision:** close the passive scan-repair continuation and reject a further synthetic probe-adoption/value-of-information experiment before predeclaration on endpoint-validity grounds. The transferable lesson has now been consolidated into Gate-1 infrastructure: `VentureWorkspace` supports optional closed-schema `experimental_design` metadata for randomized/nonrandomized causal experiment preregistration, UCR validates and forwards it, and the operator decision report renders it as declaration rather than execution proof. **Next executable research action:** finish verification/commit of this infrastructure checkpoint, then reassess the architecture frontier without reopening scan repair or synthetic probe variants. Synthetic results do not count toward the frozen 500/20 evidence gate.
+
+## Statistical-adequacy and architecture-archival checkpoint (2026-12-14 EAT)
+
+`venture-metric-power-audit-v1` is measured: all three rate-based registered
+`aean-beta` metrics fail even a coarse width-versus-threshold-span planning
+screen at their registered minimum counts. Lifecycle is explicit rather than
+implied: `reply_rate` is already closed at realized value 0.0, while
+`problem_confirm_rate` and `pilot_optin_rate` remain approved and unclosed.
+At the preregistered predictions, Wilson planning width / threshold-span pairs
+are `reply_rate` 0.453/0.250 at n=10 (width-floor n=38; stricter
+nearest-threshold half-width floor n=60), `problem_confirm_rate` 0.652/0.350
+at n=5 (width-floor n=27; nearest floor n=89), and `pilot_optin_rate`
+0.560/0.150 at n=5 (width-floor n=87; nearest floor n=196). `signup_rate` is
+not assessable as a rate because no denominator is registered. Artifact
+`data/venture_metric_power_audit.json` file sha256
+`b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f`;
+deterministic payload sha256
+`0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8` (the
+wall-clock `generated_at_utc` is excluded) `[MEASURED]`. Live preregistrations
+were not rewritten; width/span is only a coarse screening heuristic, neither
+necessary nor sufficient for exact decision resolution. This is not power,
+adequacy approval, evidence of effect or permission to act.
+
+Architecture-search bookkeeping is consolidated in the same checkpoint: temporal
+neural architecture search is archived for current synthetic endpoints; JEPA and
+the modular router are terminal/deprioritized families; the contextual bandit is
+a control rather than a candidate; the governed evidence-first operator is the
+current evidence-supported operating architecture, while Candidates A/B remain
+frozen conditional hypotheses. Reopening requires only the narrow predeclared
+nonlinear/multistep residual trigger or licensed longitudinal evidence clearing
+the gates.
+
+This checkpoint also repairs regression integrity findings without weakening
+guards: execution-fabric failure cascades now cancel dependents after the kernel
+has already marked a task failed; tenant-bind tests exercise the hardened owner+
+policy contract; the review-gap ledger pin is updated only after hash-validated
+append-only growth; the activation cycle report separates byte-exact frozen
+artifact hashes from as-of snapshots of living registries. The release-demo
+blocked-close report was not reproducible in isolation, so the demo now preserves
+the close reason in its log for future diagnosis rather than loosening closure
+semantics.
+
+**Next executable action:** commit/push this checkpoint with the exact focused
+verification disclosure (219 passed; full suite not completed), then implement
+the bounded `metric-denominator-dependency-v1` disclosure lane: expose — as
+present-tense interpretation context only — when a metric denominator selector
+shares an evidence class with another metric's numerator. The live case is
+`problem_confirm_rate`/`pilot_optin_rate`, whose `reply_class=human` denominator
+currently has zero feeding evidence after `reply_rate` closed at 0/25. Do not
+call this starvation or unattainability, do not change metric state or closure
+rules, and do not recommend unapproved outreach. Afterward, preserve the
+evidence-blocked state unless a genuinely new predeclared bottleneck appears;
+external dataset/reviewer gates remain the critical path. Do not reopen
+settlement-lag, ordering-endpoint, scan-repair, synthetic probe-adoption or
+one-step temporal tuning lanes.
 
 ## Activation critical path (2026-12-13 UTC)
 

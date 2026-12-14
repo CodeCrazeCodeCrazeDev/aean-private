@@ -517,20 +517,11 @@ class Operator:
             if cur.rowcount != 1:
                 raise ValueError(f"task {task_id} is already terminal")
 
-    def fail_task(self, task_id: int, agent_id: str,
-                  reason: str = "") -> list[int]:
-        """Mark failed and cascade: only DESCENDANT tasks are cancelled
-        — the Apodex 'failed premise invalidates only its dependents'
-        rule. Returns the list of cancelled task ids."""
+    def _cancel_dependents(self, task_id: int, agent_id: str) -> list[int]:
+        """Cancel nonterminal descendants of an already-failed task.
+        Returns the list of cancelled task ids. Independent branches are
+        deliberately untouched."""
         cancelled = []
-        with self._tx("task_failed", "task", task_id, agent_id,
-                      reason=reason):
-            cur = self.db.execute(
-                "UPDATE tasks SET status='failed',updated_at=? WHERE id=? "
-                "AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
-                (time.time(), task_id))
-            if cur.rowcount != 1:
-                raise ValueError(f"task {task_id} is already terminal")
         frontier = [task_id]
         while frontier:
             cur = frontier.pop()
@@ -555,6 +546,21 @@ class Operator:
                 cancelled.append(nid)
             frontier.extend(nxt)
         return cancelled
+
+    def fail_task(self, task_id: int, agent_id: str,
+                  reason: str = "") -> list[int]:
+        """Mark failed and cascade: only DESCENDANT tasks are cancelled
+        — the Apodex 'failed premise invalidates only its dependents'
+        rule. Returns the list of cancelled task ids."""
+        with self._tx("task_failed", "task", task_id, agent_id,
+                      reason=reason):
+            cur = self.db.execute(
+                "UPDATE tasks SET status='failed',updated_at=? WHERE id=? "
+                "AND status NOT IN (" + _TERMINAL_TASK_STATUSES + ")",
+                (time.time(), task_id))
+            if cur.rowcount != 1:
+                raise ValueError(f"task {task_id} is already terminal")
+        return self._cancel_dependents(task_id, agent_id)
 
     def finalize_partial(self, task_id: int, agent_id: str) -> dict:
         """Graceful exhaustion: commit every VERIFIED report produced

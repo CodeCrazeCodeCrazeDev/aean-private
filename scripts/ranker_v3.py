@@ -152,8 +152,10 @@ def main():
 
         base = agg["in_distribution"]["rules"]["mean"]
         need = SelfImproveLoop.required_n(base, 0.15)
-        print(f"[power] to detect +.15 over rules {base:.2f} needs "
-              f"n~{need} episodes; ran {args.episodes*args.seeds}")
+        print(f"[precision-planning] binary survival-rate normal "
+              f"approximation to detect +.15 over rules {base:.2f} "
+              f"needs n~{need} independent episodes per arm; ran "
+              f"{args.episodes*args.seeds}")
 
         ecid = si.lock_eval_contract(
             cand, "policy_vs_rules", "survival_rate",

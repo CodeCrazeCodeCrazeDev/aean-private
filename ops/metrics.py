@@ -10,6 +10,11 @@ per preregistered experiment —
    "support_above": 0.30, "weaken_below": 0.05,
    "min_n": 10, "stop_after": "2026-12-15"}
 
+``min_n`` is a registered minimum count, not a derived statistical-power
+number. ``ops.metric_power``/``scripts/venture_metric_power_audit.py``
+provide the read-only planning-precision screen; live preregistered values
+are never rewritten by that audit.
+
 Selectors match *evidence* events only (the denominator for outreach
 is send evidence synced from executed receipts — dry-run sends are
 value "dry_run" and never count). ``compute`` returns the value, the
@@ -130,7 +135,9 @@ def compute(events: list[dict], spec: dict) -> dict:
 
 
 def due(spec: dict, comp: dict, today: str) -> bool:
-    """A metric may close once it has power or its stop date passed."""
+    """A metric may close once it reaches the registered minimum count or
+    its stop date passed. ``min_n`` is not derived power; the name is kept
+    only for backward-compatible registry semantics."""
     if comp["n"] is not None and comp["n"] >= spec.get("min_n", 0):
         return True
     stop = spec.get("stop_after")

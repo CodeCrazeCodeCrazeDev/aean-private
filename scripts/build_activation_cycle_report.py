@@ -138,38 +138,46 @@ def build_resource(args, generated_at: str) -> dict:
 
 
 def build_cycle(args, generated_at: str) -> dict:
-    artifacts = [
-        artifact("ops/prospective_export.py", "implemented_fail_closed_export_adapter"),
-        artifact("ops/prospective_evidence_system.py", "synthetic_validation_backend_real_collection_inactive"),
-        artifact("ops/prospective_secure_store.py", "encrypted_erasable_payload_store_synthetic_validation_only"),
-        artifact("ops/prospective_activation.py", "authenticated_activation_control_synthetic_validation_only"),
-        artifact("ops/decision_corpus.py", "canonical_validator_complete_ledger_mode"),
-        artifact("scripts/prospective_decision_log.py", "cli_export_and_audit_integration"),
-        artifact("tests/test_prospective_export.py", "adversarial_export_regression"),
-        artifact("tests/test_prospective_security_boundary.py", "secure_boundary_regression"),
-        artifact("tests/test_prospective_activation_controls.py", "activation_authorization_regression"),
-        artifact("tests/test_prospective_decision_log.py", "prospective_backend_and_cli_regression"),
-        artifact("scripts/build_activation_review_packages.py", "deterministic_review_package_builder"),
-        artifact("scripts/build_external_dependency_register.py", "deterministic_external_dependency_register_builder_gmail_reconciled"),
-        artifact("scripts/build_dataset_access_package.py", "deterministic_dataset_access_package_builder_gmail_reconciled"),
-        artifact("scripts/build_activation_cycle_report.py", "deterministic_activation_cycle_report_builder"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json", "dataset_access_package_gmail_reconciled_no_resend"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json", "operator_action_package_gmail_reconciled_no_resend"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json", "prepared_for_independent_review_inactive"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json", "analysis_only_exact_reference_dimensions_max_two_conditional_shortlist"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json", "contracts_frozen_not_executable"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md", "versioned_evidence_supported_architecture_blueprint"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md", "rejected_hypothesis_and_executable_research_decision_register"),
-        artifact("data/awi_mech_v5.json", "archived_synthetic_continuous_cash_recurrent_control_measurement_not_qualifying"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json", "security_methodology_review_prepared_not_ready_for_real_participants"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json", "updated_security_boundary_spec_inactive"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json", "external_dependencies_register_operator_gmail_transmissions_reconciled_permissions_pending"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json", "updated_validated_operator_gmail_reconciled"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json", "updated_validated_operator_gmail_reconciled"),
-        artifact("NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json", "resource_report"),
+    frozen_specs = [
+        ("ops/prospective_export.py", "implemented_fail_closed_export_adapter"),
+        ("ops/prospective_evidence_system.py", "synthetic_validation_backend_real_collection_inactive"),
+        ("ops/prospective_secure_store.py", "encrypted_erasable_payload_store_synthetic_validation_only"),
+        ("ops/prospective_activation.py", "authenticated_activation_control_synthetic_validation_only"),
+        ("ops/decision_corpus.py", "canonical_validator_complete_ledger_mode"),
+        ("scripts/prospective_decision_log.py", "cli_export_and_audit_integration"),
+        ("tests/test_prospective_export.py", "adversarial_export_regression"),
+        ("tests/test_prospective_security_boundary.py", "secure_boundary_regression"),
+        ("tests/test_prospective_activation_controls.py", "activation_authorization_regression"),
+        ("tests/test_prospective_decision_log.py", "prospective_backend_and_cli_regression"),
+        ("scripts/build_activation_review_packages.py", "deterministic_review_package_builder"),
+        ("scripts/build_external_dependency_register.py", "deterministic_external_dependency_register_builder_gmail_reconciled"),
+        ("scripts/build_dataset_access_package.py", "deterministic_dataset_access_package_builder_gmail_reconciled"),
+        ("scripts/build_activation_cycle_report.py", "deterministic_activation_cycle_report_builder"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/DATASET_ACCESS_CLARIFICATION_PACKAGE.json", "dataset_access_package_gmail_reconciled_no_resend"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/OPERATOR_EVIDENCE_ACCESS_ACTION_PACKAGE.json", "operator_action_package_gmail_reconciled_no_resend"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/AMD_2026_12_11_INDEPENDENT_REVIEW_PACKAGE.json", "prepared_for_independent_review_inactive"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_FEASIBILITY_ELIMINATION.json", "analysis_only_exact_reference_dimensions_max_two_conditional_shortlist"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json", "contracts_frozen_not_executable"),
+        ("data/awi_mech_v5.json", "archived_synthetic_continuous_cash_recurrent_control_measurement_not_qualifying"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_SECURITY_STATISTICAL_REVIEW.json", "security_methodology_review_prepared_not_ready_for_real_participants"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/PROSPECTIVE_EVIDENCE_SYSTEM_SPEC.json", "updated_security_boundary_spec_inactive"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/EXTERNAL_EVIDENCE_DEPENDENCY_REGISTER.json", "external_dependencies_register_operator_gmail_transmissions_reconciled_permissions_pending"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json", "resource_report"),
     ]
+    living_specs = [
+        ("NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md", "living_architecture_blueprint_as_of_generated_at"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md", "living_rejected_hypothesis_and_decision_register_as_of_generated_at"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json", "living_research_dependency_graph_as_of_generated_at"),
+        ("NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json", "living_swarm_task_registry_as_of_generated_at"),
+    ]
+    artifacts = [artifact(path, state) for path, state in frozen_specs]
+    living_artifacts = [artifact(path, state) for path, state in living_specs]
     return {
         "schema": "research-cycle-report-v1",
+        "hash_semantics": {
+            "artifact_hashes": "byte_exact_current_frozen_artifacts",
+            "living_artifact_hashes": "as_of_generated_at_snapshot_mutable_thereafter",
+        },
         "cycle_id": "2026-12-12-external-evidence-activation-security-boundary",
         "generated_at_utc": generated_at,
         "repository": "https://github.com/CodeCrazeCodeCrazeDev/aean-private.git",
@@ -338,6 +346,7 @@ def build_cycle(args, generated_at: str) -> dict:
             },
         },
         "artifact_hashes": artifacts,
+        "living_artifact_hashes": living_artifacts,
         "verification": {
             "export_prospective_corpus_focused_regression": {
                 "command": FOCUSED_COMMAND,

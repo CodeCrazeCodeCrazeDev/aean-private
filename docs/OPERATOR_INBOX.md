@@ -5,6 +5,23 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
+**METRIC PRECISION WARNING — registered minimum counts are not statistical power (2026-12-14)** `[MEASURED]+[REPO]`:
+
+The read-only audit `data/venture_metric_power_audit.json` shows all three
+rate-based registered `aean-beta` metrics fail a coarse planning-precision screen.
+Lifecycle matters: `reply_rate` is already closed at realized value 0.0, while
+`problem_confirm_rate` and `pilot_optin_rate` remain approved and unclosed. At
+their preregistered predictions and registered `min_n`, planning Wilson widths
+exceed the separation between support/weaken thresholds (`reply_rate` width 0.453
+vs span 0.250; `problem_confirm_rate` 0.652 vs 0.350; `pilot_optin_rate` 0.560 vs
+0.150). The stricter nearest-threshold half-width planning floors are much larger
+(n=60, 89 and 196 respectively). `signup_rate` is not assessable as a rate because
+it has no denominator. Do not reinterpret or retroactively change the live
+preregistrations. Treat closed or future results as preregistered but low-resolution
+observations unless you independently decide the uncertainty is acceptable. Future
+experiment designs should derive and record endpoint-specific precision/power
+assumptions before collection scale-up.
+
 **NEURAL EXTERNAL EVIDENCE RECONCILIATION — transmissions verified; do not resend (2026-12-13 UTC)** `[USER]+[REPO]`:
 
 You independently verified transmission status through the operator-connected Gmail

@@ -793,6 +793,21 @@
    "risks": "kernel.py:1024 calls authorize_commercial_offer without actor=agent_id (signature accepts it; attribution asymmetry vs authorize_manual_trial) \u2014 flagged, not fixed; hash pinning is not semantic proof \u2014 review covered the listed diffs, not a full-file re-audit; batch_tx is absent here and would need its own re-pin review if merged later.",
    "selected": "Review and re-pin all eight drifted paths; accept the C18 (eco-liquidity) registration reference. Venture-scoped event projections (620205b, operator-reviewed on devin/pinned-candidate-v1) are present and adopted; batch_tx/2895c6a is absent from this lineage and is NOT claimed.",
    "title": "Post-merge constitution reconciliation on devin/megaplan-v2: re-pin eight protected paths; C18 registration reference accepted"
+  },
+  {
+   "alternatives": [
+    "make fail_task silently idempotent for every caller",
+    "let the fabric duplicate dependency-cancellation SQL",
+    "factor the descendant-cancellation loop into an internal operator helper while preserving fail_task's strict nonterminal transition contract"
+   ],
+   "evidence": "[MEASURED] tests/test_execution_fabric.py covers original-exception propagation, dependent cancellation, independent-branch preservation and hash-chain integrity; focused regression selection passed 207 tests in 68.46s. [REPO] the helper cancels only nonterminal descendant tasks and does not authorize, reopen, retry or mutate already-terminal tasks.",
+   "id": "ADR-011",
+   "problem": "ExecutionFabric.run_step crashed with ValueError: task ... is already terminal after a tool failure because Operator.execute_tool had already marked the task failed inside its failure transaction; the fabric then called the strict fail_task transition again. The exception masked the original tool error and prevented the dependent-cancellation cascade from running.",
+   "rejected": "Silent idempotence in fail_task could conceal invalid double transitions; duplicating cascade logic in the fabric risks divergent lifecycle semantics; suppressing the original tool exception loses failure evidence.",
+   "reversal_criteria": "Any demonstrated invalid cancellation of an independent branch, hidden terminal-state transition, or a redesigned task lifecycle that centralizes failure handling differently.",
+   "risks": "_cancel_dependents is internal rather than a public lifecycle API; cancellation remains dependent-only and does not prove compensation or external rollback. The pin is hash evidence for the reviewed diff, not a full-file semantic proof.",
+   "selected": "Factor the descendant-cancellation loop into Operator._cancel_dependents and have the fabric invoke only that cascade after the kernel has already failed the task. fail_task still raises on terminal tasks, preserving protection against hidden lifecycle regressions. ops/kernel.py is re-pinned for this reviewed hardening change.",
+   "title": "Failed-task dependent cascade factored without weakening terminal transitions"
   }
  ],
  "domains": [
@@ -965,7 +980,7 @@
   "ops/controls.py": "429f1d80bd98aa1a08e22d871e8de3e2a4d248199bcc8a0b22f5970076c41220",
   "ops/financial_journal.py": "328a2d655cafc18f94961d7a2aa4d33b23bdb035ce31d6570499bcf6f0dd7660",
   "ops/invariants.py": "68281a757f320af72630aed5a5a81e6487fba5c9e52185d0695b82bbc3198687",
-  "ops/kernel.py": "c84b4eb02597380f52e3cc96bd5ba06192089e73a6bf343ef2addc5d7c4853df",
+  "ops/kernel.py": "701e1394b36d339697bc032482ade3ef0a8ad64da4dcbc283b42881adb6c2479",
   "ops/role_policy.py": "18f3c654963735fb7048c8892a87f0b6b32d691aa9e6808515eb03997c4802ef",
   "ops/settlement.py": "5bd5b630553ec580c869c4d55628b10e4457f8cfd979a3755aeb1c6d957347e5",
   "ops/tenant_access.py": "a3a23f3673b4ea12c6229c5959f25e8f6042560003ed5ee89d4113cdb9d94b20"

@@ -153,8 +153,7 @@ class ExecutionFabric:
             task = self.op.db.execute("SELECT status FROM tasks WHERE id=?",
                                       (s["task_id"],)).fetchone()
             if task["status"] == "failed":
-                self.op.fail_task(s["task_id"], agent_id,
-                                  reason=type(exc).__name__)
+                self.op._cancel_dependents(s["task_id"], agent_id)
                 self._set(wf, step_id, "failed", error=type(exc).__name__)
                 self._sync_cancelled(wf)
             raise

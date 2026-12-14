@@ -74,7 +74,16 @@ def test_new_slices_enforce_tenant_ownership():
                    "data:workflow:read", "workflow:write"):
         access.set_policy("org-a", action, 0, data_class="sensitive",
                           idempotency_key=f"a-{action}")
-    access.bind_venture("org-a", va, idempotency_key="bind-a")
+    with pytest.raises(PermissionDenied):
+        access.bind_venture("org-a", va, idempotency_key="bind-a-missing",
+                            by="alice")
+    access.set_policy("org-a", "tenant:venture:bind", 3,
+                      data_class="tenant_ownership",
+                      idempotency_key="a-tenant:venture:bind")
+    with pytest.raises(PermissionDenied):
+        access.bind_venture("org-a", va, idempotency_key="bind-a-bob",
+                            by="bob")
+    access.bind_venture("org-a", va, idempotency_key="bind-a", by="alice")
 
     ewm = EconomicWorldModel(op, va, principal_id="alice")
     ewm.add_entity("acme", "business")

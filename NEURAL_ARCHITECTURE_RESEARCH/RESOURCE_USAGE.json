@@ -14,29 +14,97 @@
       "budget_max_cpu_minutes": 10,
       "status": "measured"
     },
-    "continuous-cash-endpoint-v1": {
-      "status": "superseded_by_residual_headroom_audit",
-      "budget_max_cpu_minutes": 120,
+    "awi-dec-v19-reserve-transform-sweep": {
+      "actual_wall_seconds": 37.28403043746948,
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+      "external_actions": false,
+      "note": "deterministic eval-only reserve-transform sweep with disjoint development/holdout seeds",
+      "paid_credits": 0,
+      "status": "measured",
+      "training": "none"
+    },
+    "awi-dec-v20-whale-hedging-probe": {
+      "actual_wall_seconds": 8.962,
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
+      "external_actions": false,
+      "note": "deterministic eval-only whale-hedging probe with frozen cells/seeds",
+      "paid_credits": 0,
+      "status": "measured",
+      "training": "none"
+    },
+    "awi-mech-v30-randomized-instrument-probe": {
+      "actual_wall_seconds": 103.06489443778992,
+      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "budget_max_cpu_minutes": 5,
+      "parallelism": "single_process",
+      "status": "measured",
+      "training": "none; fixed synthetic policies and linear algebra only"
+    },
+    "cash-headroom-endpoint-natural-distribution-audit-v0": {
       "actual_cpu_seconds": 0,
-      "note": "design queue closed by measured cheap audit"
+      "actual_wall_seconds": 13.511237144470215,
+      "artifact_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
+      "note": "used to retire endpoint before full execution",
+      "status": "measured_endpoint_feasibility_audit",
+      "training": "none"
+    },
+    "continuous-cash-endpoint-v1": {
+      "actual_cpu_seconds": 0,
+      "budget_max_cpu_minutes": 120,
+      "note": "design queue closed by measured cheap audit",
+      "status": "superseded_by_residual_headroom_audit"
+    },
+    "continuous-cash-residual-headroom-audit-v1": {
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 1.2033417224884033,
+      "artifact_sha256": "7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00",
+      "note": "cheap synthetic residual gate; no neural training",
+      "status": "measured",
+      "training": "none"
     },
     "defer-spec-jitter-v1": {
       "actual_cpu_seconds": 0,
-      "budget_max_cpu_minutes": 120,
-      "status": "measured",
-      "training": "none; evaluation of existing checkpoints only",
       "actual_wall_seconds": 3535.4198803901672,
       "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
-      "run_log_sha256": "95911b58d432dfae8b1a14dedb9ab1beb15e42f5462c0cc6c5383bc0690b3d3e"
+      "budget_max_cpu_minutes": 120,
+      "run_log_sha256": "95911b58d432dfae8b1a14dedb9ab1beb15e42f5462c0cc6c5383bc0690b3d3e",
+      "status": "measured",
+      "training": "none; evaluation of existing checkpoints only"
+    },
+    "econ-price-repair-sensitivity-v2": {
+      "actual_wall_seconds": 40.8249626159668,
+      "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
+      "external_actions": false,
+      "note": "corrected fixed-policy sensitivity-bound replication with one-shot controls",
+      "paid_credits": 0,
+      "status": "measured",
+      "training": "none"
+    },
+    "econ-price-semantics-repair-validation-v1": {
+      "actual_wall_seconds": 25.99711847305298,
+      "artifact_sha256": "34f1e9a14266d1b9060dd175b09b7d41e35e39ba6d352cf45258f14e299cf94b",
+      "external_actions": false,
+      "note": "fixed-policy synthetic simulator-validity matrix; auxiliary predeclared gate invalidated by legacy downward moves",
+      "paid_credits": 0,
+      "status": "measured_formal_gate_failed",
+      "training": "none"
+    },
+    "mechanism-cash-headroom-counterfactual-smoke": {
+      "actual_cpu_seconds": 0,
+      "actual_wall_seconds": 24.268237352371216,
+      "artifact_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
+      "note": "implementation smoke; no science verdict",
+      "status": "smoke_completed_endpoint_not_promoted",
+      "training": "20-step GRU plumbing only"
     },
     "mechanism-counterfactual-ordering-v1": {
-      "status": "retired_before_full_endpoint_invalid",
-      "budget_max_cpu_minutes": 120,
       "actual_cpu_seconds": 0,
       "actual_wall_seconds": 19.872089624404907,
-      "training": "none beyond smoke GRU plumbing",
       "artifact_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
-      "note": "smoke plumbing only; no scientific matrix or verdict"
+      "budget_max_cpu_minutes": 120,
+      "note": "smoke plumbing only; no scientific matrix or verdict",
+      "status": "retired_before_full_endpoint_invalid",
+      "training": "none beyond smoke GRU plumbing"
     },
     "model-free-bandit-control-v1": {
       "actual_cpu_seconds": 0,
@@ -61,16 +129,25 @@
       "status": "measured",
       "training": "none; fixed synthetic policies only"
     },
+    "ranker-price-semantics-sensitivity-v1": {
+      "actual_wall_seconds": 139.77135920524597,
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+      "external_actions": false,
+      "note": "eval-only frozen-checkpoint sensitivity-bound test; legacy cells reused after exact hash/protocol validation",
+      "paid_credits": 0,
+      "status": "measured",
+      "training": "none"
+    },
     "ranker-tom-response-ablation-v1": {
       "actual_cpu_seconds": 0,
-      "estimated_cpu_seconds": 1800,
-      "parallelism": "single_process",
-      "status": "measured",
-      "training": "none; frozen checkpoint evaluation only",
       "actual_wall_seconds": 1806.4806032180786,
       "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+      "estimated_cpu_seconds": 1800,
+      "parallelism": "single_process",
       "run_log_sha256": "e68addb087443e928a5fc5b6d44f0e8a37567b726c660a199517cc0a87fe9231",
-      "smoke_wall_seconds": 12.449140071868896
+      "smoke_wall_seconds": 12.449140071868896,
+      "status": "measured",
+      "training": "none; frozen checkpoint evaluation only"
     },
     "tom-price-response-sensitivity-v1": {
       "actual_cpu_seconds": 4.3,
@@ -80,82 +157,16 @@
       "status": "measured",
       "training": "none; fixed synthetic policies only"
     },
-    "mechanism-cash-headroom-counterfactual-smoke": {
-      "status": "smoke_completed_endpoint_not_promoted",
-      "actual_cpu_seconds": 0,
-      "actual_wall_seconds": 24.268237352371216,
-      "artifact_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
-      "training": "20-step GRU plumbing only",
-      "note": "implementation smoke; no science verdict"
-    },
-    "cash-headroom-endpoint-natural-distribution-audit-v0": {
-      "status": "measured_endpoint_feasibility_audit",
-      "actual_cpu_seconds": 0,
-      "actual_wall_seconds": 13.511237144470215,
-      "artifact_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
-      "training": "none",
-      "note": "used to retire endpoint before full execution"
-    },
-    "continuous-cash-residual-headroom-audit-v1": {
-      "status": "measured",
-      "actual_cpu_seconds": 0,
-      "actual_wall_seconds": 1.2033417224884033,
-      "artifact_sha256": "7cb87d69702373f68a8ddd3b6393e84733a39d16aa0de3ccace049696419ff00",
-      "training": "none",
-      "note": "cheap synthetic residual gate; no neural training"
-    },
-    "econ-price-semantics-repair-validation-v1": {
-      "status": "measured_formal_gate_failed",
-      "actual_wall_seconds": 25.99711847305298,
-      "artifact_sha256": "34f1e9a14266d1b9060dd175b09b7d41e35e39ba6d352cf45258f14e299cf94b",
+    "venture-metric-power-audit-v1": {
+      "actual_wall_seconds": 0.7543979000001855,
+      "artifact_payload_sha256": "0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8",
+      "artifact_sha256": "b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f",
       "external_actions": false,
+      "note": "read-only lifecycle-aware statistical planning-precision audit over committed venture metric registry and ledger; no metric closure or registry rewrite; untrusted-ledger predictions are not consumed",
       "paid_credits": 0,
-      "training": "none",
-      "note": "fixed-policy synthetic simulator-validity matrix; auxiliary predeclared gate invalidated by legacy downward moves"
-    },
-    "econ-price-repair-sensitivity-v2": {
+      "parallelism": "single_process",
       "status": "measured",
-      "actual_wall_seconds": 40.8249626159668,
-      "artifact_sha256": "5f13cca98e7a298c0afd58f6d39bbbeb82b452146c8e22f0460220e4bec38a6c",
-      "external_actions": false,
-      "paid_credits": 0,
-      "training": "none",
-      "note": "corrected fixed-policy sensitivity-bound replication with one-shot controls"
-    },
-    "ranker-price-semantics-sensitivity-v1": {
-      "status": "measured",
-      "actual_wall_seconds": 139.77135920524597,
-      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
-      "external_actions": false,
-      "paid_credits": 0,
-      "training": "none",
-      "note": "eval-only frozen-checkpoint sensitivity-bound test; legacy cells reused after exact hash/protocol validation"
-    },
-    "awi-dec-v19-reserve-transform-sweep": {
-      "status": "measured",
-      "actual_wall_seconds": 37.28403043746948,
-      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
-      "external_actions": false,
-      "paid_credits": 0,
-      "training": "none",
-      "note": "deterministic eval-only reserve-transform sweep with disjoint development/holdout seeds"
-    },
-    "awi-dec-v20-whale-hedging-probe": {
-      "status": "measured",
-      "actual_wall_seconds": 8.962,
-      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
-      "external_actions": false,
-      "paid_credits": 0,
-      "training": "none",
-      "note": "deterministic eval-only whale-hedging probe with frozen cells/seeds"
-    },
-    "awi-mech-v30-randomized-instrument-probe": {
-      "status": "measured",
-      "training": "none; fixed synthetic policies and linear algebra only",
-      "budget_max_cpu_minutes": 5,
-      "actual_wall_seconds": 103.06489443778992,
-      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
-      "parallelism": "single_process"
+      "training": "none"
     }
   },
   "hardware": {
@@ -169,6 +180,9 @@
   "mission_started_at": "2026-12-13T12:01:17+03:00",
   "parallel_execution": {
     "actual_parallel_research_scouts_completed": 5,
+    "endpoint_critique_scopes": [
+      "mechanism cash-headroom counterfactual endpoint critique (136d515d)"
+    ],
     "experiment_execution_mode": "parent-coordinated sequential or carefully bounded parallel; no claim of independent qualification",
     "parallelism_misrepresented": false,
     "scout_agent_ids": [
@@ -177,9 +191,6 @@
       "7e7665d8",
       "9b17744c",
       "136d515d"
-    ],
-    "endpoint_critique_scopes": [
-      "mechanism cash-headroom counterfactual endpoint critique (136d515d)"
     ]
   },
   "schema": "resource-usage-v1",
@@ -189,5 +200,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-14T02:25:22+0300"
+  "updated_at": "2026-12-14T04:45:00+0300"
 }

@@ -2,20 +2,21 @@
   "baseline_commit": "9669441affd07df606fd33a67b9a33d8ab35f8fb",
   "candidates": [
     {
-      "candidate_id": "cand-a-structured-probabilistic-world-model",
+      "candidate_id": "cand-hybrid-evidence-first-operator",
       "current_rank": 1,
-      "family": "structured_probabilistic_economic_world_model",
+      "family": "governed_deterministic_statistical_evidence_decision_hybrid",
       "known_weaknesses": [
-        "no real licensed decision corpus",
-        "counterfactual semantics not yet demonstrated",
-        "could repeat myopic-label artifact"
+        "not a neural superiority claim",
+        "operator workflow cost and external evidence collection remain bottlenecks",
+        "rules can encode wrong assumptions",
+        "real decision value remains unproven at the frozen 500/20 gate"
       ],
-      "ranking_basis": "best aligned with positive mechanism-constructor evidence, but blocked for qualification and unproven synthetically",
+      "ranking_basis": "strongest evidence-supported operating direction: append-only provenance, statistical controls, defer gates and narrow validated mechanisms outperform currently measured neural alternatives",
       "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
-        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+        "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md#H-E2"
       ],
-      "status": "frozen_conditional_hypothesis_not_authorized"
+      "status": "current_operating_architecture_not_neural_qualification"
     },
     {
       "candidate_id": "cand-mech-cf-structured-constructor",
@@ -33,22 +34,23 @@
         "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001",
         "data/awi_dec_v20_whale_hedging.json"
       ],
-      "status": "bounded_constructor_baseline_decision_value_family_dependent"
+      "status": "bounded_constructor_component_family_dependent_not_neural_qualification"
     },
     {
-      "candidate_id": "cand-model-free-constrained-operator",
+      "candidate_id": "cand-a-structured-probabilistic-world-model",
       "current_rank": 3,
-      "family": "model_free_contextual_bandit_control",
+      "family": "structured_probabilistic_economic_world_model",
       "known_weaknesses": [
-        "online exploration can be unsafe",
-        "wrong reward horizon may reproduce myopia",
-        "no counterfactual/world-model capability"
+        "no real licensed decision corpus",
+        "counterfactual semantics not yet demonstrated",
+        "could repeat myopic-label artifact"
       ],
-      "ranking_basis": "simple-control challenge required before crediting neural computation",
+      "ranking_basis": "mission-aligned conditional hypothesis, but untrained and blocked; its rank does not rest on constructor decision evidence",
       "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-BANDIT-001"
+        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
       ],
-      "status": "control_challenger_not_neural_architecture"
+      "status": "frozen_conditional_hypothesis_not_authorized_unproven"
     },
     {
       "candidate_id": "cand-b-compact-recurrent-latent-world-model",
@@ -65,40 +67,31 @@
         "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
       ],
       "status": "frozen_conditional_hypothesis_deprioritized_by_negative_evidence"
-    },
-    {
-      "candidate_id": "cand-stake-routed-modular-operator",
-      "current_rank": 5,
-      "family": "sparse_modular_adaptive_compute_router",
-      "known_weaknesses": [
-        "router may reduce to defer gate",
-        "unmarked regime shifts are information-limited",
-        "needs more than one validated specialist"
-      ],
-      "ranking_basis": "could integrate rules/statistics/neural/defer tiers after multiple specialists justify routing",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-ROUTER-001"
-      ],
-      "status": "conceptual_not_implemented"
-    },
-    {
-      "candidate_id": "cand-jepa-input-integrity-gate",
-      "current_rank": 6,
-      "family": "latent_predictive_consistency_gate",
-      "known_weaknesses": [
-        "no detection-power advantage in current cost surface",
-        "clean false positives and deployment policy-dependence unresolved"
-      ],
-      "ranking_basis": "simple schema/KNN/PCA controls matched or beat JEPA in measured screens",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
-        "data/jepa_channel_paired.json"
-      ],
-      "status": "deprioritized_bounded_negative"
     }
   ],
+  "controls_and_baselines": [
+    {
+      "candidate_id": "cand-model-free-constrained-operator",
+      "current_rank": 3,
+      "family": "model_free_contextual_bandit_control",
+      "known_weaknesses": [
+        "online exploration can be unsafe",
+        "wrong reward horizon may reproduce myopia",
+        "no counterfactual/world-model capability"
+      ],
+      "note": "retained as a required simple-control challenger; it is not evidence for or against a neural architecture by itself",
+      "ranking_basis": "simple-control challenge required before crediting neural computation",
+      "registry_role": "control_challenger_not_ranked_architecture_candidate",
+      "source_refs": [
+        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-BANDIT-001"
+      ],
+      "status": "control_challenger_not_neural_architecture"
+    }
+  ],
+  "neural_architecture_search_state": "archived_for_current_synthetic_endpoints_blocked_on_licensed_longitudinal_evidence",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
-  "registry_interpretation": "living index; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
+  "registry_interpretation": "living index ranked by current evidence-supported research priority, not probability of neural superiority; controls are separated from architecture candidates; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
+  "reopening_trigger": "only a predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
   "schema": "architecture-candidate-registry-v1",
   "terminal_or_deprioritized_families": [
     {
@@ -122,10 +115,24 @@
       "status": "bounded_negative_screen"
     },
     {
+      "evidence_ref": "data/ranker_price_semantics_sensitivity.json",
       "family": "single_semantics_ordering_ranker_promotion",
-      "status": "terminal_as_architecture_evidence_under_declared_sensitivity_bound",
-      "evidence_ref": "data/ranker_price_semantics_sensitivity.json"
+      "status": "terminal_as_architecture_evidence_under_declared_sensitivity_bound"
+    },
+    {
+      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+      "family": "latent_predictive_consistency_gate",
+      "reason": "simple schema/KNN/PCA controls matched or beat JEPA under the measured input-integrity cost surface",
+      "source_candidate_id": "cand-jepa-input-integrity-gate",
+      "status": "deprioritized_bounded_negative"
+    },
+    {
+      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-ROUTER-001",
+      "family": "sparse_modular_adaptive_compute_router",
+      "reason": "routing over zero validated independent specialists would reduce to a defer gate; retain only as a future integration concept",
+      "source_candidate_id": "cand-stake-routed-modular-operator",
+      "status": "premature_no_validated_specialist_population"
     }
   ],
-  "updated_at": "2026-12-14T00:31:10+0300"
+  "updated_at": "2026-12-14T03:00:00+0300"
 }

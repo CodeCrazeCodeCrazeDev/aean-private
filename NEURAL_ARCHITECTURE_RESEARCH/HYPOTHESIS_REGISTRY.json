@@ -41,6 +41,7 @@
       "worker_lane": "W11 Adversarial Research and Security"
     },
     {
+      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
       "baselines": [
         "rules_policy paired worlds",
         "trt_w06_defer exact-spec frozen cells"
@@ -53,13 +54,12 @@
       ],
       "hypothesis": "The exact-spec ToM edge is partially spec-fitted and will degrade or become unstable under parameter jitter, especially at +/-25%.",
       "hypothesis_id": "H-JITTER-001",
+      "measured_outcome": "bounded spec-fragility hypothesis falsified for shifted_tom: survival deltas +0.403/+0.403/+0.375/+0.389 under axes10/axes25/config25/combined25 versus +0.389 exact, all Holm-significant; no citizen regressions. Overall script verdict INCONCLUSIVE_OR_MIXED because in-distribution axes10/axes25 remain below +0.15.",
       "predeclared_prediction": "+/-10% jitter mostly positive but weaker; +/-25% produces sub-threshold or negative cells; citizen cells remain exact ties due the observable gate",
+      "research_judgment_update": "do not attribute the ToM edge to narrow exact-parameter fitting; however, because response-sensitivity evidence shows the valuation channel is artifact-suspect, robustness here means robust simulator exploitation until direct response ablation decides otherwise",
       "resource_budget": "bounded evaluation only; target <2 CPU-hours, no training/network/spend",
       "status": "measured_falsified_bounded",
-      "worker_lane": "W04 Reasoning and Planning + W08 Computational Efficiency",
-      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
-      "measured_outcome": "bounded spec-fragility hypothesis falsified for shifted_tom: survival deltas +0.403/+0.403/+0.375/+0.389 under axes10/axes25/config25/combined25 versus +0.389 exact, all Holm-significant; no citizen regressions. Overall script verdict INCONCLUSIVE_OR_MIXED because in-distribution axes10/axes25 remain below +0.15.",
-      "research_judgment_update": "do not attribute the ToM edge to narrow exact-parameter fitting; however, because response-sensitivity evidence shows the valuation channel is artifact-suspect, robustness here means robust simulator exploitation until direct response ablation decides otherwise"
+      "worker_lane": "W04 Reasoning and Planning + W08 Computational Efficiency"
     },
     {
       "baselines": [
@@ -87,6 +87,7 @@
         "GRU ranker frozen/head-level controls",
         "oracle-mechanism diagnostic"
       ],
+      "current_interpretation": "The mechanism-construction hypothesis was not tested by a full counterfactual matrix. The proposed ordering/headroom endpoints were rejected as measurement instruments; existing binary safety and closed-loop headroom evidence remains bounded and previously measured.",
       "experiment_protocol": "mechanism-counterfactual-ordering-v1",
       "falsification_criteria": [
         "endpoint fails oracle-sensitivity or triviality gates",
@@ -96,16 +97,108 @@
       ],
       "hypothesis": "In load-bearing settlement/pipeline environments, typed mechanism composition yields more accurate counterfactual sign ordering than GRU/ridge pairwise baselines.",
       "hypothesis_id": "H-MECH-CF-001",
-      "predeclared_prediction": "constructed will beat persist/stale/pooled and the small GRU control most clearly at D=6/k7-8, with smaller but positive D=3 gains; WAIT/spend-size ordering will not dominate once k>D because in-flight receivables determine whether mid-path troughs are arrested",
-      "resource_budget": "<90 CPU-minutes target, hard bound <2 CPU-hours; one small synthetic GRU control; no network/spend/real evidence",
-      "status": "retired_endpoint_invalid_before_full_not_falsified",
-      "worker_lane": "W02 Economic World Models + W01 Architecture Discovery",
       "pre_result_redesign": {
-        "ts_eat": "2026-12-13T14:45:00+03:00",
-        "reason": "original return/counterfactual framing was partly redundant at prediction level and compromised by valuation-endpoint artifacts; redesigned before implementation to a cash-trough/spend-safety ordering endpoint",
         "exact_design": {
-          "endpoint": "pairwise ordering of feasible candidate actions by realized minimum cash margin over k months",
-          "margin_definition": "cash_m - burn_at_snapshot * runway_floor_months, evaluated after the candidate action and under WAIT followup; constant snapshot burn isolates the cash-settlement mechanism",
+          "arms": [
+            "persist",
+            "stale",
+            "retrain_plain",
+            "pooled",
+            "constructed",
+            "constructed_feat",
+            "oracle",
+            "gru_pooled"
+          ],
+          "candidates": [
+            {
+              "action": 10,
+              "name": "WAIT",
+              "params": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "anchor"
+            },
+            {
+              "action": 6,
+              "name": "SPEND05",
+              "params": [
+                0.05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "action": 6,
+              "name": "SPEND15",
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "action": 6,
+              "name": "SPEND30",
+              "params": [
+                0.3,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "action": 6,
+              "name": "SPEND50",
+              "params": [
+                0.5,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "primary"
+            },
+            {
+              "action": 1,
+              "name": "BUILD15",
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "action": 2,
+              "name": "BUY15",
+              "params": [
+                0.15,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "cross_action"
+            },
+            {
+              "action": 3,
+              "name": "HIRE10",
+              "params": [
+                0.1,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "role": "directional_anchor_not_primary"
+            }
+          ],
           "cells": {
             "main": [
               {
@@ -127,171 +220,76 @@
             ],
             "specificity_control": {
               "delay": 0,
+              "eval_seeds": [
+                53000
+              ],
               "k": 4,
               "train_seeds": [
                 50
-              ],
-              "eval_seeds": [
-                53000
               ]
             }
           },
-          "train_seeds": [
-            50,
-            51,
-            52
-          ],
+          "endpoint": "pairwise ordering of feasible candidate actions by realized minimum cash margin over k months",
+          "eval_episodes": 12,
           "eval_seeds": [
             53000,
             53001,
             53002,
             53003
           ],
-          "train_episodes": 24,
-          "probe_episodes": 10,
-          "eval_episodes": 12,
-          "horizon_months": 20,
-          "substrate": "aggregate economy only; no citizens or ToM competitors",
-          "candidates": [
-            {
-              "name": "WAIT",
-              "action": 10,
-              "params": [
-                0.0,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "anchor"
-            },
-            {
-              "name": "SPEND05",
-              "action": 6,
-              "params": [
-                0.05,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "primary"
-            },
-            {
-              "name": "SPEND15",
-              "action": 6,
-              "params": [
-                0.15,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "primary"
-            },
-            {
-              "name": "SPEND30",
-              "action": 6,
-              "params": [
-                0.3,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "primary"
-            },
-            {
-              "name": "SPEND50",
-              "action": 6,
-              "params": [
-                0.5,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "primary"
-            },
-            {
-              "name": "BUILD15",
-              "action": 1,
-              "params": [
-                0.15,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "cross_action"
-            },
-            {
-              "name": "BUY15",
-              "action": 2,
-              "params": [
-                0.15,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "cross_action"
-            },
-            {
-              "name": "HIRE10",
-              "action": 3,
-              "params": [
-                0.1,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "role": "directional_anchor_not_primary"
-            }
-          ],
-          "arms": [
-            "persist",
-            "stale",
-            "retrain_plain",
-            "pooled",
-            "constructed",
-            "constructed_feat",
-            "oracle",
-            "gru_pooled"
+          "falsification_criteria": [
+            "endpoint fails oracle-sensitivity or triviality gates",
+            "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
+            "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
+            "specificity control shows comparable separation without a settlement mechanism"
           ],
           "gru_control": {
-            "steps": 150,
             "hidden": 64,
-            "scope": "small synthetic diagnostic control only; no real-evidence training"
+            "scope": "small synthetic diagnostic control only; no real-evidence training",
+            "steps": 150
           },
+          "horizon_months": 20,
+          "informativeness_gates": {
+            "declining_trough_fraction_minimum": 0.15,
+            "oracle_margin_over_max_persist_stale_minimum": 0.05,
+            "recorded_action_replay_cash_tolerance": 1e-09,
+            "spend_size_heuristic_accuracy_max": 0.95,
+            "unsafe_base_rate_overall": [
+              0.1,
+              0.5
+            ]
+          },
+          "margin_definition": "cash_m - burn_at_snapshot * runway_floor_months, evaluated after the candidate action and under WAIT followup; constant snapshot burn isolates the cash-settlement mechanism",
           "pair_rule": "score candidate pairs only when both are feasible at the snapshot and neither is HIRE; exclude realized ties within 0.02 cash units; predicted ties within 0.02 count as half-correct",
           "primary_metrics": [
             "pairwise concordance/accuracy of predicted versus realized cash-trough-margin ordering",
             "binary unsafe classification accuracy and false-approve rate",
             "replication sign across train seeds and eval seeds"
           ],
-          "informativeness_gates": {
-            "unsafe_base_rate_overall": [
-              0.1,
-              0.5
-            ],
-            "declining_trough_fraction_minimum": 0.15,
-            "spend_size_heuristic_accuracy_max": 0.95,
-            "oracle_margin_over_max_persist_stale_minimum": 0.05,
-            "recorded_action_replay_cash_tolerance": 1e-09
-          },
-          "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise.",
-          "falsification_criteria": [
-            "endpoint fails oracle-sensitivity or triviality gates",
-            "constructed does not exceed strongest non-oracle control by +0.05 in either delay family",
-            "gain appears in only one train seed or does not replicate in sign on at least 2/3 seeds",
-            "specificity control shows comparable separation without a settlement mechanism"
-          ]
-        }
+          "probe_episodes": 10,
+          "substrate": "aggregate economy only; no citizens or ToM competitors",
+          "train_episodes": 24,
+          "train_seeds": [
+            50,
+            51,
+            52
+          ],
+          "verdict_rule": "MECHANISM_ORDERING_SUPPORTED iff endpoint gates pass, constructed exceeds the strongest non-oracle control by at least +0.05 pairwise accuracy overall in both delay families, replicates in the same direction on at least 2/3 train seeds, and the D=0 specificity control shows no material false separation. MECHANISM_ORDERING_ENDPOINT_UNINFORMATIVE if triviality/oracle/base-rate gates fail. MECHANISM_ORDERING_FALSIFIED if gates pass but constructed misses the +0.05 margin in both delays. MECHANISM_ORDERING_MIXED otherwise."
+        },
+        "reason": "original return/counterfactual framing was partly redundant at prediction level and compromised by valuation-endpoint artifacts; redesigned before implementation to a cash-trough/spend-safety ordering endpoint",
+        "ts_eat": "2026-12-13T14:45:00+03:00"
       },
+      "predeclared_prediction": "constructed will beat persist/stale/pooled and the small GRU control most clearly at D=6/k7-8, with smaller but positive D=3 gains; WAIT/spend-size ordering will not dominate once k>D because in-flight receivables determine whether mid-path troughs are arrested",
+      "resource_budget": "<90 CPU-minutes target, hard bound <2 CPU-hours; one small synthetic GRU control; no network/spend/real evidence",
       "retirement_before_full": {
-        "ts_eat": "2026-12-13T22:05:00+03:00",
         "decision": "retired_before_full_execution_endpoint_invalid_low_incremental_value",
         "evidence": {
-          "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
-          "ordering_smoke_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235",
           "headroom_smoke_artifact": "data/mechanism_cash_headroom_counterfactual_smoke.json",
           "headroom_smoke_sha256": "0f7101d7b1e5fe4fe2cf895f444d1bdfbfea1f5ebc73715afdfbb326ef13a5fc",
           "natural_distribution_endpoint_audit": "data/cash_headroom_endpoint_audit.json",
-          "natural_distribution_endpoint_audit_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e"
+          "natural_distribution_endpoint_audit_sha256": "104d1c2224004a3eaa59e9b09c8b8978ef2f46c129826be02f9a6a7a28461c2e",
+          "ordering_smoke_artifact": "data/mechanism_counterfactual_ordering_smoke.json",
+          "ordering_smoke_sha256": "0316691c51f22a6e1e4e47c026ffb83ff78eedc3916ca78ec511355a7a236235"
         },
         "measured_endpoint_facts": [
           "ordering smoke plumbing probe: spend-size heuristic correctness was 253/253 pairs and all 45 equal-immediate-cost cross-action pairs were realized near-ties; smoke only, not a scientific arm comparison",
@@ -304,10 +302,12 @@
           "a substantial minority of frontiers coincide with the immediate survival-gate boundary, meaning the gate rather than hidden settlement knowledge sets the answer",
           "an absolute oracle-frontier calibration gate is not logically valid for single stochastic replays because the mechanism oracle knows the settlement lag but not future revenue, whale churn or regulatory shocks"
         ],
+        "opportunity_cost_decision": "full mechanism-ordering/headroom matrices were not run; compute is redirected to the continuous-cash residual-headroom identifiability gate",
         "scientific_interpretation": "This is a rejection of the proposed measurement endpoints, not a falsification of mechanism construction. Prior binary safety and headroom-policy evidence remains the bounded decision evidence; the incremental endpoint sharpening was judged too contrived and low-value to justify a full matrix.",
-        "opportunity_cost_decision": "full mechanism-ordering/headroom matrices were not run; compute is redirected to the continuous-cash residual-headroom identifiability gate"
+        "ts_eat": "2026-12-13T22:05:00+03:00"
       },
-      "current_interpretation": "The mechanism-construction hypothesis was not tested by a full counterfactual matrix. The proposed ordering/headroom endpoints were rejected as measurement instruments; existing binary safety and closed-loop headroom evidence remains bounded and previously measured."
+      "status": "retired_endpoint_invalid_before_full_not_falsified",
+      "worker_lane": "W02 Economic World Models + W01 Architecture Discovery"
     },
     {
       "baselines": [
@@ -343,7 +343,8 @@
       "hypothesis_id": "H-ROUTER-001",
       "predeclared_prediction": "offline routing adds little until bandit/mechanism controls demonstrate additional specialists",
       "resource_budget": "offline replay minutes once inputs exist",
-      "status": "queued_conditional",
+      "retirement_reason": "bandit control did not produce an additional valid specialist and constructor decision value is family-dependent; routing one specialist would collapse to a defer gate, so implementing the router now would manufacture complexity",
+      "status": "retired_premature_no_validated_specialist_population",
       "worker_lane": "W12 Architecture Integration (closed until components qualify)"
     },
     {
@@ -360,6 +361,7 @@
       "status": "measured_supported_for_return_edge"
     },
     {
+      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
       "expected_information_gain": "directly tests whether the only promoted neural decision edge is a simulator-response artifact",
       "experiment_protocol": "ranker-tom-response-ablation-v1",
       "falsification_criteria": [
@@ -367,11 +369,10 @@
       ],
       "hypothesis": "The frozen ranker's shifted-ToM survival edge depends materially on the legacy recursive-competitor PRICE-response artifact.",
       "hypothesis_id": "H-RANKER-MECH-001",
-      "predeclared_prediction": "legacy shifted_tom replication will remain positive, but both response controls will reduce mean survival delta below the +0.15 promotion threshold; complete collapse below zero is possible but less certain because the ranker may use non-price strategic behavior.",
-      "status": "measured_mixed_survival_robust_return_artifact_sensitive",
-      "artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
       "measured_outcome": "formal verdict RANKER_TOM_EDGE_ROBUST_TO_RESPONSE because survival deltas remain above +0.15 under both controls; however the valuation/return edge is strongly response-sensitive: +36.80 legacy, +0.56 no-price-response, +4.08 price-aware-undercut. The result rejects the simple claim that the entire survival edge is the recursive-response artifact, while confirming that most valuation improvement was artifact-dependent. It does not validate economic intelligence because broader no-cut competitor semantics, price-insensitive aggregate churn and hike-only action support remain unresolved.",
-      "prediction_scorecard": "the pre-run prediction that at least one control would fall below +0.15 survival was falsified: no-response +0.264 and undercut +0.319. The prediction that valuation dependence would appear was strongly supported."
+      "predeclared_prediction": "legacy shifted_tom replication will remain positive, but both response controls will reduce mean survival delta below the +0.15 promotion threshold; complete collapse below zero is possible but less certain because the ranker may use non-price strategic behavior.",
+      "prediction_scorecard": "the pre-run prediction that at least one control would fall below +0.15 survival was falsified: no-response +0.264 and undercut +0.319. The prediction that valuation dependence would appear was strongly supported.",
+      "status": "measured_mixed_survival_robust_return_artifact_sensitive"
     },
     {
       "artifact_sha256": "f46beae6d2982e1a93487dc7d2316895db47b32882565c583dca5535e4c80bd3",
@@ -389,31 +390,28 @@
       "status": "measured_mixed"
     },
     {
-      "hypothesis_id": "H-MEM-001",
-      "hypothesis": "After exact settlement accounting construction, continuous one-step cash residuals contain exploitable sequence-history signal beyond local state/action dynamics.",
-      "experiment_protocol": "continuous-cash-residual-headroom-audit-v1",
       "baselines": [
         "persistence",
         "wrong-lag accounting diagnostic",
         "next-burn oracle upper bound",
         "local ridge residual correction"
       ],
+      "experiment_protocol": "continuous-cash-residual-headroom-audit-v1",
       "falsification_criteria": [
         "constructor not mechanism-sensitive versus wrong-lag diagnostic",
         "no material oracle gap",
         "history features do not improve out-of-sample over local features by at least 20% and 0.005 raw cash units",
         "local ridge correction itself fails to generalize"
       ],
-      "predeclared_prediction": "most constructor residual will be burn/shock tail noise rather than linearly visible sequence-history structure",
+      "hypothesis": "After exact settlement accounting construction, continuous one-step cash residuals contain exploitable sequence-history signal beyond local state/action dynamics.",
+      "hypothesis_id": "H-MEM-001",
       "measured_outcome": "constructor MAE 0.0221/0.0187 at D3/D6 versus persistence 0.1815/0.1883; residual medians near zero; local ridge correction worsened eval MAE and history did not materially improve it",
-      "status": "measured_not_supported_bounded_one_step_linear_gate",
+      "predeclared_prediction": "most constructor residual will be burn/shock tail noise rather than linearly visible sequence-history structure",
       "resource_budget": "seconds; no neural training/network/spend",
+      "status": "measured_not_supported_bounded_one_step_linear_gate",
       "worker_lane": "W04 Temporal Intelligence and Memory"
     },
     {
-      "hypothesis_id": "H-SIM-PRICE-001",
-      "hypothesis": "The synthetic price-hike endpoint is primarily a simulator-semantics artifact: once competitor price parameters can represent cuts, aggregate churn is price-sensitive, and recursive competitors do not hallucinate a founder price move before evidence, repeated founder price hikes will lose much of their long-horizon advantage.",
-      "experiment_protocol": "econ-price-semantics-repair-validation-v1",
       "baselines": [
         "exact legacy environment arm replicated against price-horizon-endpoint-audit-v1",
         "ratio-semantics-only arm",
@@ -422,22 +420,22 @@
         "combined full-repair arm",
         "wait_hold and rules fixed-policy controls"
       ],
+      "experiment_protocol": "econ-price-semantics-repair-validation-v1",
       "falsification_criteria": [
         "legacy arm differs from the frozen reference beyond floating-point tolerance",
         "competitor ratio mode produces no downward price moves",
         "the full-repair arm preserves at least half of the positive 72-month hike excess in three or more of four hike cells",
         "mechanism effects cannot be attributed because arms are not separable"
       ],
+      "hypothesis": "The synthetic price-hike endpoint is primarily a simulator-semantics artifact: once competitor price parameters can represent cuts, aggregate churn is price-sensitive, and recursive competitors do not hallucinate a founder price move before evidence, repeated founder price hikes will lose much of their long-horizon advantage.",
+      "hypothesis_id": "H-SIM-PRICE-001",
+      "measured_outcome": "formal verdict REPAIR_MECHANISM_FAILED because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves); exact legacy replication was perfect (max diff 0.0). Secondary preplanned readout: ratio mode produced downward moves in both tables; shifted-ToM 72m moderate-hike excess over WAIT collapsed from +43.735 legacy to -3.510 full repair; churn-only also collapsed repeated hikes to zero survival. The endpoint-artifact hypothesis is strongly supported, but the v1 formal gate is invalid and must not be relabeled as a clean validation.",
       "predeclared_prediction": "ratio semantics will create downward competitor moves and reduce shifted-ToM hike returns; price-sensitive churn will further reduce long-horizon price_max_p10 advantage; recursive cold-start repair will mostly affect early shifted-ToM dynamics rather than in-distribution tables",
-      "status": "measured_formal_gate_failed_secondary_evidence_supports_core_artifact_hypothesis",
       "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
-      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
-      "measured_outcome": "formal verdict REPAIR_MECHANISM_FAILED because the predeclared auxiliary assumption that legacy competitors never cut price was false (414 legacy downward moves); exact legacy replication was perfect (max diff 0.0). Secondary preplanned readout: ratio mode produced downward moves in both tables; shifted-ToM 72m moderate-hike excess over WAIT collapsed from +43.735 legacy to -3.510 full repair; churn-only also collapsed repeated hikes to zero survival. The endpoint-artifact hypothesis is strongly supported, but the v1 formal gate is invalid and must not be relabeled as a clean validation."
+      "status": "measured_formal_gate_failed_secondary_evidence_supports_core_artifact_hypothesis",
+      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation"
     },
     {
-      "hypothesis_id": "H-SIM-PRICE-002",
-      "hypothesis": "The legacy synthetic price-hike endpoint is semantics-sensitive rather than a robust economic regularity: positive repeated-hike excesses will attenuate under ratio-competitor and price-sensitive-churn mechanism arms, while one-shot price-level moves will show a different and less exploitative profile from repeated compounding actions.",
-      "experiment_protocol": "econ-price-repair-sensitivity-v2",
       "baselines": [
         "exact legacy arm replicated against price-horizon-endpoint-audit-v1 on overlapping cells",
         "wait_hold",
@@ -445,99 +443,101 @@
         "single-mechanism ablation arms",
         "one-shot price-level controls"
       ],
+      "experiment_protocol": "econ-price-repair-sensitivity-v2",
       "falsification_criteria": [
         "legacy replication drift beyond 1e-9 on overlapping v1 cells",
         "ratio mode produces no downward competitor moves",
         "full repair preserves at least half of positive legacy repeated-hike excess in every positive legacy cell",
         "one-shot and repeated price profiles are indistinguishable, indicating the added controls are uninformative"
       ],
+      "hypothesis": "The legacy synthetic price-hike endpoint is semantics-sensitive rather than a robust economic regularity: positive repeated-hike excesses will attenuate under ratio-competitor and price-sensitive-churn mechanism arms, while one-shot price-level moves will show a different and less exploitative profile from repeated compounding actions.",
+      "hypothesis_id": "H-SIM-PRICE-002",
+      "measured_outcome": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE; exact legacy overlap replication max diff 0.0; ratio mode produced downward moves in both tables. Only two overlapping repeated-hike cells had positive legacy h72 excess: in-distribution price_mod +0.597 and shifted-ToM price_mod +43.735. Both became negative under ratio_only, churn_only and full_repair; tom_repair_only did not attenuate. One-shot diagnostics reversed ordering across semantics: legacy shifted-ToM one-shot hike exceeded cut (+10.00 vs +9.22), while full-repair cut exceeded hike (+2.66 vs +1.85).",
       "predeclared_prediction": "v2 will classify the endpoint as semantics-sensitive: ratio_only and churn_only will each attenuate the positive repeated-moderate-hike excesses, full repair will attenuate both, and repeated compounding will be much more extreme than one-shot price-level moves; ratio mode may overcorrect into a race-to-bottom, so results are sensitivity bounds rather than validation of repaired economics",
-      "status": "measured_supported_bounded_sensitivity",
       "resource_budget": "under 2 CPU-minutes expected; fixed policies only; no training/network/spend",
-      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation",
-      "measured_outcome": "PRICE_ENDPOINT_SEMANTICS_SENSITIVE; exact legacy overlap replication max diff 0.0; ratio mode produced downward moves in both tables. Only two overlapping repeated-hike cells had positive legacy h72 excess: in-distribution price_mod +0.597 and shifted-ToM price_mod +43.735. Both became negative under ratio_only, churn_only and full_repair; tom_repair_only did not attenuate. One-shot diagnostics reversed ordering across semantics: legacy shifted-ToM one-shot hike exceeded cut (+10.00 vs +9.22), while full-repair cut exceeded hike (+2.66 vs +1.85)."
+      "status": "measured_supported_bounded_sensitivity",
+      "worker_lane": "W02 Economic World Modeling + W12 Adversarial Scientific Evaluation"
     },
     {
-      "hypothesis_id": "H-RANKER-SEMPRICE-001",
-      "hypothesis": "The frozen trt_w06_defer shifted-ToM survival edge is not robust across the declared competitor-price/churn semantics sensitivity bound: under full repair its paired survival advantage over fresh rules will fall below the +0.15 promotion threshold or below half of its legacy effect, while its return gap remains near zero or negative.",
-      "experiment_protocol": "ranker-price-semantics-sensitivity-v1",
+      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
       "baselines": [
         "fresh rules_policy inside full-repair semantics",
         "exact legacy cells reused from ranker-tom-response-ablation-v1 after protocol/hash validation",
         "same frozen trt_w06 checkpoints and canonical eval seeds"
       ],
+      "experiment_protocol": "ranker-price-semantics-sensitivity-v1",
       "falsification_criteria": [
         "legacy reference artifact protocol does not match exactly",
         "full-repair survival delta remains at least +0.15, retains at least half the legacy effect, and has positive lower 95% CI",
         "implementation mutates frozen checkpoints or canonical artifacts"
       ],
-      "predeclared_prediction": "survival delta will attenuate materially and likely fall below +0.15 because price-sensitive churn punishes repeated hikes; return gap will remain near zero or negative; if survival instead remains strong, the ranker retains a bounded strategic-adaptation claim within the sensitivity family",
-      "status": "measured_supported_bounded_sensitivity",
-      "resource_budget": "about 10 CPU-minutes expected; eval-only, no training/network/spend",
-      "worker_lane": "W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "hypothesis": "The frozen trt_w06_defer shifted-ToM survival edge is not robust across the declared competitor-price/churn semantics sensitivity bound: under full repair its paired survival advantage over fresh rules will fall below the +0.15 promotion threshold or below half of its legacy effect, while its return gap remains near zero or negative.",
+      "hypothesis_id": "H-RANKER-SEMPRICE-001",
       "measured_at": "2026-12-13T23:25:49+03:00",
-      "artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
       "measured_result": {
-        "verdict": "RANKER_EDGE_SEMANTICS_SENSITIVE",
-        "legacy_survival_delta_mean": 0.38888888888888895,
-        "full_repair_survival_delta_mean": -0.13888888888888887,
+        "full_repair_p_cash_neg_gap_mean": 0.20833333333333337,
+        "full_repair_return_gap_mean": -1.3478283786230407,
         "full_repair_survival_delta_ci95": [
           -0.29375351606281586,
           0.01597573828503815
         ],
+        "full_repair_survival_delta_mean": -0.13888888888888887,
+        "interpretation": "the predeclared sensitivity prediction was supported: the frozen synthetic survival edge is not robust across the declared full price/churn semantics bound; neither arm is validated economics",
+        "legacy_survival_delta_mean": 0.38888888888888895,
         "retention": -0.35714285714285704,
-        "full_repair_return_gap_mean": -1.3478283786230407,
-        "full_repair_p_cash_neg_gap_mean": 0.20833333333333337,
-        "interpretation": "the predeclared sensitivity prediction was supported: the frozen synthetic survival edge is not robust across the declared full price/churn semantics bound; neither arm is validated economics"
-      }
+        "verdict": "RANKER_EDGE_SEMANTICS_SENSITIVE"
+      },
+      "predeclared_prediction": "survival delta will attenuate materially and likely fall below +0.15 because price-sensitive churn punishes repeated hikes; return gap will remain near zero or negative; if survival instead remains strong, the ranker retains a bounded strategic-adaptation claim within the sensitivity family",
+      "resource_budget": "about 10 CPU-minutes expected; eval-only, no training/network/spend",
+      "status": "measured_supported_bounded_sensitivity",
+      "worker_lane": "W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation"
     },
     {
-      "hypothesis_id": "H-MECH-RESERVE-001",
-      "hypothesis": "A promote-gated deterministic reserve transform with a precommitted reserve fraction and horizon-clip rule can close the residual economy settle-lag decision negative on development seeds and confirm on held-out paired seeds; if no frozen-grid arm confirms, the reserve trade-off is intrinsic rather than an endpoint-tuning artifact.",
-      "experiment_protocol": "awi-dec-v19-reserve-transform-sweep",
+      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
       "baselines": [
         "mechanism-blind paired founder arm on identical environments",
         "embedded references: promote (fraction 1, no clip), joint (fraction 1, horizon clip), triple (fraction 0.5, horizon clip)",
         "control_d0 cells where the nominal zero-lag prior is correct"
       ],
+      "experiment_protocol": "awi-dec-v19-reserve-transform-sweep",
       "falsification_criteria": [
         "the development-selected arm fails the frozen held-out confirmation gates",
         "control_d0 drift exceeds the predeclared tolerance",
         "selection uses held-out results or post-hoc grid expansion",
         "the detector rather than the reserve transform is shown to be the residual failure"
       ],
-      "predeclared_prediction": "horizon clipping will dominate no clipping; the selected fraction will be 0.5 or 0.75, and exactly one frozen-grid arm will pass the held-out non-negativity gates. If several pass, prefer the simpler smaller fraction by the frozen tie rule. If none pass, the transform trade-off is real and this line should close.",
-      "status": "measured_falsified_bounded_seed_fragility",
-      "resource_budget": "under 2 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
-      "worker_lane": "W02 Economic World Modeling + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "hypothesis": "A promote-gated deterministic reserve transform with a precommitted reserve fraction and horizon-clip rule can close the residual economy settle-lag decision negative on development seeds and confirm on held-out paired seeds; if no frozen-grid arm confirms, the reserve trade-off is intrinsic rather than an endpoint-tuning artifact.",
+      "hypothesis_id": "H-MECH-RESERVE-001",
       "measured_at": "2026-12-13T23:47:09+0300",
-      "artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
       "measured_result": {
-        "verdict": "TRADE_OFF_REAL_HELDOUT",
-        "selected_arm": "f1_none",
-        "development_min_noncontrol": 0.756790535544934,
-        "development_pooled_noncontrol": 1.4900710365775438,
-        "holdout_min_noncontrol": -1.049048753915255,
-        "holdout_pooled_noncontrol": -0.31320815238848393,
-        "heldout_passing_arms": [],
         "detector_exact_rates_reference": {
           "d4/warm1": 1,
           "d4/warm3": 1,
           "d6/warm1": 1,
           "d6/warm3": 1
         },
-        "interpretation": "the predeclared transform-generalization prediction was falsified: the development-selected reserve rule did not transfer to disjoint seeds and no frozen-grid arm confirmed; evidence is bounded to this synthetic economy decision surface"
-      }
+        "development_min_noncontrol": 0.756790535544934,
+        "development_pooled_noncontrol": 1.4900710365775438,
+        "heldout_passing_arms": [],
+        "holdout_min_noncontrol": -1.049048753915255,
+        "holdout_pooled_noncontrol": -0.31320815238848393,
+        "interpretation": "the predeclared transform-generalization prediction was falsified: the development-selected reserve rule did not transfer to disjoint seeds and no frozen-grid arm confirmed; evidence is bounded to this synthetic economy decision surface",
+        "selected_arm": "f1_none",
+        "verdict": "TRADE_OFF_REAL_HELDOUT"
+      },
+      "predeclared_prediction": "horizon clipping will dominate no clipping; the selected fraction will be 0.5 or 0.75, and exactly one frozen-grid arm will pass the held-out non-negativity gates. If several pass, prefer the simpler smaller fraction by the frozen tie rule. If none pass, the transform trade-off is real and this line should close.",
+      "resource_budget": "under 2 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
+      "status": "measured_falsified_bounded_seed_fragility",
+      "worker_lane": "W02 Economic World Modeling + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation"
     },
     {
-      "hypothesis_id": "H-MECH-WHALE-HEDGE-001",
-      "hypothesis": "Whale-churn exposure magnitude can be decision-relevant ex ante through revenue-at-risk capital hedging even when event timing is unpredictable; oracle hedging should beat both blind and detection-free fixed conservatism under high whale concentration.",
-      "experiment_protocol": "awi-dec-v20-whale-hedging-probe",
+      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
       "baselines": [
         "scripted_founder blind arm on identical environments",
         "detection-free fixed-conservatism null rho=0.10",
         "oracle exposure upper bound"
       ],
+      "experiment_protocol": "awi-dec-v20-whale-hedging-probe",
       "falsification_criteria": [
         "oracle fails to beat blind/null in whale_w04",
         "fixed null matches oracle",
@@ -545,14 +545,19 @@
         "whale-event exposure insufficient or materially mismatched",
         "post-hoc tuning of rho/reserve horizon/cells"
       ],
-      "predeclared_prediction": "oracle_rho improves paired reward and reduces or matches whale_churn deaths in w04; detected_rho captures part of the benefit; null_fixed captures some but not all; control_w0 remains clean. The most likely scientific failure is NULL_SUFFICES because generic conservatism already absorbs rare event risk.",
-      "status": "measured_inconclusive_positive_support_absent",
-      "resource_budget": "under 4 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
-      "worker_lane": "W02 Economic World Modeling + W05 Causal Reasoning and Counterfactual Intelligence + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation",
+      "hypothesis": "Whale-churn exposure magnitude can be decision-relevant ex ante through revenue-at-risk capital hedging even when event timing is unpredictable; oracle hedging should beat both blind and detection-free fixed conservatism under high whale concentration.",
+      "hypothesis_id": "H-MECH-WHALE-HEDGE-001",
       "measured_at": "2026-12-14T00:31:10+0300",
-      "artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7",
       "measured_result": {
-        "verdict": "INCONCLUSIVE",
+        "control_valid": true,
+        "detected_null_reward_ci95": [
+          0.00046197806454673535,
+          0.0018512051281492944,
+          -0.001389227063602559,
+          0.0023131831926960296
+        ],
+        "event_valid": true,
+        "interpretation": "detection was clean and exposure sufficient, but the predeclared revenue-at-risk hedge had no measurable positive decision effect; bounded near-zero rather than universal impossibility",
         "oracle_blind_reward_ci95": [
           -0.0011880895273155313,
           0.0041662097119026615,
@@ -565,51 +570,47 @@
           -0.003004284814560618,
           0.0038352317140863713
         ],
-        "detected_null_reward_ci95": [
-          0.00046197806454673535,
-          0.0018512051281492944,
-          -0.001389227063602559,
-          0.0023131831926960296
-        ],
-        "whale_death_deltas": 0.0,
-        "control_valid": true,
-        "event_valid": true,
-        "interpretation": "detection was clean and exposure sufficient, but the predeclared revenue-at-risk hedge had no measurable positive decision effect; bounded near-zero rather than universal impossibility"
-      }
+        "verdict": "INCONCLUSIVE",
+        "whale_death_deltas": 0.0
+      },
+      "predeclared_prediction": "oracle_rho improves paired reward and reduces or matches whale_churn deaths in w04; detected_rho captures part of the benefit; null_fixed captures some but not all; control_w0 remains clean. The most likely scientific failure is NULL_SUFFICES because generic conservatism already absorbs rare event risk.",
+      "resource_budget": "under 4 CPU-minutes expected; deterministic eval-only synthetic episodes; no training/network/spend",
+      "status": "measured_inconclusive_positive_support_absent",
+      "worker_lane": "W02 Economic World Modeling + W05 Causal Reasoning and Counterfactual Intelligence + W06 Strategic Planning and Decision Intelligence + W12 Adversarial Scientific Evaluation"
     },
     {
-      "hypothesis_id": "randomized-instrument-identifiability-v1",
-      "status": "measured_supported_bounded_synthetic_identifiability",
-      "statement": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects in this synthetic economy; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
-      "experiment": "awi-mech-v30-randomized-instrument-probe",
-      "predeclared_at": "2026-12-14T01:45:04+0300",
-      "prediction": "fixed-probe cells add zero incremental rank beyond calendar fixed effects; random-probe cells add three ranks; randomized-cell observational IRFs approximate oracle IRFs within normalized RMSE 0.5 in at least 6/8 seeds; zero-dose oracle effects remain zero",
-      "falsification": "fixed timing becomes identifiable, random timing does not identify the lag coefficients, oracle agreement fails, placebo leaks, or delivery is too selective",
-      "evidence_label": "[MEASURED SYNTHETIC]",
-      "measured_at": "2026-12-14T02:25:22+0300",
       "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+      "evidence_label": "[MEASURED SYNTHETIC]",
+      "experiment": "awi-mech-v30-randomized-instrument-probe",
+      "falsification": "fixed timing becomes identifiable, random timing does not identify the lag coefficients, oracle agreement fails, placebo leaks, or delivery is too selective",
+      "hypothesis_id": "randomized-instrument-identifiability-v1",
+      "measured_at": "2026-12-14T02:25:22+0300",
       "measured_result": {
-        "verdict": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF",
-        "flat_random_normalized_rmse_mean": 0.15239532207431816,
-        "regime_random_normalized_rmse_mean": 0.15557144737348994,
         "accuracy_pass_seeds": "8/8 in each nonzero random cell",
-        "random_rank": "3/3 lags identified in all seeds",
-        "fixed_rank": "0 incremental rank in all seeds",
         "delivery_mean": {
           "flat_random": 0.9025,
           "regime_random": 0.91625
         },
+        "fixed_rank": "0 incremental rank in all seeds",
+        "flat_random_normalized_rmse_mean": 0.15239532207431816,
         "gate_hit_rate_mean": {
           "flat_random": 0.2752024200019154,
           "regime_random": 0.28449878710463433
         },
         "placebo_wait_episodes": 549,
         "placebo_wait_oracle_zero_seeds": "8/8",
-        "scope_boundary": "synthetic same-simulator estimator consistency only; no passive-scan repair, decision value, real-world causal evidence or architecture qualification"
-      }
+        "random_rank": "3/3 lags identified in all seeds",
+        "regime_random_normalized_rmse_mean": 0.15557144737348994,
+        "scope_boundary": "synthetic same-simulator estimator consistency only; no passive-scan repair, decision value, real-world causal evidence or architecture qualification",
+        "verdict": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF"
+      },
+      "predeclared_at": "2026-12-14T01:45:04+0300",
+      "prediction": "fixed-probe cells add zero incremental rank beyond calendar fixed effects; random-probe cells add three ranks; randomized-cell observational IRFs approximate oracle IRFs within normalized RMSE 0.5 in at least 6/8 seeds; zero-dose oracle effects remain zero",
+      "statement": "Independent randomization of action timing is necessary to separate a short-run founder-action impulse response from calendar effects in this synthetic economy; randomized timing should be sufficient for a fixed-effects observational estimator to approximate paired counterfactual oracle IRFs, while fixed timing remains rank-deficient.",
+      "status": "measured_supported_bounded_synthetic_identifiability"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-13T23:51:51+0300"
+  "updated_at": "2026-12-14T03:25:39+0300"
 }

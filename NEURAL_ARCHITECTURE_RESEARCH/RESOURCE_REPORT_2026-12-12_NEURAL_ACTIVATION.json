@@ -4,14 +4,14 @@
   "current_light_snapshot": {
     "cuda_available": false,
     "cuda_measurement_basis": "torch CUDA was unavailable in prior measured probes on this CPU-only workstation; this report avoids a costly repeated torch import",
-    "disk_free_bytes": 9077104640,
+    "disk_free_bytes": 6582452224,
     "disk_total_bytes": 127330410496,
-    "disk_used_percent": 92.9,
+    "disk_used_percent": 94.8,
     "logical_cpus": 4,
-    "measured_at_unix": 1797148837.9555595,
-    "ram_available_bytes": 1055035392,
+    "measured_at_unix": 1797208347.9658732,
+    "ram_available_bytes": 2370297856,
     "ram_total_bytes": 8475332608,
-    "ram_used_percent": 87.6
+    "ram_used_percent": 72.0
   },
   "cycle": "neural-activation-and-evidence-critical-path-closure",
   "cycle_activity_profile": {
@@ -24,7 +24,7 @@
     "participant_data_bytes_collected": 0,
     "row_level_restricted_microdata_committed": 0
   },
-  "generated_at_utc": "2026-12-13T08:00:37Z",
+  "generated_at_utc": "2026-12-14T00:32:27Z",
   "infrastructure_controls": [
     "synthetic-only prospective validation workspaces",
     "signed reviewer, activation-approval and export-authorization verification for active-mode export fixtures",

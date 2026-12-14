@@ -200,11 +200,12 @@ def tick(ctx: dict) -> dict:
         elif pv.state == "approved_pending":
             cards.append(_card(
                 "continue_experiment", 3,
-                f"{spec['id']} underpowered ({comp['n'] or 0}/"
+                f"{spec['id']} below registered minimum ({comp['n'] or 0}/"
                 f"{spec.get('min_n')})",
-                "Approved but not enough denominator evidence yet — "
-                "the next VoI-positive move is more of the approved "
-                "action, not a new idea.",
+                "Approved but not enough denominator evidence yet — the "
+                "registered minimum is a count floor, not statistical power; "
+                "the next VoI-positive move is more of the approved action, "
+                "not a new idea.",
                 proposal_id=spec["proposal_id"]))
 
     # --- design-partner gate: both demand signals over support ---
@@ -330,13 +331,17 @@ def tick(ctx: dict) -> dict:
             elif state == "maturing" and \
                     m.get("days_to_stop") is not None and \
                     m["days_to_stop"] <= 7 and \
-                    (m.get("n_short_of_power") or 0) > 0:
+                    (m.get("n_short_of_registered_minimum",
+                           m.get("n_short_of_power")) or 0) > 0:
+                n_short = m.get("n_short_of_registered_minimum",
+                                m.get("n_short_of_power"))
                 cards.append(_card(
                     "learning_window", 2,
                     f"Metric window closing: {metric}",
                     f"{metric} stops in {m['days_to_stop']} day(s) but is "
-                    f"{m.get('n_short_of_power')} short of power "
-                    f"(n {m.get('n')}/{m.get('min_n')}) — it will close at "
+                    f"{n_short} short of the registered "
+                    f"minimum count (n {m.get('n')}/{m.get('min_n')}; not "
+                    "statistical power) — it will close at "
                     "whatever evidence exists unless the denominator grows. "
                     "Evidence collection is the operator's call; the "
                     "measurement layer only reports the window.",

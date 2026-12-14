@@ -19,7 +19,7 @@ def test_demo_golden_path(tmp_path):
     steps = {s["step"]: s for s in log["steps"]}
     assert steps["send"]["status"] == "executed"
     assert steps["inbound"]["kind"] == "human"
-    assert steps["metric"]["close"] == "closed"
+    assert steps["metric"]["close"] == "closed", steps["metric"]
     assert steps["audit"]["orphan_receipts"] == []
 
 

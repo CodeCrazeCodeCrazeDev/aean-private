@@ -117,6 +117,51 @@ def marketplace_lines(mdir: str, db_path: str,
     return L
 
 
+def metric_power_lines(venture: str,
+                       ventures_dir: str = "data/ventures") -> list:
+    """Optional statistical-precision screen for ventures with a metrics
+    registry. Read-only; absent registries render no section. The screen is
+    a lifecycle-aware planning audit over preregistered design fields, not
+    observed power and not authorization to close or act. Untrusted ledger
+    proposals are not consumed as preregistrations."""
+    import os
+    registry = os.path.join(ventures_dir, f"{venture}-metrics.json")
+    if not os.path.exists(registry):
+        return []
+    try:
+        from scripts.venture_metric_power_audit import scan
+        audit = scan(ventures_dir, venture)
+        rows = audit.get("rows", [])
+    except Exception as e:
+        return ["", "## Statistical adequacy screen", "",
+                f"- metric registry unreadable: {type(e).__name__}: {str(e)[:160]}"]
+    if not rows:
+        return []
+    L = ["", "## Statistical adequacy screen", "",
+         "- contract `metric-power-audit-v1`: planning Wilson width at the "
+         "preregistered predicted rate versus the support/weaken threshold span",
+         "- `min_n` below means registered minimum count, not derived statistical power",
+         "- width/span is a coarse screening heuristic — neither necessary nor "
+         "sufficient for exact decision resolution; the nearest-threshold "
+         "half-width column is the stricter location-aware diagnostic",
+         "- this is not power, statistical adequacy approval, evidence of an "
+         "effect, or permission to close or act",
+         "",
+         "| metric | state | screen | min n | width at min n | threshold span | n width<=span | n halfwidth<=nearest |",
+         "|---|---|---|---:|---:|---:|---:|---:|"]
+    for row in rows:
+        def fmt(key):
+            value = row.get(key)
+            return f"{value:.3f}" if isinstance(value, (int, float)) else "—"
+        n_target = row.get("n_for_wilson_width_lte_threshold_span")
+        n_nearest = row.get("n_for_halfwidth_lte_nearest_threshold_distance")
+        L.append(f"| `{row.get('metric')}` | {row.get('proposal_state')} | "
+                 f"{row.get('status')} | {row.get('min_n') or '—'} | "
+                 f"{fmt('wilson_width_at_min_n')} | {fmt('threshold_span')} | "
+                 f"{n_target or '—'} | {n_nearest or '—'} |")
+    return L
+
+
 def report(recs, chain_ok, vid, extra_lines=None):
     v = next(r for r in recs if r["kind"] == "venture")
     ev = {r["id"]: r for r in recs if r["kind"] == "evidence"}
@@ -235,6 +280,7 @@ def main():
     recs, ok = load_ledger(path)
     extra = marketplace_lines(args.marketplace, args.db,
                               args.venture, principal_id=args.principal)
+    extra += metric_power_lines(args.venture)
     md = report(recs, ok, args.venture, extra_lines=extra)
     out = args.out or f"data/ventures/{args.venture}-decision-report.md"
     with open(out, "w", encoding="utf-8") as f:

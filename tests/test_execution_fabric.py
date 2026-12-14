@@ -108,3 +108,22 @@ def test_resolved_task_recovers_stranded_step():
     out = f.run_step(wf, "spec", "worker", lambda a: 1 / 0)
     assert out["replayed"] and out["doc"] == "v1"
     assert f.status(wf)["runnable"] == ["invoice"]
+
+
+def test_failure_cascade_leaves_independent_branch_pending():
+    op, vid, f, _ = setup()
+    steps = [dict(s) for s in STEPS] + [
+        {"id": "independent", "domain": "engineering",
+         "tool": "write_spec", "est_cost": 0},
+    ]
+    wf = f.define("independent-branch", steps)
+
+    def boom(_):
+        raise RuntimeError("tool crashed")
+    with pytest.raises(RuntimeError):
+        f.run_step(wf, "spec", "worker", boom)
+    st = {s["step_id"]: s["status"] for s in f.status(wf)["steps"]}
+    assert st["spec"] == "failed"
+    assert st["invoice"] == st["onboard"] == "cancelled"
+    assert st["independent"] == "pending"
+    assert op.verify_event_chain()["ok"]

@@ -80,9 +80,9 @@
       "state": "deterministic_dataset_access_package_builder_gmail_reconciled"
     },
     {
-      "bytes": 27094,
+      "bytes": 27322,
       "path": "scripts/build_activation_cycle_report.py",
-      "sha256": "f2eca161d1905e406ae2683fb8b868b45e964dea5f65390f221209a6e91c140c",
+      "sha256": "9af7d972673a46ef92b57ab5f7f6c3334df9e17f649d8c807a449b86d1ec1158",
       "state": "deterministic_activation_cycle_report_builder"
     },
     {
@@ -116,18 +116,6 @@
       "state": "contracts_frozen_not_executable"
     },
     {
-      "bytes": 6926,
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
-      "sha256": "3c8cbb1191e74ec85d24f45bb441141c4a1aea5ead9aaa5e21dd198f96a97ba8",
-      "state": "versioned_evidence_supported_architecture_blueprint"
-    },
-    {
-      "bytes": 54669,
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-      "sha256": "818ec9d9b3fd7dae32b599d53d19e9da62b7bb99345f8f390f5d226b55ea2ce3",
-      "state": "rejected_hypothesis_and_executable_research_decision_register"
-    },
-    {
       "bytes": 97530,
       "path": "data/awi_mech_v5.json",
       "sha256": "09ea28b697ecffa0b7dc8426d4808ca947e834a79ac38a330ec90b1691768836",
@@ -152,21 +140,9 @@
       "state": "external_dependencies_register_operator_gmail_transmissions_reconciled_permissions_pending"
     },
     {
-      "bytes": 55219,
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json",
-      "sha256": "93bd89cd49cc2fe211aa3129bf3b26326e2e26d2e2257a5e0c415b1c78348321",
-      "state": "updated_validated_operator_gmail_reconciled"
-    },
-    {
-      "bytes": 91271,
-      "path": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
-      "sha256": "6875dd8b011ff4520218396057dbac40fb8c193005f388441528a3f5fd520279",
-      "state": "updated_validated_operator_gmail_reconciled"
-    },
-    {
       "bytes": 3359,
       "path": "NEURAL_ARCHITECTURE_RESEARCH/RESOURCE_REPORT_2026-12-12_NEURAL_ACTIVATION.json",
-      "sha256": "797ea9b037d4caf74426c57d9f8f55a127fb52dd3b39f4c4e9b7db951f72c754",
+      "sha256": "9cbc3b2a81421414f4a3027bafbd717a3ea7a1cb657e0ae083f2232c4c0e6d42",
       "state": "resource_report"
     }
   ],
@@ -191,7 +167,7 @@
     "verified_eligible_decisions": 0,
     "verified_eligible_ventures": 0
   },
-  "generated_at_utc": "2026-12-13T08:00:37Z",
+  "generated_at_utc": "2026-12-14T00:32:27Z",
   "governance_boundaries_preserved": {
     "accounts_created": 0,
     "agreements_accepted": 0,
@@ -204,6 +180,36 @@
     "proposed_amendment_activated": false,
     "restricted_microdata_downloaded": 0
   },
+  "hash_semantics": {
+    "artifact_hashes": "byte_exact_current_frozen_artifacts",
+    "living_artifact_hashes": "as_of_generated_at_snapshot_mutable_thereafter"
+  },
+  "living_artifact_hashes": [
+    {
+      "bytes": 7518,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+      "sha256": "f5fb6c447ff01e7f3ca9066e2b79e91b0fc8f6cebf03961a8dfbacd8f8d70ab4",
+      "state": "living_architecture_blueprint_as_of_generated_at"
+    },
+    {
+      "bytes": 58900,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
+      "sha256": "9995f17134e35e0ed91687b4422b4fe7fdb4636f9cc9f68bee590337a214c3fc",
+      "state": "living_rejected_hypothesis_and_decision_register_as_of_generated_at"
+    },
+    {
+      "bytes": 55219,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/RESEARCH_DEPENDENCY_GRAPH.json",
+      "sha256": "93bd89cd49cc2fe211aa3129bf3b26326e2e26d2e2257a5e0c415b1c78348321",
+      "state": "living_research_dependency_graph_as_of_generated_at"
+    },
+    {
+      "bytes": 149889,
+      "path": "NEURAL_ARCHITECTURE_RESEARCH/SWARM_TASK_REGISTRY.json",
+      "sha256": "7dd391c03a0aecb6117d6c8afbaf6ad7774bbbea2e4f81ad4a0253dd3959a2ff",
+      "state": "living_swarm_task_registry_as_of_generated_at"
+    }
+  ],
   "next_highest_value_actions": {
     "do_not_do": "do not train observational models on unresolved licenses, implement shortlisted candidates, reinterpret activities as decisions, recruit participants or weaken the frozen gate",
     "highest_operator_action": "archive or supply complete sent messages/replies, then await substantive dataset permissions and written reviewer acceptances/conflict disclosures",

@@ -725,7 +725,15 @@ def render(doc: dict) -> str:
             if near.get("provisional_error") is not None:
                 detail += f", provisional err "
                 detail += f"{near['provisional_error']:+.2f}"
-            txt += detail + ")" 
+            screen = near.get("precision_screen") or {}
+            if (screen.get("status") == "width_exceeds_threshold_span"
+                    and screen.get("width_to_threshold_span_ratio") is not None):
+                detail += (", planning width/span "
+                           f"{screen['width_to_threshold_span_ratio']:.1f}x")
+                if screen.get("halfwidth_to_nearest_threshold_ratio") is not None:
+                    detail += (" (nearest-threshold halfwidth "
+                               f"{screen['halfwidth_to_nearest_threshold_ratio']:.1f}x)")
+            txt += detail + ")"
         else:
             states = sorted({m.get('state') for m in lr['metrics']})
             txt += f" - states: {', '.join(s for s in states if s)}"

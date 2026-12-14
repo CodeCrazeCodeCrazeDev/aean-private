@@ -22,7 +22,7 @@ import math
 from datetime import date
 from pathlib import Path
 
-from ops import ledger_read, metrics
+from ops import ledger_read, metric_power, metrics
 
 CONTRACT = "learning-readiness-v1"
 
@@ -143,6 +143,21 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
         is_due = metrics.due(spec, comp, day.isoformat())
         row["due"] = is_due
         row["n_short_of_power"] = n_short
+        row["n_short_of_registered_minimum"] = n_short
+        row["min_n_semantics"] = "registered_minimum_count_not_derived_power"
+        screen = metric_power.assess_metric_precision(
+            spec, row.get("predicted_value"))
+        row["precision_screen"] = {
+            key: screen.get(key) for key in (
+                "contract", "status", "min_n", "predicted_value",
+                "support_above", "weaken_below", "threshold_span",
+                "wilson_width_at_min_n", "width_to_threshold_span_ratio",
+                "n_for_wilson_width_lte_threshold_span",
+                "wilson_halfwidth_at_min_n", "nearest_threshold_distance",
+                "halfwidth_to_nearest_threshold_ratio",
+                "halfwidth_within_nearest_threshold_distance",
+                "n_for_halfwidth_lte_nearest_threshold_distance")
+            if key in screen}
         row["days_to_stop"] = days_to_stop
         # provisional value — explicitly NOT a result
         value = comp.get("value")

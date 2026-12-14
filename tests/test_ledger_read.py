@@ -13,9 +13,11 @@ from ops.ledger_read import (BASES, LedgerView, list_ventures, load,
 VENTURES = os.path.join(os.path.dirname(__file__), os.pardir,
                         "data", "ventures")
 # append-only ledgers: reply-time grew 14 -> 26 on 2026-11-27
-# (9a3cd8f evidence refresh); bump the pin when history legitimately
-# grows, never to accommodate a rewrite.
-REAL = {"reply-time": 26, "review-gap": 25, "no-show-followup": 4}
+# (9a3cd8f evidence refresh); review-gap grew 25 -> 44 on 2026-12-10
+# through committed houzz-scan evidence/outcomes plus the small-metro
+# proposal. Bump the pin when history legitimately grows, never to
+# accommodate a rewrite.
+REAL = {"reply-time": 26, "review-gap": 44, "no-show-followup": 4}
 
 
 def test_lists_and_loads_real_ledgers():

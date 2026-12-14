@@ -182,8 +182,24 @@ def test_activation_cycle_report_hashes_current_artifacts_and_preserves_blocker_
     assert report["frozen_gate"]["verified_eligible_ventures"] == 0
     assert report["activation_blocker_state"] == "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION"
     assert report["governance_boundaries_preserved"]["neural_training_runs"] == 0
+    frozen_paths = set()
     for item in report["artifact_hashes"]:
         path = Path(item["path"])
+        frozen_paths.add(item["path"])
         assert path.exists(), item["path"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"]
         assert path.stat().st_size == item["bytes"]
+    living_paths = set()
+    for item in report["living_artifact_hashes"]:
+        path = Path(item["path"])
+        living_paths.add(item["path"])
+        assert path.exists(), item["path"]
+        assert len(item["sha256"]) == 64
+        assert item["bytes"] > 0
+        assert item["state"].endswith("as_of_generated_at")
+    assert not frozen_paths & living_paths
+    assert len(frozen_paths | living_paths) == 28
+    assert report["hash_semantics"] == {
+        "artifact_hashes": "byte_exact_current_frozen_artifacts",
+        "living_artifact_hashes": "as_of_generated_at_snapshot_mutable_thereafter",
+    }

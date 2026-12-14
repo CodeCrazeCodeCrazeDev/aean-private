@@ -206,7 +206,7 @@ def test_validation_sprint_collecting_without_quality_issues_emits_no_card():
 def _readiness(metric_state, **kw):
     m = {"metric": "reply_rate", "state": metric_state, "n": 8,
          "min_n": 10, "days_to_stop": 5, "predicted_value": 0.2,
-         "n_short_of_power": 2, "stop_after": "2026-01-06",
+         "n_short_of_registered_minimum": 2, "stop_after": "2026-01-06",
          "provisional_value": 0.0, "provisional_error": -0.2}
     m.update(kw)
     return {"available": True, "metrics": [m],

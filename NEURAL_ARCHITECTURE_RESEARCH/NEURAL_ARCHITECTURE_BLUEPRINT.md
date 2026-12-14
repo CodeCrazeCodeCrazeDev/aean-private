@@ -1,6 +1,6 @@
 # AEAN Neural Architecture Blueprint
 
-Version: `architecture-blueprint-2026-12-12-v2`
+Version: `architecture-blueprint-2026-12-14-v3`
 Status: research blueprint only; `NO_QUALIFIED_ARCHITECTURE`; no production change.
 
 ## Scientifically defensible direction
@@ -60,16 +60,17 @@ A component may move from research hypothesis to candidate architecture componen
 9. explicit negative-result registration when gates fail;
 10. independent replication and operator approval before any production or external-action use.
 
-## Next design checkpoint
+## Architecture-search checkpoint
 
-The next scientifically valid architecture decision is not another neural arm. It is either:
+The continuous cash residual gate has now measured **no cheap one-step sequence-memory headroom**: structured constructors already leave near-zero residuals on the tested settlement-lag endpoint. Temporal neural architecture search is therefore archived for the current synthetic endpoints. Reopening requires either:
 
-- a **predeclared continuous cash-flow-residual observational diagnostic** that passes the identifiability gate and demonstrates a residual bottleneck not solved by structured/statistical constructors, or
-- archival closure of temporal neural modeling until licensed longitudinal evidence exists.
+1. a **predeclared identifiable nonlinear/multistep residual bottleneck** that is not explained by structured/statistical constructors and is not another one-step settlement-lag or ordering-endpoint variant; or
+2. **licensed longitudinal evidence** satisfying the promotion gates above.
 
-Until one of those occurs, the strongest evidence-supported architecture remains the governed deterministic/statistical hybrid with narrow, bounded learned components only where previously measured edges survive frozen decision-level evaluation.
+Until one of those occurs, the strongest evidence-supported architecture remains the governed deterministic/statistical hybrid with narrow, bounded learned components only where previously measured edges survive frozen decision-level evaluation. This is archival of a synthetic search line, not abandonment of the mission and not a claim that recurrence or neural world models are impossible.
 
 ## Version history
 
+- `architecture-blueprint-2026-12-14-v3`: archived temporal neural search for current synthetic endpoints after the continuous-cash residual gate; preserved only the narrow multistep/licensed-evidence reopening triggers.
 - `architecture-blueprint-2026-12-12-v2`: integrated activation/security boundary, candidate A/B feasibility state, mechanism-constructor evidence and explicit promotion gates; preserved `NO_QUALIFIED_ARCHITECTURE`.
 - Prior unversioned blueprint: closed the ordering-endpoint gated-write/LoopTF search direction after measured decision-transfer failures and saturated-endpoint analysis.

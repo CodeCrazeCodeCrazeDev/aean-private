@@ -121,7 +121,8 @@ def run(demo_dir: str, principal_id: str | None = None) -> dict:
         spec["denominator"] = {"field": "send_completed"}
         comp = metrics.compute(ws.events, spec)
         close = metrics.close_if_due(ws, spec, comp, TODAY, TODAY)
-        step("metric", n=comp["n"], k=comp["k"], close=close["status"])
+        step("metric", n=comp["n"], k=comp["k"], close=close["status"],
+             reason=close.get("reason"))
 
         # 5. founder tick cards + audit chain
         view = load(ws.path)

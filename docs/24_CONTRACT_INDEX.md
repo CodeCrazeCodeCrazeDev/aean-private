@@ -141,6 +141,8 @@ Status `[REPO]` = verified by reading code + tests this session.
 | economic-evidence-v1 | `ops/economic_evidence.py` + `scripts/economic_evidence.py` | read-only per-input evidence scan over the economic model's 32 inputs; never rewrites inputs/receipts, upgrades operator-gated (`test_economic_evidence.py`) |
 | operator-time-v1 | `ops/operator_time.py` + `scripts/record_operator_time.py` | append-only operator-minute recording, basis reported_by_source; validates inputs, authorizes nothing (`test_operator_time.py`) |
 | learning-readiness-v1 | `ops/learning_readiness.py` + `scripts/learning_readiness.py` | read-only distance-to-learning per preregistered metric; provisional values never results, closure operator-gated (`test_learning_readiness.py`) |
+| power-v1 | `ops/power.py` | stdlib-only planning approximations (Wilson precision, one/two-proportion required n, cluster effective n); explicit screening arithmetic, never adequacy certification (`test_power.py`) |
+| metric-power-audit-v1 | `ops/metric_power.py` + `scripts/venture_metric_power_audit.py` | read-only lifecycle-aware precision screen over metric registries; untrusted ledger predictions are not consumed, live preregistrations never rewritten (`test_metric_power_audit.py`) |
 
 
 ## Research-intelligence face
