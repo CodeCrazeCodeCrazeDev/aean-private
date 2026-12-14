@@ -5,6 +5,13 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
+
+## Identifiability-preflight checkpoint (2026-12-14 EAT)
+
+`identifiability-preflight-spec-v1` is now the binding methodology gate for any future neural/latent-temporal architecture lane. Artifact `IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md` sha256 `6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564`. It supplies deterministic precedence and anti-loophole rules for endpoint validity, insufficient data, absent exogenous variation, endogenous assignment, futility/no-headroom, decision relevance and recoverable latent/temporal structure. It is methodology only: the retrospective desk-check is not validation, no positive lane is licensed, and positive use still requires pre-inspection thresholds plus reviewer/operator sign-off.
+
+**Next executable action:** do not reopen synthetic neural endpoints. Either (a) perform the bounded Gate-1 temporal provenance/censoring audit — writer/receipt `observed_at` versus `known_at`, reply ingestion timestamps, and the dual meaning of `stop_after` — as a measurement-validity prerequisite, or (b) preserve the external-evidence-blocked state if that audit cannot be scoped without fabrication. Do not manufacture a synthetic positive merely to exercise the preflight spec.
+
 ## Autonomous architecture research state (2026-12-14 EAT)
 
 `awi-mech-v30-randomized-instrument-probe` is measured: `RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF` in narrow synthetic same-simulator estimator-consistency scope. Fixed probe timing added incremental rank 0 in every seed; independently randomized timing added rank 3 in every seed. Randomized observational impulse responses matched the paired snapshot oracle with normalized RMSE means 0.152 (flat) and 0.156 (regime), 8/8 seeds passing in both nonzero random cells. The zero-dose oracle placebo was exactly zero in all seeds among base-WAIT episodes. Artifact sha256 `6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a`; runtime 103.06s.

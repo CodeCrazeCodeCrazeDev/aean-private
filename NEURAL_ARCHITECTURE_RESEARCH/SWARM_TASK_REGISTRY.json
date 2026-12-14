@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
+  "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "critical_path_worker_allocation": {
     "effective_at_utc": "2026-12-12T05:04:46Z",
     "execution_mode": "logical assignments only; all work remains sequential in one local session unless an authorized provider is named",
@@ -904,8 +904,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/BOTTLENECK_ARCHITECTURE_REGISTRY.json",
-          "sha256": "595a02081b55f8b1c3f156423041d6cb8691e8cc9ad39a6ef2b888a6822e497e",
-          "state": "registry_validated"
+          "sha256": "5408ecf5d5c592b738e5d58d757a5157764fb5480e68396e02af07981779735c",
+          "state": "registry_validated_living_hash_refreshed"
         }
       ],
       "experiment_configuration": {
@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "ee56d7ae246932c1089b27f5e29331bcebc8e6f9cbd50dece80d964ab8204aa6",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_precision_audit"
+          "sha256": "eb34d0fe835c7c248db19585cf127c008e8203666bc5be6d6b8513d02c8dd2d9",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_precision_audit_living_hash_refreshed"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3261,9 +3261,69 @@
         "W10",
         "W11"
       ]
+    },
+    {
+      "acceptance_criteria": {
+        "completion": "fatal adversarial-review findings repaired before adoption; deterministic precedence and versioned falsification present; no training or external action"
+      },
+      "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
+      "candidate_architecture": "evaluation_infrastructure.identifiability_preflight_methodology",
+      "dataset": {
+        "identity": "existing repository research artifacts used only for retrospective desk-check consistency",
+        "license": "repository artifacts; synthetic/methodological evidence only"
+      },
+      "evidence_artifacts": [
+        {
+          "path": "NEURAL_ARCHITECTURE_RESEARCH/IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md",
+          "sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
+          "state": "adopted_bounded_methodology_spec"
+        }
+      ],
+      "experiment_configuration": {
+        "execution": "documentation/design review plus adversarial read-only review",
+        "spec": "NEURAL_ARCHITECTURE_RESEARCH/IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md",
+        "training": "none"
+      },
+      "independent_qualification_status": "not_qualified_methodological_infrastructure_only",
+      "known_limitations": [
+        "retrospective desk-check is not independent validation",
+        "no universal numeric effect threshold exists across future endpoints; thresholds must be fixed before residual inspection",
+        "positive licenses still require reviewer/operator sign-off and evidence authorization",
+        "same-session design/review is not independent scientific qualification",
+        "spec does not repair temporal provenance or stop-rule semantics"
+      ],
+      "measured_result": {
+        "prospective_validation": "none",
+        "review": "adversarial review found missing deterministic precedence, threshold loopholes and weak falsification; final spec incorporates the minimal repairs",
+        "spec_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
+        "training": "none"
+      },
+      "random_seeds": {
+        "analysis": "deterministic; no new experiment"
+      },
+      "research_dependencies": [
+        "awi-mech-v30-randomized-instrument-probe",
+        "T-20261214-metric-denominator-dependency-disclosure"
+      ],
+      "research_hypothesis": "A deterministic preflight can distinguish futile, endpoint-invalid, causally unidentified, not-decision-relevant and recoverable temporal-headroom cases before neural architecture search.",
+      "resource_budget": {
+        "expected_runtime_minutes": 30,
+        "external_actions": false,
+        "max_runtime_minutes": 60,
+        "network": false,
+        "paid_credits": false,
+        "production_changes": false,
+        "training": "none"
+      },
+      "state": "completed_bounded_methodology_desk_checked_no_training",
+      "task_id": "T-20261214-identifiability-preflight-spec",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
     }
   ],
-  "updated_at": "2026-12-14T05:04:12+03:00",
+  "updated_at": "2026-12-14T06:20:00+03:00",
   "workers": [
     {
       "active_task": null,

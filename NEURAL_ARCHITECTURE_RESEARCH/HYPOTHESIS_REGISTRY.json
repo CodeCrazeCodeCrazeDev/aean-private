@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "48c806d35e5f8d557b7f6682e67eae6d73eae738",
+  "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "hypotheses": [
     {
       "baselines": [
@@ -660,9 +660,50 @@
       "resource_budget": "minutes; no training/network/spend",
       "status": "measured_supported_descriptive_infrastructure",
       "worker_lane": "W10 Independent Scientific Evaluation / W11 Adversarial Research and Security"
+    },
+    {
+      "baselines": [
+        "empty boolean identifiability flags in frozen future-neural contracts",
+        "research-taste journal prose without a deterministic gate",
+        "strong explicit constructors and statistical controls required by the spec"
+      ],
+      "experiment_protocol": "identifiability-preflight-spec-v1",
+      "falsification_criteria": [
+        "spec classifies pre-constructor settlement-lag recovery as futile",
+        "endpoint screen fails to reject quantization or single-arm pricing artifacts",
+        "fixed zero-variance assignment is called interventionally identified",
+        "post-constructor continuous-cash null is called sequence-memory headroom",
+        "first prospective positive is later shown to be leakage/quantization/endogeneity",
+        "shuffled or leaked synthetic positive receives any RECOVERABLE status"
+      ],
+      "hypothesis": "A deterministic identifiability preflight can give executable content to the frozen contracts' empty identifiability-assessment flags without reopening temporal neural search or licensing architecture tuning from measurement artifacts.",
+      "hypothesis_id": "H-ID-PREFLIGHT-001",
+      "measured_at": "2026-12-14T06:20:00+03:00",
+      "measured_result": {
+        "adoption_scope": "methodology/negative gate only; no positive training license, external evidence, production change or 500/20 credit",
+        "desk_check_status": "retrospective consistency only because the desk-check artifacts informed the spec design; not independent validation",
+        "fatal_review_findings_repaired": [
+          "deterministic status precedence added",
+          "pre-inspection threshold/strongest-control anti-loophole added",
+          "version-controlled prospective falsification and synthetic negative-control criterion added",
+          "zero-variance versus endogenous assignment distinction corrected",
+          "same-simulator scope annotations added"
+        ],
+        "spec_path": "NEURAL_ARCHITECTURE_RESEARCH/IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md",
+        "spec_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564"
+      },
+      "predeclared_prediction": "adversarial review would find discretionary classification, threshold and post-hoc falsification weaknesses; after repair the spec should classify existing positive/null cases consistently while remaining non-authorizing",
+      "resource_budget": {
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "status": "adopted_bounded_retrospective_desk_check_only",
+      "worker_lane": "independent scientific evaluation / evaluation infrastructure"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T05:04:12+03:00"
+  "updated_at": "2026-12-14T06:20:00+03:00"
 }
