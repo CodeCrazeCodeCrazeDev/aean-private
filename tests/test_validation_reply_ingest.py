@@ -115,7 +115,7 @@ def test_ingest_appends_registry_compatible_evidence(tmp_path):
 
 def test_row_observed_date_overrides_batch_observed_date(tmp_path):
     ws = _workspace(tmp_path)
-    _send(ws, "c01", 1)
+    _send(ws, "c01", 1, day="2026-11-30")
     row = {"source_id": "r1", "summary": "deidentified reply",
            "contact_alias": "c01", "problem_confirmed": True,
            "pilot_optin": False, "interview_completed": True,

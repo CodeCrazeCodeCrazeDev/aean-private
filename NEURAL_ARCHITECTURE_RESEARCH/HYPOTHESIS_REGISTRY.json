@@ -719,12 +719,14 @@
       ],
       "hypothesis": "Gate-1 metric measurement can be made temporally safer with a narrow evidence-censoring and writer-provenance repair, without schema redesign, history rewrite or reinterpretation of live preregistered stop rules.",
       "hypothesis_id": "H-TEMPORAL-001",
-      "measured_at": "2026-12-14T12:03:25.834476+00:00",
+      "measured_at": "2026-12-14T12:50:28.522166+00:00",
       "measured_result": {
+        "adjacent_regression": "80 passed in 22.29s",
+        "adversarial_hardening": "reply/send ordering, superseded-send qualification, waitlist crash retry idempotency, invalid receipt-time fallback and malformed date validation repaired",
         "artifact_path": "data/gate1_temporal_provenance_repair_v1.json",
-        "artifact_sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
+        "artifact_sha256": "36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2",
         "boundary": "measurement infrastructure only; no production, external action, training, real-evidence credit or qualification",
-        "focused_tests": "105 passed in 14.18s",
+        "focused_tests": "112 passed in 30.02s",
         "live_close_date": "n=25 censored=0 on 2026-12-09, matching the existing count without validating stop-rule fidelity",
         "live_previous_day": "n=19 censored=6 on 2026-12-08"
       },
@@ -735,11 +737,11 @@
         "paid_credits": false,
         "training": "none"
       },
-      "status": "implemented_bounded_measurement_infrastructure",
+      "status": "implemented_hardened_bounded_measurement_infrastructure",
       "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T12:03:25.834476+00:00"
+  "updated_at": "2026-12-14T12:50:28.522166+00:00"
 }

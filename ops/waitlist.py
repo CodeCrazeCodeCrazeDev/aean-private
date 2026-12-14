@@ -21,6 +21,7 @@ import json
 import os
 import time
 from datetime import date as _date
+from datetime import datetime as _datetime
 
 from aean.memory import file_lock, fsync_dir
 from .ledger_read import VID_RE
@@ -74,9 +75,12 @@ def _note_seen(private_dir: str, venture: str, source_id: str,
 def _submission_day(value) -> str | None:
     if not isinstance(value, str) or len(value) < 10:
         return None
-    if len(value) > 10 and value[10] not in ("T", " "):
-        return None
     try:
+        if len(value) == 10:
+            return _date.fromisoformat(value).isoformat()
+        if value[10] not in ("T", " "):
+            return None
+        _datetime.fromisoformat(value)
         return _date.fromisoformat(value[:10]).isoformat()
     except ValueError:
         return None

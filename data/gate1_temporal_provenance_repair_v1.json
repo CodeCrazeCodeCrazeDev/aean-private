@@ -1,0 +1,163 @@
+{
+  "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+  "adversarial_static_review": {
+    "accepted_residual_limits": [
+      "operator-known_at remains asserted rather than independently proven",
+      "full batch writes are not transactional across every possible failure, although validated input-date errors are prevalidated before append",
+      "inbound original-arrival timestamps and intra-day ordering remain unresolved",
+      "reply text privacy screening remains regex-plus-operator de-identification, not general PII detection"
+    ],
+    "material_findings_repaired": [
+      "reply observed_at preceding first active send",
+      "waitlist crash-window duplicate evidence",
+      "superseded sends qualifying aliases and ambiguous active reply corrections",
+      "future/nonpositive receipt timestamps poisoning send sync",
+      "unvalidated stop_after and inconsistent close dates"
+    ],
+    "role": "read-only adversarial review within the same agent session; useful defect finding, not independent scientific qualification"
+  },
+  "audit_matrix": [
+    {
+      "question": "Should delivered mean non-hard-bounced, SMTP-accepted or operator-confirmed delivery?",
+      "resolution": "unresolved_operator_gated_semantics; repair does not redefine delivered or rewrite the closed reply_rate result"
+    },
+    {
+      "question": "Should hard bounces remain in the denominator?",
+      "resolution": "unchanged_preregistered_denominator; readiness reachability disclosure remains interpretation context only"
+    },
+    {
+      "question": "Did the second send wave validly satisfy the stopping condition?",
+      "resolution": "not_decided_by_agent; censoring shows n=19 on 2026-12-08 and n=25 on 2026-12-09, but proposal stop-rule fidelity requires operator disposition because the registry encodes min_n/stop_after rather than relative delivered-send semantics"
+    },
+    {
+      "question": "How should late replies after closure be represented?",
+      "resolution": "append-only evidence/correction only; no post-close rewrite or disposition implemented"
+    },
+    {
+      "question": "Is date granularity sufficient?",
+      "resolution": "retained; Gate-1 registered stop rules are day-granular, but exact intra-day ordering and original message-arrival timing remain unrepresented"
+    },
+    {
+      "question": "What was the smallest justified repair?",
+      "resolution": "close-time knowledge censoring plus truthful observed-time provenance in existing writers; no stop-rule schema redesign"
+    },
+    {
+      "question": "Have signup/waitlist and operator-coded validation writers been audited?",
+      "resolution": "yes; waitlist submitted_at and validation row observed_at provenance repaired with fallbacks disclosed"
+    }
+  ],
+  "baseline_commit": "173e409b13648ef76f4e1e1a0bc6325dd70c0bf8",
+  "boundaries": [
+    "no live ledger, metric result, preregistration or history was rewritten",
+    "no production system, external communication, neural training or real evidence collection occurred",
+    "close_observed_at censoring is not a reconstruction of the preregistered stop rule",
+    "events_known_by censors evidence rows only and is not full lifecycle time travel",
+    "IMAP/dropdir original message-arrival time remains unresolved: the sender Date header is untrusted, IMAP INTERNALDATE is not currently captured, and dropdir file time is ingestion time",
+    "intra-day timing remains unrepresented because the ledger schema is date-granular",
+    "the operator-gated question of whether the closed 0/25 reply_rate faithfully implements the preregistered delivered-send stop rule is not decided here",
+    "synthetic or infrastructure work does not count toward 500 decisions/20 ventures or architecture qualification",
+    "operator-supplied known_at remains an assertion about knowledge time; it is syntax/order validated but not independently cross-checked",
+    "reply-versus-send ordering is a day-granular necessary condition, not proof that a reply was caused by a particular send",
+    "multiple active reply rows for one alias are not automatically reconciled because one correction row cannot honestly supersede several active rows"
+  ],
+  "changed_file_sha256": {
+    "ops/metrics.py": "a98cf8ba949b61837bb28443dc13c0570ba47a15d5b66c88a78d2b989b6cde8c",
+    "ops/waitlist.py": "990ecde2cdfaa08aa52a5fe86776cf372e7c3f32a7c5afac4ca2d694b1639f3b",
+    "scripts/ingest_validation_replies.py": "319b6f65f320054cdcf23e945c0c044f4ee087d79b4c43a5beb656f071d76ba4",
+    "scripts/venture_metric_close.py": "5f79eb9df6686aaa382944cb80868ddaeca0c9a9651836c547fe54574c81ba93",
+    "tests/test_landing_waitlist.py": "933ce281a16866402c824cec4635445fd3602eabbfb5fbe5a46c3a95d47d466b",
+    "tests/test_metrics_tick.py": "de3babcd410c46b567c25e2c5612ded1c36dfd34a7725a19d1befd5e4f51ab05",
+    "tests/test_validation_reply_ingest.py": "a036627b0d08b92f952f37ed41650b271e800215a88525bbbf0332c87d7198a5",
+    "tests/test_venture_metric_close.py": "ec041159e1eb9d71fae9beab195bbdbe31230900d73ece1e12785ccfbd0ae0c6"
+  },
+  "checkpoint_integrity_note": "The intermediate commit captured most repair work before final adversarial hardening and before this artifact was force-added; because data/* is gitignored, the artifact itself was absent. The follow-up checkpoint preserves that history and adds the final artifact plus remaining hardening tests/metadata.",
+  "defects_repaired": [
+    {
+      "defect": "registry and legacy metric closes could use evidence known after a backdated observed_at measurement cutoff",
+      "repair": "ops.metrics.compute accepts as_of; venture_metric_close passes observed_at and discloses censoring scope/basis"
+    },
+    {
+      "defect": "append-only corrections could supersede evidence before the correction itself was knowable at the cutoff",
+      "repair": "events_known_by filters correction evidence by the same known_at cutoff"
+    },
+    {
+      "defect": "synced send evidence used sync date as observed_at even when the kernel receipt recorded completion on an earlier date",
+      "repair": "receipt completed_at/started_at supplies observed_at and observed_time_basis records the source or fallback"
+    },
+    {
+      "defect": "waitlist signup evidence used ingestion date even when Netlify/CSV supplied submitted_at",
+      "repair": "valid non-future source-reported submission date supplies observed_at; missing/invalid/future values fall back to ingestion date with explicit basis"
+    },
+    {
+      "defect": "operator-coded validation replies had only a batch-level observed_at input",
+      "repair": "optional row-level observed_at overrides the batch date, is validated before any row append and records row/batch provenance"
+    },
+    {
+      "defect": "an operator-coded reply could be dated before the first active send to that alias, creating impossible temporal ordering",
+      "repair": "row/batch observed dates are prevalidated against the earliest non-superseded sent evidence date; violations fail before any row append"
+    },
+    {
+      "defect": "superseded sends still qualified aliases and multiple active reply rows could be partially corrected",
+      "repair": "reply ingestion ignores superseded evidence when qualifying sends/replies and fails closed when multiple active reply rows require manual reconciliation"
+    },
+    {
+      "defect": "a waitlist crash between ledger evidence and seen-marker persistence could double-count the same signup on retry",
+      "repair": "signup evidence is idempotent by waitlist source_id in the ledger as well as by the private seen marker"
+    },
+    {
+      "defect": "a missing, nonpositive or future receipt timestamp could either fabricate occurrence time or poison every later send sync",
+      "repair": "invalid receipt timestamps are skipped as time sources and evidence falls back to the sync date with explicit invalid-timestamp provenance"
+    },
+    {
+      "defect": "malformed stop_after values and inconsistent close dates could produce silent or misleading dry-run interpretation",
+      "repair": "metric registries validate stop_after as an ISO date and venture_metric_close requires observed_at <= known_at <= today before dry-run or write"
+    }
+  ],
+  "evidence_labels": [
+    "MEASURED",
+    "REPO"
+  ],
+  "generated_at_utc": "2026-12-14T12:44:51.791166+00:00",
+  "intermediate_checkpoint_commit": "03d13862e9c5b145632aea3daecbf14ba02612a0",
+  "live_readonly_measurements": [
+    {
+      "already_closed": true,
+      "censored_ledger_evidence_count": 0,
+      "interpretation": "same count as the existing close; no evidence is rewritten and protocol fidelity is not thereby validated",
+      "k": 0,
+      "metric": "reply_rate",
+      "n": 25,
+      "observed_at": "2026-12-09",
+      "value": 0.0,
+      "venture": "aean-beta"
+    },
+    {
+      "already_closed": true,
+      "censored_ledger_evidence_count": 6,
+      "interpretation": "demonstrates the second-wave sends are correctly invisible before their knowledge date",
+      "k": 0,
+      "metric": "reply_rate",
+      "n": 19,
+      "observed_at": "2026-12-08",
+      "value": 0.0,
+      "venture": "aean-beta"
+    }
+  ],
+  "protocol_id": "gate1-temporal-provenance-repair-v1",
+  "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "scope": "Gate-1 temporal provenance, evidence censoring, writer idempotency and correction consistency for metric computation, send receipts, waitlist signups and operator-coded validation replies",
+  "spending_usd": 0,
+  "status": "implemented_bounded_measurement_infrastructure_no_history_rewrite",
+  "verification": {
+    "adjacent_gate1_regression": "80 passed in 22.29s (audit replay, first-learning rehearsal, founder tick, program status, validation sprint, workspace review)",
+    "compile": "python -m py_compile ops/metrics.py ops/waitlist.py scripts/venture_metric_close.py scripts/ingest_validation_replies.py: passed",
+    "core_temporal_result": "70 passed in 16.67s",
+    "focused_result": "112 passed in 30.02s",
+    "focused_suite": "python -m pytest tests/test_metrics_tick.py tests/test_venture_metric_close.py tests/test_landing_waitlist.py tests/test_learning_readiness.py tests/test_validation_reply_ingest.py tests/test_inbound.py -q --timeout 180",
+    "full_suite": "not run to completion for the final repair state; not claimed",
+    "git_diff_check": "not yet rerun after adversarial-review repairs",
+    "live_dry_run_commands_read_only": true,
+    "registry_tests": "8 passed in 5.31s (research swarm/dependency graph)",
+    "validators": "research swarm registry, research dependency graph, full-system architecture, constitution and program status green"
+  }
+}

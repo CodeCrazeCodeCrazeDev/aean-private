@@ -272,6 +272,45 @@ def test_sync_send_evidence_uses_receipt_completion_date(tmp_path):
         "tool_receipt_completed_at")
 
 
+def test_sync_send_evidence_invalid_future_receipt_time_uses_disclosed_fallback(
+        tmp_path):
+    op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
+    item = appr.request(vid, "email_send",
+                        {"to_alias": "contact-001", "subject": "s",
+                         "body": "b"}, requested_by="system")
+    appr.decide(item, True, decided_by="operator")
+    reg = {"email_send": lambda p, _c: send_email(p, ctx)}
+    assert appr.execute(item, reg)["status"] == "executed"
+    receipt_id = op.db.execute(
+        "SELECT id FROM tool_receipts ORDER BY id DESC LIMIT 1"
+    ).fetchone()["id"]
+    import time
+    future = time.time() + 2 * 86400
+    op.db.execute(
+        "UPDATE tool_receipts SET started_at=?, completed_at=? WHERE id=?",
+        (future, future, receipt_id))
+    op.db.commit()
+
+    assert metrics.sync_send_evidence(ws, op) == 1
+
+    synced = [e for e in ws.events
+              if e.get("source_id") == f"kernel-receipt:{receipt_id}"]
+    from ops.inbound import today
+    assert synced[0]["observed_at"] == today()
+    basis = synced[0]["fields"]["observed_time_basis"]
+    assert basis["value"] == "sync_date_fallback_invalid_receipt_timestamp"
+    assert basis["basis"] == "inferred"
+
+
+def test_metric_registry_rejects_malformed_stop_after(tmp_path):
+    spec = _registry("p")
+    spec[0]["stop_after"] = "not-a-date"
+    path = tmp_path / "metrics.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    with pytest.raises(ValueError, match="stop_after"):
+        metrics.load_registry(str(path))
+
+
 def test_sync_send_evidence_scopes_to_ledger_venture(tmp_path):
     op, vid, appr, book, ws, ctx, prop = _approved_exec_env(tmp_path)
     book.add("v", "other@x.com", "inbound_optin")

@@ -18,9 +18,10 @@ observed_at=YYYY-MM-DD. A row-level observed_at is the operator-coded
 reply date and overrides the batch --observed-at for that row. Text
 fields must be de-identified and are capped before they enter the
 committed ledger. A first-time contact alias must already have a sent
-send_completed receipt; dry-run sends do not qualify. Use a fresh
-source-id and --correct to supersede an earlier coding for the same
-contact.
+send_completed receipt; dry-run or superseded sends do not qualify, and
+a row observed before the contact's first active send is rejected. Use
+a fresh source-id and --correct to supersede an earlier coding for the
+same contact.
 
     python scripts/ingest_validation_replies.py --venture aean-beta \
         --replies data/private/validation-replies.txt --dry-run

@@ -112,6 +112,18 @@ def test_registry_dry_run_censors_evidence_known_after_observed_at(
         "close_observed_at_not_preregistered_stop_rule")
 
 
+def test_close_rejects_inconsistent_dates_before_dry_run(tmp_path, capsys):
+    ws = _venture(tmp_path)
+    prop = _proposal(ws)
+    _registry(tmp_path, "v", prop["id"])
+    assert vmc.main(["--venture", "v", "--metric", "reply_rate",
+                     "--ventures-dir", str(tmp_path),
+                     "--observed-at", TODAY, "--known-at", "2020-01-01",
+                     "--dry-run"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert "observed_at <= known_at" in out["error"]
+
+
 def test_registry_mode_blocked_until_operator_review(tmp_path, capsys):
     ws = _venture(tmp_path)
     prop = _proposal(ws)

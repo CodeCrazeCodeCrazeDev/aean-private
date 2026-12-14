@@ -8,11 +8,11 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)
 
-`gate1-temporal-provenance-repair-v1` is implemented as bounded measurement infrastructure. Artifact `data/gate1_temporal_provenance_repair_v1.json` sha256 `a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1`. Backdated metric closes now censor evidence rows by `known_at`; corrections apply only when visible at the cutoff; send/waitlist/operator-coded validation writers preserve available observed-time provenance with explicit fallbacks. Focused verification: **105 passed in 14.18s** `[MEASURED]`.
+`gate1-temporal-provenance-repair-v1` is implemented as bounded measurement infrastructure. Artifact `data/gate1_temporal_provenance_repair_v1.json` sha256 `36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2`. Backdated metric closes now censor evidence rows by `known_at`; corrections apply only when visible at the cutoff; send/waitlist/operator-coded validation writers preserve available observed-time provenance with explicit fallbacks; adversarial hardening prevents pre-send reply dates, superseded-send qualification and waitlist crash-window double counting. Focused verification: **112 passed in 30.02s**, plus adjacent Gate-1 regression **80 passed in 22.29s** `[MEASURED]`.
 
 Live read-only dry runs: `reply_rate` remains k=0/n=25 on 2026-12-09 with zero censored rows; one day earlier the second-wave rows are hidden and n=19 with six censored rows. This does **not** validate or invalidate the preregistered delivered-send stop rule, rewrite the closed result, or disposition hard-bounce denominator semantics.
 
-**Next executable action:** commit/push this checkpoint. Then either (a) wait for operator disposition of the delivered-send/`stop_after` semantics question, or (b) continue external-evidence critical-path preservation without manufacturing synthetic experiments. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat this infrastructure repair as architecture evidence.
+**Next executable action:** commit/push this final hardened checkpoint (the intermediate commit `03d1386` is preserved, not rewritten). Then either (a) wait for operator disposition of the delivered-send/`stop_after` semantics question, or (b) continue external-evidence critical-path preservation without manufacturing synthetic experiments. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat this infrastructure repair as architecture evidence.
 
 ## Identifiability-preflight checkpoint (2026-12-14 EAT)
 

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "a11fdfa88134641cc6fff4e9afebafba8a209396cf004951cd74f2d773cb4aad",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_provenance_checkpoint"
+          "sha256": "263eefb6047432efe147998d02298fbfb4242ba9bd4c0184ab00d3192a93d08d",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_hardening"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3335,8 +3335,8 @@
       "evidence_artifacts": [
         {
           "path": "data/gate1_temporal_provenance_repair_v1.json",
-          "sha256": "a6fa848d5980d8dd5aad0aec6b10f665a719f111d6a4e8deeeea7f0f5c43eae1",
-          "state": "implemented_bounded_measurement_infrastructure"
+          "sha256": "36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2",
+          "state": "implemented_hardened_measurement_infrastructure_artifact_tracked_followup"
         }
       ],
       "experiment_configuration": {
@@ -3351,10 +3351,14 @@
         "delivered-send meaning and hard-bounce denominator treatment remain operator-gated semantics",
         "IMAP/dropdir original message-arrival time remains unresolved because no trusted original timestamp is currently captured",
         "date-granular schema cannot represent intra-day ordering",
-        "same-session implementation/review is not independent scientific qualification"
+        "same-session implementation/review is not independent scientific qualification",
+        "operator-supplied known_at remains asserted rather than independently proven",
+        "multiple active reply rows are skipped for manual reconciliation rather than automatically merged"
       ],
       "measured_result": {
-        "focused_tests": "105 passed in 14.18s",
+        "adjacent_regression": "80 passed in 22.29s",
+        "adversarial_hardening": "pre-send reply dates rejected; superseded sends do not qualify aliases; ambiguous active replies fail closed; waitlist retry remains idempotent; invalid receipt times use disclosed sync-date fallback; malformed close/stop dates fail closed",
+        "focused_tests": "112 passed in 30.02s",
         "history_rewrite": "none",
         "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
         "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
@@ -3377,7 +3381,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_bounded_measurement_infrastructure_no_history_rewrite",
+      "state": "completed_hardened_bounded_measurement_infrastructure_no_history_rewrite",
       "task_id": "T-20261214-gate1-temporal-provenance-repair",
       "worker_ids": [
         "W10",
@@ -3385,7 +3389,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-14T12:08:50.358554+00:00",
+  "updated_at": "2026-12-14T12:50:28.522166+00:00",
   "workers": [
     {
       "active_task": null,

@@ -166,13 +166,38 @@ def test_waitlist_invalid_submission_date_discloses_fallback(env):
            "private_dir": env["private"], "venture": "v"}
     r = waitlist.ingest({"email": "bad-date@x.com", "consent": "yes",
                          "source_id": "netlify-form:bad-date",
-                         "submitted_at": "not-a-date"}, ctx)
+                         "submitted_at": "2026-01-03Tnot-a-time"}, ctx)
     assert r["action"] == "ingested"
     ev = env["ws"].events[-1]
     assert ev["observed_at"] == today()
     basis = ev["fields"]["observed_time_basis"]
     assert basis["value"] == "ingest_date_fallback_invalid_submitted_at"
     assert basis["basis"] == "inferred"
+
+
+def test_waitlist_retry_after_crash_window_does_not_double_count(env):
+    ctx = {"contact_book": env["book"], "ws": env["ws"],
+           "private_dir": env["private"], "venture": "v"}
+    sub = {"email": "retry@x.com", "consent": "yes",
+           "source_id": "netlify-form:retry"}
+    assert waitlist.ingest(dict(sub), ctx)["action"] == "ingested"
+    source = f"waitlist:{sub['source_id']}"
+    count = len([e for e in env["ws"].events
+                 if e.get("kind") == "evidence"
+                 and e.get("source_id") == source])
+    assert count == 1
+
+    seen_path = os.path.join(env["private"], "waitlist", "v-seen.json")
+    with open(seen_path, "w", encoding="utf-8") as f:
+        json.dump({"source_ids": [], "email_shas": []}, f)
+    out = waitlist.ingest(dict(sub), ctx)
+
+    assert out["action"] == "ingested"
+    assert out["existing_contact"] is True
+    count = len([e for e in env["ws"].events
+                 if e.get("kind") == "evidence"
+                 and e.get("source_id") == source])
+    assert count == 1
 
 
 def test_waitlist_csv_import(env):

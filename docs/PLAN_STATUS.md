@@ -20,10 +20,10 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | Item | Status | Evidence |
 |---|---|---|
 | close-time temporal censoring | **implemented** | `metrics.compute(..., as_of=...)` censors evidence rows by `known_at`; `venture_metric_close` passes close `observed_at`, discloses `close_observed_at_not_preregistered_stop_rule`, and does not reconstruct lifecycle history `[MEASURED]` |
-| writer observed-time provenance | **implemented** | send evidence uses kernel receipt completion/start date; waitlist evidence uses valid source-reported submission date; operator-coded validation replies accept row-level `observed_at`; fallbacks are explicit through `observed_time_basis` `[MEASURED]` |
+| writer observed-time provenance | **implemented and hardened** | send evidence uses kernel receipt completion/start date with disclosed invalid-timestamp fallbacks; waitlist evidence uses valid source-reported submission dates and remains idempotent across the crash/retry window; operator-coded validation replies accept row-level `observed_at`, reject pre-send dates, and ignore superseded send/reply evidence when qualifying or correcting rows `[MEASURED]` |
 | live read-only check | **measured; no history rewrite** | dry-run `reply_rate`: n=25/censored=0 on 2026-12-09, matching the existing count without validating stop-rule fidelity; n=19/censored=6 on 2026-12-08 because second-wave evidence was not yet known `[MEASURED]` |
 | unresolved semantics | **operator-gated** | delivered-send meaning, hard-bounce denominator interpretation, inbound original-arrival timestamps and the dual meaning of `stop_after` are not unilaterally rewritten `[REPO]` |
-| verification | **focused green** | temporal/metric/waitlist/inbound/validation selection **105 passed in 14.18s**; compile and `git diff --check` green; full suite not run `[MEASURED]` |
+| verification | **focused green** | temporal/metric/waitlist/inbound/validation selection **112 passed in 30.02s**; adjacent Gate-1 regression selection **80 passed in 22.29s**; compile and `git diff --check` green; full suite not yet run for final hardening `[MEASURED]` |
 | qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
 
 ## Continuous-cash residual gate checkpoint (2026-12-13 EAT)
