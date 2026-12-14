@@ -6,6 +6,14 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
 
+## Gate-1 inbound arrival-provenance predeclaration (2026-12-14 UTC)
+
+`gate1-inbound-arrival-provenance-v1` is predeclared but not started. The lane is justified because inbound evidence is append-only: once real replies arrive, missing server-arrival provenance cannot be cleanly repaired without correction rows. It is orthogonal to the operator-gated delivered-send/`stop_after` question and does not manufacture synthetic experiments.
+
+**Predeclared boundary:** use valid IMAP `INTERNALDATE` only as server-reported day-level `observed_at`; keep `known_at` as ingestion time; disclose missing/malformed/future timestamp fallbacks; never trust sender `Date`; never treat dropdir file mtime as original arrival; no network/live mailbox polling, history rewrite, stop-rule reinterpretation, external action, architecture evidence or 500/20 credit.
+
+**Next executable action:** write failing fixture tests first, implement the smallest `mailbox_imap`/`inbound` repair, run focused verification, then commit/push the measured artifact and registry update.
+
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)
 
 `gate1-temporal-provenance-repair-v1` is implemented as bounded measurement infrastructure. Artifact `data/gate1_temporal_provenance_repair_v1.json` sha256 `76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d`. Backdated metric closes now censor evidence rows by `known_at`; corrections apply only when visible at the cutoff; send/waitlist/operator-coded validation writers preserve available observed-time provenance with explicit fallbacks; adversarial hardening prevents pre-send reply dates, superseded-send qualification and waitlist crash-window double counting. Focused verification: **112 passed in 30.02s**, plus adjacent Gate-1 regression **80 passed in 22.29s**; full suite **4013 passed, 2 skipped in 2477.10s** `[MEASURED]`.

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "194cd07e5486342ce1a299cc89056f181cec58b2db58f30a4fb290122e27438b",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_full_suite_verification"
+          "sha256": "e5b074fd5bcb69b443a178b4c10438621aaa18d80f70c930e59582e2d0e8ea09",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_inbound_predeclaration"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3389,9 +3389,63 @@
         "W10",
         "W11"
       ]
+    },
+    {
+      "acceptance_criteria": [
+        "valid INTERNALDATE produces observed_at equal to the UTC arrival day and observed_time_basis labeled imap_internaldate/reported_by_source",
+        "missing malformed or future INTERNALDATE falls back to processing date with explicit inferred basis",
+        "dropdir evidence discloses ingestion-time provenance and never uses file mtime as original-arrival proof",
+        "sender Date is not used as evidence time",
+        "watermark and reprocessing idempotency remain unchanged",
+        "fixture metric outputs and live read-only dry-run counts remain unchanged",
+        "focused inbound/metric regression tests pass"
+      ],
+      "baseline_commit": "2130d10bcde273c5c0c61ff9531adb94fbf0fe8b",
+      "candidate_architecture": "not applicable \u2014 Gate-1 measurement infrastructure; no neural architecture candidate",
+      "dataset": "synthetic local mailbox fixtures only; no network, live mailbox, personal-data collection or external communication",
+      "evidence_artifacts": [],
+      "experiment_configuration": {
+        "implementation_surface": [
+          "ops/providers/mailbox_imap.py",
+          "ops/inbound.py",
+          "tests/test_inbound.py"
+        ],
+        "order": "write failing fixture tests before implementation",
+        "predeclared_protocol": "gate1-inbound-arrival-provenance-v1"
+      },
+      "independent_qualification_status": "not_qualified_measurement_infrastructure_only",
+      "known_limitations": [
+        "INTERNALDATE is server-reported, not independently observed truth; migration/APPEND copy time can masquerade as arrival",
+        "date granularity cannot represent intra-day ordering",
+        "does not resolve delivered-send or hard-bounce denominator semantics",
+        "same-session implementation/review is not independent scientific qualification"
+      ],
+      "measured_result": {
+        "status": "not_run_predeclared"
+      },
+      "random_seeds": {
+        "policy": "deterministic fixtures only; no stochastic training or sampling"
+      },
+      "research_dependencies": [
+        "T-20261214-gate1-temporal-provenance-repair"
+      ],
+      "research_hypothesis": "server-reported IMAP INTERNALDATE can improve day-level inbound observed_at provenance while known_at remains ingestion time and metric outcomes remain invariant",
+      "resource_budget": {
+        "external_actions": false,
+        "max_runtime_minutes": 30,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "state": "predeclared_not_started",
+      "task_id": "T-20261214-gate1-inbound-arrival-provenance",
+      "worker_ids": [
+        "W10",
+        "W12"
+      ]
     }
   ],
-  "updated_at": "2026-12-14T13:36:55.960926+00:00",
+  "updated_at": "2026-12-14T13:44:52.501949+00:00",
   "workers": [
     {
       "active_task": null,

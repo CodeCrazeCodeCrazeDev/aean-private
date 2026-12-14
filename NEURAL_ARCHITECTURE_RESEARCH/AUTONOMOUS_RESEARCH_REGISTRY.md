@@ -835,3 +835,9 @@ Current architecture state remains unchanged: governed deterministic/statistical
 Live read-only dry runs are consistent with the intended narrow scope: on the existing 2026-12-09 close date `reply_rate` remains k=0/n=25 with zero censored rows; on 2026-12-08 the six second-wave evidence rows are correctly invisible and n=19. No live ledger, closed result, preregistration or denominator semantics was rewritten.
 
 This is not architecture evidence, independent qualification, production authorization, neural-training justification or 500/20 credit. Delivered-send meaning, hard-bounce denominator interpretation, inbound original-arrival timestamps and the dual meaning of `stop_after` remain operator-gated questions. Focused verification: **112 passed in 30.02s**, plus adjacent Gate-1 regression **80 passed in 22.29s**; full suite **4013 passed, 2 skipped in 2477.10s** `[MEASURED]`. A same-session read-only adversarial re-review found no material defect remaining; this is defect review only, not independent qualification.
+
+## Gate-1 inbound arrival-provenance predeclaration (2026-12-14) `[NOT RUN]`
+
+`gate1-inbound-arrival-provenance-v1` is predeclared as a narrow measurement-infrastructure lane. The only approved question is whether valid server-reported IMAP `INTERNALDATE` can be preserved as day-level `observed_at` with explicit provenance while `known_at` remains ingestion time. Missing, malformed or future timestamps must fall back transparently; sender `Date` is not trusted; dropdir file mtime is not original-arrival proof. The lane is justified by append-only evidence history and is orthogonal to the unresolved delivered-send/`stop_after` semantics.
+
+This is not a synthetic experiment, architecture lane, external action, stop-rule redesign, real-evidence credit or neural-training justification. Failing fixture tests must be written before implementation.

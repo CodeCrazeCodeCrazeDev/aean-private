@@ -15,6 +15,15 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+## Gate-1 inbound arrival-provenance predeclaration (2026-12-14 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| lane selection | **predeclared; not started** | `gate1-inbound-arrival-provenance-v1` is narrowly justified because inbound ledgers are append-only and real replies have not yet created this evidence class; it is orthogonal to the operator-gated delivered-send/`stop_after` question `[REPO]` |
+| predeclared boundaries | **explicit** | valid IMAP `INTERNALDATE` may become server-reported day-level `observed_at`; `known_at` remains ingestion time; sender `Date` and dropdir file mtime are not trusted as original-arrival proof; no network/live polling, history rewrite, stop-rule reinterpretation, external action or evidence credit `[NOT RUN]` |
+| next action | **failing-first implementation** | write fixture tests for valid/missing/malformed/future INTERNALDATE, dropdir disclosure, sender-Date exclusion, idempotency and metric invariance before implementation `[NOT RUN]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)
 
 | Item | Status | Evidence |

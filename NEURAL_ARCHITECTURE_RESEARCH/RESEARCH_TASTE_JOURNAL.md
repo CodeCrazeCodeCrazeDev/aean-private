@@ -273,3 +273,17 @@ Adversarial static review then found additional measurement defects rather than 
 Research-taste lesson: the scientifically valuable move was to narrow the lane. A full temporal schema redesign, inbound-arrival reconstruction or unilateral reinterpretation of `stop_after` would have been larger, less certain and potentially history-altering. Good measurement infrastructure often looks like a small negative constraint: it prevents future self-deception without creating any new positive evidence.
 
 Boundary: IMAP/dropdir original message-arrival time remains unresolved because the sender Date header is untrusted, IMAP INTERNALDATE is not captured and dropdir file time is ingestion time. Delivered-send and hard-bounce denominator semantics remain operator-gated. This lane creates no real-evidence credit, architecture qualification, production change or justification for neural training.
+
+## 2026-12-14 — inbound arrival provenance predeclaration `[NOT RUN]`
+
+**Decision.** I am predeclaring `gate1-inbound-arrival-provenance-v1` as the next bounded Gate-1 measurement lane. This is not a synthetic experiment and not a semantic answer to the operator-gated delivered-send/`stop_after` question.
+
+**Why this outranks alternatives.** The temporal-provenance checkpoint explicitly left inbound original-arrival time unresolved. Nothing currently miscounts because censoring uses `known_at`, but the writer is about to matter: once real replies arrive, append-only evidence cannot be retroactively given truthful arrival provenance without corrections. Capturing server-reported IMAP `INTERNALDATE` now is a cheap negative constraint against future ordering/provenance self-deception. Waiting for operator disposition does not unblock this lane, because arrival provenance is orthogonal to denominator semantics.
+
+**Pre-implementation prediction.** Valid IMAP `INTERNALDATE` can be converted to day-level `observed_at` with `reported_by_source` provenance; missing, malformed or future values must fall back to processing date with explicit inferred provenance. Dropdir items should remain processing-date evidence because file mtime is copy/ingestion time, not original-arrival proof. Sender `Date` remains untrusted. Metric counts and live dry runs should not change because censoring still uses `known_at`.
+
+**Falsification.** The lane fails if a valid INTERNALDATE is not used or is mislabeled as directly observed; invalid/future timestamps are silently trusted; file mtime or sender Date is treated as original arrival; idempotency/watermark behavior regresses; fixture metric outputs or live dry-run counts change; or focused tests fail.
+
+**Rejected alternatives.** A broad temporal schema redesign is rejected as scope creep. Using sender Date is rejected because it is sender-controlled. Using dropdir file mtime is rejected because copy time is not arrival time. Deferring is possible but strictly more expensive under append-only history once real replies exist.
+
+**Boundary.** No network or live mailbox polling, no external communication, no history rewrite, no stop-rule reinterpretation, no intra-day ordering claim, no architecture evidence, no neural training, no production change and no 500/20 credit.

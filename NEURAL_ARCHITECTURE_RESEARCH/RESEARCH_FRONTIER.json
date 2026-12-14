@@ -2,15 +2,12 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "current_focus": {
-    "artifact_sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
-    "boundary": "measurement infrastructure only; no rewrite of live history, no stop-rule reinterpretation, no resolution of delivered-send semantics, no training/external action/production change/500/20 credit",
-    "implemented_deliverable": "close-time evidence censoring by known_at, correction-visibility censoring, receipt/submission/row-level observed-time provenance, writer idempotency/correction consistency and explicit non-authorizing censoring disclosures",
-    "lane": "gate1-temporal-provenance-repair-v1",
-    "measured_artifact": "data/gate1_temporal_provenance_repair_v1.json",
-    "measured_outcome": "focused suite 112 passed in 30.02s plus adjacent regression 80 passed in 22.29s; full suite 4013 passed, 2 skipped in 2477.10s; live read-only dry run reproduces n=25 on 2026-12-09 and shows n=19 with six censored evidence rows on 2026-12-08",
-    "next_deliverable": "commit/push the post-verification artifact metadata; then assess/predeclare the narrowly bounded inbound server-arrival provenance repair or preserve the external-evidence-blocked state",
-    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_FULL_SUITE_GREEN_NO_HISTORY_REWRITE",
-    "why_now": "temporal provenance and censoring were Gate-1 endpoint-validity prerequisites identified by the identifiability preflight"
+    "boundary": "no sender Date trust, no file-mtime-as-arrival claim, no network or live mailbox polling, no intra-day ordering, no history rewrite, no stop-rule reinterpretation, no external action, no real-evidence credit or architecture qualification",
+    "lane": "gate1-inbound-arrival-provenance-v1",
+    "next_deliverable": "write failing fixture tests first, implement the smallest writer/provider repair, run focused verification, then commit/push the measured artifact and registry update",
+    "predeclared_deliverable": "capture valid IMAP INTERNALDATE as day-granular server-reported observed_at, disclose processing-date fallbacks, keep dropdir ingestion provenance honest, and prove idempotency/metric invariance with fixture tests",
+    "status": "PREDECLARED_NOT_STARTED",
+    "why_now": "inbound evidence history is append-only; once real replies arrive, missing server-arrival provenance cannot be cleanly repaired without correction rows. The repair is orthogonal to the operator-gated delivered-send/stop_after semantics and does not manufacture synthetic experiments."
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -309,6 +306,16 @@
         "gate1-temporal-provenance-repair-v1"
       ],
       "status": "implemented_hardened_bounded_no_history_rewrite"
+    },
+    {
+      "boundary": "does not resolve delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering or operator disposition of the closed reply_rate result",
+      "question": "Can inbound reply/bounce/opt-out evidence preserve truthful transport-arrival provenance without trusting sender-controlled headers or altering metric outcomes?",
+      "question_id": "Q-INBOUND-001",
+      "rationale": "the temporal-provenance checkpoint left inbound original-arrival time as an explicit unresolved boundary; because venture ledgers are append-only, writer-time provenance must be repaired before real replies arrive",
+      "selected_experiments": [
+        "gate1-inbound-arrival-provenance-v1"
+      ],
+      "status": "predeclared_not_started"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",
@@ -327,5 +334,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T13:36:55.960926+00:00"
+  "updated_at": "2026-12-14T13:44:52.501949+00:00"
 }

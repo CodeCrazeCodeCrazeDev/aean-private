@@ -741,9 +741,36 @@
       },
       "status": "completed_hardened_bounded_measurement_infrastructure_full_suite_green",
       "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
+    },
+    {
+      "baselines": [
+        "processing-date observed_at for all inbound evidence",
+        "sender Date header (explicitly untrusted; not used)",
+        "dropdir file mtime (explicitly not original arrival)"
+      ],
+      "experiment_protocol": "gate1-inbound-arrival-provenance-v1",
+      "falsification_criteria": [
+        "valid INTERNALDATE is absent from observed_at or is mislabeled as directly observed",
+        "malformed/future INTERNALDATE is silently trusted or lacks disclosed fallback",
+        "dropdir file mtime or sender Date is treated as original arrival",
+        "watermark/idempotency behavior regresses or duplicate inbound evidence can be appended",
+        "existing fixture metric outputs or live dry-run counts change solely because of this provenance repair",
+        "focused regression tests fail"
+      ],
+      "hypothesis": "Inbound Gate-1 evidence can preserve server-reported message-arrival dates without trusting sender-controlled headers, changing metric outcomes, or rewriting history, while keeping knowledge-time censoring based on ingestion/known time.",
+      "hypothesis_id": "H-INBOUND-001",
+      "predeclared_prediction": "valid IMAP INTERNALDATE values will become day-granular observed_at evidence with reported_by_source observability provenance; missing, malformed or future transport timestamps will fall back to processing date with explicit inferred provenance; dropdir evidence will disclose ingestion-time provenance rather than treating file mtime as original arrival; existing metric counts and live dry runs will remain unchanged because censoring uses known_at",
+      "resource_budget": {
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "status": "predeclared_not_started",
+      "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T13:36:55.960926+00:00"
+  "updated_at": "2026-12-14T13:44:10.775240+00:00"
 }
