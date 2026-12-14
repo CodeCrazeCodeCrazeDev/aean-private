@@ -69,8 +69,23 @@ def test_valid_transport_arrival_date_is_reported_not_observed(env):
     assert basis["basis"] == "reported_by_source"
 
 
-@pytest.mark.parametrize("bad_arrival", ["not-a-date", "2999-01-01"])
-def test_invalid_or_future_arrival_date_falls_back_disclosed(env, bad_arrival):
+def test_ingestion_date_never_exceeds_ledger_local_day(env, monkeypatch):
+    """The ledger validator rejects future local known_at dates. Inbound
+    ingestion must use the same day basis even when UTC has rolled over."""
+    real_gmtime = time.gmtime
+    monkeypatch.setattr(inbound.time, "gmtime",
+                        lambda: real_gmtime(time.time() + 86400))
+    out = inbound.process(make_eml(body="utc local boundary reply"), env)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["known_at"] == time.strftime("%Y-%m-%d", time.localtime())
+
+
+@pytest.mark.parametrize("bad_arrival,expected_basis", [
+    ("not-a-date", "processing_date_fallback_invalid_imap_internaldate"),
+    ("2999-01-01", "processing_date_fallback_future_imap_internaldate")])
+def test_invalid_or_future_arrival_date_falls_back_disclosed(
+        env, bad_arrival, expected_basis):
     ctx = {**env, "transport": "imap", "arrival_at": bad_arrival,
            "arrival_time_basis": "imap_internaldate"}
     out = inbound.process(make_eml(body="invalid arrival " + bad_arrival),
@@ -79,8 +94,7 @@ def test_invalid_or_future_arrival_date_falls_back_disclosed(env, bad_arrival):
     ev = env["ws"].events[-1]
     assert ev["observed_at"] == inbound.today()
     basis = ev["fields"]["observed_time_basis"]
-    assert basis["value"] == (
-        "processing_date_fallback_invalid_imap_internaldate")
+    assert basis["value"] == expected_basis
     assert basis["basis"] == "inferred"
 
 
@@ -275,6 +289,54 @@ def test_reprocessed_message_cannot_double_count_reply(env):
     assert len(ev) == 1
 
 
+def test_distinct_idless_messages_are_not_silently_dropped(env):
+    """Malformed real mail can lack Message-ID. Byte-identical replays
+    should dedupe, but distinct ID-less replies must not collapse into
+    one degenerate source key."""
+    def idless(body):
+        return (f"From: friend@x.com\r\nTo: me@aean.dev\r\n"
+                f"Subject: re: question\r\n\r\n{body}").encode()
+    first_raw = idless("first idless reply")
+    second_raw = idless("second idless reply")
+    assert inbound.process(first_raw, env)["action"] == "evidence"
+    assert inbound.process(first_raw, env)["action"] == "duplicate"
+    assert inbound.process(second_raw, env)["action"] == "evidence"
+    ev = [e for e in env["ws"].events if e["kind"] == "evidence"]
+    assert len(ev) == 2
+    assert len({e["source_id"] for e in ev}) == 2
+    assert all(e["source_id"].startswith("mailbox:sha256:") for e in ev)
+
+
+def test_empty_message_id_messages_use_content_hash_fallback(env):
+    """A present-but-empty Message-ID is not a stable identity either."""
+
+    def empty_id(body):
+        return (f"From: friend@x.com\r\nTo: me@aean.dev\r\n"
+                f"Subject: re: question\r\nMessage-ID:\r\n\r\n"
+                f"{body}").encode()
+    first_raw = empty_id("first empty-id reply")
+    second_raw = empty_id("second empty-id reply")
+    assert inbound.process(first_raw, env)["action"] == "evidence"
+    assert inbound.process(first_raw, env)["action"] == "duplicate"
+    assert inbound.process(second_raw, env)["action"] == "evidence"
+    ev = [e for e in env["ws"].events if e["kind"] == "evidence"]
+    assert len(ev) == 2
+    assert len({e["source_id"] for e in ev}) == 2
+    assert all(e["source_id"].startswith("mailbox:sha256:") for e in ev)
+
+
+def test_unauthenticated_opt_out_cannot_suppress_unknown_address(env):
+    """Opt-out text is likewise attacker-controlled when the sender is
+    outside the consent-bearing contact book."""
+    raw = ("From: victim@example.com\r\nTo: me@aean.dev\r\n"
+           "Subject: re: question\r\nMessage-ID: <oo1@x>\r\n\r\n"
+           "unsubscribe").encode()
+    out = inbound.process(raw, env)
+    assert out["action"] == "none"
+    assert not env["contact_book"].is_suppressed("victim@example.com")
+    assert not [e for e in env["ws"].events if e["kind"] == "evidence"]
+
+
 def test_reprocessed_opt_out_does_not_duplicate_evidence(env):
     """Reprocessing an opt-out cannot append a second event: the first
     run's suppression makes the sender ineligible on the second run."""
@@ -325,6 +387,16 @@ def test_hard_bounce_text_suppresses_dead_address(env):
     out = inbound.process(make_text_bounce(), env)
     assert out["action"] == "suppressed"
     assert env["contact_book"].is_suppressed("friend@x.com")
+
+
+def test_unauthenticated_bounce_cannot_suppress_unknown_address(env):
+    """Bounce text is attacker-controlled input. It may update a known
+    contact's state, but it must not pre-seed suppression for an address
+    outside the consent-bearing contact book."""
+    out = inbound.process(make_text_bounce("victim@example.com"), env)
+    assert out["action"] == "none"
+    assert not env["contact_book"].is_suppressed("victim@example.com")
+    assert not [e for e in env["ws"].events if e["kind"] == "evidence"]
 
 
 def test_soft_bounce_never_suppresses(env):

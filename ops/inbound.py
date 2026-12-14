@@ -173,13 +173,23 @@ def _arrival_provenance(ctx: dict) -> tuple[str, str, str, str]:
                              and arrival <= known_day)
         except (TypeError, ValueError):
             valid_arrival = False
+    future_arrival = False
+    if isinstance(arrival, str) and arrival and not valid_arrival:
+        try:
+            parsed = date.fromisoformat(arrival)
+            future_arrival = (parsed.isoformat() == arrival
+                              and arrival > known_day)
+        except (TypeError, ValueError):
+            future_arrival = False
     if valid_arrival:
         return (arrival, known_day,
                 ctx.get("arrival_time_basis") or "transport_arrival_date",
                 "reported_by_source")
 
     if transport == "imap":
-        if arrival or ctx.get("arrival_time_error") == (
+        if future_arrival:
+            basis = "processing_date_fallback_future_imap_internaldate"
+        elif arrival or ctx.get("arrival_time_error") == (
                 "invalid_imap_internaldate"):
             basis = "processing_date_fallback_invalid_imap_internaldate"
         else:
@@ -208,7 +218,9 @@ def process(raw: bytes, ctx: dict) -> dict:
     text = extract_text(msg)
     kind = classify(msg, text)
     frm = email.utils.parseaddr(str(msg.get("From", "")))[1].lower()
-    source = ctx.get("uid") or msg.get("Message-ID") or "drop"
+    message_id = str(msg.get("Message-ID") or "").strip()
+    source = (ctx.get("uid") or message_id
+              or f"sha256:{hashlib.sha256(raw).hexdigest()[:16]}")
     raw_path = _store(private_dir, venture, "inbound-raw", raw, ".eml")
     observed_day, known_day, time_basis, time_basis_kind = \
         _arrival_provenance(ctx)
@@ -225,11 +237,12 @@ def process(raw: bytes, ctx: dict) -> dict:
             for r in _failed_recipients(msg, text):
                 addr = r["email"]
                 sender = book.eligibility(addr)
+                if not sender.get("ok"):
+                    continue
                 book.suppress(addr, "bounce",
                               detail=f"inbound {source}")
                 suppressed.append(addr)
-                if sender.get("ok") and ws is not None and \
-                        not _already_recorded(ws, source):
+                if ws is not None and not _already_recorded(ws, source):
                     ws.add_evidence(
                         f"Hard bounce: send to {sender['alias']} "
                         "undeliverable — address suppressed",
@@ -252,7 +265,9 @@ def process(raw: bytes, ctx: dict) -> dict:
 
     sender = book.eligibility(frm) if frm else {"ok": False}
     if kind == "opt_out":
-        if frm:
+        known_contact = (sender.get("ok") or
+                         sender.get("reason") == "suppressed")
+        if frm and known_contact:
             book.suppress(frm, "opt_out",
                           detail=f"inbound {source}")
         if sender.get("ok") and ws is not None:
@@ -269,7 +284,7 @@ def process(raw: bytes, ctx: dict) -> dict:
                         "known_at": known_day,
                         "source_id": f"mailbox:{source}"},
                         "observed_time_basis": dict(time_basis_field)})
-        out["action"] = "suppressed"
+        out["action"] = "suppressed" if known_contact else "none"
         return out
 
     # human — but only if we know them
@@ -323,7 +338,7 @@ def process(raw: bytes, ctx: dict) -> dict:
 
 
 def today() -> str:
-    return time.strftime("%Y-%m-%d", time.gmtime())
+    return date.today().isoformat()
 
 
 def poll_dropdir(ctx: dict) -> list[dict]:

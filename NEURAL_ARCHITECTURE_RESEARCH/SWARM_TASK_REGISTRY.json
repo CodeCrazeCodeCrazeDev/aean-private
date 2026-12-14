@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "f1c332379277f2423aebdf98c2defad6f734bb9fb00bfdae5a767e4873025f53",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_inbound_checkpoint"
+          "sha256": "ac68f7ac8a8bd8d4f1145a788f38bc7d4d544549233de7a0da65d2e8b65e4a78",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_inbound_postcommit_hardening"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3406,8 +3406,8 @@
       "evidence_artifacts": [
         {
           "path": "data/gate1_inbound_arrival_provenance_v1.json",
-          "sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
-          "state": "implemented_hardened_measurement_infrastructure"
+          "sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
+          "state": "implemented_post_commit_hardened_measurement_infrastructure"
         }
       ],
       "experiment_configuration": {
@@ -3425,17 +3425,22 @@
         "date granularity cannot represent intra-day ordering",
         "does not resolve delivered-send or hard-bounce denominator semantics",
         "same-session implementation/review is not independent scientific qualification",
-        "persistent per-UID fetch failure stalls without dedicated dead-letter observability"
+        "persistent per-UID fetch failure stalls without dedicated dead-letter observability",
+        "a spoofed bounce naming an already eligible contact can still suppress that contact because transport mail does not authenticate bounce provenance",
+        "in UTC-negative timezones a valid UTC INTERNALDATE day can be later than the local ingestion day and falls back rather than violating date-only observed_at<=known_at ordering",
+        "content-hash fallback dedupes byte-identical malformed messages, not semantically identical messages with altered formatting",
+        "a spoofed opt-out naming an already eligible contact can still suppress that contact because transport mail does not authenticate sender identity"
       ],
       "measured_result": {
         "failing_first": "9 failed, 21 passed before implementation in tests/test_inbound.py",
-        "focused_tests": "109 passed in 45.93s",
+        "focused_tests": "131 passed in 58.57s",
         "full_suite": "not rerun for this lane; not claimed",
-        "inbound_tests": "35 passed in 11.31s",
+        "inbound_tests": "40 passed in 17.34s",
         "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
         "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
         "metric_invariance": "confirmed on live read-only dry runs",
-        "post_repair_adversarial_review": "no material defect remaining"
+        "post_commit_hardening": "UTC/local ingestion-date crash window, unknown-address bounce/opt-out suppression poisoning, and degenerate missing/empty Message-ID dedupe keys repaired; final hardened suites green",
+        "post_repair_adversarial_review": "initial no-material-defect claim was falsified after commit; three defects were repaired and regression-tested"
       },
       "random_seeds": {
         "policy": "deterministic fixtures only; no stochastic training or sampling"
@@ -3451,7 +3456,7 @@
         "paid_credits": false,
         "training": "none"
       },
-      "state": "completed_hardened_bounded_measurement_infrastructure_no_history_rewrite",
+      "state": "completed_post_commit_hardened_bounded_measurement_infrastructure_no_history_rewrite",
       "task_id": "T-20261214-gate1-inbound-arrival-provenance",
       "worker_ids": [
         "W10",

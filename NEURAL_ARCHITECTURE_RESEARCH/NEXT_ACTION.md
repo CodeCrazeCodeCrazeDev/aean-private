@@ -8,7 +8,7 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 ## Gate-1 inbound arrival-provenance checkpoint (2026-12-14 UTC)
 
-`gate1-inbound-arrival-provenance-v1` is implemented as bounded measurement infrastructure. Artifact `data/gate1_inbound_arrival_provenance_v1.json` sha256 `7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea`. Valid server-reported IMAP `INTERNALDATE` is now preserved as UTC-day `observed_at` with `reported_by_source` provenance; `known_at` remains ingestion time; invalid/missing/future timestamps use disclosed processing-date fallbacks; dropdir evidence honestly discloses ingestion time; sender `Date` and file mtime are not trusted. Malformed/extreme server timestamps and malformed fetch responses fail closed without silently skipping a UID through the watermark. Focused verification: **109 passed in 45.93s**; inbound suite **35 passed in 11.31s** `[MEASURED]`.
+`gate1-inbound-arrival-provenance-v1` is implemented and post-commit hardened as bounded measurement infrastructure. Artifact `data/gate1_inbound_arrival_provenance_v1.json` sha256 `44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd`. Valid server-reported IMAP `INTERNALDATE` is now preserved as UTC-day `observed_at` with `reported_by_source` provenance; `known_at` remains local ingestion time aligned with the ledger validator; invalid, missing and future timestamps use distinct disclosed processing-date fallbacks; dropdir evidence honestly discloses ingestion time; sender `Date` and file mtime are not trusted. Malformed/extreme server timestamps and malformed fetch responses fail closed without silently skipping a UID through the watermark. Post-commit adversarial hardening repaired the UTC/local ingestion-date crash window, unknown-address bounce/opt-out suppression poisoning and missing/empty-Message-ID degenerate dedupe keys. Focused verification: **131 passed in 58.57s**; inbound suite **40 passed in 17.34s** `[MEASURED]`.
 
 Live read-only dry runs are unchanged: `reply_rate` remains k=0/n=25 with zero censored rows on 2026-12-09 and n=19 with six censored rows on 2026-12-08. This lane does not resolve delivered-send/hard-bounce denominator semantics, intra-day ordering, dropdir original-arrival time or the dual meaning of `stop_after`.
 
@@ -20,7 +20,7 @@ Live read-only dry runs are unchanged: `reply_rate` remains k=0/n=25 with zero c
 
 Live read-only dry runs: `reply_rate` remains k=0/n=25 on 2026-12-09 with zero censored rows; one day earlier the second-wave rows are hidden and n=19 with six censored rows. This does **not** validate or invalidate the preregistered delivered-send stop rule, rewrite the closed result, or disposition hard-bounce denominator semantics.
 
-**Historical continuation state:** the post-verification metadata update was committed as `2130d10`; the inbound server-arrival lane was then predeclared as `d2b452b` and implemented as `0d1b445`. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat these infrastructure repairs as architecture evidence.
+**Historical continuation state:** the post-verification metadata update was committed as `2130d10`; the inbound server-arrival lane was then predeclared as `d2b452b` and implemented as `0d1b445` and then hardened after post-commit adversarial review. Do not redesign stop rules unilaterally, do not reopen pricing/ranker endpoints, and do not treat these infrastructure repairs as architecture evidence.
 
 ## Identifiability-preflight checkpoint (2026-12-14 EAT)
 

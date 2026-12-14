@@ -19,11 +19,11 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 | Item | Status | Evidence |
 |---|---|---|
-| transport-arrival provenance | **implemented** | valid IMAP `INTERNALDATE` becomes UTC-day `observed_at` with `observed_time_basis=imap_internaldate` and `reported_by_source` field provenance; `known_at` remains ingestion time `[MEASURED]` |
-| fallback and trust boundaries | **implemented fail-closed** | invalid/missing/future INTERNALDATE falls back with explicit inferred provenance; dropdir discloses processing time; sender `Date` and file mtime are not trusted; extreme/malformed server timestamps do not crash or silently skip mailbox batches `[MEASURED]` |
+| transport-arrival provenance | **implemented + hardened** | valid IMAP `INTERNALDATE` becomes UTC-day `observed_at` with `observed_time_basis=imap_internaldate` and `reported_by_source` field provenance; `known_at` remains ingestion time `[MEASURED]` |
+| fallback and trust boundaries | **implemented fail-closed** | invalid/missing/future INTERNALDATE falls back with explicit inferred provenance; dropdir discloses processing time; sender `Date` and file mtime are not trusted; extreme/malformed server timestamps do not crash or silently skip mailbox batches; unknown-address bounce/opt-out suppression poisoning and degenerate missing/empty Message-ID dedupe keys are blocked `[MEASURED]` |
 | live metric invariance | **measured** | dry-run `reply_rate` unchanged: n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08 `[MEASURED]` |
-| verification | **focused green** | Gate-1 inbound/metric selection **109 passed in 45.93s**; inbound suite **35 passed in 11.31s**; full suite not rerun for this lane and not claimed `[MEASURED]` |
-| unresolved semantics | **operator-gated / residual** | delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering, dropdir original-arrival time and `stop_after` semantics remain unresolved; persistent per-UID fetch stalls fail closed but lack dedicated dead-letter observability `[REPO]` |
+| verification | **focused green** | Gate-1 inbound/metric selection **131 passed in 58.57s**; inbound suite **40 passed in 17.34s**; full suite not rerun for this lane and not claimed `[MEASURED]` |
+| unresolved semantics | **operator-gated / residual** | delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering, dropdir original-arrival time and `stop_after` semantics remain unresolved; persistent per-UID fetch stalls fail closed but lack dedicated dead-letter observability; spoofed transport mail can still suppress already eligible contacts because bounce/sender identity is not authenticated `[REPO]` |
 | qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
 
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)

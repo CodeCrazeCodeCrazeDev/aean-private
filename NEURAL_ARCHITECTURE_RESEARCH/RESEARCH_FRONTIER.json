@@ -2,14 +2,14 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "current_focus": {
-    "artifact_sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
+    "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
     "boundary": "measurement infrastructure only; no network/live polling, history rewrite, intra-day ordering claim, stop-rule reinterpretation, external action, architecture evidence or real-evidence credit",
-    "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips",
+    "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips; post-commit hardening aligns ingestion known_at with the ledger local-day validator, blocks unknown-address bounce/opt-out suppression poisoning, and content-hashes missing or empty Message-ID dedupe keys",
     "lane": "gate1-inbound-arrival-provenance-v1",
     "measured_artifact": "data/gate1_inbound_arrival_provenance_v1.json",
-    "measured_outcome": "focused Gate-1 selection 109 passed in 45.93s; inbound suite 35 passed in 11.31s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
-    "next_deliverable": "commit/push this measured checkpoint; then do not redesign delivered-send/stop_after semantics unilaterally\u2014await operator disposition or preserve the external-evidence-blocked state",
-    "status": "MEASUREMENT_INFRASTRUCTURE_IMPLEMENTED_NO_HISTORY_REWRITE",
+    "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
+    "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
+    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
     "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
@@ -311,16 +311,16 @@
       "status": "implemented_hardened_bounded_no_history_rewrite"
     },
     {
-      "artifact_sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
+      "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
       "boundary": "does not resolve delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering or operator disposition of the closed reply_rate result",
-      "measured_outcome": "INTERNALDATE is captured as server-reported UTC-day evidence time with explicit fallbacks; metric outcomes and live dry-run counts unchanged; malformed server inputs fail closed without silent watermark skips",
+      "measured_outcome": "INTERNALDATE is captured as server-reported UTC-day evidence time with explicit invalid/missing/future fallbacks; metric outcomes and live dry-run counts unchanged; malformed server inputs fail closed without silent watermark skips; post-commit hardening repaired the UTC/local ingestion-date crash window, unknown-address bounce/opt-out suppression poisoning and degenerate missing/empty Message-ID dedupe keys",
       "question": "Can inbound reply/bounce/opt-out evidence preserve truthful transport-arrival provenance without trusting sender-controlled headers or altering metric outcomes?",
       "question_id": "Q-INBOUND-001",
       "rationale": "the temporal-provenance checkpoint left inbound original-arrival time as an explicit unresolved boundary; because venture ledgers are append-only, writer-time provenance must be repaired before real replies arrive",
       "selected_experiments": [
         "gate1-inbound-arrival-provenance-v1"
       ],
-      "status": "implemented_bounded_no_history_rewrite"
+      "status": "implemented_hardened_bounded_no_history_rewrite"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",

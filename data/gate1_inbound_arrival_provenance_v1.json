@@ -9,7 +9,25 @@
       "mid-batch fetch failure could be silently skipped by watermark advancement",
       "byte-equality fallback could mis-pair identical literals"
     ],
-    "post_repair_review": "same-session read-only re-review found no material defect remaining; this is defect review, not independent scientific qualification"
+    "post_commit_hardening": {
+      "accepted_residuals": [
+        "a spoofed bounce naming an already eligible contact can still suppress that contact because email transport does not authenticate bounce provenance; removing automatic suppression for known contacts would be a broader operator-gated design change",
+        "persistent per-UID fetch failure stalls later mail without dedicated dead-letter observability",
+        "content-hash fallback dedupes byte-identical replays, not semantically identical messages with altered formatting"
+      ],
+      "failing_first": "3 failed, 35 deselected in tests/test_inbound.py for the three added regression tests before repair",
+      "material_findings_repaired": [
+        "UTC-based ingestion known_at could exceed the ledger local-day validator during the daily negative-timezone window, causing evidence writes to fail while the IMAP watermark still advanced",
+        "attacker-controlled bounce text could pre-seed suppression for an address outside the consent-bearing contact book",
+        "messages with neither transport UID nor Message-ID collapsed into the degenerate source key drop, silently suppressing later distinct replies as duplicates",
+        "present-but-empty Message-ID headers still produced the degenerate drop fallback until whitespace-only IDs were rejected",
+        "attacker-controlled opt-out text could also pre-seed suppression for an address outside the consent-bearing contact book"
+      ],
+      "repair_verification": "3 targeted tests passed in 2.27s after initial repair; final inbound suite 40 passed in 17.34s; focused Gate-1 selection 131 passed in 58.57s",
+      "superseded_measurement_artifact_sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
+      "trigger": "read-only adversarial audit after commit 0d1b445; defect review only, not independent scientific qualification"
+    },
+    "post_repair_review": "the initial same-session claim of no remaining material defect was superseded by the post-commit audit below; this artifact now records the additional hardening rather than preserving that overclaim"
   },
   "boundaries": {
     "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
@@ -25,18 +43,22 @@
     "training": "none"
   },
   "changed_file_sha256": {
-    "ops/inbound.py": "7e5083ca1616250d785e968b48947ac9b6cce9ecf0e5d44a5e6a67c88709ab5b",
+    "ops/inbound.py": "a5c4fd62d4cb058219bd72661734abc3820ecafb78363802a0ff0c63c6a989fc",
     "ops/providers/mailbox_imap.py": "aae5be81714dc331fbcc56ec7d1f7bc411c5455def748bdb40acf444c46e7fe6",
-    "tests/test_inbound.py": "229d716cd7de692458bd56425c08cb27076c7a83eecf6b533d005d457aee4100"
+    "tests/test_inbound.py": "c532b5b561b7de2f225faf0e9c1b1258b81cc3410aaba101a3db817747244f86"
   },
-  "generated_at_utc": "2026-12-14T14:10:50.608825+00:00",
+  "generated_at_utc": "2026-12-14T14:39:47.576829+00:00",
   "implementation": {
     "dropdir": "uses processing date with dropdir_processing_date_original_arrival_unavailable; file mtime is not treated as original-arrival evidence",
-    "future_arrival_date": "rejected as evidence time and falls back with invalid-timestamp disclosure",
-    "invalid_or_missing_imap_internaldate": "falls back to processing date with explicit inferred observed_time_basis distinguishing invalid from missing metadata",
-    "known_at": "always the local ingestion/processing UTC day; knowledge-time metric censoring is unchanged",
+    "future_arrival_date": "rejected as evidence time and falls back with distinct future-timestamp disclosure",
+    "idless_message_dedupe": "when transport UID is absent and Message-ID is missing or whitespace-empty, the source key falls back to a sha256 content fingerprint so byte-identical replays dedupe without collapsing distinct malformed messages",
+    "invalid_or_missing_imap_internaldate": "falls back to processing date with explicit inferred observed_time_basis distinguishing invalid, missing and future metadata",
+    "known_at": "always the local ingestion/processing calendar day used by the VentureWorkspace future-date validator; knowledge-time metric censoring is unchanged",
     "sender_date_header": "not parsed or trusted",
     "server_robustness": "extreme INTERNALDATE overflow/underflow is invalid rather than batch-crashing; nonnumeric SEARCH tokens are ignored; malformed fetch responses stop the batch before watermark advancement can silently skip a UID",
+    "timezone_ordering_fallback": "if the UTC INTERNALDATE day is later than the local ingestion day, the date-only schema cannot represent the ordering and the timestamp fails closed to processing-date fallback rather than violating observed_at<=known_at",
+    "unauthenticated_bounce_guard": "bounce-derived suppression is limited to recipients already present and eligible in the consent-bearing contact book; unknown parsed recipients cannot be pre-seeded into the suppression list",
+    "unauthenticated_opt_out_guard": "opt-out-derived suppression is likewise limited to known or already suppressed contacts; unknown sender-controlled text cannot pre-seed suppression for outside addresses",
     "valid_imap_internaldate": "converted to the UTC calendar day and written as observed_at with observed_time_basis=imap_internaldate and field basis reported_by_source"
   },
   "predeclaration": {
@@ -52,17 +74,23 @@
     "dropdir original-arrival time remains unavailable",
     "operator-gated delivered-send and hard-bounce denominator semantics remain unresolved",
     "no real mailbox, network, personal-data or live-provider test was used",
-    "date granularity means a same-day later instant cannot be ordered"
+    "date granularity means a same-day later instant cannot be ordered",
+    "a spoofed bounce naming an already eligible contact can still suppress that contact because email transport does not authenticate bounce provenance",
+    "in UTC-negative timezones a valid UTC INTERNALDATE day can be later than the local ingestion day; that ordering-inconsistent case falls back to processing date because the date-only schema cannot represent it safely",
+    "content-hash fallback is byte identity, not semantic message identity",
+    "a spoofed opt-out naming an already eligible contact can still suppress that contact because email transport does not authenticate sender identity; removing automatic opt-out suppression for known contacts would be a broader operator-gated design change"
   ],
-  "status": "implemented_bounded_measurement_infrastructure_no_history_rewrite",
+  "status": "implemented_hardened_bounded_measurement_infrastructure_no_history_rewrite",
   "verification": {
-    "compile": "python -m py_compile ops/inbound.py ops/providers/mailbox_imap.py tests/test_inbound.py passed",
+    "compile": "python -m py_compile ops/inbound.py ops/providers/mailbox_imap.py tests/test_inbound.py passed after final hardening",
     "failing_first_before_implementation": "9 failed, 21 passed in tests/test_inbound.py, matching the predeclared missing provenance/interface behavior",
-    "final_inbound_suite": "35 passed in 11.31s",
-    "focused_gate1_selection": "109 passed in 45.93s across inbound, sync_inbound, metrics_tick, venture_metric_close, validation reply ingest and landing waitlist tests",
+    "final_inbound_suite": "40 passed in 17.34s after hardening",
+    "focused_gate1_selection": "131 passed in 58.57s across metrics_tick, venture_metric_close, landing_waitlist, learning_readiness, validation_reply_ingest and inbound tests after hardening",
     "full_suite": "not rerun for this lane; prior full suite immediately before the lane was 4013 passed, 2 skipped in 2477.10s and is not claimed as post-lane verification",
-    "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
-    "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
-    "metric_invariance": "live dry-run counts are unchanged because knowledge-time censoring and metric selectors are unchanged"
+    "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true after final hardening",
+    "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true after final hardening",
+    "metric_invariance": "live dry-run counts are unchanged because knowledge-time censoring and metric selectors are unchanged",
+    "post_commit_hardening_failing_first": "3 failed, 35 deselected in tests/test_inbound.py before repair",
+    "post_commit_hardening_targeted": "3 passed, 35 deselected in 2.27s after repair"
   }
 }
