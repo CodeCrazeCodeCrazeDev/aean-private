@@ -3217,6 +3217,7 @@
         "operator disposition remains external and approval-gated"
       ],
       "measured_result": {
+        "commit": "8485d46",
         "focused_verification": "134 passed",
         "full_suite": "not yet completed for this checkpoint",
         "live_scan": {
@@ -3255,7 +3256,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_descriptive_disclosure_focused_verified_pending_commit",
+      "state": "completed_descriptive_disclosure_focused_verified_committed_no_full_suite",
       "task_id": "T-20261214-metric-denominator-dependency-disclosure",
       "worker_ids": [
         "W10",
