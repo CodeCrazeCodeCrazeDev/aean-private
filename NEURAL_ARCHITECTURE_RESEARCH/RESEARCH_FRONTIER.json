@@ -2,14 +2,14 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "current_focus": {
-    "artifact_sha256": "36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2",
+    "artifact_sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
     "boundary": "measurement infrastructure only; no rewrite of live history, no stop-rule reinterpretation, no resolution of delivered-send semantics, no training/external action/production change/500/20 credit",
     "implemented_deliverable": "close-time evidence censoring by known_at, correction-visibility censoring, receipt/submission/row-level observed-time provenance, writer idempotency/correction consistency and explicit non-authorizing censoring disclosures",
     "lane": "gate1-temporal-provenance-repair-v1",
     "measured_artifact": "data/gate1_temporal_provenance_repair_v1.json",
-    "measured_outcome": "focused suite 112 passed in 30.02s plus adjacent regression 80 passed in 22.29s; live read-only dry run reproduces n=25 on 2026-12-09 and shows n=19 with six censored evidence rows on 2026-12-08",
-    "next_deliverable": "commit/push the final artifact and hardening metadata; then either address operator-gated stop-rule/denominator disposition or preserve the external-evidence-blocked state without manufacturing synthetic experiments",
-    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
+    "measured_outcome": "focused suite 112 passed in 30.02s plus adjacent regression 80 passed in 22.29s; full suite 4013 passed, 2 skipped in 2477.10s; live read-only dry run reproduces n=25 on 2026-12-09 and shows n=19 with six censored evidence rows on 2026-12-08",
+    "next_deliverable": "commit/push the post-verification artifact metadata; then assess/predeclare the narrowly bounded inbound server-arrival provenance repair or preserve the external-evidence-blocked state",
+    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_FULL_SUITE_GREEN_NO_HISTORY_REWRITE",
     "why_now": "temporal provenance and censoring were Gate-1 endpoint-validity prerequisites identified by the identifiability preflight"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
@@ -288,7 +288,7 @@
       "status": "methodology_spec_adopted_retrospective_desk_check_only"
     },
     {
-      "artifact_sha256": "36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2",
+      "artifact_sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
       "boundary": "does not resolve relative stop-rule semantics, delivered-send denominator meaning, inbound original-arrival timestamps or operator disposition of the closed reply_rate result",
       "measured_outcome": "backdated closes censor evidence rows by known_at; writers preserve observed-time provenance; adversarial hardening prevents pre-send reply dates, superseded-send qualification and waitlist crash-window double counting; live dry-run count is unchanged on the close date but correctly censors six second-wave evidence rows one day earlier",
       "question": "Can Gate-1 metric computation avoid counting evidence that was not knowable at the stated measurement date while preserving append-only history?",
@@ -327,5 +327,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T12:50:28.522166+00:00"
+  "updated_at": "2026-12-14T13:36:55.960926+00:00"
 }

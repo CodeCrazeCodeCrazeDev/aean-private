@@ -70,7 +70,7 @@
     "tests/test_validation_reply_ingest.py": "a036627b0d08b92f952f37ed41650b271e800215a88525bbbf0332c87d7198a5",
     "tests/test_venture_metric_close.py": "ec041159e1eb9d71fae9beab195bbdbe31230900d73ece1e12785ccfbd0ae0c6"
   },
-  "checkpoint_integrity_note": "The intermediate commit captured most repair work before final adversarial hardening and before this artifact was force-added; because data/* is gitignored, the artifact itself was absent. The follow-up checkpoint preserves that history and adds the final artifact plus remaining hardening tests/metadata.",
+  "checkpoint_integrity_note": "The intermediate commit 03d13862e9c5b145632aea3daecbf14ba02612a0 captured most repair work before final adversarial hardening and before this artifact was force-added; because data/* is gitignored, the artifact itself was absent. Hardening commit 08e6d363960507482b37f0bbdf2d55cea8bb37b5 preserved that history and added the artifact plus remaining hardening tests/metadata. This artifact update records post-commit full-suite verification metadata only; it does not alter the measured repair semantics.",
   "defects_repaired": [
     {
       "defect": "registry and legacy metric closes could use evidence known after a backdated observed_at measurement cutoff",
@@ -117,7 +117,7 @@
     "MEASURED",
     "REPO"
   ],
-  "generated_at_utc": "2026-12-14T12:44:51.791166+00:00",
+  "generated_at_utc": "2026-12-14T13:35:08.164360+00:00",
   "intermediate_checkpoint_commit": "03d13862e9c5b145632aea3daecbf14ba02612a0",
   "live_readonly_measurements": [
     {
@@ -154,9 +154,10 @@
     "core_temporal_result": "70 passed in 16.67s",
     "focused_result": "112 passed in 30.02s",
     "focused_suite": "python -m pytest tests/test_metrics_tick.py tests/test_venture_metric_close.py tests/test_landing_waitlist.py tests/test_learning_readiness.py tests/test_validation_reply_ingest.py tests/test_inbound.py -q --timeout 180",
-    "full_suite": "not run to completion for the final repair state; not claimed",
-    "git_diff_check": "not yet rerun after adversarial-review repairs",
+    "full_suite": "4013 passed, 2 skipped in 2477.10s (0:41:17); run after the final code/test hardening state, before this verification-metadata-only artifact update",
+    "git_diff_check": "metadata-only artifact update; final whitespace check is performed at commit time and is not embedded self-referentially",
     "live_dry_run_commands_read_only": true,
+    "post_commit_adversarial_rereview": "read-only re-review found no material defect remaining; residual limits are operator-asserted known_at, alias-granular date ordering, partial receipt-corruption absorbance, nonatomic multi-row writes and missing original transport timestamps",
     "registry_tests": "8 passed in 5.31s (research swarm/dependency graph)",
     "validators": "research swarm registry, research dependency graph, full-system architecture, constitution and program status green"
   }

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "263eefb6047432efe147998d02298fbfb4242ba9bd4c0184ab00d3192a93d08d",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_hardening"
+          "sha256": "194cd07e5486342ce1a299cc89056f181cec58b2db58f30a4fb290122e27438b",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_temporal_full_suite_verification"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3335,8 +3335,8 @@
       "evidence_artifacts": [
         {
           "path": "data/gate1_temporal_provenance_repair_v1.json",
-          "sha256": "36983b7958aa1e8d62511f0f75d23958ba3e539205a0601cb74e21c5f50133b2",
-          "state": "implemented_hardened_measurement_infrastructure_artifact_tracked_followup"
+          "sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
+          "state": "implemented_hardened_measurement_infrastructure_post_verification_metadata"
         }
       ],
       "experiment_configuration": {
@@ -3359,9 +3359,11 @@
         "adjacent_regression": "80 passed in 22.29s",
         "adversarial_hardening": "pre-send reply dates rejected; superseded sends do not qualify aliases; ambiguous active replies fail closed; waitlist retry remains idempotent; invalid receipt times use disclosed sync-date fallback; malformed close/stop dates fail closed",
         "focused_tests": "112 passed in 30.02s",
+        "full_suite": "4013 passed, 2 skipped in 2477.10s (0:41:17)",
         "history_rewrite": "none",
         "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
         "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
+        "post_commit_adversarial_rereview": "no material defect remaining; minor residual limits disclosed",
         "training": "none"
       },
       "random_seeds": {
@@ -3381,7 +3383,7 @@
         "production_changes": false,
         "training": "none"
       },
-      "state": "completed_hardened_bounded_measurement_infrastructure_no_history_rewrite",
+      "state": "completed_hardened_bounded_measurement_infrastructure_full_suite_green_no_history_rewrite",
       "task_id": "T-20261214-gate1-temporal-provenance-repair",
       "worker_ids": [
         "W10",
@@ -3389,7 +3391,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-14T12:50:28.522166+00:00",
+  "updated_at": "2026-12-14T13:36:55.960926+00:00",
   "workers": [
     {
       "active_task": null,
