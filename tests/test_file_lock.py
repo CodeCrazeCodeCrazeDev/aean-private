@@ -183,6 +183,28 @@ def test_send_state_cas_never_loses_an_update(tmp_path):
     assert send_guard.sends_today(str(private), now=now) == 9
 
 
+def test_send_state_replace_retries_transient_windows_lock(
+        tmp_path, monkeypatch):
+    """Windows sharing violations can be brief when a reader overlaps
+    replace; a transient failure must not lose the safety-cap update."""
+    private = tmp_path / "private"
+    private.mkdir()
+    real_replace = os.replace
+    failures = []
+
+    def flaky_replace(src, dst):
+        if not failures:
+            failures.append((src, dst))
+            raise PermissionError(5, "Access is denied")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", flaky_replace)
+    now = time.time() - 5
+    send_guard.note_send(str(private), now=now)
+    assert failures
+    assert send_guard.sends_today(str(private), now=now) == 1
+
+
 def test_journal_append_fails_closed_on_foreign_tail(tmp_path):
     # HashChainJournal had no snapshot guard at all: a second object
     # appending in between corrupted seq/previous_hash silently. Now the

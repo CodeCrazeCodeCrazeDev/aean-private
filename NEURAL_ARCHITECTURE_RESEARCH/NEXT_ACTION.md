@@ -65,15 +65,28 @@ causal proof or outreach authorization. Fixture tests verify late replies,
 open upstream state, selector mismatch and superseded-correction exclusion;
 focused verification is **134 passed** `[MEASURED]`.
 
-**Next executable action after this checkpoint:** run full repository
-verification on the committed tree or document the concrete blocker, then select
-the next legitimate research/hardening lane. The leading candidate remains
-predeclaration of `econ-price-semantics-repair-v1` only if it is scoped as a
-fresh simulator-semantics repair experiment rather than another valuation-ranker
-probe on one semantics arm. Do not reopen settlement-lag, ordering-endpoint,
-scan-repair, synthetic probe-adoption or one-step temporal tuning lanes. Preserve
-the evidence-blocked state unless a genuinely new predeclared bottleneck appears;
-external dataset/reviewer gates remain the critical path.
+**Full-suite regression outcome and correction of a stale frontier note.**
+Full repository verification at `8485d4606667d8516cacb1fbdc1d86fa7c239b3c`
+completed **3993 passed, 2 skipped, 1 failed**; no pass is claimed. The single
+failure was the Windows send-state CAS race in
+`tests/test_file_lock.py::test_send_state_cas_never_loses_an_update`. The repair
+in this checkpoint serializes safety-cap read-modify-write under `file_lock` and
+retries transient Windows sharing violations. The earlier "leading candidate"
+sentence was stale: `econ-price-semantics-repair-validation-v1` and
+`econ-price-repair-sensitivity-v2` are already measured, and pricing endpoints
+remain closed as single-arm evidence. Do not predeclare another valuation-ranker
+or pricing endpoint merely because it is cheap.
+
+**Next executable action after this checkpoint:** commit this safety-cap repair,
+rerun full repository verification, then decide whether any non-redundant lane
+clears the evidence bar. Three read-only scouts found no legitimate synthetic
+causal/mechanism follow-up; sensitivity-aware ranker attribution is low-value
+unless a future learned candidate exists; temporal metric censoring is a real
+Gate-1 measurement gap but is blocked on observed-at provenance and the dual
+meaning of `stop_after`. Preserve the evidence-blocked state rather than
+manufacturing synthetic experiments; external dataset/reviewer gates remain the
+critical path. Do not reopen settlement-lag, ordering-endpoint, scan-repair,
+synthetic probe-adoption or one-step temporal tuning lanes.
 
 ## Activation critical path (2026-12-13 UTC)
 

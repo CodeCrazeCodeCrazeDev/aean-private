@@ -103,12 +103,34 @@ def _state_path(private_dir: str) -> str:
     return os.path.join(private_dir, STATE_FILE)
 
 
-def _state(private_dir: str) -> dict:
+def _read_state_unlocked(private_dir: str) -> dict:
     try:
         with open(_state_path(private_dir), encoding="utf-8") as f:
             return json.load(f)
     except (OSError, json.JSONDecodeError):
         return {}
+
+
+def _write_state_unlocked(private_dir: str, state: dict):
+    tmp = _state_path(private_dir) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    for attempt in range(20):
+        try:
+            os.replace(tmp, _state_path(private_dir))
+            break
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(min(0.05, 0.005 * (attempt + 1)))
+    fsync_dir(private_dir)
+
+
+def _state(private_dir: str) -> dict:
+    with file_lock(_state_path(private_dir)):
+        return _read_state_unlocked(private_dir)
 
 
 def _save_state(private_dir: str, state: dict,
@@ -119,13 +141,7 @@ def _save_state(private_dir: str, state: dict,
                 file_snapshot(_state_path(private_dir)) != expected:
             raise RuntimeError(
                 "send state changed on disk since read — retry")
-        tmp = _state_path(private_dir) + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(state, f)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, _state_path(private_dir))
-        fsync_dir(private_dir)
+        _write_state_unlocked(private_dir, state)
 
 
 def sends_today(private_dir: str, now: float | None = None) -> int:
@@ -141,11 +157,17 @@ def note_send(private_dir: str, now: float | None = None):
     """Called by the executor after a live send (any result)."""
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
-    snap = file_snapshot(_state_path(private_dir))
-    st = _state(private_dir)
-    st.setdefault(day, {})["n"] = int(st.get(day, {}).get("n", 0)) + 1
-    st["last_send_at"] = now
-    _save_state(private_dir, st, expected=snap)
+    os.makedirs(private_dir, exist_ok=True)
+    path = _state_path(private_dir)
+    with file_lock(path):
+        snap = file_snapshot(path)
+        st = _read_state_unlocked(private_dir)
+        st.setdefault(day, {})["n"] = int(st.get(day, {}).get("n", 0)) + 1
+        st["last_send_at"] = now
+        if file_snapshot(path) != snap:
+            raise RuntimeError(
+                "send state changed on disk since read — retry")
+        _write_state_unlocked(private_dir, st)
 
 
 def cap_status(private_dir: str, now: float | None = None) -> dict:
