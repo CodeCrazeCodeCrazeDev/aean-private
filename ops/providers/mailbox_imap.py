@@ -10,6 +10,67 @@ from __future__ import annotations
 
 import imaplib
 import os
+import re
+from datetime import datetime, timedelta, timezone
+
+_INTERNALDATE_RE = re.compile(
+    r'INTERNALDATE\s+"([^"\r\n]+)"', re.IGNORECASE)
+_IMAP_DATE_RE = re.compile(
+    r"^(\d{1,2})-([A-Za-z]{3})-(\d{4}) "
+    r"(\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})$")
+_MONTHS = {name: index + 1 for index, name in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun",
+     "jul", "aug", "sep", "oct", "nov", "dec"))}
+
+
+def parse_internaldate(header: bytes | str | None) -> tuple[str | None, str]:
+    """Parse an IMAP INTERNALDATE response fragment to (UTC day, status).
+
+    The timestamp is server-reported metadata, not sender-controlled and
+    not independently observed truth. Missing and malformed values are
+    distinguished so the evidence writer can disclose the fallback.
+    """
+    if header is None:
+        return None, "missing"
+    text = (header.decode("ascii", "replace")
+            if isinstance(header, bytes) else str(header))
+    match = _INTERNALDATE_RE.search(text)
+    if not match:
+        return None, "missing"
+    raw = match.group(1).strip()
+    parts = _IMAP_DATE_RE.match(raw)
+    if not parts:
+        return None, "invalid"
+    day, mon, year, hour, minute, second, sign, zh, zm = parts.groups()
+    month = _MONTHS.get(mon.lower())
+    if month is None:
+        return None, "invalid"
+    try:
+        direction = 1 if sign == "+" else -1
+        offset = timedelta(hours=int(zh), minutes=int(zm)) * direction
+        stamp = datetime(int(year), month, int(day), int(hour),
+                         int(minute), int(second),
+                         tzinfo=timezone(offset))
+        return (stamp.astimezone(timezone.utc).date().isoformat(),
+                "valid")
+    except (OverflowError, OSError, ValueError):
+        return None, "invalid"
+
+
+def _fetch_arrival_meta(parts, raw: bytes) -> dict:
+    """Extract INTERNALDATE metadata from the FETCH response header.
+
+    The raw message body may itself contain the string INTERNALDATE, so
+    only the tuple header associated with the BODY payload is parsed.
+    """
+    header = None
+    for part in parts or []:
+        if (isinstance(part, tuple) and len(part) >= 2
+                and part[1] is raw):
+            header = part[0]
+            break
+    day, status = parse_internaldate(header)
+    return {"arrival_day": day, "arrival_status": status}
 
 
 def imap_config_from_env() -> dict | None:
@@ -25,8 +86,15 @@ def imap_config_from_env() -> dict | None:
 
 
 def fetch_new(cfg: dict, watermark: int = 0,
-              limit: int = 50) -> tuple[list[tuple[int, bytes]], int]:
-    """Return ([(uid, raw_rfc822)], new_watermark). Read-only."""
+              limit: int = 50) -> tuple[list[tuple[int, bytes, dict]], int]:
+    """Return ([(uid, raw_rfc822, arrival_meta)], new_watermark).
+
+    Read-only: BODY.PEEK does not mark messages read. arrival_meta is
+    server-reported INTERNALDATE provenance, never sender Date data. If a
+    UID fetch fails or returns malformed bytes, the batch stops there so
+    the watermark cannot silently skip that UID while later mail succeeds;
+    the failed UID is retried on a later poll.
+    """
     out, highest = [], watermark
     with imaplib.IMAP4_SSL(cfg["host"], cfg["port"],
                            timeout=cfg.get("timeout", 30.0)) as imap:
@@ -36,15 +104,28 @@ def fetch_new(cfg: dict, watermark: int = 0,
                              "UID", f"{watermark + 1}:*")
         if typ != "OK" or not data or not data[0]:
             return out, watermark
-        uids = [int(u) for u in data[0].split()
-                if int(u) > watermark][:limit]
-        for uid in uids:
-            typ, parts = imap.uid(
-                "FETCH", str(uid), "(BODY.PEEK[])")
-            if typ != "OK" or not parts or not parts[0]:
+        uids = []
+        for token in data[0].split():
+            try:
+                uid = int(token)
+            except (TypeError, ValueError):
                 continue
-            raw = parts[0][1]
-            if raw:
-                out.append((uid, raw))
-                highest = max(highest, uid)
+            if uid > watermark:
+                uids.append(uid)
+        for uid in sorted(set(uids))[:limit]:
+            typ, parts = imap.uid(
+                "FETCH", str(uid), "(INTERNALDATE BODY.PEEK[])")
+            if typ != "OK" or not parts or not parts[0]:
+                break
+            first = parts[0]
+            if (not isinstance(first, tuple) or len(first) < 2
+                    or not isinstance(first[1], bytes) or not first[1]):
+                break
+            raw = first[1]
+            try:
+                meta = _fetch_arrival_meta(parts, raw)
+            except (OverflowError, OSError, TypeError, ValueError):
+                meta = {"arrival_day": None, "arrival_status": "invalid"}
+            out.append((uid, raw, meta))
+            highest = max(highest, uid)
     return out, highest

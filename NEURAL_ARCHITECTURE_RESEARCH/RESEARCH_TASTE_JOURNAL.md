@@ -287,3 +287,13 @@ Boundary: IMAP/dropdir original message-arrival time remains unresolved because 
 **Rejected alternatives.** A broad temporal schema redesign is rejected as scope creep. Using sender Date is rejected because it is sender-controlled. Using dropdir file mtime is rejected because copy time is not arrival time. Deferring is possible but strictly more expensive under append-only history once real replies exist.
 
 **Boundary.** No network or live mailbox polling, no external communication, no history rewrite, no stop-rule reinterpretation, no intra-day ordering claim, no architecture evidence, no neural training, no production change and no 500/20 credit.
+
+### Outcome — inbound arrival provenance implemented narrowly `[MEASURED]`
+
+The predeclared lane succeeded without widening into stop-rule semantics. Valid IMAP `INTERNALDATE` is now preserved as the UTC day of `observed_at` with `reported_by_source` provenance, while `known_at` remains ingestion time. Missing, malformed and future timestamps fall back transparently; dropdir rows disclose processing time rather than laundering file mtime into arrival time; sender `Date` remains unused. Artifact sha256 `7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea`.
+
+The pre-implementation prediction was confirmed: focused verification passed (**109 passed in 45.93s**; inbound suite **35 passed in 11.31s**) and live dry-run counts were unchanged (`n=25/censored=0` on 2026-12-09; `n=19/censored=6` on 2026-12-08). This metric invariance is important: the lane improves provenance truthfulness without manufacturing measurement movement.
+
+Adversarial review again improved the lane. It caught a real batch-level wedge: extreme but regex-valid INTERNALDATE values could crash `fetch_new` outside the per-message quarantine path. Review also exposed calendar-dependent tests, missing invalid/missing chain coverage, malformed server-response crashes and a pre-existing watermark failure mode that could silently skip a UID after a transient fetch failure. I repaired those defects fail-closed. The accepted residual is observability, not evidence loss: a persistent per-UID fetch failure can stall later mail without a dedicated dead-letter record.
+
+Research-taste lesson: the right move was still narrow. I did not infer original arrival from dropdir copy time, trust sender Date, reinterpret stop rules or rewrite history. Infrastructure work is justified when it prevents a future append-only provenance loss; it is not justified as a substitute for the operator-gated denominator decision.

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "e5b074fd5bcb69b443a178b4c10438621aaa18d80f70c930e59582e2d0e8ea09",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_inbound_predeclaration"
+          "sha256": "f1c332379277f2423aebdf98c2defad6f734bb9fb00bfdae5a767e4873025f53",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_inbound_checkpoint"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3403,7 +3403,13 @@
       "baseline_commit": "2130d10bcde273c5c0c61ff9531adb94fbf0fe8b",
       "candidate_architecture": "not applicable \u2014 Gate-1 measurement infrastructure; no neural architecture candidate",
       "dataset": "synthetic local mailbox fixtures only; no network, live mailbox, personal-data collection or external communication",
-      "evidence_artifacts": [],
+      "evidence_artifacts": [
+        {
+          "path": "data/gate1_inbound_arrival_provenance_v1.json",
+          "sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
+          "state": "implemented_hardened_measurement_infrastructure"
+        }
+      ],
       "experiment_configuration": {
         "implementation_surface": [
           "ops/providers/mailbox_imap.py",
@@ -3418,10 +3424,18 @@
         "INTERNALDATE is server-reported, not independently observed truth; migration/APPEND copy time can masquerade as arrival",
         "date granularity cannot represent intra-day ordering",
         "does not resolve delivered-send or hard-bounce denominator semantics",
-        "same-session implementation/review is not independent scientific qualification"
+        "same-session implementation/review is not independent scientific qualification",
+        "persistent per-UID fetch failure stalls without dedicated dead-letter observability"
       ],
       "measured_result": {
-        "status": "not_run_predeclared"
+        "failing_first": "9 failed, 21 passed before implementation in tests/test_inbound.py",
+        "focused_tests": "109 passed in 45.93s",
+        "full_suite": "not rerun for this lane; not claimed",
+        "inbound_tests": "35 passed in 11.31s",
+        "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
+        "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
+        "metric_invariance": "confirmed on live read-only dry runs",
+        "post_repair_adversarial_review": "no material defect remaining"
       },
       "random_seeds": {
         "policy": "deterministic fixtures only; no stochastic training or sampling"
@@ -3437,7 +3451,7 @@
         "paid_credits": false,
         "training": "none"
       },
-      "state": "predeclared_not_started",
+      "state": "completed_hardened_bounded_measurement_infrastructure_no_history_rewrite",
       "task_id": "T-20261214-gate1-inbound-arrival-provenance",
       "worker_ids": [
         "W10",
@@ -3445,7 +3459,7 @@
       ]
     }
   ],
-  "updated_at": "2026-12-14T13:44:52.501949+00:00",
+  "updated_at": "2026-12-14T14:13:19.716328+00:00",
   "workers": [
     {
       "active_task": null,

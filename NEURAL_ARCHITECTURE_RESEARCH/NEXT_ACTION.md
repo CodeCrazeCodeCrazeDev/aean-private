@@ -6,13 +6,13 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
 
-## Gate-1 inbound arrival-provenance predeclaration (2026-12-14 UTC)
+## Gate-1 inbound arrival-provenance checkpoint (2026-12-14 UTC)
 
-`gate1-inbound-arrival-provenance-v1` is predeclared but not started. The lane is justified because inbound evidence is append-only: once real replies arrive, missing server-arrival provenance cannot be cleanly repaired without correction rows. It is orthogonal to the operator-gated delivered-send/`stop_after` question and does not manufacture synthetic experiments.
+`gate1-inbound-arrival-provenance-v1` is implemented as bounded measurement infrastructure. Artifact `data/gate1_inbound_arrival_provenance_v1.json` sha256 `7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea`. Valid server-reported IMAP `INTERNALDATE` is now preserved as UTC-day `observed_at` with `reported_by_source` provenance; `known_at` remains ingestion time; invalid/missing/future timestamps use disclosed processing-date fallbacks; dropdir evidence honestly discloses ingestion time; sender `Date` and file mtime are not trusted. Malformed/extreme server timestamps and malformed fetch responses fail closed without silently skipping a UID through the watermark. Focused verification: **109 passed in 45.93s**; inbound suite **35 passed in 11.31s** `[MEASURED]`.
 
-**Predeclared boundary:** use valid IMAP `INTERNALDATE` only as server-reported day-level `observed_at`; keep `known_at` as ingestion time; disclose missing/malformed/future timestamp fallbacks; never trust sender `Date`; never treat dropdir file mtime as original arrival; no network/live mailbox polling, history rewrite, stop-rule reinterpretation, external action, architecture evidence or 500/20 credit.
+Live read-only dry runs are unchanged: `reply_rate` remains k=0/n=25 with zero censored rows on 2026-12-09 and n=19 with six censored rows on 2026-12-08. This lane does not resolve delivered-send/hard-bounce denominator semantics, intra-day ordering, dropdir original-arrival time or the dual meaning of `stop_after`.
 
-**Next executable action:** write failing fixture tests first, implement the smallest `mailbox_imap`/`inbound` repair, run focused verification, then commit/push the measured artifact and registry update.
+**Next executable action after this checkpoint:** do not redesign stop rules or writer semantics unilaterally. Either await operator disposition of delivered-send/`stop_after` and hard-bounce denominator questions, or preserve the external-evidence-blocked state without manufacturing synthetic experiments. Persistent per-UID IMAP fetch stalls currently fail closed but lack dedicated dead-letter observability; open that only as a separately justified reliability lane if it becomes operationally relevant.
 
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)
 

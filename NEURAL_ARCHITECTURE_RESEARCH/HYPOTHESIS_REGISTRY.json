@@ -759,6 +759,17 @@
       ],
       "hypothesis": "Inbound Gate-1 evidence can preserve server-reported message-arrival dates without trusting sender-controlled headers, changing metric outcomes, or rewriting history, while keeping knowledge-time censoring based on ingestion/known time.",
       "hypothesis_id": "H-INBOUND-001",
+      "measured_at": "2026-12-14T14:13:19.716328+00:00",
+      "measured_result": {
+        "adversarial_rereview": "no material defect remaining; persistent-fetch stall observability remains disclosed residual",
+        "artifact_path": "data/gate1_inbound_arrival_provenance_v1.json",
+        "artifact_sha256": "7ee57b2967f0f079a60cb710fe15b9b2d5df6f64543180bc195114c38eba1dea",
+        "boundary": "measurement infrastructure only; no network, external action, training, production change, architecture evidence or real-evidence credit",
+        "focused_tests": "109 passed in 45.93s",
+        "inbound_tests": "35 passed in 11.31s",
+        "live_close_date": "n=25 censored=0 on 2026-12-09, unchanged",
+        "live_previous_day": "n=19 censored=6 on 2026-12-08, unchanged"
+      },
       "predeclared_prediction": "valid IMAP INTERNALDATE values will become day-granular observed_at evidence with reported_by_source observability provenance; missing, malformed or future transport timestamps will fall back to processing date with explicit inferred provenance; dropdir evidence will disclose ingestion-time provenance rather than treating file mtime as original arrival; existing metric counts and live dry runs will remain unchanged because censoring uses known_at",
       "resource_budget": {
         "external_actions": false,
@@ -766,11 +777,11 @@
         "paid_credits": false,
         "training": "none"
       },
-      "status": "predeclared_not_started",
+      "status": "implemented_hardened_bounded_measurement_infrastructure",
       "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-14T13:44:10.775240+00:00"
+  "updated_at": "2026-12-14T14:13:19.716328+00:00"
 }

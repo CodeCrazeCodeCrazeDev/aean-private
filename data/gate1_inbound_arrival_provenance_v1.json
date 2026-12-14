@@ -1,0 +1,68 @@
+{
+  "adversarial_review": {
+    "accepted_residual": "a persistent per-UID fetch failure now fails closed by stalling rather than silently skipping, but the stall has no dedicated dead-letter/outcome observability; empty RFC822 literals are treated as malformed",
+    "initial_material_findings_repaired": [
+      "extreme INTERNALDATE could crash fetch_new and wedge the entire IMAP poll",
+      "calendar-dependent tests could fail before 2026-12-01",
+      "poll-level invalid/missing fallback chain lacked coverage",
+      "malformed server response shape and nonnumeric SEARCH tokens could crash the poll",
+      "mid-batch fetch failure could be silently skipped by watermark advancement",
+      "byte-equality fallback could mis-pair identical literals"
+    ],
+    "post_repair_review": "same-session read-only re-review found no material defect remaining; this is defect review, not independent scientific qualification"
+  },
+  "boundaries": {
+    "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+    "architecture_evidence": false,
+    "external_actions": 0,
+    "history_rewrite": "none",
+    "network": "none",
+    "neural_training_justification": false,
+    "production_changes": false,
+    "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+    "real_evidence_credit": false,
+    "spending_usd": 0,
+    "training": "none"
+  },
+  "changed_file_sha256": {
+    "ops/inbound.py": "7e5083ca1616250d785e968b48947ac9b6cce9ecf0e5d44a5e6a67c88709ab5b",
+    "ops/providers/mailbox_imap.py": "aae5be81714dc331fbcc56ec7d1f7bc411c5455def748bdb40acf444c46e7fe6",
+    "tests/test_inbound.py": "229d716cd7de692458bd56425c08cb27076c7a83eecf6b533d005d457aee4100"
+  },
+  "generated_at_utc": "2026-12-14T14:10:50.608825+00:00",
+  "implementation": {
+    "dropdir": "uses processing date with dropdir_processing_date_original_arrival_unavailable; file mtime is not treated as original-arrival evidence",
+    "future_arrival_date": "rejected as evidence time and falls back with invalid-timestamp disclosure",
+    "invalid_or_missing_imap_internaldate": "falls back to processing date with explicit inferred observed_time_basis distinguishing invalid from missing metadata",
+    "known_at": "always the local ingestion/processing UTC day; knowledge-time metric censoring is unchanged",
+    "sender_date_header": "not parsed or trusted",
+    "server_robustness": "extreme INTERNALDATE overflow/underflow is invalid rather than batch-crashing; nonnumeric SEARCH tokens are ignored; malformed fetch responses stop the batch before watermark advancement can silently skip a UID",
+    "valid_imap_internaldate": "converted to the UTC calendar day and written as observed_at with observed_time_basis=imap_internaldate and field basis reported_by_source"
+  },
+  "predeclaration": {
+    "commit": "d2b452b9493d002b54f8bd3f048e93012608c079",
+    "hypothesis_id": "H-INBOUND-001",
+    "question_id": "Q-INBOUND-001",
+    "reason": "append-only inbound evidence cannot be retroactively given truthful server-arrival provenance once real replies exist; the lane is orthogonal to delivered-send/stop_after semantics"
+  },
+  "protocol_id": "gate1-inbound-arrival-provenance-v1",
+  "residual_limits": [
+    "INTERNALDATE is server-reported, not independently observed truth; mailbox migration/APPEND can make it copy time",
+    "observed_at is the UTC calendar day of the server-reported instant and cannot represent intra-day ordering",
+    "dropdir original-arrival time remains unavailable",
+    "operator-gated delivered-send and hard-bounce denominator semantics remain unresolved",
+    "no real mailbox, network, personal-data or live-provider test was used",
+    "date granularity means a same-day later instant cannot be ordered"
+  ],
+  "status": "implemented_bounded_measurement_infrastructure_no_history_rewrite",
+  "verification": {
+    "compile": "python -m py_compile ops/inbound.py ops/providers/mailbox_imap.py tests/test_inbound.py passed",
+    "failing_first_before_implementation": "9 failed, 21 passed in tests/test_inbound.py, matching the predeclared missing provenance/interface behavior",
+    "final_inbound_suite": "35 passed in 11.31s",
+    "focused_gate1_selection": "109 passed in 45.93s across inbound, sync_inbound, metrics_tick, venture_metric_close, validation reply ingest and landing waitlist tests",
+    "full_suite": "not rerun for this lane; prior full suite immediately before the lane was 4013 passed, 2 skipped in 2477.10s and is not claimed as post-lane verification",
+    "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true",
+    "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true",
+    "metric_invariance": "live dry-run counts are unchanged because knowledge-time censoring and metric selectors are unchanged"
+  }
+}

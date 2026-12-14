@@ -53,6 +53,215 @@ def test_classify_human_reply(env):
     assert out["excerpt"].startswith("I'm building")
 
 
+def test_valid_transport_arrival_date_is_reported_not_observed(env):
+    """Server-reported arrival time is more truthful than processing date,
+    but it is still transport-reported provenance rather than direct
+    observation."""
+    ctx = {**env, "transport": "imap", "arrival_at": "2020-01-15",
+           "arrival_time_basis": "imap_internaldate"}
+    out = inbound.process(make_eml(body="arrival provenance reply"), ctx)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == "2020-01-15"
+    assert ev["known_at"] == inbound.today()
+    basis = ev["fields"]["observed_time_basis"]
+    assert basis["value"] == "imap_internaldate"
+    assert basis["basis"] == "reported_by_source"
+
+
+@pytest.mark.parametrize("bad_arrival", ["not-a-date", "2999-01-01"])
+def test_invalid_or_future_arrival_date_falls_back_disclosed(env, bad_arrival):
+    ctx = {**env, "transport": "imap", "arrival_at": bad_arrival,
+           "arrival_time_basis": "imap_internaldate"}
+    out = inbound.process(make_eml(body="invalid arrival " + bad_arrival),
+                          ctx)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == inbound.today()
+    basis = ev["fields"]["observed_time_basis"]
+    assert basis["value"] == (
+        "processing_date_fallback_invalid_imap_internaldate")
+    assert basis["basis"] == "inferred"
+
+
+def test_missing_imap_arrival_date_falls_back_disclosed(env):
+    ctx = {**env, "transport": "imap"}
+    out = inbound.process(make_eml(body="missing arrival metadata"), ctx)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    basis = ev["fields"]["observed_time_basis"]
+    assert ev["observed_at"] == inbound.today()
+    assert basis["value"] == (
+        "processing_date_fallback_missing_imap_internaldate")
+    assert basis["basis"] == "inferred"
+
+
+def test_dropdir_discloses_ingestion_time_not_file_mtime(env, tmp_path):
+    """A copied .eml can preserve an old mtime; that is not evidence of
+    original mailbox arrival. Dropdir evidence must call processing time
+    processing time."""
+    d = os.path.join(env["private_dir"], "inbox", "v")
+    os.makedirs(d)
+    path = os.path.join(d, "arrival.eml")
+    open(path, "wb").write(make_eml(body="dropdir arrival disclosure"))
+    old = 1600000000
+    os.utime(path, (old, old))
+    out = inbound.poll_dropdir(env)
+    assert out[0]["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == inbound.today()
+    basis = ev["fields"]["observed_time_basis"]
+    assert basis["value"] == (
+        "dropdir_processing_date_original_arrival_unavailable")
+    assert basis["basis"] == "inferred"
+
+
+def test_sender_date_header_is_not_trusted_as_arrival_time(env):
+    eml = make_eml(body="sender date must not control evidence time",
+                   headers="Date: Sun, 01 Dec 2024 10:00:00 +0000\r\n")
+    out = inbound.process(eml, env)
+    assert out["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == inbound.today()
+    assert ev["fields"]["observed_time_basis"]["basis"] == "inferred"
+
+
+def test_imap_internaldate_parser_valid_invalid_missing():
+    from ops.providers import mailbox_imap
+    valid = mailbox_imap.parse_internaldate(
+        b'1 (UID 7 INTERNALDATE "01-Dec-2026 23:30:00 -0200" BODY[] {5}')
+    assert valid == ("2026-12-02", "valid")
+    assert mailbox_imap.parse_internaldate(
+        b'INTERNALDATE "not-a-date"')[1] == "invalid"
+    assert mailbox_imap.parse_internaldate(b"BODY[] {5}") == (
+        None, "missing")
+
+
+def test_imap_fetch_arrival_meta_reads_header_not_body():
+    from ops.providers import mailbox_imap
+    raw = b'From: friend@x.com\r\n\r\nINTERNALDATE "01-Jan-2020 00:00:00 +0000"'
+    header = (b'1 (UID 7 INTERNALDATE "01-Dec-2026 10:00:00 +0000" '
+              b'BODY[] {20}')
+    meta = mailbox_imap._fetch_arrival_meta([(header, raw), b")"], raw)
+    assert meta == {"arrival_day": "2026-12-01", "arrival_status": "valid"}
+
+
+def test_imap_internaldate_extreme_overflows_are_invalid_not_crashes():
+    from ops.providers import mailbox_imap
+    for stamp in (b'INTERNALDATE "01-Jan-0001 00:00:00 +0100"',
+                  b'INTERNALDATE "31-Dec-9999 23:00:00 -0100"'):
+        assert mailbox_imap.parse_internaldate(stamp) == (None, "invalid")
+
+
+@pytest.mark.parametrize("status,expected", [
+    ("invalid", "processing_date_fallback_invalid_imap_internaldate"),
+    ("missing", "processing_date_fallback_missing_imap_internaldate")])
+def test_imap_bad_arrival_metadata_reaches_disclosed_fallback(
+        env, monkeypatch, status, expected):
+    env["vid"] = env["op"].create_venture("v")
+    env["op"].grant(env["vid"], "mail_poll", 1, "operator")
+    state_path = os.path.join(env["private_dir"], "imap-state.json")
+    from ops.providers import mailbox_imap
+    meta = {"arrival_day": None, "arrival_status": status}
+    monkeypatch.setattr(
+        mailbox_imap, "fetch_new",
+        lambda cfg, watermark=0: (
+            [(1, make_eml(body="bad arrival metadata " + status), meta)], 1))
+    out = inbound.poll_imap({**env, "imap": {"host": "x"},
+                             "state_path": state_path})
+    assert out[0]["action"] == "evidence"
+    basis = env["ws"].events[-1]["fields"]["observed_time_basis"]
+    assert basis["value"] == expected
+    assert basis["basis"] == "inferred"
+
+
+def _install_fake_imap(monkeypatch, mailbox_imap, search_payload, fetcher):
+    class FakeIMAP:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def login(self, user, password):
+            return "OK", []
+
+        def select(self, mailbox, readonly=True):
+            assert readonly
+            return "OK", []
+
+        def uid(self, command, *args):
+            if command == "SEARCH":
+                return "OK", [search_payload]
+            if command == "FETCH":
+                return fetcher(args[0], args[1])
+            raise AssertionError(command)
+
+    monkeypatch.setattr(mailbox_imap.imaplib, "IMAP4_SSL", FakeIMAP)
+
+
+def test_fetch_new_requests_internaldate_and_returns_meta(monkeypatch):
+    from ops.providers import mailbox_imap
+    raw = b"From: friend@x.com\r\n\r\nhello"
+    header = (b'1 (UID 1 INTERNALDATE "15-Jan-2020 10:00:00 +0000" '
+              b'BODY[] {5}')
+    queries = []
+
+    def fetch(uid, query):
+        queries.append(query)
+        return "OK", [(header, raw), b")"]
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"1", fetch)
+    msgs, watermark = mailbox_imap.fetch_new({"host": "h", "port": 993, "user": "u", "password": "p"})
+    assert watermark == 1
+    assert msgs == [(1, raw, {"arrival_day": "2020-01-15",
+                              "arrival_status": "valid"})]
+    assert "(INTERNALDATE BODY.PEEK[])" in queries
+
+
+def test_fetch_failure_stops_batch_before_watermark_skip(monkeypatch):
+    """A transient UID fetch failure must not silently drop that UID by
+    advancing the watermark past later successful messages."""
+    from ops.providers import mailbox_imap
+    raw1 = b"one"
+    raw3 = b"three"
+    header = (b'1 (UID 1 INTERNALDATE "15-Jan-2020 10:00:00 +0000" '
+              b'BODY[] {3}')
+
+    def fetch(uid, query):
+        if uid == "1":
+            return "OK", [(header, raw1), b")"]
+        if uid == "2":
+            return "NO", [None]
+        return "OK", [(header, raw3), b")"]
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"1 x 2 3", fetch)
+    msgs, watermark = mailbox_imap.fetch_new({"host": "h", "port": 993, "user": "u", "password": "p"})
+    assert [m[0] for m in msgs] == [1]
+    assert watermark == 1
+
+
+def test_imap_arrival_metadata_reaches_evidence(env, monkeypatch):
+    env["vid"] = env["op"].create_venture("v")
+    env["op"].grant(env["vid"], "mail_poll", 1, "operator")
+    state_path = os.path.join(env["private_dir"], "imap-state.json")
+    from ops.providers import mailbox_imap
+    meta = {"arrival_day": "2020-01-15", "arrival_status": "valid"}
+    monkeypatch.setattr(
+        mailbox_imap, "fetch_new",
+        lambda cfg, watermark=0: (
+            [(1, make_eml(body="imap arrival reaches evidence"), meta)], 1))
+    out = inbound.poll_imap({**env, "imap": {"host": "x"},
+                             "state_path": state_path})
+    assert out[0]["action"] == "evidence"
+    ev = env["ws"].events[-1]
+    assert ev["observed_at"] == "2020-01-15"
+    assert ev["fields"]["observed_time_basis"]["value"] == "imap_internaldate"
+
+
 def test_reprocessed_message_cannot_double_count_reply(env):
     """A message processed twice (re-dropped .eml or IMAP refetch after
     a crash between append and watermark save) appends evidence once —

@@ -20,6 +20,7 @@ import hashlib
 import os
 import re
 import time
+from datetime import date
 
 from aean.memory import file_lock, file_snapshot, fsync_dir
 from .ledger_read import VID_RE
@@ -152,6 +153,46 @@ def _already_recorded(ws, source) -> bool:
                for e in ws.events)
 
 
+def _arrival_provenance(ctx: dict) -> tuple[str, str, str, str]:
+    """Return (observed_at, known_at, time_basis, time_basis_kind).
+
+    Transport arrival metadata may improve observed_at, but known_at is
+    always the day this process ingested the message. Sender-controlled
+    Date headers are deliberately not consulted. Invalid or future
+    transport dates fail closed to processing date with an explicit
+    inferred basis rather than silently becoming evidence time.
+    """
+    known_day = today()
+    transport = ctx.get("transport")
+    arrival = ctx.get("arrival_at")
+    valid_arrival = False
+    if isinstance(arrival, str) and arrival:
+        try:
+            parsed = date.fromisoformat(arrival)
+            valid_arrival = (parsed.isoformat() == arrival
+                             and arrival <= known_day)
+        except (TypeError, ValueError):
+            valid_arrival = False
+    if valid_arrival:
+        return (arrival, known_day,
+                ctx.get("arrival_time_basis") or "transport_arrival_date",
+                "reported_by_source")
+
+    if transport == "imap":
+        if arrival or ctx.get("arrival_time_error") == (
+                "invalid_imap_internaldate"):
+            basis = "processing_date_fallback_invalid_imap_internaldate"
+        else:
+            basis = "processing_date_fallback_missing_imap_internaldate"
+    elif transport == "dropdir":
+        basis = "dropdir_processing_date_original_arrival_unavailable"
+    elif arrival:
+        basis = "processing_date_fallback_invalid_transport_arrival_timestamp"
+    else:
+        basis = "processing_date_fallback_missing_transport_arrival_timestamp"
+    return known_day, known_day, basis, "inferred"
+
+
 def process(raw: bytes, ctx: dict) -> dict:
     """ctx: contact_book, ws (VentureWorkspace), controls (optional
     ops.controls.Controls for injection scan), private_dir, venture,
@@ -169,6 +210,11 @@ def process(raw: bytes, ctx: dict) -> dict:
     frm = email.utils.parseaddr(str(msg.get("From", "")))[1].lower()
     source = ctx.get("uid") or msg.get("Message-ID") or "drop"
     raw_path = _store(private_dir, venture, "inbound-raw", raw, ".eml")
+    observed_day, known_day, time_basis, time_basis_kind = \
+        _arrival_provenance(ctx)
+    time_basis_field = {
+        "value": time_basis, "basis": time_basis_kind,
+        "known_at": known_day, "source_id": f"mailbox:{source}"}
 
     out = {"kind": kind, "from": frm, "source": str(source),
            "raw": raw_path}
@@ -187,16 +233,18 @@ def process(raw: bytes, ctx: dict) -> dict:
                     ws.add_evidence(
                         f"Hard bounce: send to {sender['alias']} "
                         "undeliverable — address suppressed",
-                        f"mailbox:{source}", today(), today(),
+                        f"mailbox:{source}", observed_day, known_day,
                         basis="observed",
                         fields={"reply_class": {
                             "value": "bounce", "basis": "observed",
-                            "known_at": today(),
+                            "known_at": known_day,
                             "source_id": f"mailbox:{source}"},
                             "to_alias": {
                             "value": sender["alias"], "basis": "observed",
-                            "known_at": today(),
-                            "source_id": f"mailbox:{source}"}})
+                            "known_at": known_day,
+                            "source_id": f"mailbox:{source}"},
+                            "observed_time_basis":
+                            dict(time_basis_field)})
         out["action"] = "suppressed" if suppressed else "none"
         if suppressed:
             out["suppressed"] = suppressed
@@ -214,12 +262,13 @@ def process(raw: bytes, ctx: dict) -> dict:
                 ws.add_evidence(
                     f"Opt-out received from {sender['alias']} — "
                     "address suppressed",
-                    f"mailbox:{source}", today(), today(),
+                    f"mailbox:{source}", observed_day, known_day,
                     basis="observed",
                     fields={"reply_class": {
                         "value": "opt_out", "basis": "observed",
-                        "known_at": today(),
-                        "source_id": f"mailbox:{source}"}})
+                        "known_at": known_day,
+                        "source_id": f"mailbox:{source}"},
+                        "observed_time_basis": dict(time_basis_field)})
         out["action"] = "suppressed"
         return out
 
@@ -254,16 +303,17 @@ def process(raw: bytes, ctx: dict) -> dict:
         else:
             ws.add_evidence(
                 f"Reply from {sender['alias']}: {excerpt}",
-                f"mailbox:{source}", today(), today(),
+                f"mailbox:{source}", observed_day, known_day,
                 basis="reported_by_source",
                 fields={"reply_class": {
                     "value": "human", "basis": "observed",
-                    "known_at": today(),
+                    "known_at": known_day,
                     "source_id": f"mailbox:{source}"},
                     "to_alias": {
                     "value": sender["alias"], "basis": "observed",
-                    "known_at": today(),
-                    "source_id": f"mailbox:{source}"}})
+                    "known_at": known_day,
+                    "source_id": f"mailbox:{source}"},
+                    "observed_time_basis": dict(time_basis_field)})
             out["action"] = "evidence"
     else:
         out["action"] = "evidence"
@@ -297,7 +347,8 @@ def poll_dropdir(ctx: dict) -> list[dict]:
         raw = None
         try:
             raw = open(src, "rb").read()
-            out.append(process(raw, {**ctx, "uid": f"drop:{name}"}))
+            out.append(process(raw, {**ctx, "uid": f"drop:{name}",
+                                     "transport": "dropdir"}))
         except Exception as exc:
             # One poison file must not wedge the drop-dir: record the
             # failure, quarantine the bytes, keep moving.
@@ -333,9 +384,21 @@ def poll_imap(ctx: dict) -> list[dict]:
     state = _load_state(state_path)
     msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
     out = []
-    for uid, raw in msgs:
+    for msg in msgs:
+        uid, raw = msg[:2]
+        meta = msg[2] if len(msg) > 2 and isinstance(msg[2], dict) else {}
+        status = meta.get("arrival_status", "missing")
+        arrival_error = None
+        if status == "invalid":
+            arrival_error = "invalid_imap_internaldate"
+        elif status == "missing":
+            arrival_error = "missing_imap_internaldate"
         try:
-            out.append(process(raw, {**ctx, "uid": f"imap:{uid}"}))
+            out.append(process(raw, {
+                **ctx, "uid": f"imap:{uid}", "transport": "imap",
+                "arrival_at": meta.get("arrival_day"),
+                "arrival_time_basis": "imap_internaldate",
+                "arrival_time_error": arrival_error}))
         except Exception as exc:
             # A crashy message must not wedge the watermark — an
             # unprocessed poison uid re-fetches the whole batch next
