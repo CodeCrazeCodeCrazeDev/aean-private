@@ -796,9 +796,41 @@
       },
       "status": "implemented_hardened_bounded_measurement_infrastructure",
       "worker_lane": "independent scientific evaluation / Gate-1 measurement infrastructure"
+    },
+    {
+      "artifact_sha256": "913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa",
+      "baselines": [
+        "immutable 0/25 accepted-send close",
+        "hard-bounce-inclusive registered denominator",
+        "uncensored present-tense closed-row display"
+      ],
+      "evidence_label": "[MEASURED REAL LEDGER INTERPRETATION; NOT NEW EVIDENCE]",
+      "experiment": "gate1-reply-rate-semantics-disposition-v1",
+      "falsification": "the disposition fails if it rewrites history, treats SMTP acceptance as confirmed delivery, counts hard bounces as exposed nonresponses, allows post-close evidence to rewrite a closed denominator display, or is used as powered/real-evidence credit",
+      "hypothesis": "A repository-backed append-only interpretation plus close-time reporting can resolve the delivered-send ambiguity more honestly than either accepting the close as fully faithful or mutating the venture ledger.",
+      "hypothesis_id": "H-MEAS-SEMANTICS-001",
+      "measured_at": "2026-12-15T14:09:47.578888+00:00",
+      "measured_result": {
+        "accepted_send_reading": "0/25 Wilson [0.000,0.133] preserved immutable",
+        "classification": "closed_decision_valid_denominator_proxy_low_resolution",
+        "focused_verification": "124 passed in 325.13s",
+        "learning_readiness_tests": "25 passed in 8.11s",
+        "live_closed_row": "k=0 n=25 unreachable=5 reachable=20 close_evidence_as_of=2026-12-09",
+        "presumed_reachable_reading": "0/20 Wilson [0.000,0.161]",
+        "registry_fidelity": "min_n=10/stop_after=2026-12-15 not faithful to the relative stop rule"
+      },
+      "predeclared_prediction": "none; this was operator-delegated semantic adjudication after the semantic defect was already identified, not a predeclared experiment",
+      "resource_budget": {
+        "external_actions": false,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "status": "adopted_bounded_measurement_governance_no_new_evidence",
+      "worker_lane": "independent scientific evaluation / adversarial research"
     }
   ],
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "schema": "hypothesis-registry-v1",
-  "updated_at": "2026-12-15T12:40:39.915134+00:00"
+  "updated_at": "2026-12-15T14:09:47.578888+00:00"
 }

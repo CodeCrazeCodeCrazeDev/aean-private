@@ -1,0 +1,162 @@
+{
+  "adversarial_review": {
+    "material_findings": [
+      "hard bounces should be excluded from a delivered-send denominator but preserved separately",
+      "registry min_n/stop_after is not a faithful encoding of the relative stop rule",
+      "0/25 is arithmetically correct for accepted sends but mislabeled relative to the delivered-send estimand",
+      "existing powered wording is not defensible because registered min_n is not derived statistical power"
+    ],
+    "method": "read-only adversarial subagent review of ledger, registry, metrics, readiness and operator-inbox semantics",
+    "verdict": "adopt append-only interpretation; do not accept as fully faithful; do not mutate the live ledger with current schema"
+  },
+  "artifact_type": "operator-delegated append-only semantic disposition and measurement-reporting repair",
+  "authority": {
+    "external_actions": 0,
+    "ledger_events_appended": 0,
+    "operator_delegation": "operator replied 'you decide' to the listed unblock options on 2026-12-15",
+    "registry_rewrites": 0,
+    "result_rewrites": 0,
+    "scope": "semantic interpretation and read-only reporting only"
+  },
+  "boundaries": {
+    "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+    "architecture_evidence": false,
+    "network": "none",
+    "neural_training_justification": false,
+    "production_changes": false,
+    "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+    "real_evidence_credit": false,
+    "spending_usd": 0
+  },
+  "changed_file_sha256_normalized_lf": {
+    "audit/aean_constitution_v1.json": "abb5d11b90a22875177ae17fcc18dcc726259806a52e8b993ba1bcf421ae1959",
+    "docs/AEAN_ARCHITECTURAL_DECISIONS.md": "69cf84f4e80053565adabe19a7eef3dea13fc20449431559e142e2ca38e052da",
+    "docs/OPERATOR_INBOX.md": "d6d71d0bff8751c88e4bf67f87b5c12faecdaebe48e583f0ab83664309075717",
+    "ops/learning_readiness.py": "1c980df4efe8cc9c15359c8d961073a6960d69737e439174ef4239ecb6dd13d1",
+    "tests/test_learning_readiness.py": "cbab1a18069ccb4478238b154616a0938da3d30c69c2a23aceb6ebd9f3422d32"
+  },
+  "decision": {
+    "delivered_send_operational_meaning": "SMTP/kernel-accepted and not known hard-bounced at the measurement cutoff; a presumed-reachable proxy, not provider-confirmed delivery",
+    "existing_close_classification": "closed_decision_valid_denominator_proxy_low_resolution",
+    "existing_close_use": "may remain append-only forward outcome history and a low-resolution negative signal; must not be represented as provider-confirmed delivery, statistically powered, or a mature long-window reply-rate measurement",
+    "hard_bounce_treatment": "excluded from the delivered-send denominator because no recipient was exposed; reported separately as deliverability/list-quality signal",
+    "jsonl_mutation": "none; current correction/evidence/outcome event types cannot faithfully type result-semantic adjudication",
+    "registry_min_n_stop_after_fidelity": "not faithful to the proposal relative stop rule; min_n=10 is a reporting minimum and stop_after=2026-12-15 is an absolute registry backstop, not 14 days after the execution-dependent last send",
+    "reopen_decision": "no automatic reopen; reassess only through operator/venture decision or a future typed result-disposition schema, especially if later hard-bounce evidence lowers the proxy denominator",
+    "strict_confirmed_delivery": "unknown; no positive recipient-server or operator-confirmed delivery evidence exists in the ledger"
+  },
+  "future_metrics_v2_requirements": [
+    "distinguish send_attempted, smtp_accepted, recipient_server_accepted, delivery_confirmed, delivery_unknown, hard_bounce, soft_bounce/transient_retry, suppressed, optout, complaint, auto_reply and human_reply",
+    "declare denominator unit, entity key, dedupe policy, inclusion/exclusion predicates, censoring basis and late-evidence handling",
+    "separate target_n, minimum_n_to_report, exposure stop, response/ascertainment window, analysis close, absolute latest close and measured close trigger",
+    "record k, n, attempted/hard-bounce/presumed-delivered/confirmed-delivered/unknown-delivery counts, estimator version, interval, evidence_as_of and protocol deviations on results",
+    "add a typed result_annotation or result_disposition event before appending semantic adjudications to venture JSONL ledgers"
+  ],
+  "generated_at_utc": "2026-12-15T13:29:06.287806+00:00",
+  "implementation": {
+    "no_schema_change": "no metrics-v2 schema was implemented; future requirements are recorded as governance constraints only",
+    "post_review_hardening": "post-implementation adversarial review findings were repaired before commit: fixture selectors now use metrics-v1 value semantics, dry-run sends are negative-tested, idless malformed evidence cannot enter the reachability denominator, closed rows disclose whether censoring applied, mixed close-time/present-tense bases are labeled, and the emitted note explicitly says not-known-bounced is not proof of delivery; stale operator-inbox powered/falsification wording was also corrected as a measurement-integrity disclosure",
+    "reporting_repair": "learning-readiness closed rows now freeze evidence as of result known_at, expose result metadata, and disclose hard-bounce unreachable/reachable denominator context without rewriting the registered denominator",
+    "supersession_repair": "reachability context uses the same non-superseded active evidence view as metrics.compute",
+    "test_first": "closed close-time reachability regression failed with n=5 instead of close-time n=4 before implementation; superseded-denominator regression failed with denominator_unreachable=1 instead of 0 before the active-evidence repair"
+  },
+  "measurements": {
+    "accepted_send_interpretation": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "wilson95": [
+        0.0,
+        0.13319649395317873
+      ]
+    },
+    "active_customer_send_receipts": 25,
+    "confirmed_delivery_interpretation": {
+      "k": 0,
+      "n": null,
+      "reason": "no positive confirmed-delivery evidence exists",
+      "value": null
+    },
+    "corrected_selftest": {
+      "correction_evidence_id": "c7c8cbf0306c877c",
+      "correction_id": "1b3fca46f72a9230",
+      "superseded_evidence_id": "fadd2607c5c55bfa"
+    },
+    "hard_bounce_aliases": [
+      "contact-005",
+      "contact-014",
+      "contact-015",
+      "contact-017",
+      "contact-018"
+    ],
+    "hard_bounce_evidence_ids": [
+      "19dc6aedc72514d8",
+      "2a12a8a3bcd52b26",
+      "621a8c2630621c44",
+      "a0994df65db4af76",
+      "b5adbd3ad18b9f53"
+    ],
+    "hard_bounce_rows": 5,
+    "human_reply_rows": 0,
+    "inbox_coverage_caveat": "last proven inbound evidence day in current program status is 2026-11-28; later silence is not a continuously measured post-close window",
+    "prediction_error_point_value": -0.2,
+    "presumed_reachable_interpretation": {
+      "k": 0,
+      "n": 20,
+      "value": 0.0,
+      "wilson95": [
+        0.0,
+        0.16113012549493322
+      ]
+    },
+    "proposal_id": "7fa02021953d7d40",
+    "proposal_stop_rule": "stop after 20 delivered sends or 14 days after last send, whichever first",
+    "registry": {
+      "denominator": "send_completed == sent",
+      "join_on": "to_alias",
+      "metric": "reply_rate",
+      "min_n": 10,
+      "numerator": "reply_class == human",
+      "stop_after": "2026-12-15"
+    },
+    "result": {
+      "id": "132fa327828553a3",
+      "known_at": "2026-12-09",
+      "metric_value": 0.0,
+      "observed_at": "2026-12-09",
+      "source_id": "metric-close:reply_rate 0/25 wilson [0.000,0.133] evidence "
+    },
+    "result_source_id_note": "source_id is copied verbatim from the ledger; its trailing space follows the empty numerator-evidence list in the original close source string",
+    "send_receipts_by_observed_day": {
+      "2026-11-28": 19,
+      "2026-12-09": 6
+    }
+  },
+  "protocol_id": "gate1-reply-rate-semantics-disposition-v1",
+  "residual_limits": [
+    "the proxy still cannot distinguish inbox delivery, spam placement, unread mail and silent delivery failure",
+    "the existing result remains immature as long-window reply evidence because the final sends were minutes old at closure",
+    "the registry remains unchanged for append-only/preregistration integrity; this artifact interprets rather than rewrites it",
+    "denominator reachability disclosure assumes the current join-key model; it does not solve unit-of-analysis or duplicate-send semantics in future registries",
+    "late replies or late permanent bounces can still be recorded normally and may require operator reassessment",
+    "metrics-v1 currently uses the single reply_class value bounce for permanent hard bounces; future hard_bounce/soft_bounce labels require explicit schema handling before they count"
+  ],
+  "scientific_interpretation": {
+    "delivery_censoring": "not-known-bounced is necessary for the proxy but not sufficient evidence of inbox delivery or human exposure",
+    "falsifier_boundary": "the preregistered what_would_change point threshold reply_rate below 0.05 is crossed by the 0.0 point value, but the broad interval does not prove the true rate is below 0.05",
+    "point_result_invariant_under_proxy": "0.0 under both accepted-send and presumed-reachable denominators",
+    "right_censoring": "the six second-wave sends were recorded minutes before closure; the close is not a mature 14-day ascertainment of their replies",
+    "uncertainty_not_invariant": "Wilson upper bound widens from 0.133 at n=25 to 0.161 at n=20; precision claims are denominator-dependent"
+  },
+  "status": "disposition_adopted_closed_result_preserved_denominator_proxy_disclosed",
+  "updated_at_utc": "2026-12-15T14:32:24.323025+00:00",
+  "verification": {
+    "constitution_verify": "valid after ADR-013 registration",
+    "failing_first": "close-time test failed with n=5 instead of 4; superseded-row test failed with denominator_unreachable=1 instead of 0 before repairs",
+    "focused_measurement_reporting_selection": "124 passed in 325.13s across learning_readiness, founder_tick, program_status, metric_power_audit, experimental_design and aean_constitution tests",
+    "full_suite": "not used as acceptance evidence for this bounded semantic/reporting lane; the focused measurement/reporting selection is the verification of record",
+    "live_readonly_scan": "reply_rate closed row recomputes as of 2026-12-09 with k=0, n=25, denominator_unreachable=5, denominator_reachable=20; scan wall 0.033374s",
+    "post_implementation_adversarial_review": "initial review verdict commit with findings; hardening repaired them and post-hardening re-review verdict commit",
+    "targeted_learning_readiness": "25 passed in 8.11s; final targeted rerun 25 passed in 4.25s"
+  }
+}

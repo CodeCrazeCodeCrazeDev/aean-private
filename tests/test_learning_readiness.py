@@ -1,7 +1,8 @@
 """learning-readiness-v1: distance-to-learning is measured per metric;
 provisional values never become results; closure stays operator-gated."""
 import json
-from datetime import date
+import time
+from datetime import date, timedelta
 
 from aean.memory import VentureWorkspace
 from ops.learning_readiness import scan
@@ -9,8 +10,8 @@ from ops.learning_readiness import scan
 DAY = "2026-11-27"
 
 
-def _field(value, source_id="src"):
-    return {"value": value, "basis": "observed", "known_at": DAY,
+def _field(value, source_id="src", day=DAY):
+    return {"value": value, "basis": "observed", "known_at": day,
             "source_id": source_id}
 
 
@@ -19,9 +20,9 @@ def _specs(pid, min_n=2, stop="2026-12-15"):
         "id": "reply_rate", "proposal_id": pid, "min_n": min_n,
         "stop_after": stop,
         "numerator": {"kind": "evidence",
-                      "field": "reply_class", "equals": "human"},
+                      "field": "reply_class", "value": "human"},
         "denominator": {"kind": "evidence",
-                        "field": "send_completed", "equals": "sent"},
+                        "field": "send_completed", "value": "sent"},
     }]
 
 
@@ -121,11 +122,78 @@ def test_closed_metric_reports_closed(tmp_path):
     assert out["summary"]["closed"] == 1
 
 
+def test_closed_metric_reports_close_time_reachable_denominator(
+        tmp_path, monkeypatch):
+    """A closed metric remains immutable, but readers still need the
+    denominator interpretation as of the close: hard bounces are
+    unreachable exposure, and evidence learned after the close must not
+    rewrite the historical denominator display."""
+    import aean.memory as memory
+
+    real_today = date.today()
+    fake_today = [real_today]
+
+    class FakeDate(date):
+        @classmethod
+        def today(cls):
+            return fake_today[0]
+
+    def advance(day):
+        fake_today[0] = day
+
+    # Patch only the imported date class in aean.memory. Patching
+    # memory.time.time would mutate the shared stdlib time module for the
+    # whole test process; real append timestamps are already monotonic.
+    monkeypatch.setattr(memory, "date", FakeDate)
+
+    vdir, pid, ws = _workspace(tmp_path, sends=4, review=True)
+    _reply(ws, "c3", reply_class="bounce")
+    close_day = real_today
+    post_close_day = real_today + timedelta(days=1)
+    advance(close_day)
+    ws.record_result(pid, 0.0, source_id="operator:close",
+                     observed_at=close_day.isoformat(),
+                     known_at=close_day.isoformat())
+    # Post-close evidence must not rewrite the closed row's denominator.
+    advance(post_close_day)
+    post_day = post_close_day.isoformat()
+    ws.add_evidence(
+        "late send", "send:late", post_day, post_day,
+        "reported_by_source",
+        fields={"send_completed": _field("sent", "send:late", post_day),
+                "to_alias": _field("late", "send:late", post_day)})
+    ws.add_evidence(
+        "late bounce", "reply:late-bounce", post_day, post_day,
+        "reported_by_source",
+        fields={"reply_class": _field("bounce", "reply:late-bounce", post_day),
+                "to_alias": _field("c2", "reply:late-bounce", post_day)})
+    specs = _specs(pid)
+    specs[0]["join_on"] = "to_alias"
+    _write_registry(vdir, specs)
+    # Ledger verification also guards observed/known timestamps against
+    # the real clock. Patch the clock only for the scan, rather than for
+    # the whole test, so pytest/locking timing behavior is not distorted.
+    scan_clock = time.time() + 3 * 86400
+    with monkeypatch.context() as scan_patch:
+        scan_patch.setattr(memory.time, "time", lambda: scan_clock)
+        out = scan(str(vdir), "v1", today=post_day)
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["state"] == "closed"
+    assert row["n"] == 4
+    assert row["denominator_unreachable"] == 1
+    assert row["denominator_reachable"] == 3
+    assert row["close_censoring_applied"] is True
+    assert row["close_evidence_as_of"] == close_day.isoformat()
+    assert row["result_metric_value"] == 0.0
+    assert ("dependency context remains present-tense"
+            in row["temporal_basis_note"])
+
+
 def test_no_denominator_state(tmp_path):
     vdir, pid, _ = _workspace(tmp_path, review=True)
     specs = _specs(pid)
     specs[0]["denominator"] = {"kind": "evidence",
-                               "field": "page_deploy", "equals": "live"}
+                               "field": "page_deploy", "value": "live"}
     _write_registry(vdir, specs)
     out = scan(vdir, "v1", today="2027-01-01")  # past stop_after
     m = out["metrics"][0]
@@ -156,6 +224,61 @@ def test_bounced_denominator_is_disclosed_not_rewritten(tmp_path):
     assert row["denominator_unreachable"] == 1
     assert row["denominator_reachable"] == 3
     assert "preregistered" in row.get("denominator_note", "")
+
+
+def test_denominator_context_ignores_idless_malformed_evidence():
+    """The reachability denominator must use the same id-bearing active
+    evidence population as metrics.compute; otherwise malformed rows can
+    make reachable negative."""
+    from ops.learning_readiness import delivery_denominator_context
+    spec = {"join_on": "to_alias",
+            "denominator": {"field": "send_completed", "value": "sent"}}
+    idless_send = {"kind": "evidence", "fields": {
+        "send_completed": _field("sent"), "to_alias": _field("c1")}}
+    bounce = {"kind": "evidence", "id": "bounce-1", "fields": {
+        "reply_class": _field("bounce"), "to_alias": _field("c1")}}
+    out = delivery_denominator_context([idless_send, bounce], spec, 1)
+    assert out["denominator_unreachable"] == 0
+    assert out["denominator_reachable"] == 1
+
+
+def test_superseded_denominator_row_not_counted_unreachable(tmp_path):
+    """Reachability context must describe the same active denominator
+    that metrics.compute counted. A superseded send receipt cannot make
+    the visible reachable denominator smaller than the registered n."""
+    vdir, pid, ws = _workspace(tmp_path, sends=4, review=True)
+    superseded_send = next(
+        e for e in ws.events
+        if e.get("kind") == "evidence"
+        and (e.get("fields") or {}).get("to_alias", {}).get("value") == "c3")
+    ws.add_evidence(
+        "send c3 superseded", "correction:send:c3", DAY, DAY,
+        "reported_by_source",
+        fields={"supersedes": _field(superseded_send["id"],
+                                     "correction:send:c3")})
+    _reply(ws, "c3", reply_class="bounce")
+    specs = _specs(pid)
+    specs[0]["join_on"] = "to_alias"
+    _write_registry(vdir, specs)
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["n"] == 3
+    assert row["denominator_unreachable"] == 0
+    assert row["denominator_reachable"] == 3
+
+
+def test_dry_run_send_receipts_do_not_count_in_denominator(tmp_path):
+    """Selector regression guard: dry-run evidence carries the same field
+    name as real sends but must never count as customer exposure."""
+    vdir, pid, ws = _workspace(tmp_path, sends=2, review=True)
+    _send(ws, "dry-run-contact", status="dry_run")
+    specs = _specs(pid)
+    specs[0]["join_on"] = "to_alias"
+    _write_registry(vdir, specs)
+    out = scan(str(vdir), "v1", today="2026-11-28")
+    row = next(r for r in out["metrics"] if r["metric"] == "reply_rate")
+    assert row["n"] == 2
+    assert row["denominator_reachable"] == 2
 
 
 def test_no_bounces_discloses_zero_not_absence(tmp_path):

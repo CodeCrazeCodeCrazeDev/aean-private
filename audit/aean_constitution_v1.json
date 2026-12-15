@@ -824,6 +824,23 @@
    "risks": "Exact selector equality is not causal dependency proof and misses semantically equivalent but non-identical selectors; the disclosure still depends on operator interpretation and does not remove the need to disposition stale conditional metrics.",
    "selected": "metric-denominator-dependency-v1: disclose exact selector equality, shared metric identity/lifecycle state and directly recomputed downstream feeding count as descriptive current-state context. Lifecycle states are unchanged. No closure, suppression, registry rewrite, outreach authorization or attainability prediction is inferred.",
    "title": "Conditional metric denominator dependency is disclosed as present-tense context, never a lifecycle state"
+  },
+  {
+   "alternatives": [
+    "accept the close as fully faithful",
+    "reopen or invalidate the close",
+    "supersede the bounced send evidence",
+    "append an ad-hoc evidence/correction row",
+    "record a repository-backed interpretation plus close-time reporting disclosure"
+   ],
+   "evidence": "[MEASURED] the ledger has 25 non-superseded customer send receipts (19 on 2026-11-28 and 6 on 2026-12-09), 5 hard-bounce rows known on 2026-11-28 and zero human replies; result 132fa327828553a3 is 0.0 observed/known 2026-12-09; Wilson(0,20)=[0.000,0.161] and Wilson(0,25)=[0.000,0.133]. [REPO] validation_sprint already treats hard-bounced sends as not contacted while warning that absence of bounce is not delivery proof.",
+   "id": "ADR-013",
+   "problem": "Gate-1 proposal 7fa02021953d7d40 preregistered \"stop after 20 delivered sends or 14 days after last send, whichever first\", while the registry operationalized reply_rate as send_completed=sent, min_n=10 and absolute stop_after=2026-12-15. The immutable close 132fa327828553a3 reports 0/25, but 5 accepted sends had hard-bounce evidence, the six second-wave sends were recorded minutes before closure, and the ledger schema has no typed result-semantic adjudication event.",
+   "rejected": "Rewriting the result or denominator after seeing evidence; counting hard bounces as customer nonresponses in a delivered-send estimand; treating SMTP acceptance as confirmed delivery; superseding true send receipts; using correction, outcomes or generic evidence events for result semantics they cannot type; automatic reopening when the point prediction error is unchanged.",
+   "reversal_criteria": "Provider-independent delivery evidence or a typed result_annotation/result_disposition schema supersedes this repository-level interpretation; new hard-bounce evidence changes the delivered-proxy count materially; or a future metrics-v2 registry explicitly separates attempt, delivery state, exposure stop, ascertainment window and analysis close.",
+   "risks": "Non-hard-bounced mail may still be spam, unread or undelivered; absence of post-close inbox proof means the result must not be read as mature 14-day ascertainment; a later permanent bounce can lower the proxy denominator and require reassessment; the reporting disclosure does not itself enforce future metrics-v2 semantics.",
+   "selected": "For this proposal, delivered means SMTP/kernel-accepted and not known hard-bounced at the measurement cutoff: a presumed-reachable proxy, not provider-confirmed delivery. The immutable operational result remains 0/25 Wilson [0.000,0.133]; the preregistered delivered-send interpretation is 0/20 Wilson [0.000,0.161]. The close is decision-valid but denominator-proxied, low-resolution and immature as a long-window reply measurement; it is not statistically powered and does not prove the true reply rate is below 5%. min_n/stop_after are not a faithful encoding of the relative stop rule. Do not rewrite or append to the JSONL under the current schema. Learning-readiness closed rows freeze evidence as of result known_at and disclose unreachable/reachable denominator context without changing the registered denominator.",
+   "title": "Delivered-send denominator is a hard-bounce-excluded proxy; closed metrics freeze close-time evidence"
   }
  ],
  "domains": [

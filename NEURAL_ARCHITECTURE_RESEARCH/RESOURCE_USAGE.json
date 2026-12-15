@@ -89,6 +89,16 @@
       "status": "measured_formal_gate_failed",
       "training": "none"
     },
+    "gate1-reply-rate-semantics-disposition-v1": {
+      "actual_wall_seconds": 0.0333744,
+      "artifact_sha256": "913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa",
+      "external_actions": false,
+      "note": "read-only semantic disposition plus learning-readiness reporting repair; wall time is the live readiness scan, not the full analysis/test session",
+      "paid_credits": 0,
+      "parallelism": "single_process",
+      "status": "adopted_bounded_measurement_governance",
+      "training": "none"
+    },
     "identifiability-preflight-spec-v1": {
       "artifact_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
       "external_actions": false,
@@ -218,5 +228,5 @@
     "external_communications_sent_by_agent": 0,
     "paid_compute_used": false
   },
-  "updated_at": "2026-12-14T05:04:12+03:00"
+  "updated_at": "2026-12-15T14:09:47.578888+00:00"
 }

@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "535a5ed4072cca1ccf19ce9499fcc530099c4d17185aadeee494cec649f1d77a",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_imap_search_stall_observability_repair"
+          "sha256": "c29bf7e8330cf7be0667d7658ed45da0bcd00ed0ce039e2bfb0e4ca5485e57c5",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_reply_rate_semantics_disposition"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3170,7 +3170,8 @@
         {
           "path": "ops/learning_readiness.py",
           "role": "implementation",
-          "sha256": "235fc9dc5736f5492aa9341862e84522db31e34212d5200197584f1cb82397fb"
+          "sha256": "1c980df4efe8cc9c15359c8d961073a6960d69737e439174ef4239ecb6dd13d1",
+          "state": "hash_updated_after_reply_rate_close_time_reporting_hardening"
         },
         {
           "path": "ops/founder_tick.py",
@@ -3190,7 +3191,8 @@
         {
           "path": "tests/test_learning_readiness.py",
           "role": "focused readiness/report tests",
-          "sha256": "b7be2cc5fe65057f817abddd9f41a32761110af5ea53ac78cff9b809a8aef6d8"
+          "sha256": "cbab1a18069ccb4478238b154616a0938da3d30c69c2a23aceb6ebd9f3422d32",
+          "state": "hash_updated_after_reply_rate_close_time_reporting_hardening"
         },
         {
           "path": "tests/test_founder_tick.py",
@@ -3602,9 +3604,79 @@
         "W10",
         "W12"
       ]
+    },
+    {
+      "acceptance_criteria": [
+        "delivered-send meaning, hard-bounce denominator treatment and registry stop-rule fidelity are explicitly dispositioned without rewriting ledger/result/registry history",
+        "immutable 0/25 accepted-send close remains intact while the 0/20 presumed-reachable interpretation is disclosed",
+        "closed learning-readiness rows freeze evidence as of result known_at and post-close evidence cannot rewrite their denominator display",
+        "reachability context uses the same non-superseded id-bearing evidence population as metrics.compute and never rewrites n",
+        "the result is not represented as provider-confirmed delivery, statistical power or mature long-window ascertainment",
+        "no external action, outreach authorization, production change, neural training or real-evidence credit is introduced",
+        "focused measurement/reporting regression tests pass"
+      ],
+      "baseline_commit": "2313239e7adee00b8e5b0bda9748957d9dd044fd",
+      "candidate_architecture": "not applicable \u2014 Gate-1 measurement governance/reporting infrastructure; no neural architecture candidate",
+      "dataset": "read-only committed aean-beta venture ledger/registry plus synthetic local ledger fixtures; no network, live mailbox, personal-data collection or external communication",
+      "evidence_artifacts": [
+        {
+          "path": "data/gate1_reply_rate_semantics_disposition_v1.json",
+          "sha256": "913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa",
+          "state": "adopted_operator_delegated_semantic_disposition_no_history_rewrite"
+        }
+      ],
+      "experiment_configuration": {
+        "implementation_surface": [
+          "ops/learning_readiness.py",
+          "tests/test_learning_readiness.py",
+          "docs/AEAN_ARCHITECTURAL_DECISIONS.md",
+          "audit/aean_constitution_v1.json",
+          "docs/OPERATOR_INBOX.md"
+        ],
+        "order": "read-only semantic review; adopt ADR; write failing regression tests before reporting repair; adversarially review and harden before commit",
+        "predeclared_protocol": "none; operator-delegated semantic disposition recorded in ADR-013 and data/gate1_reply_rate_semantics_disposition_v1.json"
+      },
+      "independent_qualification_status": "not_qualified_measurement_governance_only",
+      "known_limitations": [
+        "not-known-hard-bounced is a presumed-reachable proxy, not provider-confirmed delivery or proof of human exposure",
+        "the close remains low-resolution and immature as long-window reply evidence because the final sends were minutes old at closure",
+        "registry min_n/stop_after remains unchanged for append-only/preregistration integrity even though it is not a faithful encoding of the relative stop rule",
+        "metrics-v1 recognizes only reply_class=bounce for permanent hard bounces; future hard/soft labels require explicit schema handling",
+        "same-session adversarial review is defect review, not independent scientific qualification"
+      ],
+      "measured_result": {
+        "accepted_send_reading": "0/25 Wilson [0.000,0.133] immutable",
+        "adversarial_review": "initial verdict commit; fixture selector, id-guard, censoring-flag and wording findings repaired before final commit",
+        "failing_first": "close-time test failed with n=5 instead of 4; superseded-row test failed with denominator_unreachable=1 instead of 0",
+        "focused_tests": "124 passed in 325.13s across learning_readiness, founder_tick, program_status, metric_power_audit, experimental_design and aean_constitution tests",
+        "learning_readiness_tests": "25 passed in 8.11s",
+        "live_closed_row": "k=0 n=25 unreachable=5 reachable=20 close_evidence_as_of=2026-12-09",
+        "presumed_reachable_reading": "0/20 Wilson [0.000,0.161]"
+      },
+      "random_seeds": {
+        "policy": "deterministic fixtures only; no stochastic training or sampling"
+      },
+      "research_dependencies": [
+        "T-20261215-gate1-imap-search-stall-observability"
+      ],
+      "research_hypothesis": "a repository-backed append-only semantic disposition plus close-time reporting can resolve the delivered-send ambiguity more honestly than accepting the close as fully faithful or mutating the venture ledger",
+      "resource_budget": {
+        "expected_runtime_minutes": 45,
+        "external_actions": false,
+        "max_runtime_minutes": 90,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "state": "completed_operator_delegated_semantic_disposition_no_history_rewrite",
+      "task_id": "T-20261215-gate1-reply-rate-semantics-disposition",
+      "worker_ids": [
+        "W10",
+        "W11"
+      ]
     }
   ],
-  "updated_at": "2026-12-15T12:40:39.915134+00:00",
+  "updated_at": "2026-12-15T14:09:47.578888+00:00",
   "workers": [
     {
       "active_task": null,

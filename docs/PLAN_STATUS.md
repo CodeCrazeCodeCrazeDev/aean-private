@@ -15,6 +15,19 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+
+## Gate-1 reply-rate semantics disposition checkpoint (2026-12-15 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| operator-delegated semantic disposition | **adopted** | ADR-013: “delivered” for proposal `7fa02021953d7d40` means SMTP/kernel-accepted and not known hard-bounced at the measurement cutoff; this is a presumed-reachable proxy, not confirmed delivery `[REPO]` |
+| immutable close | **preserved** | result `132fa327828553a3` remains 0/25 accepted sends, Wilson [0.000,0.133]; preregistered delivered-send interpretation is 0/20, Wilson [0.000,0.161]; no ledger/result/registry rewrite `[MEASURED]` |
+| evidentiary weight | **bounded** | decision-valid low-resolution negative signal only; not provider-confirmed delivery, not statistically powered and not mature 14-day ascertainment for second-wave sends `[MEASURED]` |
+| reporting repair | **implemented** | learning-readiness closed rows freeze evidence at result `known_at`, disclose close-time unreachable/reachable denominator context, label mixed close-time/present-tense bases and keep post-close evidence from rewriting historical denominator displays `[MEASURED]` |
+| verification | **focused green** | learning-readiness **25 passed in 8.11s**; focused measurement/reporting selection **124 passed in 325.13s**; live scan reports k=0/n=25, unreachable=5/reachable=20 as of 2026-12-09; supplemental full-suite result is not acceptance evidence for this lane `[MEASURED]` |
+| artifact | **measured** | `data/gate1_reply_rate_semantics_disposition_v1.json` sha256 `913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa` `[MEASURED]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Gate-1 IMAP SEARCH-stall observability checkpoint (2026-12-15 UTC)
 
 | Item | Status | Evidence |

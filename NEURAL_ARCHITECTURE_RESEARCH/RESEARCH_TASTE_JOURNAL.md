@@ -327,3 +327,13 @@ Taste update: a green focused suite plus one same-session adversarial review is 
 **Judgment update.** This was worth doing because it closed a small, concrete evidence-custody blind spot with a bounded test-first patch. It is not a reason to keep polishing ingestion indefinitely. The remaining exception-level transport failures are already visible as errors at the caller boundary, while automatic dead-lettering and transport-authentication changes would alter evidence-custody or security policy and require operator disposition.
 
 **Boundary.** No network, live mailbox access, external action, production change, training, architecture evidence, stop-rule reinterpretation or real-evidence credit.
+
+## 2026-12-15 — denominator semantics decided by estimand, not convenience `[MEASURED]`
+
+The delegated Gate-1 decision was scientifically uncomfortable in the right way. Excluding hard bounces from the delivered-send denominator is the correct exposure interpretation because a recipient who never received the message cannot nonrespond. Yet it *weakens* precision rather than flattering the result: the immutable operational close remains 0/25, Wilson [0.000,0.133], while the preregistered presumed-reachable interpretation is 0/20, Wilson [0.000,0.161]. Choosing the denominator by estimand rather than by which answer looks stronger is the relevant research-taste lesson.
+
+I rejected three tempting errors: treating SMTP acceptance as delivery proof, counting hard bounces as customer indifference, and rewriting the registry/result after seeing the data. I also rejected automatic reopening: the point prediction error is unchanged, while reopening is a venture decision rather than a semantic repair. The close is therefore decision-valid only as a low-resolution negative signal; it is not powered, not confirmed delivery and not mature 14-day ascertainment.
+
+The registry defect is now explicit rather than hidden: `min_n=10` plus absolute `stop_after=2026-12-15` did not faithfully encode “20 delivered sends or 14 days after last send.” Future metrics must separate exposure stop, ascertainment window, analysis close, delivery state, denominator unit, dedupe policy and late-evidence handling. Implementing that schema speculatively now would be architecture astronautsism; the correct small repair was close-time reporting that prevents post-close evidence from rewriting history.
+
+Boundary: this resolves one measurement-semantics blocker but creates no real evidence, no architecture discovery, no neural-training justification, no production change and no 500/20 credit. Artifact `data/gate1_reply_rate_semantics_disposition_v1.json` sha256 `913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa`.

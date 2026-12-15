@@ -5,11 +5,11 @@ answers at the start of each session. Time estimates in brackets.
 Order follows `docs/MEGAPLAN_V2.md` §9. `python scripts/program_status.py`
 (or cockpit `/program`) shows live status of each item.
 
-**TEMPORAL PROVENANCE / STOP-RULE DISPOSITION NEEDED (2026-12-14 UTC)** `[MEASURED]+[REPO]`:
+**RESOLVED — DELIVERED-SEND / STOP-RULE SEMANTICS DISPOSITION (2026-12-15 UTC)** `[MEASURED]+[REPO]`:
 
-The agent repaired future temporal censoring without rewriting history: backdated metric closes now exclude evidence whose `known_at` is after the stated measurement cutoff, and send/waitlist/operator-coded reply evidence preserves available observed-time provenance. A read-only dry run reproduces `reply_rate` n=25 on its 2026-12-09 close date and n=19 one day earlier before the second send wave.
+You delegated the remaining protocol decision (“you decide”). The adopted disposition is recorded in **ADR-013** and `data/gate1_reply_rate_semantics_disposition_v1.json` (sha256 recorded in the research swarm registry). For proposal `7fa02021953d7d40`, “delivered” means **SMTP/kernel-accepted and not known hard-bounced at the measurement cutoff** — a presumed-reachable proxy, not provider-confirmed delivery. Hard bounces are excluded from a delivered-send denominator and reported separately as deliverability/list-quality signal.
 
-This does **not** decide the remaining protocol question: whether the preregistered phrase “20 delivered sends” means SMTP-accepted sends, non-hard-bounced sends, or operator-confirmed deliveries; whether hard bounces belong in the interpretation of the denominator; and whether the existing registry `min_n`/`stop_after` rule faithfully encoded the proposal's relative stop rule. The closed `0/25` result remains append-only history. Operator choices: explicitly accept the close as faithful, record an append-only interpretation/correction for future reads, or leave it as a low-resolution preregistered result with the caveat visible. Do not rewrite the ledger.
+The immutable close `132fa327828553a3` remains append-only history: **0/25 accepted sends, Wilson [0.000,0.133]**. The preregistered delivered-send interpretation is **0/20 presumed-reachable sends, Wilson [0.000,0.161]**. It is decision-valid as a low-resolution negative signal, but it is **not** provider-confirmed delivery, not statistically powered, and not mature 14-day ascertainment for the second-wave sends. Registry `min_n=10`/`stop_after=2026-12-15` is not a faithful encoding of “20 delivered sends or 14 days after last send.” The venture JSONL was not rewritten or appended under the current schema; learning-readiness now freezes closed rows at result `known_at` and discloses unreachable/reachable denominator context for future readers.
 
 **CONDITIONAL METRIC DENOMINATOR WARNING — passive waiting does not create new evidence (2026-12-14)** `[MEASURED]+[REPO]`:
 
@@ -151,7 +151,9 @@ replies, 2 sends in transient retry); all 6 outstanding sends
 executed (receipts 21–26 → contact-020..025) — contacted is now
 **20/20** and the stop screen fired; all 4 metric proposals approved
 — `reply_rate` **closed** (result `132fa327828553a3`): **0/25,
-Wilson [0, 0.133], powered**. Other 3 metrics maturing to Dec-22/31.
+Wilson [0, 0.133], registered minimum met — corrected 2026-12-15:
+not statistically powered; see ADR-013 for the delivered-send
+denominator interpretation**. Other 3 metrics maturing to Dec-22/31.
 Remaining watch item: the 2 transient-retry sends resolve ≤46h; if
 either becomes a permanent bounce it lands as evidence on the next
 poll. ~~Original entry:~~
@@ -173,8 +175,9 @@ denominator the screen reads against, though replies can no longer
 realistically arrive and be coded inside the window.
 
 Dry-run read now `[MEASURED]`: `venture_metric_close --metric
-reply_rate --dry-run` → **0/19, Wilson [0, 0.168], due, powered**
-(n=19 ≥ min_n=10) — but k counts *ingested* replies, so the numerator
+reply_rate --dry-run` → **0/19, Wilson [0, 0.168], due under the
+registered minimum-count rule — corrected 2026-12-15: not statistically
+powered** (n=19 ≥ min_n=10) — but k counts *ingested* replies, so the numerator
 is only as measured as the mailbox above.
 
 Third blocker, same read `[MEASURED]`: **all 4 sprint metric
@@ -446,19 +449,21 @@ Everything below expands on those steps.
   same claim text, counted once either way.
 
   **Protocol note** (measured 2026-11-28): the registry `due()` rule
-  fires at power (n≥10), but the proposal's literal preregistered
+  fires at its registered minimum count (n≥10 — not statistical power),
+  but the proposal's literal preregistered
   stop rule is "stop after 20 delivered sends or 14 days after last
   send, whichever first" — delivered is 14/20 and sends are still
   landing (0d since last). Closing now is an early close: permissible
-  as YOUR knowing deviation (the falsification is already
-  near-decisive — Wilson upper 0.168 < predicted 0.20 — and late
-  replies can still arrive), but the append-only result freezes the
+  as YOUR knowing deviation (the point reading was already below the 0.20 prediction,
+  though corrected 2026-12-15: this was not decisive evidence against
+  the 0.05 decision threshold — and late replies can still arrive), but the append-only result freezes the
   value at close time. Denominator sensitivity `[MEASURED]`:
   0.168 is the registered-receipts reading (n=19, k=0); on the
   reachable-only reading (n=14 — excluding the 5 bounced receipts
   that never reached a person) the Wilson upper is **0.215, NOT
-  below the prediction** — the falsification is decisive only under
-  the preregistered denominator. The 4 approved replacement sends
+  below the prediction** — corrected 2026-12-15: even the registered-receipts
+  interval did not establish the 0.05 decision threshold, and the
+  delivered-send proxy is the relevant interpretation. The 4 approved replacement sends
   (executable after 00:00 UTC) push both readings further down, so
   waiting for the stop rule hardens the evidence whichever
   denominator you weight. The conservative protocol-compliant path:

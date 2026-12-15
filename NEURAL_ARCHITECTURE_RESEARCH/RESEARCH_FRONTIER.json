@@ -2,25 +2,16 @@
   "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
   "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
   "current_focus": {
-    "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
-    "boundary": "measurement infrastructure only; no network/live polling, history rewrite, intra-day ordering claim, stop-rule reinterpretation, external action, architecture evidence or real-evidence credit",
-    "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips; post-commit hardening aligns ingestion known_at with the ledger local-day validator, blocks unknown-address bounce/opt-out suppression poisoning, and content-hashes missing or empty Message-ID dedupe keys",
-    "lane": "gate1-inbound-arrival-provenance-v1",
-    "latest_reliability_followup": {
-      "artifact_sha256": "2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8",
-      "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
-      "implemented_deliverable": "non-OK or malformed UID SEARCH responses now record imap:search plus search_failed/malformed_search_response, and poll_imap emits kind=error/action=stalled; empty byte SEARCH results remain clean no-mail outcomes and the watermark remains fail-closed",
-      "lane": "gate1-imap-search-stall-observability-v1",
-      "measured_artifact": "data/gate1_imap_search_stall_observability_v1.json",
-      "measured_outcome": "focused Gate-1 selection 139 passed in 162.06s; inbound+sync selection 52 passed in 20.50s; registry/architecture tests 25 passed in 23.50s; live dry runs unchanged",
-      "predecessor": "gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
-      "residual": "exception-level connection/login/search/fetch failures remain generic errors rather than typed poll outcomes; persistent stalls still require retry/server recovery/operator intervention"
-    },
-    "measured_artifact": "data/gate1_inbound_arrival_provenance_v1.json",
-    "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
-    "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
-    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
-    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted"
+    "artifact_sha256": "913c2637b90ca58345334bc06dba520535ec78ace089b0243565aa5604a8d5aa",
+    "boundary": "measurement governance/reporting only; no ledger/result/registry rewrite, reopen, outreach authorization, external action, architecture evidence, neural-training justification or real-evidence credit",
+    "implemented_deliverable": "ADR-013 adopted: delivered means SMTP/kernel-accepted and not known hard-bounced at the measurement cutoff; immutable 0/25 accepted-send close preserved; 0/20 presumed-reachable interpretation disclosed; closed learning-readiness rows freeze at result known_at and expose close-time unreachable/reachable context",
+    "lane": "gate1-reply-rate-semantics-disposition-v1",
+    "measured_artifact": "data/gate1_reply_rate_semantics_disposition_v1.json",
+    "measured_outcome": "learning-readiness 25 passed in 8.11s; focused measurement/reporting selection 124 passed in 325.13s; live closed row k=0/n=25 with unreachable=5/reachable=20 as of 2026-12-09",
+    "next_deliverable": "no new unblocked research lane is justified by this governance decision; await substantive dataset/reviewer evidence, authorized real venture/customer outcome evidence, or a newly discovered predeclared identifiable nonlinear/multistep bottleneck satisfying identifiability-preflight-spec-v1",
+    "predecessor": "gate1-imap-search-stall-observability-v1 artifact sha256 2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8",
+    "status": "OPERATOR_DELEGATED_SEMANTIC_DISPOSITION_COMPLETE_EXTERNAL_EVIDENCE_BLOCKED",
+    "why_now": "the operator delegated the denominator/stop-rule decision; resolving it prevents future readers from mistaking accepted sends for confirmed delivery or min_n for statistical power"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -350,5 +341,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-15T12:00:43.867137+00:00"
+  "updated_at": "2026-12-15T14:09:47.578888+00:00"
 }

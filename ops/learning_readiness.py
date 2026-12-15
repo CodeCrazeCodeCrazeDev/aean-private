@@ -112,6 +112,52 @@ def denominator_dependency(spec: dict, index: int, specs: list[dict],
             "note": note}
 
 
+def delivery_denominator_context(events: list[dict], spec: dict,
+                                 n: int | None) -> dict:
+    """Hard-bounce reachability context for a denominator snapshot.
+
+    The registered denominator itself is never rewritten. When a join key
+    is declared, receipts whose key has hard-bounce evidence are disclosed
+    as unreachable exposure at that snapshot; absence of bounce evidence is
+    not proof of delivery. metrics-v1 uses the single ``reply_class`` value
+    ``bounce`` for permanent hard bounces. ``events`` must already be
+    censored to the snapshot date the caller is describing.
+    """
+    join_on = spec.get("join_on")
+    if not join_on or not n:
+        return {}
+
+    def _field_value(event, name):
+        value = metrics._event_fields(event).get(name)
+        return value.get("value") if isinstance(value, dict) else None
+
+    superseded = metrics.superseded_ids(events)
+    active = [event for event in events
+              if event.get("kind") == "evidence"
+              and isinstance(event.get("id"), str) and event.get("id")
+              and event.get("id") not in superseded]
+    bounced = {_field_value(event, join_on)
+               for event in active
+               if _field_value(event, "reply_class") == "bounce"}
+    bounced.discard(None)
+    denom_sel = spec.get("denominator")
+    if denom_sel is not None and bounced:
+        denom_keys = [
+            _field_value(event, join_on) for event in active
+            if metrics.match(event, denom_sel)]
+        unreachable = sum(1 for key in denom_keys if key in bounced)
+    else:
+        unreachable = 0
+    return {
+        "denominator_unreachable": unreachable,
+        "denominator_reachable": n - unreachable,
+        "denominator_note": (
+            "preregistered denominator counts send receipts as "
+            "registered; reachable means not known hard-bounced at the "
+            "stated evidence as-of and is not proof of delivery — "
+            "interpretation context, not a metric change")}
+
+
 def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
     root = Path(ventures_dir)
     day = date.fromisoformat(str(today)[:10]) if today else date.today()
@@ -203,6 +249,41 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
         if dependency is not None:
             row["dependency"] = dependency
         if pid in results:
+            result = results_by_pid.get(pid) or {}
+            close_day = result.get("known_at") or result.get("observed_at")
+            close_comp = comp
+            close_events = events
+            row["close_censoring_applied"] = False
+            if close_day is not None:
+                try:
+                    close_day = date.fromisoformat(
+                        str(close_day)[:10]).isoformat()
+                except ValueError:
+                    close_day = None
+            if close_day is not None:
+                close_comp = metrics.compute(events, spec,
+                                             as_of=close_day)
+                close_events, _ = metrics.events_known_by(events,
+                                                          close_day)
+                row["close_censoring_applied"] = True
+                row["close_evidence_as_of"] = close_day
+                row["close_censored_ledger_evidence_count"] = close_comp.get(
+                    "censored_ledger_evidence_count")
+                row["close_evidence_censoring_scope"] = close_comp.get(
+                    "evidence_censoring_scope")
+            row["n"] = close_comp.get("n")
+            row["k"] = close_comp.get("k")
+            row["denominator_missing"] = close_comp.get(
+                "denominator_missing")
+            row["result_id"] = result.get("id")
+            row["result_metric_value"] = result.get("metric_value")
+            row["result_source_id"] = result.get("source_id")
+            row["temporal_basis_note"] = (
+                "closed metric counts and reachability are as of result "
+                "known_at when censoring applies; dependency context "
+                "remains present-tense by contract")
+            row.update(delivery_denominator_context(
+                close_events, spec, close_comp.get("n")))
             row["state"] = "closed"
             rows.append(row)
             continue
@@ -282,37 +363,7 @@ def scan(ventures_dir, venture: str, *, today: str | None = None) -> dict:
         # hard-bounced never reached a person. The preregistered
         # denominator (n) is NEVER rewritten — the reachable count is
         # close-time interpretation context for the operator only.
-        join_on = spec.get("join_on")
-        if join_on and comp.get("n"):
-            def _field_value(e, name):
-                value = metrics._event_fields(e).get(name)
-                return value.get("value") if isinstance(value, dict) else None
-
-            def _key(e):
-                return _field_value(e, join_on)
-
-            bounced = {_field_value(e, join_on)
-                       for e in events
-                       if e.get("kind") == "evidence"
-                       and _field_value(e, "reply_class") == "bounce"}
-            bounced.discard(None)
-            denom_sel = spec.get("denominator")
-            if denom_sel is not None and bounced:
-                denom_keys = [
-                    _key(e) for e in events
-                    if e.get("kind") == "evidence"
-                    and metrics.match(e, denom_sel)]
-                unreachable = sum(1 for k in denom_keys
-                                  if k in bounced)
-            else:
-                unreachable = 0
-            row["denominator_unreachable"] = unreachable
-            row["denominator_reachable"] = comp["n"] - unreachable
-            row["denominator_note"] = (
-                "preregistered denominator counts send receipts as "
-                "registered; reachable excludes receipts that later "
-                "hard-bounced — interpretation context, not a metric "
-                "change")
+        row.update(delivery_denominator_context(events, spec, comp.get("n")))
         # blocking chain, first blocker first
         if not reviewed:
             row["state"] = "blocked_unreviewed_proposal"
