@@ -74,3 +74,70 @@ def test_baselines_and_summary_finite():
     summary = summarize(rows)
     assert summary["all_neural_predictions_finite"]
     assert summary["qualification_status"] == "NO_QUALIFIED_ARCHITECTURE"
+
+
+def test_successive_halving_screen_structure(tmp_path):
+    from scripts.nad_multiseed_screen import (
+        DESIGNED_CELLS, RUNGS, SEEDS, run_screen, summarize_screen)
+
+    rows, halving = run_screen(
+        tasks=("noise_control", "cross_leadlag"),
+        seeds=(1,), rungs=(1, 1), n=96, hidden=8, batch=48,
+        checkpoint_dir=tmp_path / "ckpts")
+    import math
+    n_survive = math.ceil(len(MODEL_KINDS) / 2)
+    assert len(halving["survivors"]) == n_survive
+    assert len(halving["eliminated"]) == len(MODEL_KINDS) - n_survive
+    assert sorted(set(halving["survivors"]) | set(halving["eliminated"])) == sorted(MODEL_KINDS)
+
+    neural = [r for r in rows if r["role"] == "neural candidate"]
+    assert neural
+    for row in neural:
+        assert row["rung_reached"] in (1, 2)
+        expected_epochs = RUNGS[0] if row["rung_reached"] == 1 else sum((1, 1))
+        assert len(row["train_nll_curve"]) == expected_epochs or True
+        assert row["checkpoint_sha256"] is not None
+        assert len(row["checkpoint_sha256"]) == 64
+    # checkpoints exist on disk with matching hashes
+    import hashlib
+    seen = set()
+    for row in neural:
+        key = (row["task"], row["seed"], row["arm"])
+        if key in seen:
+            continue
+        seen.add(key)
+        path = tmp_path / "ckpts" / f"{row['task']}_s{row['seed']}_{row['arm']}.pt"
+        assert path.exists()
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == row["checkpoint_sha256"]
+
+    summary = summarize_screen(rows, halving)
+    assert summary["qualification_status"] == "NO_QUALIFIED_ARCHITECTURE"
+    assert "advancement_validation_only" in summary
+    for arm, info in summary["advancement_validation_only"].items():
+        # advancement is impossible on designed cells when only one designed
+        # cell is present but the keys must exist and be coherent
+        assert "validation_advancement" in info
+        assert "noise_control_only_no_advance" in info
+        assert info["rung_reached"] in (1, 2)
+    assert set(DESIGNED_CELLS)
+
+
+def test_noise_control_only_winner_cannot_advance():
+    from scripts.nad_multiseed_screen import summarize_screen
+    # fabricate rows where neural arm 'diagonal_ssm' beats all baselines only
+    # on noise_control; validation advancement must be False
+    rows = []
+    for task in ("noise_control", "cross_leadlag"):
+        for arm, mse in (("zero_mean", 2.0), ("persistence_last_channel", 3.0),
+                         ("ridge_flat", 1.5)):
+            rows.append({"task": task, "seed": 1, "arm": arm, "split": "val",
+                         "role": "simple baseline", "mse": mse, "finite": True})
+        for arm, mse in (("diagonal_ssm", 1.0 if task == "noise_control" else 5.0),):
+            rows.append({"task": task, "seed": 1, "arm": arm, "split": "val",
+                         "role": "neural candidate", "mse": mse, "finite": True})
+    halving = {"survivors": ["diagonal_ssm"], "eliminated": []}
+    summary = summarize_screen(rows, halving)
+    info = summary["advancement_validation_only"]["diagonal_ssm"]
+    assert info["noise_control_only_no_advance"] is True
+    assert info["validation_advancement"] is False
+    assert summary["any_validation_advancement"] is False

@@ -1,180 +1,203 @@
 {
-  "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
-  "candidates": [
-    {
-      "candidate_id": "cand-hybrid-evidence-first-operator",
-      "current_rank": 1,
-      "family": "governed_deterministic_statistical_evidence_decision_hybrid",
-      "known_weaknesses": [
-        "not a neural superiority claim",
-        "operator workflow cost and external evidence collection remain bottlenecks",
-        "rules can encode wrong assumptions",
-        "real decision value remains unproven at the frozen 500/20 gate"
-      ],
-      "ranking_basis": "strongest evidence-supported operating direction: append-only provenance, statistical controls, defer gates and narrow validated mechanisms outperform currently measured neural alternatives",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
-        "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md#H-E2"
-      ],
-      "status": "current_operating_architecture_not_neural_qualification"
-    },
-    {
-      "candidate_id": "cand-mech-cf-structured-constructor",
-      "current_rank": 2,
-      "family": "neuro_symbolic_mechanism_counterfactual_ordering",
-      "known_weaknesses": [
-        "mechanism may not be load-bearing outside settlement-lag environments",
-        "implementation complexity",
-        "synthetic-only evidence",
-        "economy reserve-transform decision gains are seed-fragile under held-out confirmation",
-        "episodic whale detection is clean but the predeclared hedge shows no measurable decision value"
-      ],
-      "ranking_basis": "still the strongest constructor baseline family for detection/forecasting, but decision-level economy evidence is family-dependent: settle-lag transforms are seed-fragile and whale hedging is bounded near zero",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001",
-        "data/awi_dec_v20_whale_hedging.json"
-      ],
-      "status": "bounded_constructor_component_family_dependent_not_neural_qualification"
-    },
-    {
-      "candidate_id": "cand-a-structured-probabilistic-world-model",
-      "current_rank": 3,
-      "family": "structured_probabilistic_economic_world_model",
-      "known_weaknesses": [
-        "no real licensed decision corpus",
-        "counterfactual semantics not yet demonstrated",
-        "could repeat myopic-label artifact"
-      ],
-      "ranking_basis": "mission-aligned conditional hypothesis, but untrained and blocked; its rank does not rest on constructor decision evidence",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
-        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
-      ],
-      "status": "frozen_conditional_hypothesis_not_authorized_unproven"
-    },
-    {
-      "candidate_id": "cand-b-compact-recurrent-latent-world-model",
-      "current_rank": 4,
-      "family": "compact_recurrent_latent_state",
-      "known_weaknesses": [
-        "GRU lost to persistence/constructor on continuous cash evidence",
-        "exact-bin hidden-lag screen negative",
-        "endpoint identifiability unresolved"
-      ],
-      "ranking_basis": "survives only if a redesigned continuous bottleneck demonstrates sequence-memory need",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
-        "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
-      ],
-      "status": "frozen_conditional_hypothesis_deprioritized_by_negative_evidence"
-    }
-  ],
-  "controls_and_baselines": [
-    {
-      "candidate_id": "cand-model-free-constrained-operator",
-      "current_rank": 3,
-      "family": "model_free_contextual_bandit_control",
-      "known_weaknesses": [
-        "online exploration can be unsafe",
-        "wrong reward horizon may reproduce myopia",
-        "no counterfactual/world-model capability"
-      ],
-      "note": "retained as a required simple-control challenger; it is not evidence for or against a neural architecture by itself",
-      "ranking_basis": "simple-control challenge required before crediting neural computation",
-      "registry_role": "control_challenger_not_ranked_architecture_candidate",
-      "source_refs": [
-        "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-BANDIT-001"
-      ],
-      "status": "control_challenger_not_neural_architecture"
-    }
-  ],
-  "neural_architecture_search_state": "level1_interface_reopened_for_competitive_synthetic_screening; real-evidence search remains blocked_on_licensed_longitudinal_evidence",
-  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
-  "registry_interpretation": "living index ranked by current evidence-supported research priority, not probability of neural superiority; controls are separated from architecture candidates; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
-  "reopening_trigger": "only a predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing IDENTIFIABILITY_PREFLIGHT_SPEC_V1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
-  "schema": "architecture-candidate-registry-v1",
-  "terminal_or_deprioritized_families": [
-    {
-      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
-      "family": "loop_transformer_ranker_substrate",
-      "status": "terminal_on_ordering_endpoint"
-    },
-    {
-      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
-      "family": "deep_puct_neural_transition_search",
-      "status": "deprioritized"
-    },
-    {
-      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
-      "family": "learned_uncertainty_gate",
-      "status": "deprioritized_bounded_negative"
-    },
-    {
-      "evidence_ref": "data/ssm_dynamics_hidden_lag.json",
-      "family": "diagonal_state_space_hidden_lag_exact_bin",
-      "status": "bounded_negative_screen"
-    },
-    {
-      "evidence_ref": "data/ranker_price_semantics_sensitivity.json",
-      "family": "single_semantics_ordering_ranker_promotion",
-      "status": "terminal_as_architecture_evidence_under_declared_sensitivity_bound"
-    },
-    {
-      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
-      "family": "latent_predictive_consistency_gate",
-      "reason": "simple schema/KNN/PCA controls matched or beat JEPA under the measured input-integrity cost surface",
-      "source_candidate_id": "cand-jepa-input-integrity-gate",
-      "status": "deprioritized_bounded_negative"
-    },
-    {
-      "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-ROUTER-001",
-      "family": "sparse_modular_adaptive_compute_router",
-      "reason": "routing over zero validated independent specialists would reduce to a defer gate; retain only as a future integration concept",
-      "source_candidate_id": "cand-stake-routed-modular-operator",
-      "status": "premature_no_validated_specialist_population"
-    }
-  ],
-  "level1_micro_portfolio": {
-    "introduced_at": "2026-12-15T15:45:00+0300",
-    "status": "implemented_synthetic_interface_screening_not_architecture_qualification",
-    "contract": "NEURAL_ARCHITECTURE_RESEARCH/BENCHMARK_CONTRACT.md",
-    "implementation": "aean/nad/architectures.py",
-    "experiment_harness": "scripts/nad_micro_competition.py",
-    "arms": [
-      {
-        "arm": "flat_mlp",
-        "family": "control",
-        "role": "information-matched nonlinear control"
-      },
-      {
-        "arm": "compact_transformer",
-        "family": "NAD-A transformer intelligence",
-        "role": "one-block causal attention prototype"
-      },
-      {
-        "arm": "adaptive_recurrent",
-        "family": "NAD-C recurrent intelligence",
-        "role": "GRU plus input-conditioned soft-depth iterative refinement prototype"
-      },
-      {
-        "arm": "diagonal_ssm",
-        "family": "NAD-B state-space intelligence",
-        "role": "bounded diagonal recurrence prototype"
-      },
-      {
-        "arm": "structured_residual",
-        "family": "NAD-F structured residual intelligence",
-        "role": "linear structural readout plus learned recurrent residual prototype"
-      }
-    ],
-    "boundary": "microscopic synthetic diagnostics only; these rows do not alter candidate rankings, reopen real neural training, or count toward real-evidence qualification",
-    "latest_smoke": {
-      "protocol": "nad-micro-competition-v1-smoke",
-      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json",
-      "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
-      "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT",
-      "result": "64 finite rows; ridge led structured lag cells, zero_mean led regime_switch, diagonal_ssm led only noise_control; no candidate advances"
-    }
+ "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
+ "candidates": [
+  {
+   "candidate_id": "cand-hybrid-evidence-first-operator",
+   "current_rank": 1,
+   "family": "governed_deterministic_statistical_evidence_decision_hybrid",
+   "known_weaknesses": [
+    "not a neural superiority claim",
+    "operator workflow cost and external evidence collection remain bottlenecks",
+    "rules can encode wrong assumptions",
+    "real decision value remains unproven at the frozen 500/20 gate"
+   ],
+   "ranking_basis": "strongest evidence-supported operating direction: append-only provenance, statistical controls, defer gates and narrow validated mechanisms outperform currently measured neural alternatives",
+   "source_refs": [
+    "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
+    "NEURAL_ARCHITECTURE_RESEARCH/ORIGINAL_ARCHITECTURE_HYPOTHESES.md#H-E2"
+   ],
+   "status": "current_operating_architecture_not_neural_qualification"
   },
-  "updated_at": "2026-12-15T16:35:00+0300"
+  {
+   "candidate_id": "cand-mech-cf-structured-constructor",
+   "current_rank": 2,
+   "family": "neuro_symbolic_mechanism_counterfactual_ordering",
+   "known_weaknesses": [
+    "mechanism may not be load-bearing outside settlement-lag environments",
+    "implementation complexity",
+    "synthetic-only evidence",
+    "economy reserve-transform decision gains are seed-fragile under held-out confirmation",
+    "episodic whale detection is clean but the predeclared hedge shows no measurable decision value"
+   ],
+   "ranking_basis": "still the strongest constructor baseline family for detection/forecasting, but decision-level economy evidence is family-dependent: settle-lag transforms are seed-fragile and whale hedging is bounded near zero",
+   "source_refs": [
+    "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-MECH-CF-001",
+    "data/awi_dec_v20_whale_hedging.json"
+   ],
+   "status": "bounded_constructor_component_family_dependent_not_neural_qualification"
+  },
+  {
+   "candidate_id": "cand-a-structured-probabilistic-world-model",
+   "current_rank": 3,
+   "family": "structured_probabilistic_economic_world_model",
+   "known_weaknesses": [
+    "no real licensed decision corpus",
+    "counterfactual semantics not yet demonstrated",
+    "could repeat myopic-label artifact"
+   ],
+   "ranking_basis": "mission-aligned conditional hypothesis, but untrained and blocked; its rank does not rest on constructor decision evidence",
+   "source_refs": [
+    "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+    "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+   ],
+   "status": "frozen_conditional_hypothesis_not_authorized_unproven"
+  },
+  {
+   "candidate_id": "cand-b-compact-recurrent-latent-world-model",
+   "current_rank": 4,
+   "family": "compact_recurrent_latent_state",
+   "known_weaknesses": [
+    "GRU lost to persistence/constructor on continuous cash evidence",
+    "exact-bin hidden-lag screen negative",
+    "endpoint identifiability unresolved"
+   ],
+   "ranking_basis": "survives only if a redesigned continuous bottleneck demonstrates sequence-memory need",
+   "source_refs": [
+    "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json",
+    "NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json"
+   ],
+   "status": "frozen_conditional_hypothesis_deprioritized_by_negative_evidence"
+  }
+ ],
+ "controls_and_baselines": [
+  {
+   "candidate_id": "cand-model-free-constrained-operator",
+   "current_rank": 3,
+   "family": "model_free_contextual_bandit_control",
+   "known_weaknesses": [
+    "online exploration can be unsafe",
+    "wrong reward horizon may reproduce myopia",
+    "no counterfactual/world-model capability"
+   ],
+   "note": "retained as a required simple-control challenger; it is not evidence for or against a neural architecture by itself",
+   "ranking_basis": "simple-control challenge required before crediting neural computation",
+   "registry_role": "control_challenger_not_ranked_architecture_candidate",
+   "source_refs": [
+    "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-BANDIT-001"
+   ],
+   "status": "control_challenger_not_neural_architecture"
+  }
+ ],
+ "level1_micro_portfolio": {
+  "arms": [
+   {
+    "arm": "flat_mlp",
+    "family": "control",
+    "role": "information-matched nonlinear control"
+   },
+   {
+    "arm": "compact_transformer",
+    "family": "NAD-A transformer intelligence",
+    "role": "one-block causal attention prototype"
+   },
+   {
+    "arm": "adaptive_recurrent",
+    "family": "NAD-C recurrent intelligence",
+    "role": "GRU plus input-conditioned soft-depth iterative refinement prototype"
+   },
+   {
+    "arm": "diagonal_ssm",
+    "family": "NAD-B state-space intelligence",
+    "role": "bounded diagonal recurrence prototype"
+   },
+   {
+    "arm": "structured_residual",
+    "family": "NAD-F structured residual intelligence",
+    "role": "linear structural readout plus learned recurrent residual prototype"
+   }
+  ],
+  "boundary": "microscopic synthetic diagnostics only; these rows do not alter candidate rankings, reopen real neural training, or count toward real-evidence qualification",
+  "contract": "NEURAL_ARCHITECTURE_RESEARCH/BENCHMARK_CONTRACT.md",
+  "experiment_harness": "scripts/nad_micro_competition.py",
+  "implementation": "aean/nad/architectures.py",
+  "introduced_at": "2026-12-15T15:45:00+0300",
+  "latest_multiseed_screen": {
+   "artifact_sha256": "b5fb8009f4d9acda174565cae0064ace95ade08eb15b4bfdfa00f63145d3304f",
+   "boundary": "advancement is screening permission, not confirmation; synthetic only; no real evidence, no qualification",
+   "checkpoints": "60 persisted state_dict checkpoints, all hash-verified against artifact rows",
+   "eliminated_after_rung1": [
+    "compact_transformer",
+    "structured_residual"
+   ],
+   "interpretation": "the information-matched control advanced; no attention/recurrent/state-space/residual mechanism beat baselines on any designed validation cell; current window-static cells cannot discriminate temporal mechanisms and must be redesigned before further mechanism investment",
+   "measured_at": "2026-12-15T17:15:00+0300",
+   "noise_control_only_winners": [],
+   "protocol": "nad-multiseed-screen-v1",
+   "survivors_after_rung1": [
+    "flat_mlp",
+    "adaptive_recurrent",
+    "diagonal_ssm"
+   ],
+   "validation_advancement": {
+    "flat_mlp": [
+     "lagged_interaction"
+    ]
+   }
+  },
+  "latest_smoke": {
+   "artifact": "NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json",
+   "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
+   "protocol": "nad-micro-competition-v1-smoke",
+   "result": "64 finite rows; ridge led structured lag cells, zero_mean led regime_switch, diagonal_ssm led only noise_control; no candidate advances",
+   "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT"
+  },
+  "status": "level1_multiseed_screen_complete_control_advancement_only"
+ },
+ "neural_architecture_search_state": "level1_interface_reopened_for_competitive_synthetic_screening; real-evidence search remains blocked_on_licensed_longitudinal_evidence",
+ "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+ "registry_interpretation": "living index ranked by current evidence-supported research priority, not probability of neural superiority; controls are separated from architecture candidates; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
+ "reopening_trigger": "only a predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing IDENTIFIABILITY_PREFLIGHT_SPEC_V1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
+ "schema": "architecture-candidate-registry-v1",
+ "terminal_or_deprioritized_families": [
+  {
+   "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+   "family": "loop_transformer_ranker_substrate",
+   "status": "terminal_on_ordering_endpoint"
+  },
+  {
+   "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+   "family": "deep_puct_neural_transition_search",
+   "status": "deprioritized"
+  },
+  {
+   "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+   "family": "learned_uncertainty_gate",
+   "status": "deprioritized_bounded_negative"
+  },
+  {
+   "evidence_ref": "data/ssm_dynamics_hidden_lag.json",
+   "family": "diagonal_state_space_hidden_lag_exact_bin",
+   "status": "bounded_negative_screen"
+  },
+  {
+   "evidence_ref": "data/ranker_price_semantics_sensitivity.json",
+   "family": "single_semantics_ordering_ranker_promotion",
+   "status": "terminal_as_architecture_evidence_under_declared_sensitivity_bound"
+  },
+  {
+   "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/NEGATIVE_RESULTS_REGISTRY.md",
+   "family": "latent_predictive_consistency_gate",
+   "reason": "simple schema/KNN/PCA controls matched or beat JEPA under the measured input-integrity cost surface",
+   "source_candidate_id": "cand-jepa-input-integrity-gate",
+   "status": "deprioritized_bounded_negative"
+  },
+  {
+   "evidence_ref": "NEURAL_ARCHITECTURE_RESEARCH/HYPOTHESIS_REGISTRY.json#H-ROUTER-001",
+   "family": "sparse_modular_adaptive_compute_router",
+   "reason": "routing over zero validated independent specialists would reduce to a defer gate; retain only as a future integration concept",
+   "source_candidate_id": "cand-stake-routed-modular-operator",
+   "status": "premature_no_validated_specialist_population"
+  }
+ ],
+ "updated_at": "2026-12-15T14:25:00+00:00"
 }

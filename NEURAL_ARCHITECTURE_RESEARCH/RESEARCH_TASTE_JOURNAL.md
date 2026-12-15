@@ -327,3 +327,15 @@ Architectural belief update: recurrence/attention/state-space/residual mechanism
 Rejected/deferred alternatives: scaling existing ranker/world-model heads, importing Mamba/JEPA/neural-symbolic implementations, real-data neural training, and production/economic action remain unsupported. Literature review supports future NAD-B/D/E prototypes only with collapse controls, OOD rule tests and matched compute.
 
 Reconsideration condition: a neural mechanism earns advancement only if it beats frozen simple controls across designed non-noise cells under validation-only multi-seed matched compute, with uncertainty/calibration measurements and no noise-control-only leadership.
+
+## 2026-12-15 — nad-multiseed-screen-v1: the control advanced, the mechanisms did not
+
+Measured result `[MEASURED]`: under the frozen three-seed validation-only successive-halving contract (sha256 `5afbc0b5c51b728d...`), the information-matched flat MLP control was the only arm that beat all simple baselines on a designed validation cell (`lagged_interaction`, all three seeds, mean margin ~18% over ridge with high seed variance). Attention, recurrence, state-space and residual mechanisms beat nothing. Survivors after rung 1: flat_mlp, adaptive_recurrent, diagonal_ssm; eliminated: compact_transformer, structured_residual.
+
+Architectural belief update: the current synthetic cells do not discriminate temporal mechanisms, because every arm receives the same flattened 16x4 window and flat_mlp can already represent any static function of that window within capacity. Mechanisms like attention or recurrence can only earn their complexity where inductive bias matters: limited data, longer horizons, or windows beyond MLP capacity. A screen where the control solves the cell cannot produce mechanism evidence; this is a benchmark-design failure the taste ledger must record, not a falsification of the mechanisms themselves. Before investing in NAD-B/D/E prototypes, the cells must be redesigned to be mechanism-discriminating (longer-range dependencies, limited-sample regimes, multi-horizon structure), otherwise even a perfect mechanism implementation would show nothing.
+
+Validation/test disagreement observation: adaptive_recurrent led regime_switch on test but zero_mean led it on validation. The validation-only advancement rule correctly prevented test-set selection; this is direct evidence the screening discipline is load-bearing.
+
+Rejected/deferred alternatives: treating the flat_mlp advancement as mechanism evidence; reading the noise_control test lead of compact_transformer as progress (automatic rejection worked); scaling any arm without discriminating cells.
+
+Reconsideration condition: mechanism arms deserve re-investment only after the synthetic cells are redesigned so that a correct temporal mechanism has a measurable advantage over a window-static control under frozen validation-only criteria.

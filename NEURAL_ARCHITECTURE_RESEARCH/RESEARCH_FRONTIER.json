@@ -1,360 +1,360 @@
 {
-  "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
-  "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
-  "current_focus": {
-    "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
-    "boundary": "measurement infrastructure only; no network/live polling, history rewrite, intra-day ordering claim, stop-rule reinterpretation, external action, architecture evidence or real-evidence credit",
-    "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips; post-commit hardening aligns ingestion known_at with the ledger local-day validator, blocks unknown-address bounce/opt-out suppression poisoning, and content-hashes missing or empty Message-ID dedupe keys",
-    "lane": "gate1-inbound-arrival-provenance-v1",
-    "measured_artifact": "data/gate1_inbound_arrival_provenance_v1.json",
-    "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
-    "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
-    "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
-    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted",
-    "latest_reliability_followup": {
-      "lane": "gate1-imap-fetch-stall-observability-v1",
-      "measured_artifact": "data/gate1_imap_fetch_stall_observability_v1.json",
-      "artifact_sha256": "521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
-      "implemented_deliverable": "UID FETCH failure or malformed response now records stalled_uid/stall_reason and poll_imap emits kind=error/action=stalled while the watermark remains at the last successful UID; no automatic dead-lettering or skipping was introduced",
-      "measured_outcome": "focused Gate-1 selection 134 passed in 49.55s; inbound suite 43 passed in 20.59s; inbound+sync selection 47 passed in 15.20s; live dry runs unchanged",
-      "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
-      "residual": "only the first stalled UID is typed per poll; exception-level connection/login failures and non-OK SEARCH responses remain outside the per-UID taxonomy"
-    }
+ "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+ "baseline_commit": "4e0339b304590bdedb2eaf19b1e0c74e7d1b19ff",
+ "current_focus": {
+  "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
+  "boundary": "measurement infrastructure only; no network/live polling, history rewrite, intra-day ordering claim, stop-rule reinterpretation, external action, architecture evidence or real-evidence credit",
+  "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips; post-commit hardening aligns ingestion known_at with the ledger local-day validator, blocks unknown-address bounce/opt-out suppression poisoning, and content-hashes missing or empty Message-ID dedupe keys",
+  "lane": "gate1-inbound-arrival-provenance-v1",
+  "latest_reliability_followup": {
+   "artifact_sha256": "521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
+   "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
+   "implemented_deliverable": "UID FETCH failure or malformed response now records stalled_uid/stall_reason and poll_imap emits kind=error/action=stalled while the watermark remains at the last successful UID; no automatic dead-lettering or skipping was introduced",
+   "lane": "gate1-imap-fetch-stall-observability-v1",
+   "measured_artifact": "data/gate1_imap_fetch_stall_observability_v1.json",
+   "measured_outcome": "focused Gate-1 selection 134 passed in 49.55s; inbound suite 43 passed in 20.59s; inbound+sync selection 47 passed in 15.20s; live dry runs unchanged",
+   "residual": "only the first stalled UID is typed per poll; exception-level connection/login failures and non-OK SEARCH responses remain outside the per-UID taxonomy"
   },
-  "current_wave": "4 causal identifiability after episodic-decision negative",
-  "frontier_questions": [
-    {
-      "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
-      "question": "Do exact permutation and action-support audits preserve or invalidate the synthetic evidence underlying the strongest learned arm?",
-      "question_id": "Q-STAT-001",
-      "rationale": "highest information per cost; can invalidate the base rate before further architecture search",
-      "scores": {
-        "baseline_strength": 5,
-        "computational_frugality": 5,
-        "downstream_unlock": 5,
-        "falsifiability": 5,
-        "generalization_relevance": 3,
-        "information_gain": 5,
-        "mission_relevance": 4,
-        "opportunity_cost": 1
-      },
-      "selected_experiments": [
-        "permutation-inference-audit-v1",
-        "action-divergence-effective-sample-v1"
-      ],
-      "status": "measured_completed"
-    },
-    {
-      "direct_ablation_artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
-      "measured_outcome": "The strongest frozen synthetic learned arm is not robust across the declared full price/churn sensitivity bound: trt_w06_defer survival delta versus paired rules moved from +0.3889 legacy to -0.1389 full repair (CI -0.2938..+0.0160), with negative return gap and worse cash-negative tail. Synthetic learned-arm evidence therefore cannot be interpreted as decision-valid architecture evidence in either semantics arm; full repair is only a bound, not validated economics.",
-      "question": "Are synthetic learned decision edges measuring economic intelligence or exploitable simulator/market-response defects?",
-      "question_id": "Q-VALIDITY-001",
-      "ranker_sensitivity_artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
-      "rationale": "this gates interpretation of every learned-arm comparison and therefore dominates architecture search in expected information gain",
-      "repo_validity_findings": [
-        "competitor C_PRICE semantics make every literal competitor price parameter a hike, not a cut",
-        "recursive competitor cold-start predicts PRICE and action counts never decay within the claimed bounded window",
-        "aggregate churn is price-insensitive while citizen churn is price-sensitive, creating substrate asymmetry",
-        "hike-only action grid prevents genuine price cuts"
-      ],
-      "scores": {
-        "architectural_novelty": 1,
-        "baseline_strength": 5,
-        "computational_frugality": 4,
-        "downstream_unlock": 5,
-        "falsifiability": 5,
-        "generalization_relevance": 5,
-        "information_gain": 5,
-        "mission_relevance": 5,
-        "opportunity_cost": 1
-      },
-      "selected_experiments": [
-        "price-horizon-endpoint-audit-v1",
-        "tom-price-response-sensitivity-v1",
-        "ranker-tom-response-ablation-v1",
-        "econ-price-semantics-repair-validation-v1",
-        "econ-price-repair-sensitivity-v2",
-        "ranker-price-semantics-sensitivity-v1"
-      ],
-      "status": "measured_primary_ranker_edge_semantics_sensitive"
-    },
-    {
-      "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
-      "measured_outcome": "shifted-ToM survival edge is robust across the tested axes/config jitter grid, but the overall verdict remains mixed because in-distribution axes10/axes25 do not reach the +0.15 threshold. Because endpoint validity is artifact-suspect, this is robustness of a simulator-specific effect, not evidence of economic intelligence.",
-      "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
-      "question_id": "Q-ROBUST-001",
-      "rationale": "directly tests generalization and spec fitting, a mandatory qualification dimension",
-      "scores": {
-        "baseline_strength": 4,
-        "computational_frugality": 3,
-        "downstream_unlock": 4,
-        "falsifiability": 5,
-        "generalization_relevance": 5,
-        "information_gain": 5,
-        "mission_relevance": 5,
-        "opportunity_cost": 2
-      },
-      "selected_experiments": [
-        "defer-spec-jitter-v1"
-      ],
-      "status": "measured_completed_bounded"
-    },
-    {
-      "measured_outcome": "MODEL_FREE_INSUFFICIENT; constrained bandit did not reproduce the guarded ranker edge, but high-return outliers exposed compounding PRICE-hike endpoint exploitation",
-      "question": "Is neural computation necessary at all for the measured decision edge, or does constrained model-free adaptation suffice?",
-      "question_id": "Q-CTRL-001",
-      "rationale": "the simplest credible challenger to the neural-core assumption",
-      "scores": {
-        "baseline_strength": 5,
-        "computational_frugality": 3,
-        "downstream_unlock": 5,
-        "falsifiability": 4,
-        "generalization_relevance": 3,
-        "information_gain": 5,
-        "mission_relevance": 5,
-        "opportunity_cost": 2
-      },
-      "selected_experiments": [
-        "model-free-bandit-control-v1"
-      ],
-      "status": "measured_completed"
-    },
-    {
-      "endpoint_redesign": "closed_no_further_posthoc_endpoint_repair",
-      "measured_outcome": "Mechanism detection remains strong, but decision value is family-dependent: settle-lag transforms are seed-fragile and whale-churn hedging shows no measurable positive effect despite clean detection. Constructor evidence does not currently justify neural machinery for episodic whale timing or static economy reserve rules.",
-      "next_decision": "do not tune whale reserve strength or grid post hoc; test causal identifiability with agent-independent exogenous variation before further mechanism-decision construction",
-      "question": "Can explicit accounting/mechanism constructors support decision-relevant counterfactual ordering better than implicit recurrent or statistical rankers?",
-      "question_id": "Q-MECH-001",
-      "rationale": "extends the only repeatedly positive structured-constructor evidence line",
-      "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is closed; cash-trough endpoints were retired as measurement-invalid; reserve and whale decision probes are now measured bounded negatives",
-      "reserve_transform_artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
-      "scores": {
-        "baseline_strength": 4,
-        "computational_frugality": 3,
-        "downstream_unlock": 5,
-        "falsifiability": 4,
-        "generalization_relevance": 4,
-        "information_gain": 5,
-        "mission_relevance": 5,
-        "opportunity_cost": 2
-      },
-      "selected_experiments": [
-        "mechanism-counterfactual-ordering-v1",
-        "awi-dec-v19-reserve-transform-sweep"
-      ],
-      "status": "measured_constructor_decision_value_family_dependent",
-      "whale_hedging_artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7"
-    },
-    {
-      "measured_outcome": "continuous constructor MAE 0.0221/0.0187 vs persistence 0.1815/0.1883; residual medians near zero; history ridge did not generalize beyond local controls; verdict NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED",
-      "next_decision": "do not reopen recurrent settlement-lag tuning; any future memory architecture must target a different, explicitly identifiable multistep bottleneck",
-      "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
-      "question_id": "Q-MEM-001",
-      "rationale": "challenges the endpoint-artifact interpretation of prior sequence-memory negatives",
-      "scores": {
-        "baseline_strength": 5,
-        "computational_frugality": 3,
-        "downstream_unlock": 4,
-        "falsifiability": 5,
-        "generalization_relevance": 3,
-        "information_gain": 4,
-        "mission_relevance": 4,
-        "opportunity_cost": 3
-      },
-      "selected_experiments": [
-        "continuous-cash-endpoint-v1"
-      ],
-      "status": "measured_no_cheap_one_step_headroom"
-    },
-    {
-      "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
-      "question_id": "Q-CL-001",
-      "rationale": "do not build memory/continual machinery before a demonstrated need",
-      "retirement_reason": "continual-learning machinery remains unjustified because no stable baseline plus measured forgetting bottleneck exists; reopening would manufacture architecture activity",
-      "scores": {
-        "baseline_strength": 3,
-        "computational_frugality": 4,
-        "downstream_unlock": 3,
-        "falsifiability": 4,
-        "generalization_relevance": 3,
-        "information_gain": 3,
-        "mission_relevance": 4,
-        "opportunity_cost": 4
-      },
-      "selected_experiments": [
-        "forgetting-baseline-probe-v1"
-      ],
-      "status": "retired_no_measured_bottleneck"
-    },
-    {
-      "question": "Can legitimate real venture decision/outcome evidence support qualification?",
-      "question_id": "Q-REAL-001",
-      "rationale": "highest value but externally blocked; do not duplicate communications or bypass permissions",
-      "scores": {
-        "baseline_strength": 5,
-        "computational_frugality": 1,
-        "downstream_unlock": 5,
-        "falsifiability": 5,
-        "generalization_relevance": 5,
-        "information_gain": 5,
-        "mission_relevance": 5,
-        "opportunity_cost": 5
-      },
-      "selected_experiments": [],
-      "status": "blocked_external_evidence_and_authorization"
-    },
-    {
-      "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
-      "closure_decision": "close passive scan-repair continuation; consolidate randomized assignment/estimand/delivery/placebo discipline into Gate-1 founder experiment infrastructure rather than mining further synthetic probes",
-      "measured_outcome": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF: fixed timing rank 0 all seeds, randomized timing rank 3 all seeds, normalized IRF RMSE means 0.152/0.156 with 8/8 seeds passing; zero-dose same-simulator oracle placebo exact. Scope is synthetic estimator consistency only; no scan repair, decision value, real causal evidence or architecture qualification.",
-      "question": "Does independently randomized action timing identify causal impulse responses where fixed timing is algebraically non-identifiable?",
-      "question_id": "Q-CAUSAL-001",
-      "rationale": "necessity/sufficiency checkpoint after endogenous scan misattribution and null whale decision probe",
-      "scores": {
-        "architectural_novelty": 2,
-        "baseline_strength": 5,
-        "computational_frugality": 5,
-        "downstream_unlock": 4,
-        "falsifiability": 5,
-        "generalization_relevance": 3,
-        "information_gain": 4,
-        "mission_relevance": 4,
-        "opportunity_cost": 2
-      },
-      "selected_experiments": [
-        "awi-mech-v30-randomized-instrument-probe"
-      ],
-      "status": "measured_closed_bounded_synthetic_identifiability"
-    },
-    {
-      "artifact_payload_sha256": "0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8",
-      "artifact_sha256": "b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f",
-      "boundary": "coarse planning Wilson precision screen only; neither necessary nor sufficient for exact decision resolution; not exact power, statistical adequacy approval, observed evidence, or permission to act",
-      "measured_outcome": "all three rate-based registered aean-beta metrics fail the coarse width-versus-threshold-span planning screen at their registered minimum counts; reply_rate is closed at realized value 0.0 while problem_confirm_rate and pilot_optin_rate remain approved and unclosed (widths/spans 0.453/0.250, 0.652/0.350, 0.560/0.150; nearest-threshold half-width floors n=60/89/196); signup_rate is not assessable as a rate without a denominator. This does not alter live preregistrations or past closures.",
-      "question": "Do registered Gate-1 metric minimum counts provide enough precision to resolve their support/weaken decision thresholds?",
-      "question_id": "Q-STAT-002",
-      "rationale": "statistical adequacy is an activation gate and the live venture loop is the only real-evidence path; this audit has higher information gain than reopening artifact-suspect synthetic neural endpoints",
-      "scores": {
-        "architectural_novelty": 1,
-        "baseline_strength": 4,
-        "computational_frugality": 5,
-        "downstream_unlock": 4,
-        "falsifiability": 5,
-        "generalization_relevance": 4,
-        "information_gain": 4,
-        "mission_relevance": 5,
-        "opportunity_cost": 1
-      },
-      "selected_experiments": [
-        "venture-metric-power-audit-v1"
-      ],
-      "status": "measured_live_registry_low_resolution"
-    },
-    {
-      "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
-      "boundary": "descriptive exact-selector context only; not causal dependency proof, not a blocking state, not a prediction that future evidence cannot arrive",
-      "measured_outcome": "live scan shows problem_confirm_rate and pilot_optin_rate remain maturing with n=0 and feeding_evidence_count=0, sharing exact reply_class=human denominator selectors with the closed reply_rate numerator (selector_event_count 0, result 0.0). Fixture tests verify late replies increase downstream n, open upstreams produce no closed-upstream claim, selector mismatches have empty shared_with, superseded evidence is excluded and lifecycle state remains unchanged.",
-      "next_decision": "operator disposition of conditional metrics remains external; future registry designs may make evidence-flow dependencies explicit rather than inferred from selector equality",
-      "question": "When a conditional metric denominator exactly shares an evidence selector with another metric numerator, how should AEAN represent evidence supply without overstating closure or attainability?",
-      "question_id": "Q-MEAS-DEP-001",
-      "rationale": "the live Gate-1 reply-dependent metrics can otherwise appear to be maturing even though their current denominator-feeding evidence count is zero after the upstream reply_rate metric closed",
-      "scores": {
-        "architectural_novelty": 1,
-        "baseline_strength": 4,
-        "computational_frugality": 5,
-        "downstream_unlock": 3,
-        "falsifiability": 5,
-        "generalization_relevance": 3,
-        "information_gain": 4,
-        "mission_relevance": 4,
-        "opportunity_cost": 1
-      },
-      "selected_experiments": [
-        "metric-denominator-dependency-v1"
-      ],
-      "status": "measured_present_tense_disclosure_implemented"
-    },
-    {
-      "artifact_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
-      "measured_outcome": "spec adopted after adversarial repair; deterministic precedence and anti-loophole requirements added; no prospective validation exists yet",
-      "question": "What identifiability conditions must be satisfied before latent temporal or neural architecture search can be informative rather than measurement-artifact fitting?",
-      "question_id": "Q-IDENT-001",
-      "rationale": "the frozen candidate contracts require identifiability assessment but had no executable operational definition",
-      "scores": {
-        "architectural_novelty": 2,
-        "baseline_strength": 4,
-        "computational_frugality": 5,
-        "downstream_unlock": 4,
-        "falsifiability": 4,
-        "generalization_relevance": 4,
-        "information_gain": 4,
-        "mission_relevance": 4,
-        "opportunity_cost": 2
-      },
-      "selected_experiments": [
-        "identifiability-preflight-spec-v1"
-      ],
-      "status": "methodology_spec_adopted_retrospective_desk_check_only"
-    },
-    {
-      "artifact_sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
-      "boundary": "does not resolve relative stop-rule semantics, delivered-send denominator meaning, inbound original-arrival timestamps or operator disposition of the closed reply_rate result",
-      "measured_outcome": "backdated closes censor evidence rows by known_at; writers preserve observed-time provenance; adversarial hardening prevents pre-send reply dates, superseded-send qualification and waitlist crash-window double counting; live dry-run count is unchanged on the close date but correctly censors six second-wave evidence rows one day earlier",
-      "question": "Can Gate-1 metric computation avoid counting evidence that was not knowable at the stated measurement date while preserving append-only history?",
-      "question_id": "Q-TEMPORAL-001",
-      "rationale": "temporal validity is a prerequisite for using the live founder loop as evidence; this infrastructure question dominated speculative synthetic architecture work after the identifiability preflight",
-      "scores": {
-        "architectural_novelty": 1,
-        "baseline_strength": 4,
-        "computational_frugality": 5,
-        "downstream_unlock": 4,
-        "falsifiability": 5,
-        "generalization_relevance": 4,
-        "information_gain": 4,
-        "mission_relevance": 5,
-        "opportunity_cost": 1
-      },
-      "selected_experiments": [
-        "gate1-temporal-provenance-repair-v1"
-      ],
-      "status": "implemented_hardened_bounded_no_history_rewrite"
-    },
-    {
-      "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
-      "boundary": "does not resolve delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering or operator disposition of the closed reply_rate result",
-      "measured_outcome": "INTERNALDATE is captured as server-reported UTC-day evidence time with explicit invalid/missing/future fallbacks; metric outcomes and live dry-run counts unchanged; malformed server inputs fail closed without silent watermark skips; post-commit hardening repaired the UTC/local ingestion-date crash window, unknown-address bounce/opt-out suppression poisoning and degenerate missing/empty Message-ID dedupe keys",
-      "question": "Can inbound reply/bounce/opt-out evidence preserve truthful transport-arrival provenance without trusting sender-controlled headers or altering metric outcomes?",
-      "question_id": "Q-INBOUND-001",
-      "rationale": "the temporal-provenance checkpoint left inbound original-arrival time as an explicit unresolved boundary; because venture ledgers are append-only, writer-time provenance must be repaired before real replies arrive",
-      "selected_experiments": [
-        "gate1-inbound-arrival-provenance-v1"
-      ],
-      "status": "implemented_hardened_bounded_no_history_rewrite",
-      "reliability_followup": "per-UID IMAP fetch stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4"
-    }
-  ],
-  "latest_nad_infrastructure": {
-    "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
-    "boundary": "synthetic interface smoke only; no real-data training, no licensed-evidence credit, no production authority, no external action and no architecture qualification",
-    "measured_outcome": "common trainable interface implemented for flat_mlp, compact_transformer, adaptive_recurrent, diagonal_ssm and structured_residual; focused tests 5 passed in 40.56s; smoke produced 64 finite rows in 65.37 wall seconds under host contention. Ridge led structured lag cells, zero_mean led regime_switch and diagonal_ssm led only noise_control; no candidate advances.",
-    "protocol": "nad-micro-competition-v1-smoke",
-    "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT"
+  "measured_artifact": "data/gate1_inbound_arrival_provenance_v1.json",
+  "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
+  "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
+  "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
+  "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted"
+ },
+ "current_wave": "4 causal identifiability after episodic-decision negative",
+ "frontier_questions": [
+  {
+   "measured_outcome": "exact inference stable for large synthetic ToM wins but unstable for three collapse labels; action frequency broad yet ToM effect price-concentrated",
+   "question": "Do exact permutation and action-support audits preserve or invalidate the synthetic evidence underlying the strongest learned arm?",
+   "question_id": "Q-STAT-001",
+   "rationale": "highest information per cost; can invalidate the base rate before further architecture search",
+   "scores": {
+    "baseline_strength": 5,
+    "computational_frugality": 5,
+    "downstream_unlock": 5,
+    "falsifiability": 5,
+    "generalization_relevance": 3,
+    "information_gain": 5,
+    "mission_relevance": 4,
+    "opportunity_cost": 1
+   },
+   "selected_experiments": [
+    "permutation-inference-audit-v1",
+    "action-divergence-effective-sample-v1"
+   ],
+   "status": "measured_completed"
   },
-  "mission_status": "RESEARCH_IN_PROGRESS",
-  "neural_architecture_search_status": "synthetic_interface_screening_reopened_under_nad; real-evidence neural search remains archived/blocked on licensed longitudinal evidence",
-  "neural_reopening_trigger": "predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing identifiability-preflight-spec-v1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
-  "non_qualification_boundary": "all current questions are synthetic, methodological or infrastructure research; none counts toward 500 decisions/20 ventures or independent qualification",
-  "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
-  "schema": "research-frontier-v1",
-  "taste_criteria": [
-    "information_gain",
-    "falsifiability",
-    "baseline_strength",
-    "generalization_relevance",
-    "mission_relevance",
-    "computational_frugality",
-    "downstream_unlock",
-    "opportunity_cost"
-  ],
-  "updated_at": "2026-12-15T13:06:00+00:00"
+  {
+   "direct_ablation_artifact_sha256": "086f129cb9f38287e81093b175bfe13fefbbd6a55fb6b2750731f75226d341e1",
+   "measured_outcome": "The strongest frozen synthetic learned arm is not robust across the declared full price/churn sensitivity bound: trt_w06_defer survival delta versus paired rules moved from +0.3889 legacy to -0.1389 full repair (CI -0.2938..+0.0160), with negative return gap and worse cash-negative tail. Synthetic learned-arm evidence therefore cannot be interpreted as decision-valid architecture evidence in either semantics arm; full repair is only a bound, not validated economics.",
+   "question": "Are synthetic learned decision edges measuring economic intelligence or exploitable simulator/market-response defects?",
+   "question_id": "Q-VALIDITY-001",
+   "ranker_sensitivity_artifact_sha256": "11853e22c27255a142bb86385a727b8d600b2acce74f228f0bac0d08f291dadf",
+   "rationale": "this gates interpretation of every learned-arm comparison and therefore dominates architecture search in expected information gain",
+   "repo_validity_findings": [
+    "competitor C_PRICE semantics make every literal competitor price parameter a hike, not a cut",
+    "recursive competitor cold-start predicts PRICE and action counts never decay within the claimed bounded window",
+    "aggregate churn is price-insensitive while citizen churn is price-sensitive, creating substrate asymmetry",
+    "hike-only action grid prevents genuine price cuts"
+   ],
+   "scores": {
+    "architectural_novelty": 1,
+    "baseline_strength": 5,
+    "computational_frugality": 4,
+    "downstream_unlock": 5,
+    "falsifiability": 5,
+    "generalization_relevance": 5,
+    "information_gain": 5,
+    "mission_relevance": 5,
+    "opportunity_cost": 1
+   },
+   "selected_experiments": [
+    "price-horizon-endpoint-audit-v1",
+    "tom-price-response-sensitivity-v1",
+    "ranker-tom-response-ablation-v1",
+    "econ-price-semantics-repair-validation-v1",
+    "econ-price-repair-sensitivity-v2",
+    "ranker-price-semantics-sensitivity-v1"
+   ],
+   "status": "measured_primary_ranker_edge_semantics_sensitive"
+  },
+  {
+   "artifact_sha256": "b9b8ab7fcf8539dd78c97b608ee7b0987aef7c8b8688b5bf953937115cc72227",
+   "measured_outcome": "shifted-ToM survival edge is robust across the tested axes/config jitter grid, but the overall verdict remains mixed because in-distribution axes10/axes25 do not reach the +0.15 threshold. Because endpoint validity is artifact-suspect, this is robustness of a simulator-specific effect, not evidence of economic intelligence.",
+   "question": "Is the promoted synthetic ToM edge robust to misspecification of the economy parameters?",
+   "question_id": "Q-ROBUST-001",
+   "rationale": "directly tests generalization and spec fitting, a mandatory qualification dimension",
+   "scores": {
+    "baseline_strength": 4,
+    "computational_frugality": 3,
+    "downstream_unlock": 4,
+    "falsifiability": 5,
+    "generalization_relevance": 5,
+    "information_gain": 5,
+    "mission_relevance": 5,
+    "opportunity_cost": 2
+   },
+   "selected_experiments": [
+    "defer-spec-jitter-v1"
+   ],
+   "status": "measured_completed_bounded"
+  },
+  {
+   "measured_outcome": "MODEL_FREE_INSUFFICIENT; constrained bandit did not reproduce the guarded ranker edge, but high-return outliers exposed compounding PRICE-hike endpoint exploitation",
+   "question": "Is neural computation necessary at all for the measured decision edge, or does constrained model-free adaptation suffice?",
+   "question_id": "Q-CTRL-001",
+   "rationale": "the simplest credible challenger to the neural-core assumption",
+   "scores": {
+    "baseline_strength": 5,
+    "computational_frugality": 3,
+    "downstream_unlock": 5,
+    "falsifiability": 4,
+    "generalization_relevance": 3,
+    "information_gain": 5,
+    "mission_relevance": 5,
+    "opportunity_cost": 2
+   },
+   "selected_experiments": [
+    "model-free-bandit-control-v1"
+   ],
+   "status": "measured_completed"
+  },
+  {
+   "endpoint_redesign": "closed_no_further_posthoc_endpoint_repair",
+   "measured_outcome": "Mechanism detection remains strong, but decision value is family-dependent: settle-lag transforms are seed-fragile and whale-churn hedging shows no measurable positive effect despite clean detection. Constructor evidence does not currently justify neural machinery for episodic whale timing or static economy reserve rules.",
+   "next_decision": "do not tune whale reserve strength or grid post hoc; test causal identifiability with agent-independent exogenous variation before further mechanism-decision construction",
+   "question": "Can explicit accounting/mechanism constructors support decision-relevant counterfactual ordering better than implicit recurrent or statistical rankers?",
+   "question_id": "Q-MECH-001",
+   "rationale": "extends the only repeatedly positive structured-constructor evidence line",
+   "redesign_note": "prediction-level constructor-vs-GRU/ridge comparison is closed; cash-trough endpoints were retired as measurement-invalid; reserve and whale decision probes are now measured bounded negatives",
+   "reserve_transform_artifact_sha256": "75a84ac791c14b9ff81cad0edab9a6bf2311c51909fb730b3a5b7a09ab9d6c1f",
+   "scores": {
+    "baseline_strength": 4,
+    "computational_frugality": 3,
+    "downstream_unlock": 5,
+    "falsifiability": 4,
+    "generalization_relevance": 4,
+    "information_gain": 5,
+    "mission_relevance": 5,
+    "opportunity_cost": 2
+   },
+   "selected_experiments": [
+    "mechanism-counterfactual-ordering-v1",
+    "awi-dec-v19-reserve-transform-sweep"
+   ],
+   "status": "measured_constructor_decision_value_family_dependent",
+   "whale_hedging_artifact_sha256": "870f45f822ab01ea1a0682de4e6d64ee711bfc0bc2bebab379d5f7a4ff5fa4d7"
+  },
+  {
+   "measured_outcome": "continuous constructor MAE 0.0221/0.0187 vs persistence 0.1815/0.1883; residual medians near zero; history ridge did not generalize beyond local controls; verdict NO_CHEAP_ONE_STEP_SEQUENCE_MEMORY_HEADROOM_DETECTED",
+   "next_decision": "do not reopen recurrent settlement-lag tuning; any future memory architecture must target a different, explicitly identifiable multistep bottleneck",
+   "question": "Does a continuous, multistep, decision-relevant cash endpoint expose a real sequence-memory bottleneck or confirm that simple constructors suffice?",
+   "question_id": "Q-MEM-001",
+   "rationale": "challenges the endpoint-artifact interpretation of prior sequence-memory negatives",
+   "scores": {
+    "baseline_strength": 5,
+    "computational_frugality": 3,
+    "downstream_unlock": 4,
+    "falsifiability": 5,
+    "generalization_relevance": 3,
+    "information_gain": 4,
+    "mission_relevance": 4,
+    "opportunity_cost": 3
+   },
+   "selected_experiments": [
+    "continuous-cash-endpoint-v1"
+   ],
+   "status": "measured_no_cheap_one_step_headroom"
+  },
+  {
+   "question": "Is catastrophic forgetting measurable enough to justify continual-learning machinery?",
+   "question_id": "Q-CL-001",
+   "rationale": "do not build memory/continual machinery before a demonstrated need",
+   "retirement_reason": "continual-learning machinery remains unjustified because no stable baseline plus measured forgetting bottleneck exists; reopening would manufacture architecture activity",
+   "scores": {
+    "baseline_strength": 3,
+    "computational_frugality": 4,
+    "downstream_unlock": 3,
+    "falsifiability": 4,
+    "generalization_relevance": 3,
+    "information_gain": 3,
+    "mission_relevance": 4,
+    "opportunity_cost": 4
+   },
+   "selected_experiments": [
+    "forgetting-baseline-probe-v1"
+   ],
+   "status": "retired_no_measured_bottleneck"
+  },
+  {
+   "question": "Can legitimate real venture decision/outcome evidence support qualification?",
+   "question_id": "Q-REAL-001",
+   "rationale": "highest value but externally blocked; do not duplicate communications or bypass permissions",
+   "scores": {
+    "baseline_strength": 5,
+    "computational_frugality": 1,
+    "downstream_unlock": 5,
+    "falsifiability": 5,
+    "generalization_relevance": 5,
+    "information_gain": 5,
+    "mission_relevance": 5,
+    "opportunity_cost": 5
+   },
+   "selected_experiments": [],
+   "status": "blocked_external_evidence_and_authorization"
+  },
+  {
+   "artifact_sha256": "6e0c5a3ac2e054d138bda71b9246c43299a8abac1f293240282539d1874e108a",
+   "closure_decision": "close passive scan-repair continuation; consolidate randomized assignment/estimand/delivery/placebo discipline into Gate-1 founder experiment infrastructure rather than mining further synthetic probes",
+   "measured_outcome": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF: fixed timing rank 0 all seeds, randomized timing rank 3 all seeds, normalized IRF RMSE means 0.152/0.156 with 8/8 seeds passing; zero-dose same-simulator oracle placebo exact. Scope is synthetic estimator consistency only; no scan repair, decision value, real causal evidence or architecture qualification.",
+   "question": "Does independently randomized action timing identify causal impulse responses where fixed timing is algebraically non-identifiable?",
+   "question_id": "Q-CAUSAL-001",
+   "rationale": "necessity/sufficiency checkpoint after endogenous scan misattribution and null whale decision probe",
+   "scores": {
+    "architectural_novelty": 2,
+    "baseline_strength": 5,
+    "computational_frugality": 5,
+    "downstream_unlock": 4,
+    "falsifiability": 5,
+    "generalization_relevance": 3,
+    "information_gain": 4,
+    "mission_relevance": 4,
+    "opportunity_cost": 2
+   },
+   "selected_experiments": [
+    "awi-mech-v30-randomized-instrument-probe"
+   ],
+   "status": "measured_closed_bounded_synthetic_identifiability"
+  },
+  {
+   "artifact_payload_sha256": "0c275fb9d6d6ea21b1cb9adc7eb7d99ef0d6eae567a3af0725a1a73d79f6a9d8",
+   "artifact_sha256": "b206a1d85b5cb4a7f889c8d2f39999f4eb88ce8951a8e16fa3724fbf2d1f9f1f",
+   "boundary": "coarse planning Wilson precision screen only; neither necessary nor sufficient for exact decision resolution; not exact power, statistical adequacy approval, observed evidence, or permission to act",
+   "measured_outcome": "all three rate-based registered aean-beta metrics fail the coarse width-versus-threshold-span planning screen at their registered minimum counts; reply_rate is closed at realized value 0.0 while problem_confirm_rate and pilot_optin_rate remain approved and unclosed (widths/spans 0.453/0.250, 0.652/0.350, 0.560/0.150; nearest-threshold half-width floors n=60/89/196); signup_rate is not assessable as a rate without a denominator. This does not alter live preregistrations or past closures.",
+   "question": "Do registered Gate-1 metric minimum counts provide enough precision to resolve their support/weaken decision thresholds?",
+   "question_id": "Q-STAT-002",
+   "rationale": "statistical adequacy is an activation gate and the live venture loop is the only real-evidence path; this audit has higher information gain than reopening artifact-suspect synthetic neural endpoints",
+   "scores": {
+    "architectural_novelty": 1,
+    "baseline_strength": 4,
+    "computational_frugality": 5,
+    "downstream_unlock": 4,
+    "falsifiability": 5,
+    "generalization_relevance": 4,
+    "information_gain": 4,
+    "mission_relevance": 5,
+    "opportunity_cost": 1
+   },
+   "selected_experiments": [
+    "venture-metric-power-audit-v1"
+   ],
+   "status": "measured_live_registry_low_resolution"
+  },
+  {
+   "artifact_sha256": "2b0691072f2b270ae050bc8d6a410d02125c8c1b90a7c4f1116869294eada260",
+   "boundary": "descriptive exact-selector context only; not causal dependency proof, not a blocking state, not a prediction that future evidence cannot arrive",
+   "measured_outcome": "live scan shows problem_confirm_rate and pilot_optin_rate remain maturing with n=0 and feeding_evidence_count=0, sharing exact reply_class=human denominator selectors with the closed reply_rate numerator (selector_event_count 0, result 0.0). Fixture tests verify late replies increase downstream n, open upstreams produce no closed-upstream claim, selector mismatches have empty shared_with, superseded evidence is excluded and lifecycle state remains unchanged.",
+   "next_decision": "operator disposition of conditional metrics remains external; future registry designs may make evidence-flow dependencies explicit rather than inferred from selector equality",
+   "question": "When a conditional metric denominator exactly shares an evidence selector with another metric numerator, how should AEAN represent evidence supply without overstating closure or attainability?",
+   "question_id": "Q-MEAS-DEP-001",
+   "rationale": "the live Gate-1 reply-dependent metrics can otherwise appear to be maturing even though their current denominator-feeding evidence count is zero after the upstream reply_rate metric closed",
+   "scores": {
+    "architectural_novelty": 1,
+    "baseline_strength": 4,
+    "computational_frugality": 5,
+    "downstream_unlock": 3,
+    "falsifiability": 5,
+    "generalization_relevance": 3,
+    "information_gain": 4,
+    "mission_relevance": 4,
+    "opportunity_cost": 1
+   },
+   "selected_experiments": [
+    "metric-denominator-dependency-v1"
+   ],
+   "status": "measured_present_tense_disclosure_implemented"
+  },
+  {
+   "artifact_sha256": "6e6248e438732f2110d083a86377bda5841747e0b2b9a11da2304c9f544a7564",
+   "measured_outcome": "spec adopted after adversarial repair; deterministic precedence and anti-loophole requirements added; no prospective validation exists yet",
+   "question": "What identifiability conditions must be satisfied before latent temporal or neural architecture search can be informative rather than measurement-artifact fitting?",
+   "question_id": "Q-IDENT-001",
+   "rationale": "the frozen candidate contracts require identifiability assessment but had no executable operational definition",
+   "scores": {
+    "architectural_novelty": 2,
+    "baseline_strength": 4,
+    "computational_frugality": 5,
+    "downstream_unlock": 4,
+    "falsifiability": 4,
+    "generalization_relevance": 4,
+    "information_gain": 4,
+    "mission_relevance": 4,
+    "opportunity_cost": 2
+   },
+   "selected_experiments": [
+    "identifiability-preflight-spec-v1"
+   ],
+   "status": "methodology_spec_adopted_retrospective_desk_check_only"
+  },
+  {
+   "artifact_sha256": "76adbfe8015043fd80431607d9df28c38b07e7cc08e324870178a58decfa710d",
+   "boundary": "does not resolve relative stop-rule semantics, delivered-send denominator meaning, inbound original-arrival timestamps or operator disposition of the closed reply_rate result",
+   "measured_outcome": "backdated closes censor evidence rows by known_at; writers preserve observed-time provenance; adversarial hardening prevents pre-send reply dates, superseded-send qualification and waitlist crash-window double counting; live dry-run count is unchanged on the close date but correctly censors six second-wave evidence rows one day earlier",
+   "question": "Can Gate-1 metric computation avoid counting evidence that was not knowable at the stated measurement date while preserving append-only history?",
+   "question_id": "Q-TEMPORAL-001",
+   "rationale": "temporal validity is a prerequisite for using the live founder loop as evidence; this infrastructure question dominated speculative synthetic architecture work after the identifiability preflight",
+   "scores": {
+    "architectural_novelty": 1,
+    "baseline_strength": 4,
+    "computational_frugality": 5,
+    "downstream_unlock": 4,
+    "falsifiability": 5,
+    "generalization_relevance": 4,
+    "information_gain": 4,
+    "mission_relevance": 5,
+    "opportunity_cost": 1
+   },
+   "selected_experiments": [
+    "gate1-temporal-provenance-repair-v1"
+   ],
+   "status": "implemented_hardened_bounded_no_history_rewrite"
+  },
+  {
+   "artifact_sha256": "44fb91070ed79c1b7b092b7eb868b8396467dfa1681d531228bd274954d530fd",
+   "boundary": "does not resolve delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering or operator disposition of the closed reply_rate result",
+   "measured_outcome": "INTERNALDATE is captured as server-reported UTC-day evidence time with explicit invalid/missing/future fallbacks; metric outcomes and live dry-run counts unchanged; malformed server inputs fail closed without silent watermark skips; post-commit hardening repaired the UTC/local ingestion-date crash window, unknown-address bounce/opt-out suppression poisoning and degenerate missing/empty Message-ID dedupe keys",
+   "question": "Can inbound reply/bounce/opt-out evidence preserve truthful transport-arrival provenance without trusting sender-controlled headers or altering metric outcomes?",
+   "question_id": "Q-INBOUND-001",
+   "rationale": "the temporal-provenance checkpoint left inbound original-arrival time as an explicit unresolved boundary; because venture ledgers are append-only, writer-time provenance must be repaired before real replies arrive",
+   "reliability_followup": "per-UID IMAP fetch stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
+   "selected_experiments": [
+    "gate1-inbound-arrival-provenance-v1"
+   ],
+   "status": "implemented_hardened_bounded_no_history_rewrite"
+  }
+ ],
+ "latest_nad_infrastructure": {
+  "artifact_sha256": "b5fb8009f4d9acda174565cae0064ace95ade08eb15b4bfdfa00f63145d3304f",
+  "boundary": "synthetic validation screen only; advancement is screening permission not confirmation; no real-data training, no licensed-evidence credit, no production authority, no external action and no architecture qualification",
+  "measured_outcome": "frozen three-seed validation-only successive-halving screen executed under contract sha256 5afbc0b5c51b728d; 192 rows, 60 hash-verified checkpoints, 30.9 wall seconds, tests 7 passed. Survivors flat_mlp/adaptive_recurrent/diagonal_ssm; compact_transformer/structured_residual eliminated. Only the flat_mlp control advanced on lagged_interaction validation; no advanced mechanism beat baselines. Cell redesign toward mechanism discrimination is required before further mechanism investment.",
+  "protocol": "nad-multiseed-screen-v1",
+  "status": "MEASURED_MULTISEED_SCREEN_CONTROL_ADVANCEMENT_ONLY"
+ },
+ "mission_status": "RESEARCH_IN_PROGRESS",
+ "neural_architecture_search_status": "synthetic_interface_screening_reopened_under_nad; real-evidence neural search remains archived/blocked on licensed longitudinal evidence",
+ "neural_reopening_trigger": "predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing identifiability-preflight-spec-v1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
+ "non_qualification_boundary": "all current questions are synthetic, methodological or infrastructure research; none counts toward 500 decisions/20 ventures or independent qualification",
+ "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+ "schema": "research-frontier-v1",
+ "taste_criteria": [
+  "information_gain",
+  "falsifiability",
+  "baseline_strength",
+  "generalization_relevance",
+  "mission_relevance",
+  "computational_frugality",
+  "downstream_unlock",
+  "opportunity_cost"
+ ],
+ "updated_at": "2026-12-15T14:25:00+00:00"
 }

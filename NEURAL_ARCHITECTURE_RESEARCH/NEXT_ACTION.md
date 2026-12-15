@@ -7,6 +7,13 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 
 
+## NAD multi-seed screening checkpoint (2026-12-15 UTC)
+
+Branch `devin/nad-competitive-20261215` now carries the frozen-contract multi-seed validation-only successive-halving screen (`NAD_MULTISEED_SCREEN_V1.md`, sha256 contract `5afbc0b5c51b728d...`). Artifact `NEURAL_ARCHITECTURE_RESEARCH/nad_multiseed_screen.json` sha256 `b5fb8009f4d9acda174565cae0064ace95ade08eb15b4bfdfa00f63145d3304f`: 192 rows, 3 seeds, **60 hash-verified checkpoints**, 30.9 wall seconds; focused tests 7 passed in 15.27s. Survivors: flat_mlp/adaptive_recurrent/diagonal_ssm; eliminated after rung 1: compact_transformer/structured_residual. Only the information-matched flat_mlp control advanced (lagged_interaction validation, all 3 seeds); no advanced mechanism beat baselines on any designed validation cell; the noise-only rejection rule was armed and correctly idle. Qualification remains `NO_QUALIFIED_ARCHITECTURE` `[MEASURED]`.
+
+**Next action ordering:** unchanged at the program level — Gate-1 operator-dependent evidence/disposition and simulator/economic validity remain the highest-value AEAN path. Within NAD, the next bounded step is **not** scaling or NAD-07 prototypes: the screen proved the current cells are window-static and cannot discriminate temporal mechanisms, because flat_mlp already receives the full flattened window. The next architecture work unit is a frozen mechanism-discriminating cell redesign (longer-range dependencies, limited-sample regimes, multi-horizon structure) with predeclared discrimination criteria, executed before any further investment in attention/recurrent/state-space/residual arms.
+
+
 ## NAD competitive-interface checkpoint (2026-12-15 UTC)
 
 Branch `devin/nad-competitive-20261215` implements only the Level-1 synthetic interface portion of the user-directed neural architecture discovery program. Artifact `NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json` sha256 `3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4`: 64 finite rows in 65.37 wall seconds under host contention; focused tests 5 passed in 40.56s. Ridge led the structured lag cells, zero_mean led regime_switch, and diagonal_ssm led only noise_control; **no architecture advanced** and qualification remains `NO_QUALIFIED_ARCHITECTURE` `[MEASURED]`.

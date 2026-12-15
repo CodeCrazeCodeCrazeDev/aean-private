@@ -601,3 +601,11 @@ Implemented the first bounded synthetic competitive-interface slice for the user
 Smoke artifact `NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json` sha256 `3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4`: 64 rows in 65.37 wall seconds under host contention, one seed, two epochs, all neural predictions finite. Ridge led `cross_leadlag` (0.015) and `lagged_interaction` (3.037); zero_mean led `regime_switch` (1.155); diagonal_ssm led only `noise_control` (1.349). Focused tests **5 passed in 40.56s**. No candidate advanced and no mechanism inference is drawn from the smoke.
 
 Boundary: synthetic interface plumbing only. No licensed-data training, no real evidence, no simulator-validity repair, no production change, no external action, no spending and no architecture qualification. Highest-value AEAN scientific path remains Gate-1 operator-dependent real evidence/disposition and economic simulator validity; further NAD requires explicit continuation and preregistered multi-seed matched-compute screening.
+
+## 2026-12-15 — nad-multiseed-screen-v1 `[MEASURED]` CONTROL_ADVANCEMENT_ONLY
+
+Operator-approved continuation of the NAD line: froze `NAD_MULTISEED_SCREEN_V1.md` before observing results, implemented `scripts/nad_multiseed_screen.py` with validation-only successive halving, checkpoint persistence and automatic noise-control-only rejection, added two contract tests (halving structure + noise-only rule), executed the screen and replicated it identically in the AGFII port.
+
+Artifact sha256 `b5fb8009f4d9acda174565cae0064ace95ade08eb15b4bfdfa00f63145d3304f`: 192 rows, 60 hash-verified checkpoints, finite predictions, 30.9 wall seconds, endpoint RSS increase ~98 MiB. Survivors after rung 1: flat_mlp (0.703), adaptive_recurrent (0.763), diagonal_ssm (0.873); eliminated: compact_transformer (0.907), structured_residual (1.185). Validation advancement: only flat_mlp on lagged_interaction, all three seeds. Tests **7 passed in 15.27s**.
+
+Boundary: synthetic validation screen only. Advancement is permission for confirmatory work under redesigned discriminating cells — not confirmation, not real evidence, not real-data training, not qualification. Qualification remains `NO_QUALIFIED_ARCHITECTURE`.
