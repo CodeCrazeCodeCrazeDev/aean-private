@@ -1,0 +1,10 @@
+{
+  "schema": "fnl-handoff-v1",
+  "project": "AEAN",
+  "date": "2026-12-15",
+  "author": "coordinator-bootstrap",
+  "status": "BOOTSTRAP_NOT_NEW_EXPERIMENT",
+  "checkpoint": "AWI-MECH-V5 archive summary recovered; raw data/awi_mech_v5.json returned 404 at b90700f52a8305b11cae3053de0afe1bc1782e25 in this chat; ARC-0046 distinct and unresolved. Training pause remains binding.",
+  "policy": "Dedicated project worker is sole writer of this mutable pointer after bootstrap. Coordinator reads only. Update with current blob SHA, link immutable source/contract/metrics/manifest commits or exact artifact references. No private or restricted data, no fabricated verification. Preserve frozen results, existing budgets and authority.",
+  "next_action": "One targeted archive recovery attempt; if absent, switch to an authorized no-training DIL21 or economic identifiability diagnostic with preregistered gates."
+}
