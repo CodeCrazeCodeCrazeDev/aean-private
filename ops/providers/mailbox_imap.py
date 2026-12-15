@@ -96,11 +96,13 @@ def fetch_new(cfg: dict, watermark: int = 0,
     UID fetch fails or returns malformed bytes, the batch stops there so
     the watermark cannot silently skip that UID while later mail succeeds;
     the failed UID is retried on a later poll. When supplied, diagnostics
-    receives stalled_uid/stall_reason for that fail-closed stop.
+    receives stalled_uid/stall_reason for that fail-closed stop, or
+    stalled_source/stall_reason when SEARCH itself fails or is malformed.
     """
     out, highest = [], watermark
     if diagnostics is not None:
         diagnostics.pop("stalled_uid", None)
+        diagnostics.pop("stalled_source", None)
         diagnostics.pop("stall_reason", None)
     with imaplib.IMAP4_SSL(cfg["host"], cfg["port"],
                            timeout=cfg.get("timeout", 30.0)) as imap:
@@ -108,16 +110,36 @@ def fetch_new(cfg: dict, watermark: int = 0,
         imap.select(cfg.get("mailbox", "INBOX"), readonly=True)
         typ, data = imap.uid("SEARCH", None,
                              "UID", f"{watermark + 1}:*")
-        if typ != "OK" or not data or not data[0]:
+        if typ != "OK":
+            if diagnostics is not None:
+                diagnostics["stalled_source"] = "imap:search"
+                diagnostics["stall_reason"] = "search_failed"
+            return out, watermark
+        if (not isinstance(data, (list, tuple)) or not data
+                or not isinstance(data[0], bytes)):
+            if diagnostics is not None:
+                diagnostics["stalled_source"] = "imap:search"
+                diagnostics["stall_reason"] = (
+                    "malformed_search_response")
+            return out, watermark
+        if not data[0]:
             return out, watermark
         uids = []
+        parsed_tokens = 0
         for token in data[0].split():
             try:
                 uid = int(token)
+                parsed_tokens += 1
             except (TypeError, ValueError):
                 continue
             if uid > watermark:
                 uids.append(uid)
+        if parsed_tokens == 0:
+            if diagnostics is not None:
+                diagnostics["stalled_source"] = "imap:search"
+                diagnostics["stall_reason"] = (
+                    "malformed_search_response")
+            return out, watermark
         for uid in sorted(set(uids))[:limit]:
             typ, parts = imap.uid(
                 "FETCH", str(uid), "(INTERNALDATE BODY.PEEK[])")

@@ -1,10 +1,18 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-15 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `b90700f52a8305b11cae3053de0afe1bc1782e25` registry-state correction).
+Updated 2026-12-15 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `bb55b2cc1397350f0a28ddc5e0e25edf11f699fe` IMAP fetch-stall observability checkpoint).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
+
+## Gate-1 IMAP SEARCH-stall observability checkpoint (2026-12-15 UTC)
+
+`gate1-imap-search-stall-observability-v1` is implemented as a small bounded reliability repair, not a scientific experiment. Artifact `data/gate1_imap_search_stall_observability_v1.json` sha256 `2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8`. A non-OK IMAP `SEARCH` response now records `stalled_source=imap:search` plus `search_failed`; missing, non-list, non-bytes or all-nonnumeric SEARCH payloads record `malformed_search_response`. `poll_imap` appends a typed `kind=error`/`action=stalled` outcome naming `imap:search`. An empty byte SEARCH payload remains a clean no-mail result, stale diagnostics are cleared at batch start, and the watermark remains fail-closed; the mailbox search is retried rather than silently treated as empty. No automatic dead-lettering, skipping, deletion, suppression, network access or external action was introduced.
+
+Fresh verification after the final implementation: focused Gate-1 selection **139 passed in 162.06s**; inbound+sync selection **52 passed in 20.50s**; registry/architecture selection **25 passed in 23.50s**; live read-only `reply_rate` dry runs remain n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08. Full suite not rerun and not claimed `[MEASURED]`.
+
+**Next executable action after this checkpoint:** do not redesign stop rules, writer semantics, transport-authentication policy or dead-lettering unilaterally. Await operator disposition of delivered-send/`stop_after` and hard-bounce denominator questions, substantive dataset/reviewer evidence, or a newly discovered predeclared identifiable nonlinear/multistep bottleneck satisfying `identifiability-preflight-spec-v1`; otherwise preserve the external-evidence-blocked state without manufacturing synthetic experiments. Residual stall limits are narrow: exception-level connection/login/search/fetch failures remain generic errors rather than typed poll outcomes, and persistent stalls still require retry/server recovery/operator intervention `[REPO]`.
 
 ## Gate-1 IMAP fetch-stall observability checkpoint (2026-12-15 UTC)
 

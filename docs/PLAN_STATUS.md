@@ -15,6 +15,17 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+## Gate-1 IMAP SEARCH-stall observability checkpoint (2026-12-15 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| SEARCH-stall observability | **implemented** | non-OK UID `SEARCH` records `imap:search`/`search_failed`; missing, non-list, non-bytes or all-nonnumeric SEARCH payloads record `malformed_search_response`; `poll_imap` emits a typed `kind=error`/`action=stalled` outcome `[MEASURED]` |
+| empty-mailbox and watermark semantics | **unchanged fail-closed** | an empty byte SEARCH payload remains a clean no-mail result; the watermark does not advance; the mailbox search is retried; no automatic skip, dead-letter, deletion, suppression or external action was introduced `[MEASURED]` |
+| verification | **focused green** | fresh Gate-1 selection **139 passed in 162.06s**; inbound+sync selection **52 passed in 20.50s**; registry/architecture selection **25 passed in 23.50s**; live dry-run `reply_rate` remains n=25 on 2026-12-09 and n=19 on 2026-12-08; full suite not rerun and not claimed `[MEASURED]` |
+| artifact | **measured** | `data/gate1_imap_search_stall_observability_v1.json` sha256 `2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8` `[MEASURED]` |
+| residual limits | **bounded** | exception-level connection/login/search/fetch failures remain generic errors rather than typed poll outcomes; persistent stalls still require retry/server recovery/operator intervention `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Gate-1 IMAP fetch-stall observability checkpoint (2026-12-15 UTC)
 
 | Item | Status | Evidence |

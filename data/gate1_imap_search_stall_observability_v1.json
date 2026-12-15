@@ -1,0 +1,72 @@
+{
+  "adversarial_review": {
+    "blocking_or_high_severity_findings": 0,
+    "initial_verdict": "commit",
+    "low_severity_notes": [
+      "the all-nonnumeric SEARCH payload residual was flagged as optional hardening and repaired before commit",
+      "whitespace-only SEARCH bytes remain classified malformed rather than empty; this is anomalous input and fail-closed/retryable, so the conservative classification was accepted",
+      "the non-list and empty-list malformed branches are not separately reachable through the existing fake helper, though they share the same implementation branch as the tested non-bytes payload"
+    ],
+    "post_hardening_verdict": "commit"
+  },
+  "artifact_type": "bounded reliability/measurement-infrastructure defect repair",
+  "baseline_commit": "bb55b2cc1397350f0a28ddc5e0e25edf11f699fe",
+  "boundaries": {
+    "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+    "architecture_evidence": false,
+    "external_actions": 0,
+    "history_rewrite": "none",
+    "network": "none",
+    "neural_training_justification": false,
+    "production_changes": false,
+    "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+    "real_evidence_credit": false,
+    "spending_usd": 0,
+    "training": "none"
+  },
+  "changed_file_sha256": {
+    "ops/inbound.py": "5c11e05f0cdce3904953f48201269d77c53e507183b0fa7a9c19b789b6afb4e7",
+    "ops/providers/mailbox_imap.py": "6a44b4e6e470eac839815cecd161c73f839a90fefdd8e5b71b513158af54933e",
+    "tests/test_inbound.py": "516f7d4d7ab8000a68e4b48bc69ed2a7f8a4afc3bfaee6d1c11463de06f46500"
+  },
+  "generated_at_utc": "2026-12-15T12:46:25.401661+00:00",
+  "implementation": {
+    "dead_lettering": "not implemented; no automatic skip, suppression, deletion or external action",
+    "empty_mailbox_semantics": "an empty byte SEARCH payload remains a clean no-mail result and is not a stall",
+    "failure_taxonomy": {
+      "malformed_search_response": "UID SEARCH data was missing, not a list/tuple carrying bytes, or a non-empty byte payload with zero parseable integer UID tokens",
+      "search_failed": "UID SEARCH returned a non-OK status"
+    },
+    "poll_outcome": "ops.inbound.poll_imap appends kind=error/action=stalled/source=imap:search after per-message outcomes, with the fail-closed watermark value and mailbox-search retry disclosure in the reason",
+    "provider_diagnostics": "ops.providers.mailbox_imap.fetch_new continues to accept an optional diagnostics mapping without changing its (messages, watermark) return contract",
+    "stale_diagnostics_guard": "stalled_uid, stalled_source and stall_reason are removed at batch start so a reused diagnostics mapping cannot misreport a clean poll as stalled",
+    "watermark_semantics": "unchanged fail-closed semantics: SEARCH failure or malformed SEARCH data prevents FETCH, returns the prior watermark, and the mailbox search is retried rather than silently treated as empty"
+  },
+  "predeclaration": {
+    "registry_predeclaration": "none; this was a small continuation defect repair of an explicitly accepted residual, not a scientific experiment",
+    "source_residual": "data/gate1_imap_fetch_stall_observability_v1.json accepted residual: non-OK SEARCH responses remained outside the per-UID stall taxonomy and were indistinguishable from a clean empty mailbox",
+    "test_first_boundary": "four regression tests were written and observed failing before implementation: 4 failed, 43 deselected in tests/test_inbound.py; the all-nonnumeric hardening test was separately observed failing before its implementation"
+  },
+  "protocol_id": "gate1-imap-search-stall-observability-v1",
+  "residual_limits": [
+    "exception-level IMAP connection/login/search/fetch failures still propagate or are surfaced by the caller as generic errors rather than typed poll outcomes; they cannot silently advance the watermark",
+    "only the first stalled UID is typed per poll when a FETCH stall occurs because fail-closed batching intentionally stops there",
+    "a persistent SEARCH or UID stall is now observable but still requires operator intervention or later server recovery; this lane intentionally does not skip or dead-letter it",
+    "no real mailbox, network, personal-data or live-provider test was used",
+    "operator-gated delivered-send, hard-bounce denominator and stop_after semantics remain unresolved"
+  ],
+  "status": "implemented_bounded_observability_repair_no_watermark_semantic_change",
+  "verification": {
+    "compile": "python -m py_compile ops/inbound.py ops/providers/mailbox_imap.py tests/test_inbound.py passed",
+    "failing_first": "4 failed, 43 deselected in tests/test_inbound.py before implementation",
+    "focused_gate1_selection": "139 passed in 162.06s across metrics_tick, venture_metric_close, landing_waitlist, learning_readiness, validation_reply_ingest and inbound tests after final implementation",
+    "full_suite": "not rerun for this small reliability lane and not claimed",
+    "hardening_failing_first": "1 failed, 47 deselected for test_all_nonnumeric_search_payload_is_malformed_not_empty before the parsed-token repair",
+    "inbound_sync_selection": "52 passed in 20.50s after final implementation",
+    "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true, unchanged",
+    "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true, unchanged",
+    "registry_architecture_tests": "25 passed in 23.50s across research swarm, dependency graph, bottleneck registry and full-system architecture tests after final registry update",
+    "targeted_tests": "6 passed, 42 deselected in 3.44s after final implementation",
+    "validators": "research swarm registry, research dependency graph, bottleneck architecture registry, full-system architecture, constitution and program-status checks green after final registry update"
+  }
+}

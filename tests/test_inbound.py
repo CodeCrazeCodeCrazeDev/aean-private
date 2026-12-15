@@ -189,7 +189,8 @@ def test_imap_bad_arrival_metadata_reaches_disclosed_fallback(
     assert basis["basis"] == "inferred"
 
 
-def _install_fake_imap(monkeypatch, mailbox_imap, search_payload, fetcher):
+def _install_fake_imap(monkeypatch, mailbox_imap, search_payload, fetcher,
+                        search_typ="OK"):
     class FakeIMAP:
         def __init__(self, *args, **kwargs):
             pass
@@ -209,7 +210,7 @@ def _install_fake_imap(monkeypatch, mailbox_imap, search_payload, fetcher):
 
         def uid(self, command, *args):
             if command == "SEARCH":
-                return "OK", [search_payload]
+                return search_typ, [search_payload]
             if command == "FETCH":
                 return fetcher(args[0], args[1])
             raise AssertionError(command)
@@ -300,6 +301,100 @@ def test_malformed_fetch_records_stall_diagnostics(monkeypatch):
     assert watermark == 0
     assert diagnostics == {"stalled_uid": 1,
                            "stall_reason": "malformed_fetch_response"}
+
+
+def test_search_failure_records_stall_diagnostics(monkeypatch):
+    """A non-OK SEARCH is a mailbox stall, not a clean empty poll."""
+    from ops.providers import mailbox_imap
+
+    def forbidden_fetch(uid, query):
+        raise AssertionError("FETCH must not run after SEARCH failure")
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"1", forbidden_fetch,
+                       search_typ="NO")
+    diagnostics = {}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert msgs == []
+    assert watermark == 0
+    assert diagnostics == {"stalled_source": "imap:search",
+                           "stall_reason": "search_failed"}
+
+
+def test_malformed_search_records_stall_diagnostics(monkeypatch):
+    from ops.providers import mailbox_imap
+
+    def forbidden_fetch(uid, query):
+        raise AssertionError("FETCH must not run after malformed SEARCH")
+
+    _install_fake_imap(monkeypatch, mailbox_imap, None, forbidden_fetch)
+    diagnostics = {}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert msgs == []
+    assert watermark == 0
+    assert diagnostics == {"stalled_source": "imap:search",
+                           "stall_reason": "malformed_search_response"}
+
+
+def test_all_nonnumeric_search_payload_is_malformed_not_empty(monkeypatch):
+    from ops.providers import mailbox_imap
+
+    def forbidden_fetch(uid, query):
+        raise AssertionError("FETCH must not run after malformed SEARCH")
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"garbage",
+                       forbidden_fetch)
+    diagnostics = {}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert msgs == []
+    assert watermark == 0
+    assert diagnostics == {"stalled_source": "imap:search",
+                           "stall_reason": "malformed_search_response"}
+
+
+def test_empty_search_result_is_not_a_stall(monkeypatch):
+    from ops.providers import mailbox_imap
+
+    def forbidden_fetch(uid, query):
+        raise AssertionError("FETCH must not run for an empty SEARCH result")
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"", forbidden_fetch)
+    diagnostics = {"stalled_uid": 99, "stalled_source": "imap:search",
+                   "stall_reason": "stale"}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert msgs == []
+    assert watermark == 0
+    assert diagnostics == {}
+
+
+def test_poll_imap_reports_search_stall(env, monkeypatch):
+    env["vid"] = env["op"].create_venture("v")
+    env["op"].grant(env["vid"], "mail_poll", 1, "operator")
+    state_path = os.path.join(env["private_dir"], "imap-state.json")
+    from ops.providers import mailbox_imap
+
+    def fake_fetch(cfg, watermark=0, diagnostics=None):
+        if diagnostics is not None:
+            diagnostics.update({"stalled_source": "imap:search",
+                                "stall_reason": "search_failed"})
+        return [], watermark
+
+    monkeypatch.setattr(mailbox_imap, "fetch_new", fake_fetch)
+    out = inbound.poll_imap({**env, "imap": {"host": "x"},
+                             "state_path": state_path})
+    assert out == [{"kind": "error", "action": "stalled",
+                    "source": "imap:search",
+                    "reason": "search_failed; watermark kept at 0 and "
+                              "the mailbox search will be retried"}]
+    state = json.load(open(state_path, encoding="utf-8"))
+    assert state["watermark"] == 0
 
 
 def test_poll_imap_reports_stalled_fetch_without_skipping_uid(env, monkeypatch):

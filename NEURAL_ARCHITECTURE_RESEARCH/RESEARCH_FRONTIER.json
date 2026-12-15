@@ -6,20 +6,21 @@
     "boundary": "measurement infrastructure only; no network/live polling, history rewrite, intra-day ordering claim, stop-rule reinterpretation, external action, architecture evidence or real-evidence credit",
     "implemented_deliverable": "valid server-reported IMAP INTERNALDATE is preserved as UTC-day observed_at with reported_by_source basis; invalid/missing/future timestamps and dropdir ingestion use explicit processing-date fallbacks; sender Date and file mtime remain untrusted; malformed server responses fail closed without silent watermark skips; post-commit hardening aligns ingestion known_at with the ledger local-day validator, blocks unknown-address bounce/opt-out suppression poisoning, and content-hashes missing or empty Message-ID dedupe keys",
     "lane": "gate1-inbound-arrival-provenance-v1",
+    "latest_reliability_followup": {
+      "artifact_sha256": "2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8",
+      "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
+      "implemented_deliverable": "non-OK or malformed UID SEARCH responses now record imap:search plus search_failed/malformed_search_response, and poll_imap emits kind=error/action=stalled; empty byte SEARCH results remain clean no-mail outcomes and the watermark remains fail-closed",
+      "lane": "gate1-imap-search-stall-observability-v1",
+      "measured_artifact": "data/gate1_imap_search_stall_observability_v1.json",
+      "measured_outcome": "focused Gate-1 selection 139 passed in 162.06s; inbound+sync selection 52 passed in 20.50s; registry/architecture tests 25 passed in 23.50s; live dry runs unchanged",
+      "predecessor": "gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
+      "residual": "exception-level connection/login/search/fetch failures remain generic errors rather than typed poll outcomes; persistent stalls still require retry/server recovery/operator intervention"
+    },
     "measured_artifact": "data/gate1_inbound_arrival_provenance_v1.json",
     "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
     "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
     "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
-    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted",
-    "latest_reliability_followup": {
-      "lane": "gate1-imap-fetch-stall-observability-v1",
-      "measured_artifact": "data/gate1_imap_fetch_stall_observability_v1.json",
-      "artifact_sha256": "521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
-      "implemented_deliverable": "UID FETCH failure or malformed response now records stalled_uid/stall_reason and poll_imap emits kind=error/action=stalled while the watermark remains at the last successful UID; no automatic dead-lettering or skipping was introduced",
-      "measured_outcome": "focused Gate-1 selection 134 passed in 49.55s; inbound suite 43 passed in 20.59s; inbound+sync selection 47 passed in 15.20s; live dry runs unchanged",
-      "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
-      "residual": "only the first stalled UID is typed per poll; exception-level connection/login failures and non-OK SEARCH responses remain outside the per-UID taxonomy"
-    }
+    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted"
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -326,11 +327,11 @@
       "question": "Can inbound reply/bounce/opt-out evidence preserve truthful transport-arrival provenance without trusting sender-controlled headers or altering metric outcomes?",
       "question_id": "Q-INBOUND-001",
       "rationale": "the temporal-provenance checkpoint left inbound original-arrival time as an explicit unresolved boundary; because venture ledgers are append-only, writer-time provenance must be repaired before real replies arrive",
+      "reliability_followup": "per-UID IMAP fetch stalls and SEARCH failure/malformed-response stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4 and gate1-imap-search-stall-observability-v1 artifact sha256 2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8",
       "selected_experiments": [
         "gate1-inbound-arrival-provenance-v1"
       ],
-      "status": "implemented_hardened_bounded_no_history_rewrite",
-      "reliability_followup": "per-UID IMAP fetch stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4"
+      "status": "implemented_hardened_bounded_no_history_rewrite"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",

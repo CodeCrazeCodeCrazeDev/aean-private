@@ -315,3 +315,15 @@ Taste update: a green focused suite plus one same-session adversarial review is 
 **Judgment update.** The scientifically disciplined move was to stop at visibility. Making ingestion “more robust” by skipping bad UIDs would have been easier but less honest: it would convert a visible stall into permanent evidence loss. This lane also reinforces a line-ending lesson for artifact custody: recorded artifact hashes here are raw working-tree bytes under `core.autocrlf=true`; new data artifacts must be written with the same checkout convention before hashing or validators will fail after restoration.
 
 **Boundary.** No network, live mailbox access, external action, production change, training, architecture evidence, stop-rule reinterpretation or real-evidence credit. Remaining observability gaps are explicit: only the first stalled UID is typed per poll; exception-level connection/login and non-OK SEARCH failures are not part of this narrow taxonomy.
+
+## 2026-12-15 — close the SEARCH/empty-mailbox observability asymmetry `[MEASURED]`
+
+**Decision.** I extended the same fail-closed IMAP diagnostics one step upstream: non-OK or malformed `SEARCH` responses now produce `imap:search` stall outcomes instead of looking like a clean empty mailbox. Empty byte SEARCH results remain clean no-mail outcomes.
+
+**Why this was justified.** The previous lane made per-UID `FETCH` stalls visible but explicitly left SEARCH outside the taxonomy. That residual was not cosmetic: if SEARCH itself failed or returned corrupt data, ingestion would be indistinguishable from “no mail,” even though no UID fetch was ever attempted. The correct repair remained observability, not automatic recovery.
+
+**Falsification/test-first evidence.** Four regression tests failed before implementation (`4 failed, 43 deselected`). Adversarial review then caught a narrower silent hole — a non-empty but all-nonnumeric SEARCH payload — and that regression also failed before repair (`1 failed, 47 deselected`). Final verification: focused Gate-1 selection **139 passed in 162.06s**, inbound+sync selection **52 passed in 20.50s**, registry/architecture selection **25 passed in 23.50s**, live dry-run counts unchanged. Artifact sha256 `2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8`.
+
+**Judgment update.** This was worth doing because it closed a small, concrete evidence-custody blind spot with a bounded test-first patch. It is not a reason to keep polishing ingestion indefinitely. The remaining exception-level transport failures are already visible as errors at the caller boundary, while automatic dead-lettering and transport-authentication changes would alter evidence-custody or security policy and require operator disposition.
+
+**Boundary.** No network, live mailbox access, external action, production change, training, architecture evidence, stop-rule reinterpretation or real-evidence credit.

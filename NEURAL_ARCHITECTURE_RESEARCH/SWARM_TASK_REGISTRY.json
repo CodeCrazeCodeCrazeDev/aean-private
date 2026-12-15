@@ -1806,8 +1806,8 @@
       "evidence_artifacts": [
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/AUTONOMOUS_RESEARCH_REGISTRY.md",
-          "sha256": "93d1c33a5ca1a10d559151d2e8e87aa778224e34edf82f67b6066e6b301d5c20",
-          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_imap_stall_observability_repair"
+          "sha256": "535a5ed4072cca1ccf19ce9499fcc530099c4d17185aadeee494cec649f1d77a",
+          "state": "living_rejected_hypothesis_and_execution_decision_register_hash_updated_after_imap_search_stall_observability_repair"
         },
         {
           "path": "NEURAL_ARCHITECTURE_RESEARCH/NEURAL_ARCHITECTURE_BLUEPRINT.md",
@@ -3503,13 +3503,13 @@
       ],
       "measured_result": {
         "failing_first": "3 failed, 40 deselected in tests/test_inbound.py before implementation",
-        "targeted_tests": "3 passed, 40 deselected in 3.37s after initial implementation",
-        "inbound_tests": "43 passed in 20.59s after final implementation",
-        "inbound_sync_tests": "47 passed in 15.20s after final implementation",
         "focused_tests": "134 passed in 49.55s after final implementation",
+        "inbound_sync_tests": "47 passed in 15.20s after final implementation",
+        "inbound_tests": "43 passed in 20.59s after final implementation",
         "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 already_closed=true, unchanged",
         "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 already_closed=true, unchanged",
-        "post_implementation_adversarial_review": "no blocking/high-severity findings; verdict commit; mutable-diagnostics stale-key note repaired before commit"
+        "post_implementation_adversarial_review": "no blocking/high-severity findings; verdict commit; mutable-diagnostics stale-key note repaired before commit",
+        "targeted_tests": "3 passed, 40 deselected in 3.37s after initial implementation"
       },
       "random_seeds": {
         "policy": "deterministic fixtures only; no stochastic training or sampling"
@@ -3519,8 +3519,8 @@
       ],
       "research_hypothesis": "a small diagnostics side channel can make fail-closed per-UID IMAP fetch stalls operator-visible without changing watermark semantics, return contracts or metric outcomes",
       "resource_budget": {
-        "external_actions": false,
         "expected_runtime_minutes": 30,
+        "external_actions": false,
         "max_runtime_minutes": 45,
         "network": false,
         "paid_credits": false,
@@ -3532,9 +3532,79 @@
         "W10",
         "W12"
       ]
+    },
+    {
+      "acceptance_criteria": [
+        "non-OK UID SEARCH records stalled_source=imap:search and search_failed without running FETCH or advancing the watermark",
+        "missing, non-list, non-bytes or all-nonnumeric UID SEARCH payloads record malformed_search_response without running FETCH or advancing the watermark",
+        "an empty byte SEARCH payload remains a clean no-mail result and stale stall diagnostics are cleared",
+        "poll_imap emits a typed kind=error/action=stalled outcome naming imap:search with mailbox-search retry disclosure",
+        "no automatic dead-lettering, skipping, deletion, suppression, network access or external action is introduced",
+        "live read-only metric dry-run counts remain unchanged",
+        "focused inbound/metric regression tests pass"
+      ],
+      "baseline_commit": "bb55b2cc1397350f0a28ddc5e0e25edf11f699fe",
+      "candidate_architecture": "not applicable \u2014 Gate-1 reliability/measurement infrastructure; no neural architecture candidate",
+      "dataset": "synthetic local FakeIMAP/mocked mailbox fixtures only; no network, live mailbox, personal-data collection or external communication",
+      "evidence_artifacts": [
+        {
+          "path": "data/gate1_imap_search_stall_observability_v1.json",
+          "sha256": "2b71f9487f5c4bb433d0fc0659373f331b0bc99df80e72a25dc1d84c8432fee8",
+          "state": "implemented_bounded_observability_repair_no_watermark_semantic_change"
+        }
+      ],
+      "experiment_configuration": {
+        "implementation_surface": [
+          "ops/providers/mailbox_imap.py",
+          "ops/inbound.py",
+          "tests/test_inbound.py"
+        ],
+        "order": "small continuation defect repair; write failing fixture tests before implementation",
+        "predeclared_protocol": "none; bounded residual repair recorded in data/gate1_imap_search_stall_observability_v1.json"
+      },
+      "independent_qualification_status": "not_qualified_reliability_measurement_infrastructure_only",
+      "known_limitations": [
+        "exception-level IMAP connection/login/search/fetch failures remain generic raised/caught errors rather than typed poll outcomes, though they cannot silently advance the watermark",
+        "only the first stalled UID is surfaced per poll when a FETCH stall occurs because fail-closed batching intentionally stops before later UIDs",
+        "a persistent SEARCH or UID stall is observable but still requires operator intervention or later server recovery; no automatic skip or dead-letter is implemented",
+        "same-session implementation/review is not independent scientific qualification",
+        "operator-gated delivered-send, hard-bounce denominator and stop_after semantics remain unresolved"
+      ],
+      "measured_result": {
+        "failing_first": "4 failed, 43 deselected in tests/test_inbound.py before implementation",
+        "focused_tests": "139 passed in 162.06s after final implementation",
+        "hardening_failing_first": "1 failed, 47 deselected for the all-nonnumeric SEARCH payload regression before repair",
+        "inbound_sync_tests": "52 passed in 20.50s after final implementation",
+        "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 censored=0 already_closed=true, unchanged",
+        "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 censored=6 already_closed=true, unchanged",
+        "post_implementation_adversarial_review": "initial verdict commit; optional all-nonnumeric residual repaired; post-hardening re-review verdict commit",
+        "registry_architecture_tests": "25 passed in 23.50s after final implementation",
+        "targeted_tests": "6 passed, 42 deselected in 3.44s after final implementation"
+      },
+      "random_seeds": {
+        "policy": "deterministic fixtures only; no stochastic training or sampling"
+      },
+      "research_dependencies": [
+        "T-20261215-gate1-imap-fetch-stall-observability"
+      ],
+      "research_hypothesis": "the same bounded diagnostics side channel can distinguish SEARCH failure or malformed SEARCH data from a clean empty mailbox without changing watermark semantics, return contracts or metric outcomes",
+      "resource_budget": {
+        "expected_runtime_minutes": 20,
+        "external_actions": false,
+        "max_runtime_minutes": 30,
+        "network": false,
+        "paid_credits": false,
+        "training": "none"
+      },
+      "state": "completed_bounded_reliability_observability_repair_no_watermark_semantic_change",
+      "task_id": "T-20261215-gate1-imap-search-stall-observability",
+      "worker_ids": [
+        "W10",
+        "W12"
+      ]
     }
   ],
-  "updated_at": "2026-12-15T12:07:34.269308+00:00",
+  "updated_at": "2026-12-15T12:40:39.915134+00:00",
   "workers": [
     {
       "active_task": null,

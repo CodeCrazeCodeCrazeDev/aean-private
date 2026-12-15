@@ -429,13 +429,19 @@ def poll_imap(ctx: dict) -> list[dict]:
             except Exception:
                 pass  # outcome record still lands; raw stays unretryable
             out.append(rec)
+    stalled_source = None
+    retry_subject = "the mailbox search will be retried"
     if "stalled_uid" in diagnostics:
-        uid = diagnostics["stalled_uid"]
+        stalled_source = f"imap:{diagnostics['stalled_uid']}"
+        retry_subject = "the UID will be retried"
+    elif "stalled_source" in diagnostics:
+        stalled_source = diagnostics["stalled_source"]
+    if stalled_source is not None:
         reason = diagnostics.get("stall_reason", "fetch_failed")
         out.append({"kind": "error", "action": "stalled",
-                    "source": f"imap:{uid}",
+                    "source": stalled_source,
                     "reason": f"{reason}; watermark kept at {watermark} "
-                              "and the UID will be retried"})
+                              f"and {retry_subject}"})
     state["watermark"] = watermark
     _save_state(state_path, state, expected=snap)
     return out
