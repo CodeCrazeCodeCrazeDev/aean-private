@@ -4650,7 +4650,69 @@
       "result": "RANDOMIZED_INSTRUMENT_IDENTIFIES_IRF within the synthetic same-simulator estimator-consistency scope. Fixed probe timing was non-identifiable exactly as predeclared (incremental rank 0 in all 8 seeds for flat_fixed and regime_fixed); randomized timing identified all three lags (rank 3 in all seeds). In flat_random observational IRF was [0.002780,0.001356,0.000539] versus oracle [0.002517,0.001302,0.000451], normalized RMSE mean 0.152 and 8/8 seeds <=0.5. In regime_random observational IRF was [0.002708,0.001327,0.000280] versus oracle [0.002550,0.001183,0.000496], normalized RMSE mean 0.156 and 8/8 seeds <=0.5. Mean delivery was 0.9025 flat_random and 0.91625 regime_random; survival-gate hit rates were about 27.5% and 28.4%, so the estimand is a gated intent-to-treat policy-substitution effect. Zero-dose oracle placebo was exactly zero in all seeds among 549 base-WAIT episodes. Zero-dose observational coefficients remained small but nonzero and are diagnostic only under the pre-result amendment. The oracle is a paired replay in the same simulator, not independent causal truth; trailing marketing effects beyond lag 2, post-terminal zero-flow encoding and mortality/gating channels bound interpretation. This validates randomized experiment/estimator consistency only; it does not validate passive observational causal detection, scan repair, decision value, real marketing response, production use, or neural architecture qualification.",
       "measured_at": "2026-12-14T02:25:22+0300",
       "smoke_artifact_sha256": "b016e41f6de05c6e3530c227500a2bded3acc0fedf8598cb25f438a1047d25ad"
+    },
+    {
+        "protocol": "nad-micro-competition-v1-smoke",
+        "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT",
+        "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
+        "predeclared": "2026-12-15T15:35:00+0300",
+        "hypothesis": "Materially different Level-1 sequence architectures can share one trainable tensor interface and be compared against simple baselines under matched synthetic information; the smoke run is expected to validate plumbing rather than establish mechanism superiority.",
+        "target_project": "AEAN",
+        "candidate_architecture": "aean/nad micro portfolio: compact_transformer, adaptive_recurrent, diagonal_ssm, structured_residual, flat_mlp control",
+        "baselines": [
+            "zero_mean",
+            "persistence_last_channel",
+            "ridge_flat"
+        ],
+        "dataset": {
+            "identity": "procedure-generated synthetic continuous sequences; lagged_interaction/regime_switch/cross_leadlag/noise_control cells",
+            "license": "synthetic/repository artifact only; never counts as real evidence",
+            "source_artifact": "generated at run time with seed 11",
+            "split": "chronological train/validation/test with small embargo; train-only normalization"
+        },
+        "experiment_configuration": {
+            "implementation": "scripts/nad_micro_competition.py",
+            "architecture_interface": "aean/nad/architectures.py",
+            "tests": "tests/test_nad_micro_competition.py",
+            "output": "NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json",
+            "n": 224,
+            "seq_len": 16,
+            "input_dim": 4,
+            "output_dim": 1,
+            "epochs": 2,
+            "batch": 64,
+            "hidden": 32,
+            "optimizer": "adam lr=0.003",
+            "objective": "heteroscedastic gaussian nll",
+            "compute_matching": "same epochs/batch/optimizer/input across arms; per-step cost and parameter counts differ and are reported rather than FLOP-matched",
+            "seeds": [
+                11
+            ]
+        },
+        "evaluation_metrics": [
+            "test/validation MSE and MAE",
+            "Gaussian NLL",
+            "sign accuracy",
+            "train NLL curve",
+            "validation MSE curve",
+            "parameter count",
+            "train CPU seconds",
+            "inference CPU seconds",
+            "model initialization seed",
+            "finite-output check"
+        ],
+        "failure_criteria": [
+            "nonfinite predictions",
+            "interface incompatibility",
+            "noise-control-only leadership interpreted as advancement",
+            "any real-evidence or architecture-superiority claim"
+        ],
+        "result": "Interface smoke passed: 64 rows, all neural predictions finite, train/validation curves recorded. Ridge led cross_leadlag (MSE 0.015) and lagged_interaction (3.037); zero_mean led regime_switch (1.155); diagonal_ssm led noise_control (1.349). Because this is a one-seed two-epoch plumbing screen and the only neural leader is the noise-control cell, no architecture advances and no mechanism inference is drawn.",
+        "measured_at": "2026-12-15T16:25:00+0300",
+        "wall_seconds": 65.37248659133911,
+        "verification": "tests/test_nad_micro_competition.py 5 passed in 40.56s; tests/test_research_resources.py 9 passed in 38.77s; py_compile passed",
+        "authority": "research-only bounded synthetic diagnostic; no real-data neural training, external action, production change or qualification"
     }
   ],
-  "updated_at": "2026-12-14T02:25:22+0300"
+  "updated_at": "2026-12-15T16:30:00+0300"
 }

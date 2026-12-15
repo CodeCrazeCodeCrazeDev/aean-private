@@ -333,8 +333,15 @@
       "reliability_followup": "per-UID IMAP fetch stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4"
     }
   ],
+  "latest_nad_infrastructure": {
+    "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
+    "boundary": "synthetic interface smoke only; no real-data training, no licensed-evidence credit, no production authority, no external action and no architecture qualification",
+    "measured_outcome": "common trainable interface implemented for flat_mlp, compact_transformer, adaptive_recurrent, diagonal_ssm and structured_residual; focused tests 5 passed in 40.56s; smoke produced 64 finite rows in 65.37 wall seconds under host contention. Ridge led structured lag cells, zero_mean led regime_switch and diagonal_ssm led only noise_control; no candidate advances.",
+    "protocol": "nad-micro-competition-v1-smoke",
+    "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT"
+  },
   "mission_status": "RESEARCH_IN_PROGRESS",
-  "neural_architecture_search_status": "archived_for_current_synthetic_endpoints_blocked_on_licensed_longitudinal_evidence",
+  "neural_architecture_search_status": "synthetic_interface_screening_reopened_under_nad; real-evidence neural search remains archived/blocked on licensed longitudinal evidence",
   "neural_reopening_trigger": "predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing identifiability-preflight-spec-v1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
   "non_qualification_boundary": "all current questions are synthetic, methodological or infrastructure research; none counts toward 500 decisions/20 ventures or independent qualification",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
@@ -349,5 +356,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-15T12:00:43.867137+00:00"
+  "updated_at": "2026-12-15T13:06:00+00:00"
 }

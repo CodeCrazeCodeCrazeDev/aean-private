@@ -128,13 +128,17 @@ def set_process_memory_limit(max_bytes: int) -> dict:
     }
 
 
-def atomic_write_json(path: str | os.PathLike, payload: dict) -> str:
+def atomic_write_json(path: str | os.PathLike, payload: dict, *, checkout_crlf: bool = False) -> str:
     """Atomically write JSON to path and return its sha256 hex digest."""
     import hashlib
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + f".tmp-{os.getpid()}-{uuid.uuid4().hex}")
-    data = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8") + b"\n"
+    text = json.dumps(payload, indent=2, sort_keys=True)
+    if checkout_crlf:
+        data = (text.replace("\n", "\r\n") + "\r\n").encode("utf-8")
+    else:
+        data = text.encode("utf-8") + b"\n"
     with open(tmp, "wb") as fh:
         fh.write(data)
         fh.flush()

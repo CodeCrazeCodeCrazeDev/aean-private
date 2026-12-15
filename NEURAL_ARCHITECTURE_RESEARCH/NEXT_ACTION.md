@@ -6,6 +6,13 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
 
+
+## NAD competitive-interface checkpoint (2026-12-15 UTC)
+
+Branch `devin/nad-competitive-20261215` implements only the Level-1 synthetic interface portion of the user-directed neural architecture discovery program. Artifact `NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json` sha256 `3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4`: 64 finite rows in 65.37 wall seconds under host contention; focused tests 5 passed in 40.56s. Ridge led the structured lag cells, zero_mean led regime_switch, and diagonal_ssm led only noise_control; **no architecture advanced** and qualification remains `NO_QUALIFIED_ARCHITECTURE` `[MEASURED]`.
+
+**Next action ordering:** this checkpoint does not satisfy or supersede Gate-0/Gate-1 founder-workflow requirements and does not reopen real neural evidence. The scientifically highest-value AEAN action remains operator-dependent Gate-1 evidence/disposition and the simulator/economic-validity bottleneck. If the operator explicitly continues NAD, the next bounded architecture step is a preregistered multi-seed validation-only synthetic screen with matched compute and frozen advancement thresholds, not real-data training and not larger models.
+
 ## Gate-1 IMAP fetch-stall observability checkpoint (2026-12-15 UTC)
 
 `gate1-imap-fetch-stall-observability-v1` is implemented as a small bounded reliability repair, not a scientific experiment. Artifact `data/gate1_imap_fetch_stall_observability_v1.json` sha256 `521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4`. A failed or malformed per-UID IMAP `FETCH` now records `stalled_uid` plus `fetch_failed`/`malformed_fetch_response` through an optional diagnostics side channel, and `poll_imap` appends a typed `kind=error`/`action=stalled` outcome. The `(messages, watermark)` return contract is unchanged and the watermark remains fail-closed at the last successfully processed UID; the stalled UID is retried rather than skipped. No automatic dead-lettering, skipping, deletion, suppression, network access or external action was introduced.

@@ -88,7 +88,7 @@
       "status": "control_challenger_not_neural_architecture"
     }
   ],
-  "neural_architecture_search_state": "archived_for_current_synthetic_endpoints_blocked_on_licensed_longitudinal_evidence",
+  "neural_architecture_search_state": "level1_interface_reopened_for_competitive_synthetic_screening; real-evidence search remains blocked_on_licensed_longitudinal_evidence",
   "program_qualification_status": "NO_QUALIFIED_ARCHITECTURE",
   "registry_interpretation": "living index ranked by current evidence-supported research priority, not probability of neural superiority; controls are separated from architecture candidates; detailed prior specs remain in NEURAL_CANDIDATE_ARCHITECTURE_SPECS.json and are not duplicated here",
   "reopening_trigger": "only a predeclared identifiable nonlinear/multistep residual bottleneck not explained by structured/statistical constructors and passing IDENTIFIABILITY_PREFLIGHT_SPEC_V1, or licensed longitudinal evidence satisfying the promotion gates; no one-step settlement-lag, ordering-endpoint, scan-repair or synthetic probe-adoption reopening",
@@ -134,5 +134,47 @@
       "status": "premature_no_validated_specialist_population"
     }
   ],
-  "updated_at": "2026-12-14T06:20:00+03:00"
+  "level1_micro_portfolio": {
+    "introduced_at": "2026-12-15T15:45:00+0300",
+    "status": "implemented_synthetic_interface_screening_not_architecture_qualification",
+    "contract": "NEURAL_ARCHITECTURE_RESEARCH/BENCHMARK_CONTRACT.md",
+    "implementation": "aean/nad/architectures.py",
+    "experiment_harness": "scripts/nad_micro_competition.py",
+    "arms": [
+      {
+        "arm": "flat_mlp",
+        "family": "control",
+        "role": "information-matched nonlinear control"
+      },
+      {
+        "arm": "compact_transformer",
+        "family": "NAD-A transformer intelligence",
+        "role": "one-block causal attention prototype"
+      },
+      {
+        "arm": "adaptive_recurrent",
+        "family": "NAD-C recurrent intelligence",
+        "role": "GRU plus input-conditioned soft-depth iterative refinement prototype"
+      },
+      {
+        "arm": "diagonal_ssm",
+        "family": "NAD-B state-space intelligence",
+        "role": "bounded diagonal recurrence prototype"
+      },
+      {
+        "arm": "structured_residual",
+        "family": "NAD-F structured residual intelligence",
+        "role": "linear structural readout plus learned recurrent residual prototype"
+      }
+    ],
+    "boundary": "microscopic synthetic diagnostics only; these rows do not alter candidate rankings, reopen real neural training, or count toward real-evidence qualification",
+    "latest_smoke": {
+      "protocol": "nad-micro-competition-v1-smoke",
+      "artifact": "NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json",
+      "artifact_sha256": "3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4",
+      "status": "MEASURED_INTERFACE_SMOKE_NO_ARCHITECTURE_ADVANCEMENT",
+      "result": "64 finite rows; ridge led structured lag cells, zero_mean led regime_switch, diagonal_ssm led only noise_control; no candidate advances"
+    }
+  },
+  "updated_at": "2026-12-15T16:35:00+0300"
 }

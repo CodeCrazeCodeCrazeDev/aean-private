@@ -46,3 +46,15 @@ Verification means existence and mechanism inspection, not local transfer. Local
 ### Mechanism interpretation
 
 The computational-economics literature shifts AEAN's bottleneck away from larger neural substrates. The central unsolved problem is empirical validation under intervention, interference, and distribution shift. Structural constraints, explicit estimands, validation levels, and calibrated uncertainty are architectural requirements. A learned world model that merely fits observational transitions is not evidence for counterfactual entrepreneurial reasoning.
+
+## NAD competitive-architecture pass — 2026-12-15 `[EXTERNAL]`
+
+| Item | Verified source | Relevance score (0-5) | CPU feasibility | Licensing/use posture | Research consequence |
+|---|---|---:|---|---|---|
+| Mamba selective state spaces, arXiv:2312.00752 | https://arxiv.org/abs/2312.00752 and state-spaces/mamba project | 4 | full selective scan costly; bounded diagonal/input-dependent recurrence micro-proxy feasible | mechanism-level inspiration only; no donor code/weights | supports NAD-B as a challenger family, but prior AEAN diagonal-SSM exact-bin results remain negative; requires mechanism-cell advantage before scaling |
+| I-JEPA, arXiv:2301.08243 / CVPR 2023 | https://arxiv.org/abs/2301.08243 and CVPR open access record | 3 | tiny sequence JEPA proxy feasible; image-scale reproduction infeasible | mechanism reference only | NAD-D remains unimplemented locally; collapse controls and downstream probes are mandatory before any representation claim |
+| *Reasoning with Latent Thoughts*, arXiv:2502.17416 | https://arxiv.org/abs/2502.17416 | 4 | small looped/iterative proxies feasible | mechanism reference only | motivates adaptive recurrent/iterative-refinement depth as a testable mechanism, not as a presumed advantage |
+| Neural rewriting system, arXiv:2402.17407 | https://arxiv.org/abs/2402.17407 | 3 | tiny symbolic-control benchmark feasible | mechanism reference only | NAD-E must include explicit out-of-distribution rule generalization and verifiable constraints; no symbolic aura credit |
+| Discrete neural algorithmic reasoning, arXiv:2402.11628 | https://arxiv.org/html/2402.11628v3 | 3 | small algorithmic-state proxy feasible | mechanism reference only | supports AEAN's bias toward verifiable/state-machine computation when exactness matters; integration requires a falsifiable economic mechanism cell |
+
+Research-taste consequence: literature supports a portfolio of *mechanism hypotheses*, not architecture fashion. Transformer, recurrence, state-space, JEPA and neural-symbolic components all enter through small falsifiable cells with simple controls; none is presumed superior.

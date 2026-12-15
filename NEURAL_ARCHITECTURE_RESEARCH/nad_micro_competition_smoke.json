@@ -1,0 +1,1725 @@
+{
+  "all_neural_predictions_finite": true,
+  "architecture_families": {
+    "adaptive_recurrent": {
+      "family": "NAD-C recurrent intelligence",
+      "mechanism": "GRU summary plus input-conditioned soft depth selection over iterative refinements",
+      "objective": "next-step continuous prediction"
+    },
+    "compact_transformer": {
+      "family": "NAD-A transformer intelligence",
+      "mechanism": "one-layer causal self-attention over projected history",
+      "objective": "next-step continuous prediction"
+    },
+    "diagonal_ssm": {
+      "family": "NAD-B state-space intelligence",
+      "mechanism": "bounded input-dependent diagonal recurrence",
+      "objective": "next-step continuous prediction"
+    },
+    "flat_mlp": {
+      "family": "control",
+      "mechanism": "full-window flattened nonlinear readout; information-matched control",
+      "objective": "next-step continuous prediction"
+    },
+    "structured_residual": {
+      "family": "NAD-F structured residual intelligence",
+      "mechanism": "linear last-state structural readout plus learned recurrent residual",
+      "objective": "next-step continuous prediction"
+    }
+  },
+  "config": {
+    "batch": 64,
+    "compute_matching": "same epochs/batch/optimizer/input across arms; per-step cost and parameter counts differ and are reported rather than FLOP-matched",
+    "epochs": 2,
+    "hidden": 32,
+    "input_dim": 4,
+    "n": 224,
+    "objective": "heteroscedastic gaussian nll",
+    "optimizer": "adam lr=0.003",
+    "output_dim": 1,
+    "seeds": [
+      11
+    ],
+    "seq_len": 16
+  },
+  "diagnostic_only": true,
+  "diagnostic_scope": "synthetic interface smoke only; no real-economic or architecture-superiority claim",
+  "evidence_label": "MEASURED",
+  "leaderboard_descriptive": {
+    "cross_leadlag": {
+      "arms": {
+        "adaptive_recurrent": {
+          "mean_test_mae": 0.7135763086585535,
+          "mean_test_mse": 0.8786954333223665,
+          "seeds": 1
+        },
+        "compact_transformer": {
+          "mean_test_mae": 0.7994464452688893,
+          "mean_test_mse": 1.0223202680019812,
+          "seeds": 1
+        },
+        "diagonal_ssm": {
+          "mean_test_mae": 0.6954707316019468,
+          "mean_test_mse": 0.8371514141583922,
+          "seeds": 1
+        },
+        "flat_mlp": {
+          "mean_test_mae": 0.8371371913494335,
+          "mean_test_mse": 1.0983816980463188,
+          "seeds": 1
+        },
+        "persistence_last_channel": {
+          "mean_test_mae": 1.3161641254814134,
+          "mean_test_mse": 2.500211989824441,
+          "seeds": 1
+        },
+        "ridge_flat": {
+          "mean_test_mae": 0.09718914024738802,
+          "mean_test_mse": 0.014642341578191418,
+          "seeds": 1
+        },
+        "structured_residual": {
+          "mean_test_mae": 0.9594182775148915,
+          "mean_test_mse": 1.7216915663121053,
+          "seeds": 1
+        },
+        "zero_mean": {
+          "mean_test_mae": 0.8491560225892398,
+          "mean_test_mse": 1.245545127922,
+          "seeds": 1
+        }
+      },
+      "leader_by_mean_test_mse": "ridge_flat"
+    },
+    "lagged_interaction": {
+      "arms": {
+        "adaptive_recurrent": {
+          "mean_test_mae": 1.2886768009824057,
+          "mean_test_mse": 4.153311093881159,
+          "seeds": 1
+        },
+        "compact_transformer": {
+          "mean_test_mae": 1.3368561832337744,
+          "mean_test_mse": 4.196154666566722,
+          "seeds": 1
+        },
+        "diagonal_ssm": {
+          "mean_test_mae": 1.271792474668473,
+          "mean_test_mse": 4.516521629286718,
+          "seeds": 1
+        },
+        "flat_mlp": {
+          "mean_test_mae": 1.3584751795666914,
+          "mean_test_mse": 4.85792327345492,
+          "seeds": 1
+        },
+        "persistence_last_channel": {
+          "mean_test_mae": 1.9269235444048212,
+          "mean_test_mse": 6.723850539278923,
+          "seeds": 1
+        },
+        "ridge_flat": {
+          "mean_test_mae": 1.1217543595573969,
+          "mean_test_mse": 3.0369255737939245,
+          "seeds": 1
+        },
+        "structured_residual": {
+          "mean_test_mae": 1.329453861496101,
+          "mean_test_mse": 4.790437675309611,
+          "seeds": 1
+        },
+        "zero_mean": {
+          "mean_test_mae": 1.2909746484106615,
+          "mean_test_mse": 4.332161508360183,
+          "seeds": 1
+        }
+      },
+      "leader_by_mean_test_mse": "ridge_flat"
+    },
+    "noise_control": {
+      "arms": {
+        "adaptive_recurrent": {
+          "mean_test_mae": 1.0568486005067825,
+          "mean_test_mse": 1.532267205664298,
+          "seeds": 1
+        },
+        "compact_transformer": {
+          "mean_test_mae": 1.0197037467733026,
+          "mean_test_mse": 1.392338276267141,
+          "seeds": 1
+        },
+        "diagonal_ssm": {
+          "mean_test_mae": 1.008318832868503,
+          "mean_test_mse": 1.3493213774572486,
+          "seeds": 1
+        },
+        "flat_mlp": {
+          "mean_test_mae": 1.0433874958608713,
+          "mean_test_mse": 1.5423782318248875,
+          "seeds": 1
+        },
+        "persistence_last_channel": {
+          "mean_test_mae": 1.4415082841490705,
+          "mean_test_mse": 3.2658395713106545,
+          "seeds": 1
+        },
+        "ridge_flat": {
+          "mean_test_mae": 1.0284772112758622,
+          "mean_test_mse": 1.669656570128132,
+          "seeds": 1
+        },
+        "structured_residual": {
+          "mean_test_mae": 1.153600482063161,
+          "mean_test_mse": 1.972859269991088,
+          "seeds": 1
+        },
+        "zero_mean": {
+          "mean_test_mae": 1.0542476925378044,
+          "mean_test_mse": 1.53567954803552,
+          "seeds": 1
+        }
+      },
+      "leader_by_mean_test_mse": "diagonal_ssm"
+    },
+    "regime_switch": {
+      "arms": {
+        "adaptive_recurrent": {
+          "mean_test_mae": 0.934131415353881,
+          "mean_test_mse": 1.3397550819213604,
+          "seeds": 1
+        },
+        "compact_transformer": {
+          "mean_test_mae": 0.8878893865686324,
+          "mean_test_mse": 1.2682009074902398,
+          "seeds": 1
+        },
+        "diagonal_ssm": {
+          "mean_test_mae": 0.9431235240772367,
+          "mean_test_mse": 1.3591775026152801,
+          "seeds": 1
+        },
+        "flat_mlp": {
+          "mean_test_mae": 0.8923184926518135,
+          "mean_test_mse": 1.224112296301155,
+          "seeds": 1
+        },
+        "persistence_last_channel": {
+          "mean_test_mae": 1.3554597787765994,
+          "mean_test_mse": 2.733388236022469,
+          "seeds": 1
+        },
+        "ridge_flat": {
+          "mean_test_mae": 1.1513607285709844,
+          "mean_test_mse": 1.925312218599931,
+          "seeds": 1
+        },
+        "structured_residual": {
+          "mean_test_mae": 0.9056855994794104,
+          "mean_test_mse": 1.2883147507916077,
+          "seeds": 1
+        },
+        "zero_mean": {
+          "mean_test_mae": 0.8632395485829976,
+          "mean_test_mse": 1.154919953210565,
+          "seeds": 1
+        }
+      },
+      "leader_by_mean_test_mse": "zero_mean"
+    }
+  },
+  "model_kinds": [
+    "flat_mlp",
+    "compact_transformer",
+    "adaptive_recurrent",
+    "diagonal_ssm",
+    "structured_residual"
+  ],
+  "process_memory": {
+    "measurement_scope": "endpoint RSS only, not true peak memory",
+    "rss_after_bytes": 288813056,
+    "rss_before_bytes": 196718592,
+    "rss_increase_bytes": 92094464
+  },
+  "protocol_id": "nad-micro-competition-v1",
+  "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+  "resource_preflight": {
+    "ok": true,
+    "schema": "research-resource-preflight-v1",
+    "snapshot": {
+      "cpu_percent_1s": 86.7,
+      "cuda_available": false,
+      "disk_free_bytes": 7681671168,
+      "disk_total_bytes": 127330410496,
+      "disk_used_percent": 94.0,
+      "logical_cpus": 4,
+      "measured_at_unix": 1797341764.4437513,
+      "path": "C:\\Users\\peterson\\aean-nad-worktree",
+      "ram_available_bytes": 580210688,
+      "ram_total_bytes": 8475332608,
+      "ram_used_percent": 93.2,
+      "schema": "research-resource-snapshot-v1",
+      "thread_env": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "usable_cpus": 4
+    },
+    "violations": []
+  },
+  "resource_snapshot": {
+    "cpu_percent_1s": 79.3,
+    "cuda_available": false,
+    "disk_free_bytes": 7616266240,
+    "disk_total_bytes": 127330410496,
+    "disk_used_percent": 94.0,
+    "logical_cpus": 4,
+    "measured_at_unix": 1797341829.8326473,
+    "path": "C:\\Users\\peterson\\aean-nad-worktree",
+    "ram_available_bytes": 691720192,
+    "ram_total_bytes": 8475332608,
+    "ram_used_percent": 91.8,
+    "schema": "research-resource-snapshot-v1",
+    "thread_env": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "usable_cpus": 4
+  },
+  "rows": [
+    {
+      "arm": "zero_mean",
+      "mae": 0.7863110259175301,
+      "mse": 0.9722427493783349,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.1994130161191736,
+      "mse": 2.427456969678151,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.5428571428571428,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 0.8011605384094375,
+      "mse": 1.0426063682259683,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.6571428571428571,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 1.2909746484106615,
+      "mse": 4.332161508360183,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.9269235444048212,
+      "mse": 6.723850539278923,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.3888888888888889,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 1.1217543595573969,
+      "mse": 3.0369255737939245,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.7222222222222222,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction"
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.38364364703496295,
+      "finite": true,
+      "gaussian_nll": 0.5004779696464539,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6819756229718527,
+      "mae": 0.7752300451908792,
+      "mean_predictive_variance": 0.9031598567962646,
+      "model_init_seed": 11000,
+      "mse": 1.2599229074597909,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6285714285714286,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.0625,
+      "train_nll_curve": [
+        0.6819756229718527,
+        0.38364364703496295
+      ],
+      "val_mse_curve": [
+        1.2059955596923828,
+        1.2599228620529175
+      ]
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.38364364703496295,
+      "finite": true,
+      "gaussian_nll": 2.5909156799316406,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6819756229718527,
+      "mae": 1.3584751795666914,
+      "mean_predictive_variance": 1.0269020795822144,
+      "model_init_seed": 11000,
+      "mse": 4.85792327345492,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4166666666666667,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.0625,
+      "train_nll_curve": [
+        0.6819756229718527,
+        0.38364364703496295
+      ],
+      "val_mse_curve": [
+        1.2059955596923828,
+        1.2599228620529175
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.5079997479915619,
+      "finite": true,
+      "gaussian_nll": 0.5830355882644653,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6584741473197937,
+      "mae": 0.9349015352981431,
+      "mean_predictive_variance": 1.3429789543151855,
+      "model_init_seed": 11001,
+      "mse": 1.2447328158524538,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.2571428571428571,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.6584741473197937,
+        0.5079997479915619
+      ],
+      "val_mse_curve": [
+        0.9818742871284485,
+        1.2447328567504883
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.5079997479915619,
+      "finite": true,
+      "gaussian_nll": 1.5743998289108276,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6584741473197937,
+      "mae": 1.3368561832337744,
+      "mean_predictive_variance": 1.2468042373657227,
+      "model_init_seed": 11001,
+      "mse": 4.196154666566722,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4722222222222222,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.6584741473197937,
+        0.5079997479915619
+      ],
+      "val_mse_curve": [
+        0.9818742871284485,
+        1.2447328567504883
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5937397380669912,
+      "finite": true,
+      "gaussian_nll": 0.5536949634552002,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.7580108145872752,
+      "mae": 0.8740215072674411,
+      "mean_predictive_variance": 1.2962589263916016,
+      "model_init_seed": 11002,
+      "mse": 1.1629189056227016,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.34285714285714286,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.7580108145872752,
+        0.5937397380669912
+      ],
+      "val_mse_curve": [
+        1.02249014377594,
+        1.1629188060760498
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5937397380669912,
+      "finite": true,
+      "gaussian_nll": 1.4091038703918457,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7580108145872752,
+      "mae": 1.2886768009824057,
+      "mean_predictive_variance": 1.1942048072814941,
+      "model_init_seed": 11002,
+      "mse": 4.153311093881159,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6111111111111112,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.7580108145872752,
+        0.5937397380669912
+      ],
+      "val_mse_curve": [
+        1.02249014377594,
+        1.1629188060760498
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.5901632308959961,
+      "finite": true,
+      "gaussian_nll": 0.5783454179763794,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7439468502998352,
+      "mae": 0.7742616506559509,
+      "mean_predictive_variance": 0.8115916848182678,
+      "model_init_seed": 11003,
+      "mse": 0.9681594324632873,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.45714285714285713,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.7439468502998352,
+        0.5901632308959961
+      ],
+      "val_mse_curve": [
+        0.8850927352905273,
+        0.9681594967842102
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.5901632308959961,
+      "finite": true,
+      "gaussian_nll": 2.519763231277466,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.7439468502998352,
+      "mae": 1.271792474668473,
+      "mean_predictive_variance": 0.9729403257369995,
+      "model_init_seed": 11003,
+      "mse": 4.516521629286718,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4722222222222222,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.7439468502998352,
+        0.5901632308959961
+      ],
+      "val_mse_curve": [
+        0.8850927352905273,
+        0.9681594967842102
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.719144324461619,
+      "finite": true,
+      "gaussian_nll": 0.5772847533226013,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.9322668711344401,
+      "mae": 0.821733638218471,
+      "mean_predictive_variance": 1.4602017402648926,
+      "model_init_seed": 11004,
+      "mse": 1.1199775880257312,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5714285714285714,
+      "split": "val",
+      "target_variance": 0.7892768866314085,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.15625,
+      "train_nll_curve": [
+        0.9322668711344401,
+        0.719144324461619
+      ],
+      "val_mse_curve": [
+        1.140623688697815,
+        1.1199777126312256
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.719144324461619,
+      "finite": true,
+      "gaussian_nll": 1.4160256385803223,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9322668711344401,
+      "mae": 1.329453861496101,
+      "mean_predictive_variance": 1.368735671043396,
+      "model_init_seed": 11004,
+      "mse": 4.790437675309611,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5833333333333334,
+      "split": "test",
+      "target_variance": 4.189039228955016,
+      "task": "lagged_interaction",
+      "train_cpu_seconds": 0.15625,
+      "train_nll_curve": [
+        0.9322668711344401,
+        0.719144324461619
+      ],
+      "val_mse_curve": [
+        1.140623688697815,
+        1.1199777126312256
+      ]
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 1.0463572599525963,
+      "mse": 1.5828869938400825,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.5440594946167299,
+      "mse": 3.4340684200459966,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.3142857142857143,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 1.0047892106963054,
+      "mse": 1.8081473921537192,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.6,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 0.8632395485829976,
+      "mse": 1.154919953210565,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.3554597787765994,
+      "mse": 2.733388236022469,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.5,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 1.1513607285709844,
+      "mse": 1.925312218599931,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.4722222222222222,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch"
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.421185036500295,
+      "finite": true,
+      "gaussian_nll": 0.6923083662986755,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7162138819694519,
+      "mae": 0.9316561199724674,
+      "mean_predictive_variance": 1.0445420742034912,
+      "model_init_seed": 11000,
+      "mse": 1.2154689968390424,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6857142857142857,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.09375,
+      "train_nll_curve": [
+        0.7162138819694519,
+        0.421185036500295
+      ],
+      "val_mse_curve": [
+        1.322595477104187,
+        1.2154688835144043
+      ]
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.421185036500295,
+      "finite": true,
+      "gaussian_nll": 0.6113995313644409,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7162138819694519,
+      "mae": 0.8923184926518135,
+      "mean_predictive_variance": 1.1149389743804932,
+      "model_init_seed": 11000,
+      "mse": 1.224112296301155,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5555555555555556,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.09375,
+      "train_nll_curve": [
+        0.7162138819694519,
+        0.421185036500295
+      ],
+      "val_mse_curve": [
+        1.322595477104187,
+        1.2154688835144043
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.47856975595156354,
+      "finite": true,
+      "gaussian_nll": 0.7592753767967224,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.6994253595670065,
+      "mae": 1.0524094378841775,
+      "mean_predictive_variance": 1.248206615447998,
+      "model_init_seed": 11001,
+      "mse": 1.6048850854089405,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4857142857142857,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.6994253595670065,
+        0.47856975595156354
+      ],
+      "val_mse_curve": [
+        1.583901047706604,
+        1.604885220527649
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.47856975595156354,
+      "finite": true,
+      "gaussian_nll": 0.6188015341758728,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6994253595670065,
+      "mae": 0.8878893865686324,
+      "mean_predictive_variance": 1.2509381771087646,
+      "model_init_seed": 11001,
+      "mse": 1.2682009074902398,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.6994253595670065,
+        0.47856975595156354
+      ],
+      "val_mse_curve": [
+        1.583901047706604,
+        1.604885220527649
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5619914929072062,
+      "finite": true,
+      "gaussian_nll": 0.6789113879203796,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7995509008566538,
+      "mae": 0.9711108926683665,
+      "mean_predictive_variance": 1.549984335899353,
+      "model_init_seed": 11002,
+      "mse": 1.271640845041481,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6285714285714286,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.203125,
+      "train_nll_curve": [
+        0.7995509008566538,
+        0.5619914929072062
+      ],
+      "val_mse_curve": [
+        1.3782377243041992,
+        1.2716408967971802
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5619914929072062,
+      "finite": true,
+      "gaussian_nll": 0.675728976726532,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.7995509008566538,
+      "mae": 0.934131415353881,
+      "mean_predictive_variance": 1.4927080869674683,
+      "model_init_seed": 11002,
+      "mse": 1.3397550819213604,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.203125,
+      "train_nll_curve": [
+        0.7995509008566538,
+        0.5619914929072062
+      ],
+      "val_mse_curve": [
+        1.3782377243041992,
+        1.2716408967971802
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.6199961602687836,
+      "finite": true,
+      "gaussian_nll": 0.948776364326477,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.8019929726918539,
+      "mae": 1.0971896496734448,
+      "mean_predictive_variance": 0.8258711695671082,
+      "model_init_seed": 11003,
+      "mse": 1.6174290740101505,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5142857142857142,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.8019929726918539,
+        0.6199961602687836
+      ],
+      "val_mse_curve": [
+        1.7166906595230103,
+        1.6174288988113403
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.6199961602687836,
+      "finite": true,
+      "gaussian_nll": 0.7555620670318604,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.8019929726918539,
+      "mae": 0.9431235240772367,
+      "mean_predictive_variance": 1.0134414434432983,
+      "model_init_seed": 11003,
+      "mse": 1.3591775026152801,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5833333333333334,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.8019929726918539,
+        0.6199961602687836
+      ],
+      "val_mse_curve": [
+        1.7166906595230103,
+        1.6174288988113403
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.6510769724845886,
+      "finite": true,
+      "gaussian_nll": 1.1686314344406128,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.8757848143577576,
+      "mae": 1.3540896609957729,
+      "mean_predictive_variance": 1.5396100282669067,
+      "model_init_seed": 11004,
+      "mse": 2.7353647503678205,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.34285714285714286,
+      "split": "val",
+      "target_variance": 1.362352385953216,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.8757848143577576,
+        0.6510769724845886
+      ],
+      "val_mse_curve": [
+        2.8366336822509766,
+        2.7353646755218506
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.6510769724845886,
+      "finite": true,
+      "gaussian_nll": 0.6498017311096191,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.8757848143577576,
+      "mae": 0.9056855994794104,
+      "mean_predictive_variance": 1.3518778085708618,
+      "model_init_seed": 11004,
+      "mse": 1.2883147507916077,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4166666666666667,
+      "split": "test",
+      "target_variance": 1.144721145464319,
+      "task": "regime_switch",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.8757848143577576,
+        0.6510769724845886
+      ],
+      "val_mse_curve": [
+        2.8366336822509766,
+        2.7353646755218506
+      ]
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 0.640481753288103,
+      "mse": 0.7271995948885359,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.1274858236712004,
+      "mse": 1.849559431395219,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.37142857142857144,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 0.10738873786426016,
+      "mse": 0.01750189692816527,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.9142857142857143,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 0.8491560225892398,
+      "mse": 1.245545127922,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.3161641254814134,
+      "mse": 2.500211989824441,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.5555555555555556,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 0.09718914024738802,
+      "mse": 0.014642341578191418,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.9444444444444444,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag"
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.3538679281870524,
+      "finite": true,
+      "gaussian_nll": 0.23202380537986755,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6519451141357422,
+      "mae": 0.5067662534303963,
+      "mean_predictive_variance": 0.993208646774292,
+      "model_init_seed": 11000,
+      "mse": 0.4385880930578184,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.7428571428571429,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.03125,
+      "train_nll_curve": [
+        0.6519451141357422,
+        0.3538679281870524
+      ],
+      "val_mse_curve": [
+        0.4922439455986023,
+        0.43858811259269714
+      ]
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.3538679281870524,
+      "finite": true,
+      "gaussian_nll": 0.5838176608085632,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6519451141357422,
+      "mae": 0.8371371913494335,
+      "mean_predictive_variance": 1.2050718069076538,
+      "model_init_seed": 11000,
+      "mse": 1.0983816980463188,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6388888888888888,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.03125,
+      "train_nll_curve": [
+        0.6519451141357422,
+        0.3538679281870524
+      ],
+      "val_mse_curve": [
+        0.4922439455986023,
+        0.43858811259269714
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.46115319927533466,
+      "finite": true,
+      "gaussian_nll": 0.43219947814941406,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.579187015692393,
+      "mae": 0.721675012513463,
+      "mean_predictive_variance": 1.0642684698104858,
+      "model_init_seed": 11001,
+      "mse": 0.8185547416168013,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.125,
+      "train_nll_curve": [
+        0.579187015692393,
+        0.46115319927533466
+      ],
+      "val_mse_curve": [
+        0.7977393269538879,
+        0.8185547590255737
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.46115319927533466,
+      "finite": true,
+      "gaussian_nll": 0.48288238048553467,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.579187015692393,
+      "mae": 0.7994464452688893,
+      "mean_predictive_variance": 1.0682158470153809,
+      "model_init_seed": 11001,
+      "mse": 1.0223202680019812,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6388888888888888,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.125,
+      "train_nll_curve": [
+        0.579187015692393,
+        0.46115319927533466
+      ],
+      "val_mse_curve": [
+        0.7977393269538879,
+        0.8185547590255737
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.4723329146703084,
+      "finite": true,
+      "gaussian_nll": 0.35005295276641846,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9139139354228973,
+      "mae": 0.5617004483272987,
+      "mean_predictive_variance": 1.3999764919281006,
+      "model_init_seed": 11002,
+      "mse": 0.5235968394355741,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.7714285714285715,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.140625,
+      "train_nll_curve": [
+        0.9139139354228973,
+        0.4723329146703084
+      ],
+      "val_mse_curve": [
+        0.624759316444397,
+        0.5235968232154846
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.4723329146703084,
+      "finite": true,
+      "gaussian_nll": 0.46214205026626587,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.9139139354228973,
+      "mae": 0.7135763086585535,
+      "mean_predictive_variance": 1.3722020387649536,
+      "model_init_seed": 11002,
+      "mse": 0.8786954333223665,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6666666666666666,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.140625,
+      "train_nll_curve": [
+        0.9139139354228973,
+        0.4723329146703084
+      ],
+      "val_mse_curve": [
+        0.624759316444397,
+        0.5235968232154846
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.328607680896918,
+      "finite": true,
+      "gaussian_nll": 0.31839805841445923,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.4294369121392568,
+      "mae": 0.6352781644224056,
+      "mean_predictive_variance": 0.733291745185852,
+      "model_init_seed": 11003,
+      "mse": 0.6877195101337635,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5714285714285714,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.4294369121392568,
+        0.328607680896918
+      ],
+      "val_mse_curve": [
+        0.7707983255386353,
+        0.6877195239067078
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.328607680896918,
+      "finite": true,
+      "gaussian_nll": 0.42279818654060364,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.4294369121392568,
+      "mae": 0.6954707316019468,
+      "mean_predictive_variance": 0.8691027164459229,
+      "model_init_seed": 11003,
+      "mse": 0.8371514141583922,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.7777777777777778,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.171875,
+      "train_nll_curve": [
+        0.4294369121392568,
+        0.328607680896918
+      ],
+      "val_mse_curve": [
+        0.7707983255386353,
+        0.6877195239067078
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.647652675708135,
+      "finite": true,
+      "gaussian_nll": 0.6918706297874451,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9423992137114207,
+      "mae": 0.9906816212859537,
+      "mean_predictive_variance": 1.4485772848129272,
+      "model_init_seed": 11004,
+      "mse": 1.4932968073687307,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.2857142857142857,
+      "split": "val",
+      "target_variance": 0.5571426943092034,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.1875,
+      "train_nll_curve": [
+        0.9423992137114207,
+        0.647652675708135
+      ],
+      "val_mse_curve": [
+        1.5687408447265625,
+        1.4932968616485596
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.647652675708135,
+      "finite": true,
+      "gaussian_nll": 0.7511792182922363,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.9423992137114207,
+      "mae": 0.9594182775148915,
+      "mean_predictive_variance": 1.3425872325897217,
+      "model_init_seed": 11004,
+      "mse": 1.7216915663121053,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4444444444444444,
+      "split": "test",
+      "target_variance": 1.115942583145824,
+      "task": "cross_leadlag",
+      "train_cpu_seconds": 0.1875,
+      "train_nll_curve": [
+        0.9423992137114207,
+        0.647652675708135
+      ],
+      "val_mse_curve": [
+        1.5687408447265625,
+        1.4932968616485596
+      ]
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 0.7688536892512015,
+      "mse": 0.9678900614742032,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.203875140260373,
+      "mse": 2.2042245524322204,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.37142857142857144,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 1.1649348495794194,
+      "mse": 2.0767742010340835,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.6,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control"
+    },
+    {
+      "arm": "zero_mean",
+      "mae": 1.0542476925378044,
+      "mse": 1.53567954803552,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.0,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control"
+    },
+    {
+      "arm": "persistence_last_channel",
+      "mae": 1.4415082841490705,
+      "mse": 3.2658395713106545,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.5,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control"
+    },
+    {
+      "arm": "ridge_flat",
+      "mae": 1.0284772112758622,
+      "mse": 1.669656570128132,
+      "role": "simple baseline",
+      "seed": 11,
+      "sign_accuracy": 0.6111111111111112,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control"
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.4387496809164683,
+      "finite": true,
+      "gaussian_nll": 0.4828454554080963,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9160543084144592,
+      "mae": 0.7900027395891291,
+      "mean_predictive_variance": 1.0959312915802002,
+      "model_init_seed": 11000,
+      "mse": 0.9452437960108637,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6571428571428571,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.0625,
+      "train_nll_curve": [
+        0.9160543084144592,
+        0.4387496809164683
+      ],
+      "val_mse_curve": [
+        0.8508592247962952,
+        0.9452437162399292
+      ]
+    },
+    {
+      "arm": "flat_mlp",
+      "family": "control",
+      "final_train_nll": 0.4387496809164683,
+      "finite": true,
+      "gaussian_nll": 0.8232581615447998,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9160543084144592,
+      "mae": 1.0433874958608713,
+      "mean_predictive_variance": 1.2415411472320557,
+      "model_init_seed": 11000,
+      "mse": 1.5423782318248875,
+      "parameter_count": 3266,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.0625,
+      "train_nll_curve": [
+        0.9160543084144592,
+        0.4387496809164683
+      ],
+      "val_mse_curve": [
+        0.8508592247962952,
+        0.9452437162399292
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.418463130791982,
+      "finite": true,
+      "gaussian_nll": 0.5319455862045288,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.664538562297821,
+      "mae": 0.8052751805633307,
+      "mean_predictive_variance": 1.2368043661117554,
+      "model_init_seed": 11001,
+      "mse": 0.9809899927296801,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5142857142857142,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.1875,
+      "train_nll_curve": [
+        0.664538562297821,
+        0.418463130791982
+      ],
+      "val_mse_curve": [
+        0.9239545464515686,
+        0.980989933013916
+      ]
+    },
+    {
+      "arm": "compact_transformer",
+      "family": "NAD-A transformer intelligence",
+      "final_train_nll": 0.418463130791982,
+      "finite": true,
+      "gaussian_nll": 0.666669487953186,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.664538562297821,
+      "mae": 1.0197037467733026,
+      "mean_predictive_variance": 1.182607650756836,
+      "model_init_seed": 11001,
+      "mse": 1.392338276267141,
+      "parameter_count": 9346,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5833333333333334,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.1875,
+      "train_nll_curve": [
+        0.664538562297821,
+        0.418463130791982
+      ],
+      "val_mse_curve": [
+        0.9239545464515686,
+        0.980989933013916
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5833959976832072,
+      "finite": true,
+      "gaussian_nll": 0.6017289161682129,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9613304336865743,
+      "mae": 0.7583641936204263,
+      "mean_predictive_variance": 2.2978503704071045,
+      "model_init_seed": 11002,
+      "mse": 0.9340054404934096,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.6,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.140625,
+      "train_nll_curve": [
+        0.9613304336865743,
+        0.5833959976832072
+      ],
+      "val_mse_curve": [
+        0.9763979315757751,
+        0.9340054392814636
+      ]
+    },
+    {
+      "arm": "adaptive_recurrent",
+      "family": "NAD-C recurrent intelligence",
+      "final_train_nll": 0.5833959976832072,
+      "finite": true,
+      "gaussian_nll": 0.7315442562103271,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.9613304336865743,
+      "mae": 1.0568486005067825,
+      "mean_predictive_variance": 2.271273612976074,
+      "model_init_seed": 11002,
+      "mse": 1.532267205664298,
+      "parameter_count": 8004,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.140625,
+      "train_nll_curve": [
+        0.9613304336865743,
+        0.5833959976832072
+      ],
+      "val_mse_curve": [
+        0.9763979315757751,
+        0.9340054392814636
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.5724435051282247,
+      "finite": true,
+      "gaussian_nll": 0.5815199017524719,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.6253692011038462,
+      "mae": 0.7687364383999791,
+      "mean_predictive_variance": 0.80074143409729,
+      "model_init_seed": 11003,
+      "mse": 1.014899953197907,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5714285714285714,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.15625,
+      "train_nll_curve": [
+        0.6253692011038462,
+        0.5724435051282247
+      ],
+      "val_mse_curve": [
+        1.0418651103973389,
+        1.0148999691009521
+      ]
+    },
+    {
+      "arm": "diagonal_ssm",
+      "family": "NAD-B state-space intelligence",
+      "final_train_nll": 0.5724435051282247,
+      "finite": true,
+      "gaussian_nll": 0.681850790977478,
+      "inference_cpu_seconds": 0.015625,
+      "initial_train_nll": 0.6253692011038462,
+      "mae": 1.008318832868503,
+      "mean_predictive_variance": 0.9815658926963806,
+      "model_init_seed": 11003,
+      "mse": 1.3493213774572486,
+      "parameter_count": 450,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.15625,
+      "train_nll_curve": [
+        0.6253692011038462,
+        0.5724435051282247
+      ],
+      "val_mse_curve": [
+        1.0418651103973389,
+        1.0148999691009521
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.6770897507667542,
+      "finite": true,
+      "gaussian_nll": 0.660914421081543,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.833907961845398,
+      "mae": 0.9207464318722487,
+      "mean_predictive_variance": 1.567844271659851,
+      "model_init_seed": 11004,
+      "mse": 1.2773555615978434,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.4,
+      "split": "val",
+      "target_variance": 0.9662355459269651,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.833907961845398,
+        0.6770897507667542
+      ],
+      "val_mse_curve": [
+        1.326235294342041,
+        1.2773555517196655
+      ]
+    },
+    {
+      "arm": "structured_residual",
+      "family": "NAD-F structured residual intelligence",
+      "final_train_nll": 0.6770897507667542,
+      "finite": true,
+      "gaussian_nll": 0.9113702774047852,
+      "inference_cpu_seconds": 0.0,
+      "initial_train_nll": 0.833907961845398,
+      "mae": 1.153600482063161,
+      "mean_predictive_variance": 1.382079839706421,
+      "model_init_seed": 11004,
+      "mse": 1.972859269991088,
+      "parameter_count": 3784,
+      "role": "neural candidate",
+      "seed": 11,
+      "sign_accuracy": 0.5277777777777778,
+      "split": "test",
+      "target_variance": 1.399885774279703,
+      "task": "noise_control",
+      "train_cpu_seconds": 0.109375,
+      "train_nll_curve": [
+        0.833907961845398,
+        0.6770897507667542
+      ],
+      "val_mse_curve": [
+        1.326235294342041,
+        1.2773555517196655
+      ]
+    }
+  ],
+  "schema": "nad-micro-competition-v1-result",
+  "tasks": [
+    "lagged_interaction",
+    "regime_switch",
+    "cross_leadlag",
+    "noise_control"
+  ],
+  "training_authorization": "bounded synthetic diagnostic; real-data neural training remains suspended",
+  "wall_seconds": 65.37248659133911
+}

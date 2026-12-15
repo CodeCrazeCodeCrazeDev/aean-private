@@ -315,3 +315,15 @@ Taste update: a green focused suite plus one same-session adversarial review is 
 **Judgment update.** The scientifically disciplined move was to stop at visibility. Making ingestion “more robust” by skipping bad UIDs would have been easier but less honest: it would convert a visible stall into permanent evidence loss. This lane also reinforces a line-ending lesson for artifact custody: recorded artifact hashes here are raw working-tree bytes under `core.autocrlf=true`; new data artifacts must be written with the same checkout convention before hashing or validators will fail after restoration.
 
 **Boundary.** No network, live mailbox access, external action, production change, training, architecture evidence, stop-rule reinterpretation or real-evidence credit. Remaining observability gaps are explicit: only the first stalled UID is typed per poll; exception-level connection/login and non-OK SEARCH failures are not part of this narrow taxonomy.
+
+## 2026-12-15 — competitive interface reopening, not qualification reopening `[MEASURED]`
+
+Decision: implement a shared Level-1 trainable sequence interface and a four-cell synthetic micro-competition harness before adding JEPA/neural-symbolic complexity or scaling any existing substrate.
+
+Evidence: `NEURAL_ARCHITECTURE_RESEARCH/nad_micro_competition_smoke.json` sha256 `3db0b506a38f0489a709349ce236deb7bb9353a8b0d29e3f9a1414626e3514c4`; focused tests 5/5 passed in 40.56s; 64 smoke rows in 65.37 wall seconds under host contention; all neural predictions finite. Ridge led the two structured lag cells, zero_mean led regime_switch, and the 450-parameter diagonal SSM led only noise_control. No arm advanced.
+
+Architectural belief update: recurrence/attention/state-space/residual mechanisms should be treated as competing mechanism hypotheses under strict controls, not as a progression of presumed sophistication. Soft-depth iterative refinement is worth testing because it makes reasoning depth measurable, but the smoke result gives it no support yet. The tiny diagonal state model's noise-cell lead is exactly the kind of superficial benchmark win that must not control resources.
+
+Rejected/deferred alternatives: scaling existing ranker/world-model heads, importing Mamba/JEPA/neural-symbolic implementations, real-data neural training, and production/economic action remain unsupported. Literature review supports future NAD-B/D/E prototypes only with collapse controls, OOD rule tests and matched compute.
+
+Reconsideration condition: a neural mechanism earns advancement only if it beats frozen simple controls across designed non-noise cells under validation-only multi-seed matched compute, with uncertainty/calibration measurements and no noise-control-only leadership.

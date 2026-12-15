@@ -1,4 +1,5 @@
 """Tests for resource preflight/checkpoint utilities."""
+import hashlib
 import json
 import subprocess
 import sys
@@ -49,6 +50,14 @@ def test_atomic_write_and_checkpoint_roundtrip(tmp_path):
     assert ckpt.load_state() == {"done": ["row1"]}
     ckpt.save({"done": ["row1", "row2"]}, complete=True)
     assert ckpt.is_complete() is True
+
+
+def test_atomic_write_checkout_crlf_digest_matches_raw_bytes(tmp_path):
+    target = tmp_path / "artifact-crlf.json"
+    digest = atomic_write_json(target, {"x": 1}, checkout_crlf=True)
+    raw = target.read_bytes()
+    assert raw.count(bytes([13, 10])) == raw.count(bytes([10]))
+    assert digest == hashlib.sha256(raw).hexdigest()
 
 
 def test_checkpoint_rejects_experiment_mismatch(tmp_path):
