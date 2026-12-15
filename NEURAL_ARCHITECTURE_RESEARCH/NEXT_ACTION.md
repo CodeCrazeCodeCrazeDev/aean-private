@@ -1,10 +1,18 @@
 # NEXT_ACTION — resumable state for the autonomous research loop
 
-Updated 2026-12-14 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `48c806d35e5f8d557b7f6682e67eae6d73eae738` statistical-adequacy commit).
+Updated 2026-12-15 UTC (branch `devin/research-swarm-jepa-controls`; checkpoint baseline `b90700f52a8305b11cae3053de0afe1bc1782e25` registry-state correction).
 Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 `DAILY_RESEARCH_LOG.md`, `EXPERIMENT_MANIFEST.json`,
 `RESEARCH_DECISION_LOG.jsonl`, `docs/awi/11_experimental_results.md`.
 
+
+## Gate-1 IMAP fetch-stall observability checkpoint (2026-12-15 UTC)
+
+`gate1-imap-fetch-stall-observability-v1` is implemented as a small bounded reliability repair, not a scientific experiment. Artifact `data/gate1_imap_fetch_stall_observability_v1.json` sha256 `521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4`. A failed or malformed per-UID IMAP `FETCH` now records `stalled_uid` plus `fetch_failed`/`malformed_fetch_response` through an optional diagnostics side channel, and `poll_imap` appends a typed `kind=error`/`action=stalled` outcome. The `(messages, watermark)` return contract is unchanged and the watermark remains fail-closed at the last successfully processed UID; the stalled UID is retried rather than skipped. No automatic dead-lettering, skipping, deletion, suppression, network access or external action was introduced.
+
+Fresh verification after the final implementation: focused Gate-1 selection **134 passed in 49.55s**; inbound suite **43 passed in 20.59s**; inbound+sync selection **47 passed in 15.20s**; live read-only `reply_rate` dry runs remain n=25 on 2026-12-09 and n=19 on 2026-12-08. Full suite not rerun and not claimed `[MEASURED]`.
+
+**Next executable action after this checkpoint:** do not redesign stop rules or writer semantics unilaterally. Await operator disposition of delivered-send/`stop_after` and hard-bounce denominator questions, substantive dataset/reviewer evidence, or a newly discovered predeclared identifiable nonlinear/multistep bottleneck satisfying `identifiability-preflight-spec-v1`; otherwise preserve the external-evidence-blocked state without manufacturing synthetic experiments. Residual stall limits are narrow: only the first stalled UID is typed per poll, and exception-level connection/login or non-OK SEARCH failures remain outside this per-UID taxonomy `[REPO]`.
 
 ## Gate-1 inbound arrival-provenance checkpoint (2026-12-14 UTC)
 
@@ -12,7 +20,7 @@ Registries of record: `AUTONOMOUS_RESEARCH_REGISTRY.md`,
 
 Live read-only dry runs are unchanged: `reply_rate` remains k=0/n=25 with zero censored rows on 2026-12-09 and n=19 with six censored rows on 2026-12-08. This lane does not resolve delivered-send/hard-bounce denominator semantics, intra-day ordering, dropdir original-arrival time or the dual meaning of `stop_after`.
 
-**Next executable action after this checkpoint:** do not redesign stop rules or writer semantics unilaterally. Either await operator disposition of delivered-send/`stop_after` and hard-bounce denominator questions, or preserve the external-evidence-blocked state without manufacturing synthetic experiments. Persistent per-UID IMAP fetch stalls currently fail closed but lack dedicated dead-letter observability; open that only as a separately justified reliability lane if it becomes operationally relevant. The previously reported full-system architecture failures were rechecked on 2026-12-14: the focused file is green (**13 passed in 20.66s**) and the historical failures are already classified as documentation/contract-index drift plus a retired-provider compatibility defect, not a current substantive architecture-contract violation `[MEASURED]`.
+**Next executable action after this checkpoint:** do not redesign stop rules or writer semantics unilaterally. Either await operator disposition of delivered-send/`stop_after` and hard-bounce denominator questions, or preserve the external-evidence-blocked state without manufacturing synthetic experiments. The per-UID stall-observability residual has since been repaired in the 2026-12-15 checkpoint above; automatic dead-lettering remains intentionally unimplemented. The previously reported full-system architecture failures were rechecked on 2026-12-14: the focused file is green (**13 passed in 20.66s**) and the historical failures are already classified as documentation/contract-index drift plus a retired-provider compatibility defect, not a current substantive architecture-contract violation `[MEASURED]`.
 
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)
 

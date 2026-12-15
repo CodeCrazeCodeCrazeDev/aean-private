@@ -179,7 +179,7 @@ def test_imap_bad_arrival_metadata_reaches_disclosed_fallback(
     meta = {"arrival_day": None, "arrival_status": status}
     monkeypatch.setattr(
         mailbox_imap, "fetch_new",
-        lambda cfg, watermark=0: (
+        lambda cfg, watermark=0, diagnostics=None: (
             [(1, make_eml(body="bad arrival metadata " + status), meta)], 1))
     out = inbound.poll_imap({**env, "imap": {"host": "x"},
                              "state_path": state_path})
@@ -229,7 +229,11 @@ def test_fetch_new_requests_internaldate_and_returns_meta(monkeypatch):
         return "OK", [(header, raw), b")"]
 
     _install_fake_imap(monkeypatch, mailbox_imap, b"1", fetch)
-    msgs, watermark = mailbox_imap.fetch_new({"host": "h", "port": 993, "user": "u", "password": "p"})
+    diagnostics = {"stalled_uid": 99, "stall_reason": "stale"}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert diagnostics == {}
     assert watermark == 1
     assert msgs == [(1, raw, {"arrival_day": "2020-01-15",
                               "arrival_status": "valid"})]
@@ -258,6 +262,72 @@ def test_fetch_failure_stops_batch_before_watermark_skip(monkeypatch):
     assert watermark == 1
 
 
+def test_fetch_failure_records_stall_diagnostics(monkeypatch):
+    """Fail-closed watermark behavior must be visible to the operator."""
+    from ops.providers import mailbox_imap
+    raw1 = b"one"
+    header = (b'1 (UID 1 INTERNALDATE "15-Jan-2020 10:00:00 +0000" '
+              b'BODY[] {3}')
+
+    def fetch(uid, query):
+        if uid == "1":
+            return "OK", [(header, raw1), b")"]
+        return "NO", [None]
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"1 2", fetch)
+    diagnostics = {}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert [m[0] for m in msgs] == [1]
+    assert watermark == 1
+    assert diagnostics == {"stalled_uid": 2,
+                           "stall_reason": "fetch_failed"}
+
+
+def test_malformed_fetch_records_stall_diagnostics(monkeypatch):
+    from ops.providers import mailbox_imap
+
+    def fetch(uid, query):
+        return "OK", [b")"]
+
+    _install_fake_imap(monkeypatch, mailbox_imap, b"1", fetch)
+    diagnostics = {}
+    msgs, watermark = mailbox_imap.fetch_new(
+        {"host": "h", "port": 993, "user": "u", "password": "p"},
+        diagnostics=diagnostics)
+    assert msgs == []
+    assert watermark == 0
+    assert diagnostics == {"stalled_uid": 1,
+                           "stall_reason": "malformed_fetch_response"}
+
+
+def test_poll_imap_reports_stalled_fetch_without_skipping_uid(env, monkeypatch):
+    env["vid"] = env["op"].create_venture("v")
+    env["op"].grant(env["vid"], "mail_poll", 1, "operator")
+    state_path = os.path.join(env["private_dir"], "imap-state.json")
+    from ops.providers import mailbox_imap
+    meta = {"arrival_day": "2020-01-15", "arrival_status": "valid"}
+
+    def fake_fetch(cfg, watermark=0, diagnostics=None):
+        if diagnostics is not None:
+            diagnostics.update({"stalled_uid": 2,
+                                "stall_reason": "fetch_failed"})
+        return ([(1, make_eml(body="before stalled imap uid"), meta)], 1)
+
+    monkeypatch.setattr(mailbox_imap, "fetch_new", fake_fetch)
+    out = inbound.poll_imap({**env, "imap": {"host": "x"},
+                             "state_path": state_path})
+    assert out[0]["action"] == "evidence"
+    stall = out[-1]
+    assert stall["kind"] == "error"
+    assert stall["action"] == "stalled"
+    assert stall["source"] == "imap:2"
+    assert "fetch_failed" in stall["reason"]
+    state = json.load(open(state_path, encoding="utf-8"))
+    assert state["watermark"] == 1
+
+
 def test_imap_arrival_metadata_reaches_evidence(env, monkeypatch):
     env["vid"] = env["op"].create_venture("v")
     env["op"].grant(env["vid"], "mail_poll", 1, "operator")
@@ -266,7 +336,7 @@ def test_imap_arrival_metadata_reaches_evidence(env, monkeypatch):
     meta = {"arrival_day": "2020-01-15", "arrival_status": "valid"}
     monkeypatch.setattr(
         mailbox_imap, "fetch_new",
-        lambda cfg, watermark=0: (
+        lambda cfg, watermark=0, diagnostics=None: (
             [(1, make_eml(body="imap arrival reaches evidence"), meta)], 1))
     out = inbound.poll_imap({**env, "imap": {"host": "x"},
                              "state_path": state_path})
@@ -554,7 +624,7 @@ def test_imap_poison_quarantined_and_watermark_advances(env, monkeypatch):
     from ops.providers import mailbox_imap
     monkeypatch.setattr(
         mailbox_imap, "fetch_new",
-        lambda cfg, watermark=0: (
+        lambda cfg, watermark=0, diagnostics=None: (
             [(1, b"poison bytes"), (2, make_eml(body="a real reply"))],
             2))
     real = inbound.process

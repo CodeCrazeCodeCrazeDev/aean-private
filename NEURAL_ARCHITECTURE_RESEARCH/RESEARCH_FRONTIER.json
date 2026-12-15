@@ -10,7 +10,16 @@
     "measured_outcome": "focused Gate-1 selection 131 passed in 58.57s; inbound suite 40 passed in 17.34s; live dry runs unchanged at n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08",
     "next_deliverable": "no further writer redesign without operator disposition; await delivered-send/stop_after and hard-bounce denominator decisions or preserve the external-evidence-blocked state",
     "status": "MEASUREMENT_INFRASTRUCTURE_HARDENED_NO_HISTORY_REWRITE",
-    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted"
+    "why_now": "the append-only writer had to be repaired before real inbound replies create evidence that cannot be cleanly retrofitted",
+    "latest_reliability_followup": {
+      "lane": "gate1-imap-fetch-stall-observability-v1",
+      "measured_artifact": "data/gate1_imap_fetch_stall_observability_v1.json",
+      "artifact_sha256": "521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
+      "implemented_deliverable": "UID FETCH failure or malformed response now records stalled_uid/stall_reason and poll_imap emits kind=error/action=stalled while the watermark remains at the last successful UID; no automatic dead-lettering or skipping was introduced",
+      "measured_outcome": "focused Gate-1 selection 134 passed in 49.55s; inbound suite 43 passed in 20.59s; inbound+sync selection 47 passed in 15.20s; live dry runs unchanged",
+      "boundary": "reliability/measurement infrastructure only; no network, external action, stop-rule reinterpretation, architecture evidence, neural-training justification or real-evidence credit",
+      "residual": "only the first stalled UID is typed per poll; exception-level connection/login failures and non-OK SEARCH responses remain outside the per-UID taxonomy"
+    }
   },
   "current_wave": "4 causal identifiability after episodic-decision negative",
   "frontier_questions": [
@@ -320,7 +329,8 @@
       "selected_experiments": [
         "gate1-inbound-arrival-provenance-v1"
       ],
-      "status": "implemented_hardened_bounded_no_history_rewrite"
+      "status": "implemented_hardened_bounded_no_history_rewrite",
+      "reliability_followup": "per-UID IMAP fetch stalls are now operator-visible as typed stalled outcomes without changing fail-closed watermark semantics; see gate1-imap-fetch-stall-observability-v1 artifact sha256 521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4"
     }
   ],
   "mission_status": "RESEARCH_IN_PROGRESS",
@@ -339,5 +349,5 @@
     "downstream_unlock",
     "opportunity_cost"
   ],
-  "updated_at": "2026-12-14T14:13:19.716328+00:00"
+  "updated_at": "2026-12-15T12:00:43.867137+00:00"
 }

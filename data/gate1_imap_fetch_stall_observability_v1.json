@@ -1,0 +1,69 @@
+{
+  "adversarial_review": {
+    "blocking_or_high_severity_findings": 0,
+    "low_severity_notes": [
+      "only the first unprocessed UID is reported because the batch intentionally stops there; later UIDs become visible only after the stalled UID succeeds or operator intervention occurs",
+      "exceptions raised by login/search/fetch propagate or are surfaced by the caller as generic errors rather than a typed per-UID stall outcome; they cannot silently advance the watermark",
+      "mutable diagnostics reuse could leave stale keys; repaired before commit by clearing stall keys at batch start"
+    ],
+    "verdict": "commit"
+  },
+  "artifact_type": "bounded reliability/measurement-infrastructure defect repair",
+  "baseline_commit": "b90700f52a8305b11cae3053de0afe1bc1782e25",
+  "boundaries": {
+    "activation_status": "BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION",
+    "architecture_evidence": false,
+    "external_actions": 0,
+    "history_rewrite": "none",
+    "network": "none",
+    "neural_training_justification": false,
+    "production_changes": false,
+    "qualification_status": "NO_QUALIFIED_ARCHITECTURE",
+    "real_evidence_credit": false,
+    "spending_usd": 0,
+    "training": "none"
+  },
+  "changed_file_sha256": {
+    "ops/inbound.py": "ddc952c67accc721dd2ea4032e791108f35c7ce9942fafc1d68f5c68076659de",
+    "ops/providers/mailbox_imap.py": "74fbfde232d627bf3a1685203682fcefb68da883ff61271ccccaa777cb6bfa1f",
+    "tests/test_inbound.py": "7f68bd7bc663096a985f30d3a708348841bed6750a7c8c6c374c4924de5ba1f4"
+  },
+  "generated_at_utc": "2026-12-15T11:54:51.842359+00:00",
+  "implementation": {
+    "dead_lettering": "not implemented; no automatic skip, suppression, deletion or external action",
+    "failure_taxonomy": {
+      "fetch_failed": "UID FETCH returned non-OK or no response part",
+      "malformed_fetch_response": "UID FETCH response lacked the expected tuple/body bytes or carried empty body bytes"
+    },
+    "poll_outcome": "ops.inbound.poll_imap appends kind=error/action=stalled/source=imap:<uid> after per-message outcomes, with the fail-closed watermark value and retry disclosure in the reason",
+    "provider_diagnostics": "ops.providers.mailbox_imap.fetch_new accepts an optional diagnostics mapping without changing its (messages, watermark) return contract",
+    "stale_diagnostics_guard": "stalled_uid and stall_reason are removed at batch start so a reused diagnostics mapping cannot misreport a clean poll as stalled",
+    "watermark_semantics": "unchanged fail-closed semantics: the watermark remains the highest successfully processed UID and the stalled UID is retried rather than silently skipped"
+  },
+  "predeclaration": {
+    "registry_predeclaration": "none; this was a small continuation defect repair of an explicitly accepted residual, not a scientific experiment",
+    "source_residual": "data/gate1_inbound_arrival_provenance_v1.json accepted residual: persistent per-UID fetch failure stalled later mail without dedicated dead-letter/outcome observability",
+    "test_first_boundary": "three regression tests were written and observed failing before implementation: 3 failed, 40 deselected in tests/test_inbound.py"
+  },
+  "protocol_id": "gate1-imap-fetch-stall-observability-v1",
+  "residual_limits": [
+    "SEARCH returning a non-OK response without raising remains outside this narrow per-UID stall taxonomy",
+    "exception-level IMAP connection/login failures are visible as raised/caught errors but not as typed per-UID stall outcomes",
+    "a persistent stall is now observable but still requires operator intervention or later server recovery; this lane intentionally does not skip or dead-letter it",
+    "no real mailbox, network, personal-data or live-provider test was used",
+    "operator-gated delivered-send, hard-bounce denominator and stop_after semantics remain unresolved"
+  ],
+  "status": "implemented_bounded_observability_repair_no_watermark_semantic_change",
+  "verification": {
+    "compile": "python -m py_compile ops/inbound.py ops/providers/mailbox_imap.py tests/test_inbound.py passed",
+    "failing_first": "3 failed, 40 deselected in tests/test_inbound.py before implementation",
+    "final_inbound_suite": "43 passed in 20.59s after final implementation",
+    "final_inbound_sync_selection": "47 passed in 15.20s after final implementation",
+    "focused_gate1_selection": "134 passed in 49.55s across metrics_tick, venture_metric_close, landing_waitlist, learning_readiness, validation_reply_ingest and inbound tests after final implementation",
+    "full_suite": "not rerun for this small reliability lane and not claimed",
+    "live_close_date_dry_run": "2026-12-09 reply_rate k=0 n=25 value=0.0 already_closed=true, unchanged",
+    "live_pre_second_wave_dry_run": "2026-12-08 reply_rate k=0 n=19 value=0.0 already_closed=true, unchanged",
+    "targeted_tests": "3 passed, 40 deselected in 3.37s after initial implementation",
+    "validators": "research swarm registry, research dependency graph, bottleneck architecture registry and full-system architecture validators green after implementation"
+  }
+}

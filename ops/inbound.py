@@ -397,7 +397,9 @@ def poll_imap(ctx: dict) -> list[dict]:
     state_path = ctx["state_path"]
     snap = file_snapshot(state_path)
     state = _load_state(state_path)
-    msgs, watermark = fetch_new(cfg, state.get("watermark", 0))
+    diagnostics = {}
+    msgs, watermark = fetch_new(cfg, state.get("watermark", 0),
+                                diagnostics=diagnostics)
     out = []
     for msg in msgs:
         uid, raw = msg[:2]
@@ -427,6 +429,13 @@ def poll_imap(ctx: dict) -> list[dict]:
             except Exception:
                 pass  # outcome record still lands; raw stays unretryable
             out.append(rec)
+    if "stalled_uid" in diagnostics:
+        uid = diagnostics["stalled_uid"]
+        reason = diagnostics.get("stall_reason", "fetch_failed")
+        out.append({"kind": "error", "action": "stalled",
+                    "source": f"imap:{uid}",
+                    "reason": f"{reason}; watermark kept at {watermark} "
+                              "and the UID will be retried"})
     state["watermark"] = watermark
     _save_state(state_path, state, expected=snap)
     return out

@@ -86,16 +86,22 @@ def imap_config_from_env() -> dict | None:
 
 
 def fetch_new(cfg: dict, watermark: int = 0,
-              limit: int = 50) -> tuple[list[tuple[int, bytes, dict]], int]:
+              limit: int = 50,
+              diagnostics: dict | None = None,
+              ) -> tuple[list[tuple[int, bytes, dict]], int]:
     """Return ([(uid, raw_rfc822, arrival_meta)], new_watermark).
 
     Read-only: BODY.PEEK does not mark messages read. arrival_meta is
     server-reported INTERNALDATE provenance, never sender Date data. If a
     UID fetch fails or returns malformed bytes, the batch stops there so
     the watermark cannot silently skip that UID while later mail succeeds;
-    the failed UID is retried on a later poll.
+    the failed UID is retried on a later poll. When supplied, diagnostics
+    receives stalled_uid/stall_reason for that fail-closed stop.
     """
     out, highest = [], watermark
+    if diagnostics is not None:
+        diagnostics.pop("stalled_uid", None)
+        diagnostics.pop("stall_reason", None)
     with imaplib.IMAP4_SSL(cfg["host"], cfg["port"],
                            timeout=cfg.get("timeout", 30.0)) as imap:
         imap.login(cfg["user"], cfg["password"])
@@ -116,10 +122,17 @@ def fetch_new(cfg: dict, watermark: int = 0,
             typ, parts = imap.uid(
                 "FETCH", str(uid), "(INTERNALDATE BODY.PEEK[])")
             if typ != "OK" or not parts or not parts[0]:
+                if diagnostics is not None:
+                    diagnostics["stalled_uid"] = uid
+                    diagnostics["stall_reason"] = "fetch_failed"
                 break
             first = parts[0]
             if (not isinstance(first, tuple) or len(first) < 2
                     or not isinstance(first[1], bytes) or not first[1]):
+                if diagnostics is not None:
+                    diagnostics["stalled_uid"] = uid
+                    diagnostics["stall_reason"] = (
+                        "malformed_fetch_response")
                 break
             raw = first[1]
             try:

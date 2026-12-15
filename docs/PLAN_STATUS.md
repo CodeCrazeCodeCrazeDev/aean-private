@@ -15,6 +15,17 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 
 
 
+## Gate-1 IMAP fetch-stall observability checkpoint (2026-12-15 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| stall observability | **implemented** | `fetch_new` exposes optional bounded diagnostics for `fetch_failed` and `malformed_fetch_response`; `poll_imap` emits a typed `kind=error`/`action=stalled` outcome naming the first unprocessed UID `[MEASURED]` |
+| watermark semantics | **unchanged fail-closed** | the watermark remains at the last successfully processed UID; no automatic skip, dead-letter, deletion, suppression or external action was introduced `[MEASURED]` |
+| verification | **focused green** | fresh Gate-1 selection **134 passed in 49.55s**; inbound suite **43 passed in 20.59s**; inbound+sync selection **47 passed in 15.20s**; live dry-run `reply_rate` remains n=25 on 2026-12-09 and n=19 on 2026-12-08; full suite not rerun and not claimed `[MEASURED]` |
+| artifact | **measured** | `data/gate1_imap_fetch_stall_observability_v1.json` sha256 `521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4` `[MEASURED]` |
+| residual limits | **bounded** | only the first stalled UID is typed per poll; exception-level connection/login failures and non-OK SEARCH responses remain outside this per-UID taxonomy, though they cannot silently advance the watermark; persistent stalls still require retry/server recovery/operator intervention `[REPO]` |
+| qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
+
 ## Gate-1 inbound arrival-provenance checkpoint (2026-12-14 UTC)
 
 | Item | Status | Evidence |
@@ -23,7 +34,7 @@ package. Evidence labels: `[MEASURED] [REPO] [USER] [EST] [NOT RUN]`.
 | fallback and trust boundaries | **implemented fail-closed** | invalid/missing/future INTERNALDATE falls back with explicit inferred provenance; dropdir discloses processing time; sender `Date` and file mtime are not trusted; extreme/malformed server timestamps do not crash or silently skip mailbox batches; unknown-address bounce/opt-out suppression poisoning and degenerate missing/empty Message-ID dedupe keys are blocked `[MEASURED]` |
 | live metric invariance | **measured** | dry-run `reply_rate` unchanged: n=25/censored=0 on 2026-12-09 and n=19/censored=6 on 2026-12-08 `[MEASURED]` |
 | verification | **focused green** | Gate-1 inbound/metric selection **131 passed in 58.57s**; inbound suite **40 passed in 17.34s**; full suite not rerun for this lane and not claimed `[MEASURED]` |
-| unresolved semantics | **operator-gated / residual** | delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering, dropdir original-arrival time and `stop_after` semantics remain unresolved; persistent per-UID fetch stalls fail closed but lack dedicated dead-letter observability; spoofed transport mail can still suppress already eligible contacts because bounce/sender identity is not authenticated `[REPO]` |
+| unresolved semantics | **operator-gated / residual** | delivered-send meaning, hard-bounce denominator interpretation, intra-day ordering, dropdir original-arrival time and `stop_after` semantics remain unresolved; per-UID fetch stalls now emit typed stalled outcomes (see the 2026-12-15 checkpoint) but still require retry/server recovery/operator intervention; spoofed transport mail can still suppress already eligible contacts because bounce/sender identity is not authenticated `[REPO]` |
 | qualification/activation state | **unchanged** | `NO_QUALIFIED_ARCHITECTURE`; `BLOCKED_EXTERNAL_EVIDENCE_AND_AUTHORIZATION`; neural training inactive; production unchanged; additional spending `$0` `[REPO]` |
 
 ## Gate-1 temporal-provenance checkpoint (2026-12-14 UTC)

@@ -769,7 +769,15 @@
         "inbound_tests": "40 passed in 17.34s",
         "live_close_date": "n=25 censored=0 on 2026-12-09, unchanged",
         "live_previous_day": "n=19 censored=6 on 2026-12-08, unchanged",
-        "post_commit_hardening": "targeted regression tests failed before repair and the final hardened inbound/focused suites are green"
+        "post_commit_hardening": "targeted regression tests failed before repair and the final hardened inbound/focused suites are green",
+        "stall_observability_followup": {
+          "protocol_id": "gate1-imap-fetch-stall-observability-v1",
+          "artifact_path": "data/gate1_imap_fetch_stall_observability_v1.json",
+          "artifact_sha256": "521c42d5914f5a8ff98ad695c713a24ab454870bf9678b05863f47b45a297bb4",
+          "result": "per-UID fetch/malformed-response stalls now produce typed error/action=stalled poll outcomes while the watermark remains fail-closed; automatic dead-lettering remains intentionally unimplemented",
+          "focused_tests": "134 passed in 49.55s",
+          "inbound_tests": "43 passed in 20.59s"
+        }
       },
       "predeclared_prediction": "valid IMAP INTERNALDATE values will become day-granular observed_at evidence with reported_by_source observability provenance; missing, malformed or future transport timestamps will fall back to processing date with explicit inferred provenance; dropdir evidence will disclose ingestion-time provenance rather than treating file mtime as original arrival; existing metric counts and live dry runs will remain unchanged because censoring uses known_at",
       "resource_budget": {
