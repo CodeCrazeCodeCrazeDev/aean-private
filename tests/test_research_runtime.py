@@ -39,7 +39,9 @@ class QueueTests(unittest.TestCase):
     def test_expired_lease_reclaimed_and_old_worker_fenced(self):
         job_id = self.queue.submit(Task("aean", "benchmark", "lease-key", {}))
         claimed = self.queue.claim("worker")
-        self.assertEqual(1, self.queue.recover_expired(now=10**12))
+        with self.queue._connect() as db:
+            db.execute("UPDATE jobs SET lease_until=0 WHERE job_id=?", (job_id,))
+        self.assertEqual(1, self.queue.recover_expired())
         self.assertFalse(self.queue.complete(job_id, claimed["lease_token"], {}))
         replacement = self.queue.claim("worker-2")
         self.assertEqual(job_id, replacement["job_id"])
