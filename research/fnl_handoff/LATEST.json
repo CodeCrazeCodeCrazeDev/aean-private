@@ -1,10 +1,21 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-15",
-  "author": "coordinator-bootstrap",
-  "status": "BOOTSTRAP_NOT_NEW_EXPERIMENT",
-  "checkpoint": "AWI-MECH-V5 archive summary recovered; raw data/awi_mech_v5.json returned 404 at b90700f52a8305b11cae3053de0afe1bc1782e25 in this chat; ARC-0046 distinct and unresolved. Training pause remains binding.",
-  "policy": "Dedicated project worker is sole writer of this mutable pointer after bootstrap. Coordinator reads only. Update with current blob SHA, link immutable source/contract/metrics/manifest commits or exact artifact references. No private or restricted data, no fabricated verification. Preserve frozen results, existing budgets and authority.",
-  "next_action": "One targeted archive recovery attempt; if absent, switch to an authorized no-training DIL21 or economic identifiability diagnostic with preregistered gates."
+  "date": "2026-12-16",
+  "author": "AEAN-worker",
+  "status": "SOURCE_AUDIT_COMPLETE_IMPLEMENTATION_BLOCKED_BY_SCHEMA_DECISION",
+  "checkpoint": "Bounded observable-contract readiness audit committed on isolated branch research/swarm-aean/observable-contract-audit-20261216-1915 at 502edba6af861cae4e70465295acc3c1e73b3385. K3/EFM/typed-decision skeleton and 15 existing test definitions recovered. Input adapter gap is real but canonical economic field/time/missingness/action schema is not owner-frozen; no speculative implementation or training. ARC-0046 remains unresolved after one tree/commit search attempt.",
+  "source": {
+    "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
+    "devin_branch_head": "7777d80a638eb7f96baa5e883c679a8287d18dac",
+    "fnl_branch_head": "1a3c16aca8f55e2453a2b28dba4d18ba7a898ace",
+    "handoff_base": "6bbd99f421757bac5486337ce8edfc69a0475bcc"
+  },
+  "artifact": {
+    "branch": "research/swarm-aean/observable-contract-audit-20261216-1915",
+    "commit": "502edba6af861cae4e70465295acc3c1e73b3385",
+    "path": "research/runs/aean-observable-contract-audit-20261216-1915/REPORT.md"
+  },
+  "policy": "No training, data download, external contact, deployment, merge, production changes or spend. Preserve Devin identifiability preflight/training pause, 500/20 gate, licensing, ethics and independent review. No independent qualification claimed.",
+  "next_action": "Obtain owner-approved canonical observable-state/action-catalog schema including units, source, observed_at/known_at, cutoff, missingness and stable catalog semantics. Then implement and adversarially test a pure deterministic adapter using tiny CPU config. Continue operator-controlled CAUSEE admissibility/ethics/reviewer resolution; no private correspondence or restricted data in repository."
 }
