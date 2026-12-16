@@ -3,21 +3,37 @@
   "project": "AEAN",
   "date": "2026-12-16",
   "author": "AEAN-worker",
-  "status": "TYPED_STATE_ENCODER_CONFIRMED_SCHEMA_GAP_OPEN_NO_TRAINING",
-  "checkpoint": "New bounded audit f67f1c29cad009a852b1b0e9368d98cddcd6fe36 on isolated branch research/swarm-aean/state-encoder-contract-audit-20261216-2017. Corrects prior inventory: K3 already has TypedStateEncoder/TypedStatePool accepting (B,T,F) normalized floats; actual unresolved boundary is field schema, mask-aware pooling, units, source lineage, observed_at/known_at cutoff and action catalog binding. No source edits or tests executed; no training.",
+  "status": "OBSERVABLE_STATE_SCHEMA_OWNER_INPUT_BLOCKED_NO_TRAINING",
+  "checkpoint": "Bounded literature-and-contract adjudication. Reconfirmed pinned NAD delivery gate and prior source audit: K3/EFM/typed-decision skeleton exists; missing boundary is a governed, mask-aware, provenance/timestamp-aware economic-state schema adapter. No source edits or training authorized until schema and positive identifiability preflight plus reviewer/operator authorization.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
     "master_base": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
     "devin_branch_head": "7777d80a638eb7f96baa5e883c679a8287d18dac",
-    "fnl_branch_head": "1a3c16aca8f55e2453a2b28dba4d18ba7a898ace",
-    "prior_worker_commit": "502edba6af861cae4e70465295acc3c1e73b3385",
-    "handoff_branch_base": "eec29ec858fd1cd2495c02512d42fb0132727dc4"
+    "handoff_previous_blob": "1ba8ff772fc5b39605781cabeed649f4c92a356a"
   },
   "artifact": {
     "branch": "research/swarm-aean/state-encoder-contract-audit-20261216-2017",
     "commit": "f67f1c29cad009a852b1b0e9368d98cddcd6fe36",
     "path": "research/runs/aean-state-encoder-contract-audit-20261216-2017/REPORT.md"
   },
-  "policy": "No training, restricted data access/download, external contact, production changes, merge, deployment, live execution or spend. Preserve identifiability preflight, 500/20, licensing, ethics and independent review. No independent qualification claimed.",
-  "next_action": "Owner freezes economic state field IDs/order, units/ranges, normalization, missingness/mask, observed_at/known_at cutoff, source lineage and action catalog contract. Then implement a pure adapter before TypedStateEncoder with adversarial leakage and mask-aware pooling tests. Maintain training pause; pursue exact ARC-0046 provenance and CAUSEE/PSED admissibility through authorized operator channels."
+  "literature": {
+    "title": "Recurrent Neural Networks for Multivariate Time Series with Missing Values",
+    "authors": [
+      "Zhengping Che",
+      "Sanjay Purushotham",
+      "Kyunghyun Cho",
+      "David Sontag",
+      "Yan Liu"
+    ],
+    "date": "2018-04-17",
+    "doi": "10.1038/s41598-018-24271-9",
+    "arxiv": "1606.01865",
+    "version": "peer-reviewed Scientific Reports final article; full text inspected",
+    "claim": "GRU-D explicitly consumes per-feature observation masks and elapsed-time deltas, with learned input and hidden-state decay; compares mean/forward/simple imputation and non-RNN baselines.",
+    "limitation": "Clinical classification results do not establish economic forecasting or causal decision value; informative missingness can encode collection policy and selection bias.",
+    "license": "Article CC BY 4.0; third-party material may differ. No code/data reused; code/data licenses not verified.",
+    "hypothesis": "Economic state boundary should preserve explicit per-field availability and elapsed-time metadata rather than collapse missingness into normalized zeros. This is an interface-integrity hypothesis, not evidence that GRU-D should be adopted."
+  },
+  "policy": "$0 spend; no restricted data access/download, external contact, production changes, merge, deployment, live execution or training. Preserve Devin pause, 500/20, FinNLI, licensing, ethics, reviewer/adjudicator and independent qualification gates. No independent qualification claimed.",
+  "next_action": "Operator must freeze field IDs/order, meanings/types, units/ranges/normalization, missingness and mask semantics, observed_at/known_at precedence, source lineage, decision cutoff and stable action-catalog identity. Then implement pure adapter with adversarial future-leakage and masked-value noninterference tests. Continue ARC-0046 exact provenance recovery only when a concrete path is supplied; do not treat AWI-MECH-V5 registry metadata as ARC-0046."
 }
