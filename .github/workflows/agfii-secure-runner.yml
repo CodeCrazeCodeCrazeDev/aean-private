@@ -1,0 +1,132 @@
+name: AGFII Secure Repository Runner
+run-name: AGFII task ${{ inputs.task_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: Opaque task identifier from AGFII Research Control
+        required: true
+        type: string
+      task_type:
+        description: Allowlisted validation class
+        required: true
+        type: choice
+        options:
+          - architecture_research
+          - data_audit
+          - benchmark_design
+          - evidence_review
+      target_sha:
+        description: Immutable 40-character commit SHA on master
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agfii-secure-runner-${{ inputs.task_id }}
+  cancel-in-progress: false
+
+jobs:
+  validate-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    outputs:
+      target_sha: ${{ steps.validate.outputs.target_sha }}
+      task_id: ${{ steps.validate.outputs.task_id }}
+      task_type: ${{ steps.validate.outputs.task_type }}
+    steps:
+      - name: Validate dispatch payload
+        id: validate
+        shell: bash
+        env:
+          TASK_ID: ${{ inputs.task_id }}
+          TASK_TYPE: ${{ inputs.task_type }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$TASK_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || { echo "Invalid task id"; exit 2; }
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "target_sha must be a full lowercase commit SHA"; exit 2; }
+          case "$TASK_TYPE" in
+            architecture_research|data_audit|benchmark_design|evidence_review) ;;
+            *) echo "Unsupported task type"; exit 2 ;;
+          esac
+          echo "task_id=$TASK_ID" >> "$GITHUB_OUTPUT"
+          echo "task_type=$TASK_TYPE" >> "$GITHUB_OUTPUT"
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+
+  execute:
+    needs: validate-input
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout immutable source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.validate-input.outputs.target_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+
+      - name: Install bounded test dependencies
+        run: python -m pip install --disable-pip-version-check --no-cache-dir pytest pytest-timeout
+
+      - name: Verify constitution and experiment artifacts
+        env:
+          PYTHONPATH: .
+        run: |
+          python scripts/aean_constitution.py verify
+          python scripts/eco_supply_experiment.py verify
+          python scripts/eco_incentive_analysis.py verify
+
+      - name: Run governance and contract tests
+        env:
+          PYTHONPATH: .
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: >
+          python -m pytest
+          tests/test_aean_constitution.py
+          tests/test_contract_coverage.py
+          tests/test_eco_supply.py
+          tests/test_eco_incentive.py
+          tests/test_ci_workflow.py
+          tests/test_optional_strong_ai.py
+          tests/test_approvals.py
+          tests/test_authorization.py
+          tests/test_settlement.py
+          tests/test_software_selection.py
+          -q -p pytest_timeout --timeout 120 -p no:cacheprovider
+
+      - name: Capture immutable run manifest
+        if: always()
+        shell: bash
+        env:
+          TASK_ID: ${{ needs.validate-input.outputs.task_id }}
+          TASK_TYPE: ${{ needs.validate-input.outputs.task_type }}
+          TARGET_SHA: ${{ needs.validate-input.outputs.target_sha }}
+        run: |
+          mkdir -p runner-evidence
+          printf 'task_id=%s\ntask_type=%s\nrepository=%s\ncommit=%s\nrun_id=%s\nrun_attempt=%s\n' \
+            "$TASK_ID" "$TASK_TYPE" "$GITHUB_REPOSITORY" "$TARGET_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            > runner-evidence/manifest.txt
+          git status --short > runner-evidence/worktree-status.txt
+
+      - name: Upload evidence bundle
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        with:
+          name: agfii-runner-evidence-${{ github.run_id }}
+          path: runner-evidence/
+          if-no-files-found: error
+          retention-days: 7
