@@ -1,40 +1,41 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-16",
+  "date": "2026-12-18",
   "author": "AEAN-worker",
-  "status": "OBSERVABLE_STATE_SCHEMA_OWNER_INPUT_BLOCKED_NO_TRAINING",
-  "checkpoint": "Bounded K3 delivery-readiness adjudication completed. Recovered pinned model/config/test source identities and reviewed GRU-D primary paper. Existing K3/EFM/typed-decision skeleton and tiny CPU preset exist; typed output validity does not solve upstream economic observation semantics. No fresh test execution or training claimed; schema remains owner-blocked.",
+  "status": "OBSERVABLE_STATE_ADAPTER_GAP_CONFIRMED_SCHEMA_OWNER_INPUT_BLOCKED_NO_TRAINING",
+  "checkpoint": "Read-only source audit confirmed the existing typed state encoder is not a provenance/as-of/missingness-aware economic observation adapter. It silently clamps feature indices above n_fields and uses positional hard-coded stock/flow/context types. Existing typed-decision tests cover structural output behavior, but were not executed in this run. No speculative adapter was implemented because economic schema and action catalog remain owner-controlled inputs.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "master_base": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "devin_branch_head": "7777d80a638eb7f96baa5e883c679a8287d18dac",
-    "handoff_previous_blob": "1515296ce758ec7e59ce6764bf4cad90c031e804"
+    "prior_worker_commit": "db0c4063bd3a5b88154ee9a63902bef4171bda37",
+    "devin_branch": "devin/research-swarm-jepa-controls",
+    "devin_head_sha": "UNVERIFIED",
+    "state_encoder_blob": "db94de6d30d3dc78a33ec6e0abeb5b4386baad04",
+    "backbone_blob": "49c945faf67afc185642f59c443e4fbd11272ece",
+    "typed_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
   },
   "artifact": {
-    "branch": "research/swarm-aean/decision-readiness-20261216-2211",
-    "commit": "af15c454d4ea6698844bcebc75023b0996cf4273",
-    "path": "research/runs/aean-decision-readiness-20261216-2211/REPORT.md"
+    "branch": "research/swarm-aean/observable-state-gap-20261218",
+    "commit": "0e0812589318ddf48224e1ada76cc26a79ecc041",
+    "path": "research/runs/aean-observable-state-gap-20261218/REPORT.md"
   },
-  "literature": {
-    "title": "Recurrent Neural Networks for Multivariate Time Series with Missing Values",
-    "authors": [
-      "Zhengping Che",
-      "Sanjay Purushotham",
-      "Kyunghyun Cho",
-      "David Sontag",
-      "Yan Liu"
-    ],
-    "date": "2018-04-17",
-    "doi": "10.1038/s41598-018-24271-9",
-    "arxiv": "1606.01865",
-    "version": "Scientific Reports final version; publisher HTML and PDF text inspected",
-    "peer_review": "Peer-reviewed Scientific Reports 8, 6085 (2018)",
-    "claim": "GRU-D consumes per-variable observation masks and elapsed-time deltas, with learned input and hidden-state decay; paper compares against imputation and mask/time baselines on clinical classification tasks.",
-    "limitation": "Authors report limited or negative benefit when missingness is not informative; clinical classification does not establish economic causal or decision value.",
-    "license": "Article CC BY 4.0 subject to third-party exceptions. Code/data licenses not verified; no code/data reused.",
-    "hypothesis": "Preserve per-field availability and elapsed-time metadata in the observable-state boundary; treat missingness as potentially policy/selection-driven and test mask-only/value-only/permuted-mask controls only after authorization."
+  "execution": {
+    "source_reads": "completed",
+    "tests_executed": 0,
+    "training_runs": 0,
+    "datasets_used": 0,
+    "cpu_threads_measured": null,
+    "peak_memory_measured": null,
+    "spend_usd": 0,
+    "independent_qualification": false
   },
-  "policy": "$0 spend; no restricted data, external contact, production changes, merge, deployment or training. Devin pause, 500/20, FinNLI, licensing, ethics, reviewer/adjudicator and independent qualification gates remain binding.",
-  "next_action": "Owner must freeze observable economic feature and action-catalog schema including IDs/order, types/units/ranges, source lineage, observed_at/known_at, decision cutoff and missingness semantics. Then implement pure deterministic adapter and leakage/noninterference/round-trip tests. ARC-0046 remains unresolved pending exact immutable source path/commit."
+  "blocker": {
+    "class": "scientific-design-and-owner-approval",
+    "missing": "Frozen operator-owned observable economic field schema and action catalog, including stable IDs/order, types/units/ranges, provenance, observed_at/known_at, decision cutoff, missingness/unknown/staleness semantics, and catalog version.",
+    "remedies_considered": [
+      "Implement guessed schema immediately (rejected: invents economics and risks semantic corruption)",
+      "Wait for frozen owner schema, then implement strict adapter and leakage/noninterference tests (selected)."
+    ]
+  },
+  "next_action": "Obtain current Devin branch head and actual preflight documents; recover ARC-0046 immutable contract/results. Operator freezes observable economic schema/action catalog. Then implement strict deterministic adapter with dimensional rejection, as-of leakage checks, mask noninterference and invalid/abstain propagation. Keep training paused pending positive prospective preflight, operator/reviewer authorization, licensing, ethics, 500/20, FinNLI and independent adjudication."
 }
