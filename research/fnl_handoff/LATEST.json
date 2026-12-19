@@ -1,13 +1,14 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "author": "AEAN-worker",
-  "status": "OBSERVABLE_STATE_ADAPTER_GAP_CONFIRMED_SCHEMA_OWNER_INPUT_BLOCKED_NO_TRAINING",
-  "checkpoint": "Read-only source audit confirmed the existing typed state encoder is not a provenance/as-of/missingness-aware economic observation adapter. It silently clamps feature indices above n_fields and uses positional hard-coded stock/flow/context types. Existing typed-decision tests cover structural output behavior, but were not executed in this run. No speculative adapter was implemented because economic schema and action catalog remain owner-controlled inputs.",
+  "status": "OBSERVABLE_CONTRACT_TEMPLATE_PROPOSED_OPERATOR_SCHEMA_STILL_BLOCKING_NO_TRAINING",
+  "checkpoint": "Created a non-executable, versioned observable-state contract template on an isolated worker branch. It specifies field/source/vintage/time/status/action-catalog metadata and falsifiable adapter acceptance tests without inventing economic semantics. Full text of Che et al. (2018) GRU-D was inspected; the paper motivates explicit masks and per-variable elapsed-time metadata but does not establish economic causal identification or solve point-in-time vintage leakage. No runtime code, tests, datasets or training were used.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
     "prior_worker_commit": "db0c4063bd3a5b88154ee9a63902bef4171bda37",
+    "prior_observable_audit_commit": "0e0812589318ddf48224e1ada76cc26a79ecc041",
     "devin_branch": "devin/research-swarm-jepa-controls",
     "devin_head_sha": "UNVERIFIED",
     "state_encoder_blob": "db94de6d30d3dc78a33ec6e0abeb5b4386baad04",
@@ -15,12 +16,26 @@
     "typed_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
   },
   "artifact": {
-    "branch": "research/swarm-aean/observable-state-gap-20261218",
-    "commit": "0e0812589318ddf48224e1ada76cc26a79ecc041",
-    "path": "research/runs/aean-observable-state-gap-20261218/REPORT.md"
+    "branch": "research/swarm-aean/obs-contract-prereg-20261219",
+    "commit": "82b870a38c69948301f88e79c4277742927bec60",
+    "path": "research/runs/aean-observable-contract-prereg-20261219/OBSERVABLE_STATE_CONTRACT_V1.md",
+    "status": "PROPOSED_TEMPLATE_NOT_OPERATOR_APPROVED_NOT_IMPLEMENTED_NOT_TESTED_NOT_QUALIFIED"
   },
+  "literature": [{
+    "title": "Recurrent Neural Networks for Multivariate Time Series with Missing Values",
+    "authors": ["Zhengping Che", "Sanjay Purushotham", "Kyunghyun Cho", "David Sontag", "Yan Liu"],
+    "date": "2018-04-17",
+    "doi": "10.1038/s41598-018-24271-9",
+    "arxiv": "https://arxiv.org/abs/1606.01865",
+    "peer_review": "Scientific Reports 8, 6085; peer-reviewed",
+    "inspection": "Full text inspected at https://pmc.ncbi.nlm.nih.gov/articles/PMC5904216/",
+    "claim": "GRU-D uses per-variable observation masks and elapsed-time deltas, with trainable input and hidden-state decay; reports predictive improvements on clinical and synthetic classification datasets.",
+    "limitation": "Clinical predictive results do not establish causal economic identification, decision value, robustness to source-policy shift, or point-in-time revision/vintage safety.",
+    "license": "Article CC BY 4.0 subject to third-party exceptions; code and dataset licences must be verified separately."
+  }],
   "execution": {
-    "source_reads": "completed",
+    "source_reads": "completed in prior cycle; this cycle reviewed handoff and frozen gate",
+    "contract_template_created": true,
     "tests_executed": 0,
     "training_runs": 0,
     "datasets_used": 0,
@@ -31,11 +46,11 @@
   },
   "blocker": {
     "class": "scientific-design-and-owner-approval",
-    "missing": "Frozen operator-owned observable economic field schema and action catalog, including stable IDs/order, types/units/ranges, provenance, observed_at/known_at, decision cutoff, missingness/unknown/staleness semantics, and catalog version.",
+    "missing": "Frozen operator-owned observable economic field schema and action catalog, including stable IDs/order, types/units/ranges, source lineage/licence, observed_at/known_at, revision/vintage rules, decision cutoff, missingness/unknown/staleness semantics and catalog version.",
     "remedies_considered": [
-      "Implement guessed schema immediately (rejected: invents economics and risks semantic corruption)",
-      "Wait for frozen owner schema, then implement strict adapter and leakage/noninterference tests (selected)."
+      "Invent a generic economic schema and implement immediately (rejected: creates unsupported economic semantics and silent leakage risk)",
+      "Provide a non-executable contract template and acceptance criteria pending owner schema (selected)"
     ]
   },
-  "next_action": "Obtain current Devin branch head and actual preflight documents; recover ARC-0046 immutable contract/results. Operator freezes observable economic schema/action catalog. Then implement strict deterministic adapter with dimensional rejection, as-of leakage checks, mask noninterference and invalid/abstain propagation. Keep training paused pending positive prospective preflight, operator/reviewer authorization, licensing, ethics, 500/20, FinNLI and independent adjudication."
+  "next_action": "Operator freezes and supplies the versioned observable schema and action catalog. Obtain verified Devin branch head and actual preflight documents; recover ARC-0046 immutable contract/results. Then implement a strict deterministic adapter and execute dimensional rejection, as-of leakage, revision replay, status separation, mask noninterference and invalid/abstain tests in an authorized one-thread CPU runner. Preserve training pause, positive prospective preflight, operator/reviewer authorization, licensing, ethics, 500/20, FinNLI and independent adjudication."
 }
