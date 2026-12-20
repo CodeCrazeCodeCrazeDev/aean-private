@@ -21,7 +21,9 @@
     "branch": "research/swarm-aean/observable-adapter-audit-20261220",
     "commit": "dd678640b9bd2864bb325c0e3629c4ca366a0a59",
     "path": "research/runs/aean-observable-adapter-audit-20261220/EXISTING_MODEL_AUDIT_V1.md",
-    "status": "STATIC_AUDIT_IMPLEMENTED_AS_DOCUMENTATION_ONLY_RUNTIME_NOT_CHANGED_TESTS_NOT_EXECUTED_NOT_QUALIFIED"
+    "status": "STATIC_AUDIT_IMPLEMENTED_AS_DOCUMENTATION_ONLY_RUNTIME_NOT_CHANGED_TESTS_NOT_EXECUTED_NOT_QUALIFIED",
+    "literature_path": "research/runs/aean-observable-adapter-audit-20261220/LITERATURE_REALTIME_VINTAGES.md",
+    "literature_commit": "4642d97ed3274587e0f497f82ec5809272d27431"
   },
   "blocker": {
     "class": "scientific-design-owner-approval-and-runtime-tool",
@@ -43,5 +45,21 @@
     "spend_usd": 0,
     "independent_qualification": false
   },
-  "next_action": "Recover Devin branch head and current preflight via a working GitHub ref/commit endpoint; obtain the operator-frozen observable schema and action catalog. Then implement the strict ID-keyed adapter and mask-aware pooling on a new isolated branch; run existing typed-decision tests and new schema exactness, mask noninterference, as-of leakage, revision replay and invalid-input tests under one CPU thread and <1 GiB target RSS. Preserve the neural-training pause and all external gates."
+  "next_action": "Recover Devin branch head and current preflight via a working GitHub ref/commit endpoint; obtain the operator-frozen observable schema and action catalog. Then implement the strict ID-keyed adapter and mask-aware pooling on a new isolated branch; run existing typed-decision tests and new schema exactness, mask noninterference, as-of leakage, revision replay and invalid-input tests under one CPU thread and <1 GiB target RSS. Preserve the neural-training pause and all external gates.",
+  "literature": [
+    {
+      "title": "A real-time data set for macroeconomists",
+      "authors": [
+        "Dean Croushore",
+        "Tom Stark"
+      ],
+      "date": "2001",
+      "doi": "10.1016/S0304-4076(01)00072-0",
+      "journal": "Journal of Econometrics 105 (2001), 111–130; peer-reviewed",
+      "inspection": "Full text inspected at https://bfi.uchicago.edu/wp-content/uploads/1.pdf",
+      "claim": "Historical quarterly vintages represent information available at each date; revision and definition/methodology changes can materially alter historical measurements and forecast evaluation.",
+      "limitation": "Foundational vintage-data paper, not a neural architecture or causal identification method; dataset terms must be verified separately.",
+      "license": "Inspected PDF states Elsevier copyright/all rights reserved; no redistribution rights inferred."
+    }
+  ]
 }
