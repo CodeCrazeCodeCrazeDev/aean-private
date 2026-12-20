@@ -1,42 +1,41 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "author": "AEAN-worker",
-  "status": "OBSERVABLE_CONTRACT_TEMPLATE_PROPOSED_OPERATOR_SCHEMA_STILL_BLOCKING_NO_TRAINING",
-  "checkpoint": "Created a non-executable, versioned observable-state contract template on an isolated worker branch. It specifies field/source/vintage/time/status/action-catalog metadata and falsifiable adapter acceptance tests without inventing economic semantics. Full text of Che et al. (2018) GRU-D was inspected; the paper motivates explicit masks and per-variable elapsed-time metadata but does not establish economic causal identification or solve point-in-time vintage leakage. No runtime code, tests, datasets or training were used.",
+  "status": "EXISTING_K3_TYPED_SURFACE_STATIC_AUDIT_COMPLETE_OBSERVABLE_ADAPTER_GAP_CONFIRMED_NO_RUNTIME_TESTS",
+  "checkpoint": "Recovered the exact K3/EFM/typed-decision source blobs named by the frozen NAD delivery gate and statically audited the observable-state boundary. Confirmed the current TypedStateEncoder has no observation mask/provenance/vintage input, uses a positional hard-coded stock/flow/context mapping, and clamps excess field indices to the final embedding; TypedStatePool has no validity mask. Existing typed-decision test source covers grammar, schema, deterministic decode, tiny smoke and non-finite cases, but tests were not run. No runtime code changed and no training occurred.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "prior_worker_commit": "db0c4063bd3a5b88154ee9a63902bef4171bda37",
-    "prior_observable_audit_commit": "0e0812589318ddf48224e1ada76cc26a79ecc041",
+    "prior_contract_commit": "82b870a38c69948301f88e79c4277742927bec60",
     "devin_branch": "devin/research-swarm-jepa-controls",
+    "devin_branch_name_verified": true,
     "devin_head_sha": "UNVERIFIED",
+    "model_v1_blob": "12c95daf852fadde6cc8a443082d362aaf912900",
+    "typed_decision_blob": "ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
     "state_encoder_blob": "db94de6d30d3dc78a33ec6e0abeb5b4386baad04",
     "backbone_blob": "49c945faf67afc185642f59c443e4fbd11272ece",
     "typed_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
   },
   "artifact": {
-    "branch": "research/swarm-aean/obs-contract-prereg-20261219",
-    "commit": "82b870a38c69948301f88e79c4277742927bec60",
-    "path": "research/runs/aean-observable-contract-prereg-20261219/OBSERVABLE_STATE_CONTRACT_V1.md",
-    "status": "PROPOSED_TEMPLATE_NOT_OPERATOR_APPROVED_NOT_IMPLEMENTED_NOT_TESTED_NOT_QUALIFIED"
+    "branch": "research/swarm-aean/observable-adapter-audit-20261220",
+    "commit": "dd678640b9bd2864bb325c0e3629c4ca366a0a59",
+    "path": "research/runs/aean-observable-adapter-audit-20261220/EXISTING_MODEL_AUDIT_V1.md",
+    "status": "STATIC_AUDIT_IMPLEMENTED_AS_DOCUMENTATION_ONLY_RUNTIME_NOT_CHANGED_TESTS_NOT_EXECUTED_NOT_QUALIFIED"
   },
-  "literature": [{
-    "title": "Recurrent Neural Networks for Multivariate Time Series with Missing Values",
-    "authors": ["Zhengping Che", "Sanjay Purushotham", "Kyunghyun Cho", "David Sontag", "Yan Liu"],
-    "date": "2018-04-17",
-    "doi": "10.1038/s41598-018-24271-9",
-    "arxiv": "https://arxiv.org/abs/1606.01865",
-    "peer_review": "Scientific Reports 8, 6085; peer-reviewed",
-    "inspection": "Full text inspected at https://pmc.ncbi.nlm.nih.gov/articles/PMC5904216/",
-    "claim": "GRU-D uses per-variable observation masks and elapsed-time deltas, with trainable input and hidden-state decay; reports predictive improvements on clinical and synthetic classification datasets.",
-    "limitation": "Clinical predictive results do not establish causal economic identification, decision value, robustness to source-policy shift, or point-in-time revision/vintage safety.",
-    "license": "Article CC BY 4.0 subject to third-party exceptions; code and dataset licences must be verified separately."
-  }],
+  "blocker": {
+    "class": "scientific-design-owner-approval-and-runtime-tool",
+    "missing": "Operator-frozen field schema/action catalog and a runnable CPU repository environment. Devin branch content fetch by branch ref returned 404; exact gate-referenced source blobs were recovered, but current branch head and preflight documents remain unverified.",
+    "demonstrated_gap": "TypedStateEncoder has no observation mask/provenance/vintage input, uses positional hard-coded field types and silently clamps excess fields; TypedStatePool pools without a validity mask.",
+    "remedies": [
+      "Add generic positional mask now: rejected because it preserves unsupported schema assumptions and cannot solve source/vintage admissibility.",
+      "Wait for operator schema, then implement ID-keyed strict adapter and mask-aware pooling with exact rejection and as-of replay tests: selected."
+    ]
+  },
   "execution": {
-    "source_reads": "completed in prior cycle; this cycle reviewed handoff and frozen gate",
-    "contract_template_created": true,
-    "tests_executed": 0,
+    "source_blobs_recovered": 5,
+    "static_audit_artifact_committed": true,
+    "runtime_tests_executed": 0,
     "training_runs": 0,
     "datasets_used": 0,
     "cpu_threads_measured": null,
@@ -44,13 +43,5 @@
     "spend_usd": 0,
     "independent_qualification": false
   },
-  "blocker": {
-    "class": "scientific-design-and-owner-approval",
-    "missing": "Frozen operator-owned observable economic field schema and action catalog, including stable IDs/order, types/units/ranges, source lineage/licence, observed_at/known_at, revision/vintage rules, decision cutoff, missingness/unknown/staleness semantics and catalog version.",
-    "remedies_considered": [
-      "Invent a generic economic schema and implement immediately (rejected: creates unsupported economic semantics and silent leakage risk)",
-      "Provide a non-executable contract template and acceptance criteria pending owner schema (selected)"
-    ]
-  },
-  "next_action": "Operator freezes and supplies the versioned observable schema and action catalog. Obtain verified Devin branch head and actual preflight documents; recover ARC-0046 immutable contract/results. Then implement a strict deterministic adapter and execute dimensional rejection, as-of leakage, revision replay, status separation, mask noninterference and invalid/abstain tests in an authorized one-thread CPU runner. Preserve training pause, positive prospective preflight, operator/reviewer authorization, licensing, ethics, 500/20, FinNLI and independent adjudication."
+  "next_action": "Recover Devin branch head and current preflight via a working GitHub ref/commit endpoint; obtain the operator-frozen observable schema and action catalog. Then implement the strict ID-keyed adapter and mask-aware pooling on a new isolated branch; run existing typed-decision tests and new schema exactness, mask noninterference, as-of leakage, revision replay and invalid-input tests under one CPU thread and <1 GiB target RSS. Preserve the neural-training pause and all external gates."
 }
