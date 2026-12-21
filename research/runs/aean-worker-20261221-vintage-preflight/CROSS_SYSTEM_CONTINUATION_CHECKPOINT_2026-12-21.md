@@ -217,3 +217,6 @@ Recorded in `CANDIDATE_PRIORITY_AND_RECURRENCE_ENTRY_POLICY_V1.md`, commit `00d9
 - Whop owner metrics provide a real single-venture source for Veltrivo. The frozen pilot target is daily `page_view` count for `whop.com/veltrivo-2868`, next UTC day, issued at 06:00 UTC. Only three daily points (4, 2, 4) were returned; later buckets are missing/unknown. No payments or sales volume exist. Endpoint contract: `VENTURE_DATA_SOURCE_AND_FORECAST_ENDPOINT_V1.md`.
 - Container DNS still fails for GitHub and codeload domains. No complete executable checkout was obtained and no committed tests ran. No training or spend occurred.
 - Overall architecture status remains `NO_QUALIFIED_ARCHITECTURE`.
+
+
+Latest runner retry: AEAN PR #13 is now at head `d21b96749886d3c5221cb801be63644fdcc974e1`; run `50883382619` again failed before any steps. The independent smoke and validation jobs each have one inaccessible check-run annotation; Azure log-storage request IDs are `aa3c69fc-801e-004d-3283-910751000000` and `6cb9603b-801e-004c-7183-9178a4000000` (not Actions startup IDs). Admin retrieval requested in issue #14 comment `7924303349`. No checkout or tests ran.
