@@ -217,3 +217,8 @@ The two hosted runner branches now contain bounded test workflows, but the indep
 - no neural training or data ingestion occurred.
 
 **Next external prerequisite:** retrieve the exact check-run annotation bodies at the URLs above and the corresponding Actions service/runner startup correlation IDs from repository administrator diagnostics. Do not alter Actions policy, billing, permissions or security settings until the annotation text identifies the failing layer.
+
+
+### Addendum — latest AEAN runner head and retry
+
+AEAN PR #13 advanced to head `d21b96749886d3c5221cb801be63644fdcc974e1` after documenting the CPU wheel hash provenance limitation. It remains open, draft and unmerged. Push run `50883382619` again failed before any step: smoke job/check run `157060554542` and validation job/check run `157060554943` both failed with zero steps; execution was skipped. Each failed check run has one annotation, but the annotation subresource is inaccessible through the connected GitHub tool. Annotation URLs are `https://api.github.com/repos/CodeCrazeCodeCrazeDev/aean-private/check-runs/157060554542/annotations` and `https://api.github.com/repos/CodeCrazeCodeCrazeDev/aean-private/check-runs/157060554943/annotations`. Azure log-storage RequestIds: `aa3c69fc-801e-004d-3283-910751000000` and `6cb9603b-801e-004c-7183-9178a4000000`; these are not Actions startup IDs. Latest admin evidence request comment on issue #14: `7924303349`.
