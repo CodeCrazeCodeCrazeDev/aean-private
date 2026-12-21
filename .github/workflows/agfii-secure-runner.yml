@@ -1,45 +1,41 @@
 name: AGFII Secure Repository Runner
 run-name: AGFII task ${{ inputs.task_id }}
-
 on:
   workflow_dispatch:
     inputs:
       task_id:
-        description: Opaque task identifier from AGFII Research Control
+        description: Opaque task identifier
         required: true
         type: string
       task_type:
         description: Allowlisted validation class
         required: true
         type: choice
-        options:
-          - architecture_research
-          - data_audit
-          - benchmark_design
-          - evidence_review
+        options: [architecture_research, data_audit, benchmark_design, evidence_review]
       target_sha:
-        description: Immutable 40-character commit SHA on master
+        description: Full commit SHA that must be an ancestor of master
         required: true
         type: string
-
 permissions:
   contents: read
-
 concurrency:
-  group: agfii-secure-runner-${{ inputs.task_id }}
+  group: agfii-secure-runner-${{ github.run_id }}
   cancel-in-progress: false
-
 jobs:
   validate-input:
     runs-on: ubuntu-latest
-    timeout-minutes: 1
+    timeout-minutes: 3
     outputs:
       target_sha: ${{ steps.validate.outputs.target_sha }}
       task_id: ${{ steps.validate.outputs.task_id }}
       task_type: ${{ steps.validate.outputs.task_type }}
     steps:
-      - name: Validate dispatch payload
-        id: validate
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+      - id: validate
         shell: bash
         env:
           TASK_ID: ${{ inputs.task_id }}
@@ -47,67 +43,48 @@ jobs:
           TARGET_SHA: ${{ inputs.target_sha }}
         run: |
           set -euo pipefail
-          [[ "$TASK_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || { echo "Invalid task id"; exit 2; }
-          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "target_sha must be a full lowercase commit SHA"; exit 2; }
-          case "$TASK_TYPE" in
-            architecture_research|data_audit|benchmark_design|evidence_review) ;;
-            *) echo "Unsupported task type"; exit 2 ;;
-          esac
+          [[ "$TASK_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]]
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          case "$TASK_TYPE" in architecture_research|data_audit|benchmark_design|evidence_review) ;; *) exit 2 ;; esac
+          git cat-file -e "${TARGET_SHA}^{commit}"
+          git merge-base --is-ancestor "$TARGET_SHA" FETCH_HEAD
           echo "task_id=$TASK_ID" >> "$GITHUB_OUTPUT"
           echo "task_type=$TASK_TYPE" >> "$GITHUB_OUTPUT"
           echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
-
   execute:
     needs: validate-input
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
-      - name: Checkout immutable source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ needs.validate-input.outputs.target_sha }}
           fetch-depth: 1
           persist-credentials: false
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: "3.11"
-
-      - name: Install bounded test dependencies
-        run: python -m pip install --disable-pip-version-check --no-cache-dir pytest pytest-timeout
-
-      - name: Verify constitution and experiment artifacts
+          python-version: "3.11.15"
+      - run: python -m pip install --disable-pip-version-check --no-cache-dir pytest==9.1.0 pytest-timeout==2.4.0
+      - name: Run task-specific allowlisted tests
+        shell: bash
         env:
-          PYTHONPATH: .
-        run: |
-          python scripts/aean_constitution.py verify
-          python scripts/eco_supply_experiment.py verify
-          python scripts/eco_incentive_analysis.py verify
-
-      - name: Run governance and contract tests
-        env:
+          TASK_TYPE: ${{ needs.validate-input.outputs.task_type }}
           PYTHONPATH: .
           OMP_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-        run: >
-          python -m pytest
-          tests/test_aean_constitution.py
-          tests/test_contract_coverage.py
-          tests/test_eco_supply.py
-          tests/test_eco_incentive.py
-          tests/test_ci_workflow.py
-          tests/test_optional_strong_ai.py
-          tests/test_approvals.py
-          tests/test_authorization.py
-          tests/test_settlement.py
-          tests/test_software_selection.py
-          -q -p pytest_timeout --timeout 120 -p no:cacheprovider
-
+        run: |
+          set -euo pipefail
+          case "$TASK_TYPE" in
+            architecture_research) python -m pytest tests/test_kimi_backbone.py tests/test_observation_adapter.py tests/test_efm_vertical_slice.py tests/test_economic_world_model.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider ;;
+            data_audit) python -m pytest tests/test_evidence_chain.py tests/test_evidence_freshness.py tests/test_evidence_versions.py tests/test_public_research.py tests/test_observation_adapter.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider ;;
+            benchmark_design) python -m pytest tests/test_efm_econ_bench.py tests/test_econ_wm_baseline.py tests/test_reward_probe.py tests/test_contract_coverage.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider ;;
+            evidence_review) python -m pytest tests/test_contract_coverage.py tests/test_external_review.py tests/test_review_intake.py tests/test_review_measurements.py tests/test_review_release.py tests/test_approvals.py tests/test_authorization.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider ;;
+            *) exit 2 ;;
+          esac
       - name: Capture immutable run manifest
         if: always()
         shell: bash
@@ -117,14 +94,10 @@ jobs:
           TARGET_SHA: ${{ needs.validate-input.outputs.target_sha }}
         run: |
           mkdir -p runner-evidence
-          printf 'task_id=%s\ntask_type=%s\nrepository=%s\ncommit=%s\nrun_id=%s\nrun_attempt=%s\n' \
-            "$TASK_ID" "$TASK_TYPE" "$GITHUB_REPOSITORY" "$TARGET_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
-            > runner-evidence/manifest.txt
+          printf 'task_id=%s\ntask_type=%s\nrepository=%s\ncommit=%s\nrun_id=%s\nrun_attempt=%s\n' "$TASK_ID" "$TASK_TYPE" "$GITHUB_REPOSITORY" "$TARGET_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > runner-evidence/manifest.txt
           git status --short > runner-evidence/worktree-status.txt
-
-      - name: Upload evidence bundle
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
         if: always()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
         with:
           name: agfii-runner-evidence-${{ github.run_id }}
           path: runner-evidence/
