@@ -1,0 +1,228 @@
+name: AGFII Secure Repository Runner
+run-name: AGFII bounded PR validation ${{ github.run_id }}
+
+on:
+  push:
+    branches: [agfii/secure-runner-bootstrap]
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: Opaque task identifier
+        required: true
+        type: string
+      task_type:
+        description: Allowlisted validation class
+        required: true
+        type: choice
+        options: [architecture_research, data_audit, benchmark_design, evidence_review]
+      pr_number:
+        description: Open same-repository PR targeting master
+        required: true
+        type: string
+      expected_head_sha:
+        description: Exact 40-character PR head commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: agfii-secure-runner-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Confirm hosted runner can start
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RUNNER_STARTUP_OK"
+          date -u
+          uname -a
+
+  validate-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      target_sha: ${{ steps.validate.outputs.target_sha }}
+      task_id: ${{ steps.validate.outputs.task_id }}
+      task_type: ${{ steps.validate.outputs.task_type }}
+      pr_number: ${{ steps.validate.outputs.pr_number }}
+    steps:
+      - name: Verify exact PR identity and head
+        id: validate
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INPUT_TASK_ID: ${{ inputs.task_id }}
+          INPUT_TASK_TYPE: ${{ inputs.task_type }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+          INPUT_EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TASK_ID="push-$GITHUB_RUN_ID"
+            TASK_TYPE="architecture_research"
+            PR_NUMBER="13"
+            EXPECTED_HEAD_SHA="$GITHUB_SHA"
+            [[ "$GITHUB_REF" = "refs/heads/agfii/secure-runner-bootstrap" ]]
+          else
+            TASK_ID="$INPUT_TASK_ID"
+            TASK_TYPE="$INPUT_TASK_TYPE"
+            PR_NUMBER="$INPUT_PR_NUMBER"
+            EXPECTED_HEAD_SHA="$INPUT_EXPECTED_HEAD_SHA"
+          fi
+          [[ "$TASK_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]]
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]]
+          [[ "$EXPECTED_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          case "$TASK_TYPE" in architecture_research|data_audit|benchmark_design|evidence_review) ;; *) exit 2 ;; esac
+          export TASK_ID TASK_TYPE PR_NUMBER EXPECTED_HEAD_SHA
+          curl --fail --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            -o pr.json
+          python3 - <<'PY'
+          import json, os, sys
+          p = json.load(open("pr.json", encoding="utf-8"))
+          repo = os.environ["GITHUB_REPOSITORY"].lower()
+          head_repo = (p.get("head") or {}).get("repo") or {}
+          base_repo = (p.get("base") or {}).get("repo") or {}
+          checks = {
+              "state_open": p.get("state") == "open",
+              "head_same_repository": (head_repo.get("full_name") or "").lower() == repo,
+              "base_same_repository": (base_repo.get("full_name") or "").lower() == repo,
+              "base_is_master": (p.get("base") or {}).get("ref") == "master",
+              "head_sha_exact": (p.get("head") or {}).get("sha") == os.environ["EXPECTED_HEAD_SHA"],
+              "pr_number_exact": str(p.get("number")) == os.environ["PR_NUMBER"],
+          }
+          for name, passed in checks.items():
+              print(f"{name}={str(bool(passed)).lower()}")
+          if not all(checks.values()):
+              sys.exit("PR identity/head validation failed closed")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"target_sha={os.environ['EXPECTED_HEAD_SHA']}\n")
+              out.write(f"task_id={os.environ['TASK_ID']}\n")
+              out.write(f"task_type={os.environ['TASK_TYPE']}\n")
+              out.write(f"pr_number={os.environ['PR_NUMBER']}\n")
+          PY
+
+  execute:
+    needs: validate-pr
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.validate-pr.outputs.target_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.15"
+          cache: "pip"
+          cache-dependency-path: .github/runner-requirements.lock
+      - name: Install hash-locked validation environment and run allowlisted tests
+        id: validation
+        shell: bash
+        env:
+          TASK_ID: ${{ needs.validate-pr.outputs.task_id }}
+          TASK_TYPE: ${{ needs.validate-pr.outputs.task_type }}
+          PR_NUMBER: ${{ needs.validate-pr.outputs.pr_number }}
+          TARGET_SHA: ${{ needs.validate-pr.outputs.target_sha }}
+          PYTHONPATH: .
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          set +e
+          mkdir -p runner-evidence
+          python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary=:all: -r .github/runner-requirements.lock > runner-evidence/install.log 2>&1
+          install_rc=$?
+          test_rc=125
+          test_command="not_run"
+          if [ "$install_rc" -eq 0 ]; then
+            case "$TASK_TYPE" in
+              architecture_research)
+                test_command="tests/test_kimi_backbone.py tests/test_observation_adapter.py tests/test_efm_vertical_slice.py tests/test_economic_world_model.py"
+                python -m pytest tests/test_kimi_backbone.py tests/test_observation_adapter.py tests/test_efm_vertical_slice.py tests/test_economic_world_model.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider --junitxml=runner-evidence/junit.xml > runner-evidence/test-output.log 2>&1
+                test_rc=$?
+                ;;
+              data_audit)
+                test_command="tests/test_evidence_chain.py tests/test_evidence_freshness.py tests/test_evidence_versions.py tests/test_public_research.py tests/test_observation_adapter.py"
+                python -m pytest tests/test_evidence_chain.py tests/test_evidence_freshness.py tests/test_evidence_versions.py tests/test_public_research.py tests/test_observation_adapter.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider --junitxml=runner-evidence/junit.xml > runner-evidence/test-output.log 2>&1
+                test_rc=$?
+                ;;
+              benchmark_design)
+                test_command="tests/test_efm_econ_bench.py tests/test_econ_wm_baseline.py tests/test_reward_probe.py tests/test_contract_coverage.py"
+                python -m pytest tests/test_efm_econ_bench.py tests/test_econ_wm_baseline.py tests/test_reward_probe.py tests/test_contract_coverage.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider --junitxml=runner-evidence/junit.xml > runner-evidence/test-output.log 2>&1
+                test_rc=$?
+                ;;
+              evidence_review)
+                test_command="tests/test_contract_coverage.py tests/test_external_review.py tests/test_review_intake.py tests/test_review_measurements.py tests/test_review_release.py tests/test_approvals.py tests/test_authorization.py"
+                python -m pytest tests/test_contract_coverage.py tests/test_external_review.py tests/test_review_intake.py tests/test_review_measurements.py tests/test_review_release.py tests/test_approvals.py tests/test_authorization.py -q -p pytest_timeout --timeout 120 -p no:cacheprovider --junitxml=runner-evidence/junit.xml > runner-evidence/test-output.log 2>&1
+                test_rc=$?
+                ;;
+              *) test_rc=2 ;;
+            esac
+          else
+            echo "Tests not run: hash-locked dependency installation failed." > runner-evidence/test-output.log
+          fi
+          export INSTALL_EXIT_CODE="$install_rc" TEST_EXIT_CODE="$test_rc" TEST_COMMAND="$test_command"
+          python - <<'PY'
+          import json, os
+          result = {
+              "task_id": os.environ["TASK_ID"],
+              "task_type": os.environ["TASK_TYPE"],
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "pr_number": int(os.environ["PR_NUMBER"]),
+              "expected_head_sha": os.environ["TARGET_SHA"],
+              "checked_out_sha": os.popen("git rev-parse HEAD").read().strip(),
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "install_exit_code": int(os.environ["INSTALL_EXIT_CODE"]),
+              "test_exit_code": int(os.environ["TEST_EXIT_CODE"]),
+              "test_command": os.environ["TEST_COMMAND"],
+              "status": "passed" if int(os.environ["INSTALL_EXIT_CODE"]) == 0 and int(os.environ["TEST_EXIT_CODE"]) == 0 else "failed_or_not_run",
+          }
+          with open("runner-evidence/result.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, indent=2, sort_keys=True)
+          PY
+          exit "$test_rc"
+      - name: Capture environment and checkout evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p runner-evidence
+          {
+            echo "python:"
+            python --version 2>&1 || true
+            echo "pip:"
+            python -m pip --version 2>&1 || true
+            echo "platform:"
+            uname -a
+            echo "runner_image_os=$ImageOS"
+            echo "runner_image_version=$ImageVersion"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "lock_sha256=$(sha256sum .github/runner-requirements.lock | awk '{print $1}')"
+          } > runner-evidence/environment.txt
+          python -m pip freeze --all > runner-evidence/package-inventory.txt 2>&1 || true
+          git status --short > runner-evidence/worktree-status.txt
+          git show --no-patch --format=fuller HEAD > runner-evidence/commit.txt
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        if: always()
+        with:
+          name: agfii-runner-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: runner-evidence/
+          if-no-files-found: error
+          retention-days: 14
