@@ -1,7 +1,9 @@
 name: AGFII Secure Repository Runner
-run-name: AGFII PR ${{ inputs.pr_number }} task ${{ inputs.task_id }}
+run-name: AGFII bounded PR validation ${{ github.run_id }}
 
 on:
+  push:
+    branches: [agfii/secure-runner-bootstrap]
   workflow_dispatch:
     inputs:
       task_id:
@@ -45,12 +47,24 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TASK_ID: ${{ inputs.task_id }}
-          TASK_TYPE: ${{ inputs.task_type }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+          INPUT_TASK_ID: ${{ inputs.task_id }}
+          INPUT_TASK_TYPE: ${{ inputs.task_type }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+          INPUT_EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TASK_ID="push-$GITHUB_RUN_ID"
+            TASK_TYPE="architecture_research"
+            PR_NUMBER="13"
+            EXPECTED_HEAD_SHA="$GITHUB_SHA"
+            [[ "$GITHUB_REF" = "refs/heads/agfii/secure-runner-bootstrap" ]]
+          else
+            TASK_ID="$INPUT_TASK_ID"
+            TASK_TYPE="$INPUT_TASK_TYPE"
+            PR_NUMBER="$INPUT_PR_NUMBER"
+            EXPECTED_HEAD_SHA="$INPUT_EXPECTED_HEAD_SHA"
+          fi
           [[ "$TASK_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]]
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]]
           [[ "$EXPECTED_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
