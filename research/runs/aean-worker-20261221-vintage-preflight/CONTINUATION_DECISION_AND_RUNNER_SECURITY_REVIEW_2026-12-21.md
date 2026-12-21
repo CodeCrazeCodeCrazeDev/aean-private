@@ -124,3 +124,22 @@ The registry explicitly records:
 - global rule prohibiting neural training before every applicable authorization gate passes.
 
 This confirms that the single-venture pilot can validate measurement and feasibility but cannot create the entity-disjoint evidence required for architecture qualification. The programme must identify and lawfully admit a sufficiently sized multi-venture cohort before any neural qualification experiment. The exact minimum cohort size must be justified by a preregistered power/precision analysis; it must not be guessed here.
+
+
+## 9. AlphaAlgo runner PR #572 cross-system review
+
+Repository: `CodeCrazeCodeCrazeDev/tradingbot`  
+PR: https://github.com/CodeCrazeCodeCrazeDev/tradingbot/pull/572  
+Head: `3e9208c9b8be6d21a38013b9f440ced503ba7e49`  
+Workflow blob: `2a16384f01996d57731d91a6f6535318933241f1`
+
+Current workflow review confirms fixed task-type routing and target-commit ancestry validation. It retains read-only permissions, immutable action SHAs, disabled persisted checkout credentials, no broker secrets, fixed test commands and bounded timeouts.
+
+Remaining blockers mirror AEAN #13:
+- target ancestry restricted to `master`, so the runner cannot validate an unmerged PR head before merge;
+- direct test dependencies are pinned, but transitive dependencies are not hash-locked;
+- evidence artifact lacks a machine-readable test outcome, exit code and environment/package inventory;
+- no successful manual dispatch exists;
+- the workflow is only a bounded Linux test runner, not Windows isolation, credential-scan, broker/capital-path, emergency-halt, signing, live-trading or release qualification.
+
+A COMMENT-only review was posted to AlphaAlgo PR #572, review ID `6446933842`. PR #572 remains draft/unmerged. The existing AlphaAlgo CI jobs that failed before recorded steps remain a separate unresolved startup/logging issue. No rerun, merge, dispatch, deployment or live-trading action occurred.
