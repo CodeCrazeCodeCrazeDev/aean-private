@@ -1,10 +1,10 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "author": "AEAN-worker",
-  "status": "EXISTING_K3_TYPED_SURFACE_STATIC_AUDIT_COMPLETE_OBSERVABLE_ADAPTER_GAP_CONFIRMED_NO_RUNTIME_TESTS",
-  "checkpoint": "Recovered the exact K3/EFM/typed-decision source blobs named by the frozen NAD delivery gate and statically audited the observable-state boundary. Confirmed the current TypedStateEncoder has no observation mask/provenance/vintage input, uses a positional hard-coded stock/flow/context mapping, and clamps excess field indices to the final embedding; TypedStatePool has no validity mask. Existing typed-decision test source covers grammar, schema, deterministic decode, tiny smoke and non-finite cases, but tests were not run. No runtime code changed and no training occurred.",
+  "status": "ARC0046_RECOVERY_BLOCKED_VINTAGE_PREFLIGHT_CHECKPOINT_PERSISTED_NO_RUNTIME_TESTS",
+  "checkpoint": "One targeted ARC-0046 recovery attempt found no code-search or commit-search matches and no research/arc0046 content on master. Devin branch name exists but its observed ref points to an unrelated Gate-1 commit; expected NEXT_ACTION and IDENTIFIABILITY_PREFLIGHT files remain unavailable by branch fetch. New worker checkpoint records the exact blocker, paper-derived vintage replay falsifier, and safe next action. No runtime code or training.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
     "prior_contract_commit": "82b870a38c69948301f88e79c4277742927bec60",
@@ -23,11 +23,15 @@
     "path": "research/runs/aean-observable-adapter-audit-20261220/EXISTING_MODEL_AUDIT_V1.md",
     "status": "STATIC_AUDIT_IMPLEMENTED_AS_DOCUMENTATION_ONLY_RUNTIME_NOT_CHANGED_TESTS_NOT_EXECUTED_NOT_QUALIFIED",
     "literature_path": "research/runs/aean-observable-adapter-audit-20261220/LITERATURE_REALTIME_VINTAGES.md",
-    "literature_commit": "4642d97ed3274587e0f497f82ec5809272d27431"
+    "literature_commit": "4642d97ed3274587e0f497f82ec5809272d27431",
+    "latest_worker_branch": "research/swarm-aean/worker-20261221-vintage-preflight",
+    "latest_worker_commit": "8510b3c215cd92c1373b17b7b596d19bf1af43a5",
+    "latest_worker_path": "research/runs/aean-worker-20261221-vintage-preflight/ARC0046_RECOVERY_AND_VINTAGE_GATE_V1.md",
+    "latest_worker_status": "DOCUMENTARY_CHECKPOINT_ONLY_NO_RUNTIME_TESTS_NO_TRAINING_NOT_QUALIFIED"
   },
   "blocker": {
-    "class": "scientific-design-owner-approval-and-runtime-tool",
-    "missing": "Operator-frozen field schema/action catalog and a runnable CPU repository environment. Devin branch content fetch by branch ref returned 404; exact gate-referenced source blobs were recovered, but current branch head and preflight documents remain unverified.",
+    "class": "evidence-provenance-owner-schema-and-runtime-tool",
+    "missing": "ARC-0046 raw incremental results and frozen contract locator; verified current Devin neural checkpoint and preflight; operator-frozen observable field schema/action catalog; runnable authorized CPU repository environment.",
     "demonstrated_gap": "TypedStateEncoder has no observation mask/provenance/vintage input, uses positional hard-coded field types and silently clamps excess fields; TypedStatePool pools without a validity mask.",
     "remedies": [
       "Add generic positional mask now: rejected because it preserves unsupported schema assumptions and cannot solve source/vintage admissibility.",
@@ -43,9 +47,10 @@
     "cpu_threads_measured": null,
     "peak_memory_measured": null,
     "spend_usd": 0,
-    "independent_qualification": false
+    "independent_qualification": false,
+    "worker_checkpoint_committed": true
   },
-  "next_action": "Recover Devin branch head and current preflight via a working GitHub ref/commit endpoint; obtain the operator-frozen observable schema and action catalog. Then implement the strict ID-keyed adapter and mask-aware pooling on a new isolated branch; run existing typed-decision tests and new schema exactness, mask noninterference, as-of leakage, revision replay and invalid-input tests under one CPU thread and <1 GiB target RSS. Preserve the neural-training pause and all external gates.",
+  "next_action": "Obtain exact ARC-0046 artifact/contract commit locator and operator-frozen observable schema/action catalog; verify Devin branch's intended neural checkpoint/preflight; obtain authorized CPU runner. Then implement strict ID-keyed mask-aware observable adapter only after schema freeze and run exact-schema, mask noninterference, as-of leakage and revision replay tests. Preserve neural-training pause, 500/20, ethics, licensing, reviewer/adjudicator and FinNLI gates.",
   "literature": [
     {
       "title": "A real-time data set for macroeconomists",
@@ -60,6 +65,25 @@
       "claim": "Historical quarterly vintages represent information available at each date; revision and definition/methodology changes can materially alter historical measurements and forecast evaluation.",
       "limitation": "Foundational vintage-data paper, not a neural architecture or causal identification method; dataset terms must be verified separately.",
       "license": "Inspected PDF states Elsevier copyright/all rights reserved; no redistribution rights inferred."
+    },
+    {
+      "title": "Data-Vintage Leakage in Machine Learning: Real-Time Evaluation of Forecasting Models Trained on Revised Official Statistics",
+      "authors": [
+        "Haval Tariq Sadeeq",
+        "Lailan M. Haji",
+        "Shimal Sh. Taher",
+        "Ahmed J. Mohammed",
+        "Nashwan M. S. Hussein",
+        "Omar M. Ahmed"
+      ],
+      "date": "2026-12-15",
+      "doi": "10.3390/info17121295",
+      "journal": "Information 17(12), 1295; peer-reviewed journal article",
+      "inspection": "Publisher full text inspected at https://www.mdpi.com/2078-2489/17/12/1295",
+      "claim": "The study reports real-time MAE 28–47% higher than leaky latest-vintage backtests; most gap arose from revised forecast-origin inputs, not revised training data. First-release truth showed no consistent difference.",
+      "limitation": "Specific crop and food-security release archives and few origins; empirical interval coverage is not a finite-sample conformal guarantee; no AEAN architecture superiority claim.",
+      "license": "Publisher article CC BY 4.0; underlying third-party data licences must be assessed separately.",
+      "hypothesis": "AEAN observable adapters must bind each value and calibration residual to a release known by the decision cutoff; a post-cutoff revision must not alter replay."
     }
   ]
 }
