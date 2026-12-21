@@ -69,6 +69,7 @@ jobs:
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]]
           [[ "$EXPECTED_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           case "$TASK_TYPE" in architecture_research|data_audit|benchmark_design|evidence_review) ;; *) exit 2 ;; esac
+          export TASK_ID TASK_TYPE PR_NUMBER EXPECTED_HEAD_SHA
           curl --fail --silent --show-error \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
