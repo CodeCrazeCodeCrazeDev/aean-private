@@ -143,3 +143,77 @@ Remaining blockers mirror AEAN #13:
 - the workflow is only a bounded Linux test runner, not Windows isolation, credential-scan, broker/capital-path, emergency-halt, signing, live-trading or release qualification.
 
 A COMMENT-only review was posted to AlphaAlgo PR #572, review ID `6446933842`. PR #572 remains draft/unmerged. The existing AlphaAlgo CI jobs that failed before recorded steps remain a separate unresolved startup/logging issue. No rerun, merge, dispatch, deployment or live-trading action occurred.
+
+
+## 10. Runner implementation update and live startup isolation
+
+The two draft runner PR branches were updated without merging either PR.
+
+### AEAN PR #13
+- Current head: `400b59ab078c4fd300478afb05666103888d183d`
+- Workflow: `.github/workflows/agfii-secure-runner.yml`
+- Lock: `.github/runner-requirements.lock`
+- Dispatch inputs now identify an open same-repository PR number and an exact 40-character expected head SHA. Validation checks the PR is open, both head and base repositories match the target repository, base ref is `master`, and the current PR head SHA exactly equals the expected SHA.
+- A push-triggered bootstrap path is restricted to branch `agfii/secure-runner-bootstrap` and fixed PR #13; it validates `GITHUB_SHA` against the live PR head.
+- Test commands remain fixed allowlists. The execution job has read-only contents permission, checkout credentials are not persisted, and no secrets or broker credentials are passed.
+- Dependency installation uses `pip --require-hashes --only-binary=:all:`; the CPU PyTorch wheel is pinned by direct URL SHA-256 and PyPI test dependencies are pinned by wheel hashes.
+- Evidence capture includes install/test logs, JUnit XML, JSON result/exit codes, Python/pip/platform manifest, package inventory, lock checksum, commit metadata and worktree status.
+
+### AlphaAlgo PR #572
+- Current head: `bdf603d27f71940ea28ff399428f57a78ca6ab9d`
+- Same exact-PR-head checks and secretless push bootstrap path, fixed to PR #572.
+- Lock file contains only the hash-pinned pytest/pytest-timeout dependency closure for the static architecture-invariant test.
+- The test scope was narrowed to `tests/architecture/test_architecture_invariants.py` plus `compileall`; this is intentionally not the full unit/integration/security suite. It avoids claiming the minimal lock covers the project's much larger pyproject dependency set.
+
+Both PRs remain open, draft and unmerged. The runner workflow changes are committed but not qualified.
+
+## 11. Live runner startup isolation result
+
+A separate `runner-smoke` job was added to each workflow. It has `permissions: {}`, performs no checkout, receives no token or secret, and runs only echo/date/uname. This isolates runner startup from PR validation, repository checkout, dependency installation and project code.
+
+Observed:
+- AEAN push workflow run `50882530852`, head `400b59ab078c4fd300478afb05666103888d183d`: `runner-smoke` job `157057574277` failed with zero steps; `validate-pr` job `157057574920` failed with zero steps; `execute` was skipped.
+- AlphaAlgo latest push workflow run `50883104405`, head `bdf603d27f71940ea28ff399428f57a78ca6ab9d`: `runner-smoke` job `157059587103` failed with zero steps; `validate-pr` job `157059587805` failed with zero steps; `execute` was skipped.
+- Check-run API metadata reports one annotation on each failed smoke/validation check run. The connector can read annotation counts and annotation URLs but its allowlist blocks the annotations subresource, so the annotation body and Actions startup correlation ID remain unavailable.
+- AEAN annotation URLs:
+  - `https://api.github.com/repos/CodeCrazeCodeCrazeDev/aean-private/check-runs/157057574277/annotations`
+  - `https://api.github.com/repos/CodeCrazeCodeCrazeDev/aean-private/check-runs/157057574920/annotations`
+- AlphaAlgo annotation URLs:
+  - `https://api.github.com/repos/CodeCrazeCodeCrazeDev/tradingbot/check-runs/157059587103/annotations`
+  - `https://api.github.com/repos/CodeCrazeCodeCrazeDev/tradingbot/check-runs/157059587805/annotations`
+
+Log downloads for those jobs return `BlobNotFound`. Recovered Azure log-storage request IDs:
+- AEAN smoke: `8e5c3f44-701e-00f8-0a82-91f2ea000000` (2026-12-21T19:38:30.3313202Z).
+- AEAN validation: `7cf71fea-201e-0108-1a82-91033f000000` (2026-12-21T19:38:34.9921484Z).
+- AlphaAlgo smoke: `5b641c97-d01e-00bc-5883-916dbc000000` (2026-12-21T19:41:53.1835269Z).
+- AlphaAlgo validation: `e75102c8-f01e-0062-2a83-919838000000` (2026-12-21T19:41:55.0147397Z).
+
+These are Azure log-blob request IDs, **not** GitHub Actions runner startup request/correlation IDs. The independent smoke job failing before its first step establishes that the immediate blocker is upstream of workflow logic and project tests, but it does not identify the root cause (hosted-runner provisioning, policy, account eligibility, or service-side failure remain unproven). Administrator-side annotation bodies and Actions runner/service diagnostics were requested in AEAN issue #14 and AlphaAlgo PR #572.
+
+## 12. Real venture source and frozen pilot endpoint
+
+A real operator-connected source was obtained from Whop owner metrics. The selected venture is Veltrivo, with product **Cleveland Real Estate Market Reports**. The account reports zero payment records, zero sales volume and zero product members. The product has no default variant; its description says paid purchases are not yet open. Revenue is therefore not a valid target at this stage.
+
+The pilot endpoint is frozen in `VENTURE_DATA_SOURCE_AND_FORECAST_ENDPOINT_V1.md`:
+- Target: daily `page_view` event count for exact storefront root `whop.com/veltrivo-2868`.
+- Source query: Whop owner mode, `traffic_events`, `event_type=page_view`, exact `page` filter, daily UTC buckets.
+- Forecast issue time: 06:00 UTC; target: following UTC calendar-day bucket.
+- Returned observations: 2026-12-08 = 4, 2026-12-09 = 2, 2026-12-10 = 4.
+- Only three points were returned for the queried fourteen-day range. Missing buckets remain unknown; no zero-fill is allowed.
+- Historical point-in-time vintages are unavailable. Prospective append-only snapshots with extraction timestamps, exact query parameters and response hashes are required before leakage-safe backtesting.
+- This is a storefront-demand proxy, not revenue or a general economic endpoint. The existing B2B software/service business-state contract's compatibility with this digital research service remains unresolved.
+
+The endpoint is frozen for measurement feasibility only. The final forecasting tensor is not designed, training is not authorized, and the one-venture pilot cannot satisfy frozen entity-disjoint held-out-venture qualification.
+
+## 13. Checkout and committed-test execution
+
+Container DNS was rechecked for `github.com`, `api.github.com` and `codeload.github.com`; all fail with temporary name-resolution errors. GitHub API archive/tarball and raw-file access are not available through the current connector/runtime path. Individual file and tree metadata reads are possible, but they do not create an executable checkout.
+
+The two hosted runner branches now contain bounded test workflows, but the independent smoke jobs fail before any step. Therefore:
+- no complete executable checkout was obtained;
+- no committed test command ran;
+- no dependency install was attempted by a runner;
+- no JUnit or test-result artifact exists;
+- no neural training or data ingestion occurred.
+
+**Next external prerequisite:** retrieve the exact check-run annotation bodies at the URLs above and the corresponding Actions service/runner startup correlation IDs from repository administrator diagnostics. Do not alter Actions policy, billing, permissions or security settings until the annotation text identifies the failing layer.
