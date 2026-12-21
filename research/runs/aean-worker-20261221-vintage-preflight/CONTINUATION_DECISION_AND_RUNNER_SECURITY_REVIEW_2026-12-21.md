@@ -109,3 +109,18 @@ The GitHub-hosted runner may be reconsidered only after its pre-merge validation
 - Candidate A: primary, not authorized, not executed.
 - Candidate B: conditional, recurrence entry not demonstrated, not authorized, not executed.
 - Overall: `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## 8. Frozen contract registry cross-check
+
+Re-fetched `NEURAL_ARCHITECTURE_RESEARCH/FUTURE_NEURAL_EXPERIMENT_CONTRACTS.json` at source commit `847562c927f82dcc7d6105e3490226602a2a6bdb`, blob `a153ba15de6b44f133e929e49dbf2ec0fc369d0e`.
+
+The registry explicitly records:
+- `verified_eligible_ventures: 0`;
+- `verified_eligible_decisions: 0`;
+- both candidates `frozen_for_future_review_not_authorized_not_executed`;
+- entity-level split requirement: zero venture/entity overlap across train/validation/test;
+- Candidate A acceptance on protected held-out ventures, clustered/bootstrap uncertainty and independent replication;
+- global rule prohibiting neural training before every applicable authorization gate passes.
+
+This confirms that the single-venture pilot can validate measurement and feasibility but cannot create the entity-disjoint evidence required for architecture qualification. The programme must identify and lawfully admit a sufficiently sized multi-venture cohort before any neural qualification experiment. The exact minimum cohort size must be justified by a preregistered power/precision analysis; it must not be guessed here.
