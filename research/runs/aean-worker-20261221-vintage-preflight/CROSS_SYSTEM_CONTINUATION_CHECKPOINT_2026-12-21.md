@@ -164,3 +164,21 @@ Created `research/runs/aean-worker-20261221-vintage-preflight/AEAN_MODEL_INPUT_B
 - Training remains paused; no architecture qualified.
 
 No runner dispatch/rerun, PR merge, runtime edit, dataset acquisition, neural training, production action, credential change or spend occurred in this continuation.
+
+
+## Candidate priority decision — 2026-12-21
+
+The user directed a research-priority clarification: make the structured probabilistic economic world model the primary candidate and retain compact recurrence only as a challenger when measurable temporal residuals justify it.
+
+Recorded in `CANDIDATE_PRIORITY_AND_RECURRENCE_ENTRY_POLICY_V1.md`, commit `00d9991018ef6425437380bc5465fcfd0dd16d80`.
+
+- Primary: `obsforecast-structured-world-model-v1` — explicit schema-bound state-space/accounting structure and probabilistic forecasts.
+- Conditional challenger: `obsforecast-compact-recurrent-latent-v1` — no entry until an authorized prospective diagnostic demonstrates reproducible, practically meaningful temporal predictive information in Candidate A's out-of-sample residuals beyond persistence, EWMA/ridge and linear/state-space controls.
+- Recurrence gate includes current-state-only, shuffled-history, reversed-history and truncated-history controls; point-in-time vintage handling; entity-disjoint chronological holdout; sensitivity to reporting delays, missingness, quantization and censoring; and independent replication.
+- Frozen candidate contracts and their original thresholds, resource budgets and authorization gates remain unchanged. This is a priority/entry policy, not a contract rewrite.
+- Candidate A must first demonstrate value against non-neural controls. A neural residual learner is only a later separately preregistered proposal if residual structure justifies it.
+- Shared hard gates remain: owner-frozen endpoint/schema/action catalogue, current empirical identifiability pass, exact data permissions, privacy/ethics clearance, leakage/split audit, resource preflight, independent reviewer/adjudicator acceptance, and explicit operator authorization.
+- No training, model-weight change, runtime patch, dataset acquisition, compute spend or production action was performed.
+- Candidate A status: PRIMARY RESEARCH CANDIDATE — NOT AUTHORIZED, NOT EXECUTED.
+- Candidate B status: CONDITIONAL CHALLENGER — RECURRENCE ENTRY NOT DEMONSTRATED, NOT AUTHORIZED, NOT EXECUTED.
+- Overall qualification remains `NO_QUALIFIED_ARCHITECTURE`.
