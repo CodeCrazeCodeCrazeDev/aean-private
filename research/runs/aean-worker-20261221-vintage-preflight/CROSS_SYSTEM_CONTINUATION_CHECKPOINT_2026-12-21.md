@@ -182,3 +182,27 @@ Recorded in `CANDIDATE_PRIORITY_AND_RECURRENCE_ENTRY_POLICY_V1.md`, commit `00d9
 - Candidate A status: PRIMARY RESEARCH CANDIDATE — NOT AUTHORIZED, NOT EXECUTED.
 - Candidate B status: CONDITIONAL CHALLENGER — RECURRENCE ENTRY NOT DEMONSTRATED, NOT AUTHORIZED, NOT EXECUTED.
 - Overall qualification remains `NO_QUALIFIED_ARCHITECTURE`.
+
+
+## Operator schema and execution environment continuation — 2026-12-21
+
+### Schema recovery
+- Recovered the exact proposed observable-state template at `research/runs/aean-observable-contract-prereg-20261219/OBSERVABLE_STATE_CONTRACT_V1.md`, blob `ccc60c0fbb27ca7cbd28a7c8b02800477a9ba8fd`. It explicitly states PROPOSED TEMPLATE ONLY and deliberately does not define economic field IDs.
+- Recovered `audit/business_state_ownership_contract_v1.json`, blob `5961d28e6ce9be5ca867377e2867cf7dfff50853`: 17 core state keys and bounded scope of one operator-selected narrow B2B software/service venture at a time; status `implemented_scoped_unqualified`. This is not the research tensor schema.
+- Recovered `audit/economic_normalization_contract_v1.json`, blob `62ed6166b9e2b31aa29e3384db84be4f9d967b5f`: accepted bounded draft-only normalization; no canonical state writes or research tensor approval.
+- Found scope mismatch: business-state ownership is one venture at a time, while the frozen neural contract's acceptance criteria refer to held-out ventures. The intended initial population (single venture, cross-venture cohort, or broader macro/market system), target variable, forecast horizon, censoring/closure semantics and any action catalogue are not frozen.
+- Created `OPERATOR_SCHEMA_APPROVAL_PACKET_V1.md`, commit `0a3660d19b8a891904abf4264a98da79efb5f64f`. It presents the 17 existing keys as a proposal only, lists required per-field metadata, exposes the scope/endpoint decisions, and records approval as outstanding. No schema is represented as operator-approved.
+
+### Execution environment
+- Repeated container-level `git ls-remote` on 2026-12-21; DNS still fails with `Could not resolve host: github.com`. Individual GitHub connector file reads work, but a complete checkout and executable tests remain unavailable in this container.
+- AEAN PR #13 remains open/draft/unmerged. Its bounded read-only runner is not dispatchable until its workflow file is on default branch. The connector has no workflow_dispatch action and no administrator Actions settings/runner diagnostics.
+- Added a continuation comment to issue #14 (comment ID `7923551972`) documenting the reproduced DNS failure, PR #13 activation dependency and need for admin-side startup evidence.
+- Safe routes are: explicit operator approval to merge PR #13 after independent review and then dispatch a bounded test task; or an operator-provided isolated, ephemeral, network-enabled CPU runner with read-only checkout. Neither route authorizes model training. Existing governance workflow startup failure remains undiagnosed absent administrator annotations/request ID and Actions policy evidence.
+- No merge, dispatch, rerun, settings change, credential change, data acquisition, training, or spend occurred.
+
+### Gate status
+- Operator-approved research observable schema: NOT OBTAINED.
+- Field inventory: proposal only; operator decision required.
+- Endpoint/horizon/population: NOT FROZEN.
+- Execution environment: DNS blocker reproduced; hosted runner unqualified.
+- Training remains prohibited until all existing gates pass.
