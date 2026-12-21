@@ -206,3 +206,14 @@ Recorded in `CANDIDATE_PRIORITY_AND_RECURRENCE_ENTRY_POLICY_V1.md`, commit `00d9
 - Endpoint/horizon/population: NOT FROZEN.
 - Execution environment: DNS blocker reproduced; hosted runner unqualified.
 - Training remains prohibited until all existing gates pass.
+
+
+### Latest continuation — 2026-12-21 evening
+
+- AEAN runner PR #13 head: `400b59ab078c4fd300478afb05666103888d183d`; AlphaAlgo runner PR #572 head: `bdf603d27f71940ea28ff399428f57a78ca6ab9d`. Both remain open/draft/unmerged.
+- Both runner workflows now validate an exact live PR head SHA (same repository, open PR, base `master`) and use fixed allowlisted commands. Hash-locked test dependencies and machine-readable evidence artifacts were added. AlphaAlgo's minimal lock intentionally covers only the static architecture-invariant test; it is not the full project dependency set.
+- Independent no-permission/no-checkout `runner-smoke` jobs failed before recording any step in both repositories. AEAN run #50882530852 and AlphaAlgo run #50883104405. The validation jobs also failed before steps; test jobs were skipped. This localizes the blocker upstream of workflow code/tests, but does not establish the exact root cause.
+- Each failed smoke/validation check run has one annotation. The connected GitHub action can read the annotation URL/count but not the annotation body. Admin-side retrieval requested in AEAN issue #14 and AlphaAlgo PR #572. Azure log BlobNotFound request IDs are recorded in `CONTINUATION_DECISION_AND_RUNNER_SECURITY_REVIEW_2026-12-21.md`; they are storage IDs, not Actions startup correlation IDs.
+- Whop owner metrics provide a real single-venture source for Veltrivo. The frozen pilot target is daily `page_view` count for `whop.com/veltrivo-2868`, next UTC day, issued at 06:00 UTC. Only three daily points (4, 2, 4) were returned; later buckets are missing/unknown. No payments or sales volume exist. Endpoint contract: `VENTURE_DATA_SOURCE_AND_FORECAST_ENDPOINT_V1.md`.
+- Container DNS still fails for GitHub and codeload domains. No complete executable checkout was obtained and no committed tests ran. No training or spend occurred.
+- Overall architecture status remains `NO_QUALIFIED_ARCHITECTURE`.
