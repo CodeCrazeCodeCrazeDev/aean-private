@@ -113,3 +113,54 @@ No merge, dispatch, rerun, deployment, broker access, secret/credential action, 
 
 ### Final mailbox refresh attempt
 A read-only Gmail search for same-day CAUSEE, ICPSR, World Bank, ethics, reviewer and adjudicator replies was attempted after the repository updates. Gmail returned HTTP 429 rate limiting for the searches, so this attempt did not verify whether any later messages arrived. The last completed mailbox reconciliation remains the 2026-12-21 report recorded above. No mail was sent.
+
+
+## Continuation addendum — 2026-12-21 19:15 UTC
+
+### Additional AlphaAlgo CI investigation
+
+Read-only checks across several historical workflows on the current pinned AlphaAlgo master `ba04c279e145ffa22b3f1661c2bda7a3550a8413` show repeated job-level failures:
+- `Test Coverage` runs `50759645734`, `50597277937`, `50459902744`, `50250638372`, `50006206591`, and older runs repeatedly show Unit Tests and Nightly Full Test Suite failed with downstream jobs skipped.
+- `Complete Testing & Deployment Pipeline` run `50575857795` had Static Analysis fail; the notification job also failed and all dependent jobs were skipped.
+- `CI/CD Pipeline` run `50570950812` had Architecture Convergence Gates, Security Scan, Nightly Simulation Dry Run, and Lint/Format fail; matrix jobs were cancelled or failed and dependent jobs skipped.
+- Queried job-step endpoints for multiple failures returned empty lists. Job log downloads for current and older jobs returned `404 BlobNotFound`.
+- This reinforces the need to obtain the original run summary/log evidence. It does not distinguish a runner service problem from malformed job initialization, a workflow-level exit before steps, or missing/expired log storage. No test assertion or exact source regression was identified.
+- Current combined status for AlphaAlgo master exposes a Vercel failure status only; it is separate from GitHub Actions test evidence.
+
+### AEAN hosted-runner history
+
+Recovered the exact earlier runner smoke notes:
+- ARC-0007 run `48413858054`, job `148696457756`: completed failure; empty step summary; log retrieval 404 `BlobNotFound`.
+- ARC-0008 minimal smoke run `48414602169`, job `148699103159`, check-suite `130881770141`: three-second run window, zero steps and log retrieval 404. It used standard `ubuntu-latest`, `contents: read`, no dependency installation, no secrets and no deployment.
+- These different AEAN workflows show the same observable pre-step failure signature. The root cause remains unknown; do not assign it to billing, policy, runner provisioning or GitHub service fault without the administrator-side startup diagnostic.
+
+### Additional model input boundary findings
+
+Created `research/runs/aean-worker-20261221-vintage-preflight/AEAN_MODEL_INPUT_BOUNDARY_AUDIT_2026-12-21.md`, commit `58ec895db48c20c64997a46a39ae17462744d58d`.
+- Exact source blobs recovered: `aean/state_encoder.py` `db94de6d30d3dc78a33ec6e0abeb5b4386baad04`; `aean/backbone.py` `49c945faf67afc185642f59c443e4fbd11272ece`; `aean/model_v1.py` `12c95daf852fadde6cc8a443082d362aaf912900`; `aean/typed_decision.py` `ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2`.
+- State encoder hard-codes positional stock/flow/context semantics and clamps excess fields to the last field embedding. Pooling has no validity mask or status channel.
+- The K3-style backbone is a local untrained Kimi-inspired reference, not a pretrained Moonshot implementation. Typed decision output grammar is constrained, but epistemic calibration/coverage is unproven.
+- This is a static source finding only. Do not add a positional mask or adapter until the operator freezes field IDs/order, units/types/ranges, source admissibility, as-of timestamps, revision/missingness semantics, normalization and action catalogue. No code changed and no tests ran.
+
+### DIL/ARC research chain recovered
+
+- DIL12 actual EconomyEnv history pilot remains unexecuted; current trace data were incomplete for the intended full state input. A bounded extracted-source lifecycle probe found cross-episode history contamination, and 11 adapter controls passed. Its weight fixture did not show decision classification changes and is not economic evidence.
+- DIL13's PUCT/persistence arithmetic study reused synthetic fixtures under an identity transition; it provides no actual simulator utility evidence.
+- DIL14/DIL15 and DIL16/DIL17 used a separate TanksEnv. Their neural candidates did not pass promotion gates; the structured accounting/mechanism baseline dominated the tested hybrid in DIL16.
+- DIL18's synthetic ledger experiment found zero incremental benefit from its neural blend relative to the structural model. DIL19's bounded identification result depended on a fixed corruption contract and had an adversarial out-of-contract witness that excluded the true delay.
+- DIL20's robust-allocation proxy gate is recorded as failed in the DIL21 protocol. DIL21 only defines a selective-information-acquisition follow-up under synthetic assumptions; no raw result was recovered.
+- ARC-0015 GRU synthetic recurrence gate failed 0/10 seed-regime cells against ridge with a privileged generator interaction feature. It is a bounded synthetic falsifier, not a real economic comparison.
+- These environments and endpoints are distinct and must not be pooled or used to transfer qualification.
+
+### Updated state
+
+- AlphaAlgo CI: repeated workflow job failures; step/log evidence unavailable. Exact cause unknown; no source edits justified.
+- AEAN Actions: failures repeated across governance and earlier minimal smoke workflows; no startup annotation available through the connector.
+- Existing secure runner PRs: still draft/unmerged; descriptions corrected; no dispatch qualification.
+- AEAN model input boundary: structurally unsafe for unapproved/positional or missingness-ambiguous input; schema-bound adapter/mask work remains blocked on owner decisions.
+- ARC-0044 / ARC-0046 canonical artifacts remain unrecovered.
+- Current identifiability preflight: empirical execution absent; current desk disposition remains `NOT_ASSESSABLE_ENDPOINT_INVALID`.
+- Data permissions/ethics/independent review: unresolved; Gmail refresh rate-limited.
+- Training remains paused; no architecture qualified.
+
+No runner dispatch/rerun, PR merge, runtime edit, dataset acquisition, neural training, production action, credential change or spend occurred in this continuation.
