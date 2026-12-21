@@ -1,6 +1,7 @@
 # Linux x86_64, CPython 3.11.15, glibc >= 2.28
 # Hash-locked minimal validation environment. Do not add unpinned dependencies.
 # CPU PyTorch wheel is a direct URL; SHA-256 is pinned below.
+# The torch CPU wheel SHA is pinned from a published wheel-lock reference to the official PyTorch CPU index; it has not yet been independently re-hashed here. The first successful runner install must verify the downloaded artifact against this SHA before any test result is accepted.
 torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=5e38154c8896d426a5df58bf2276b603e82184dfae4f54d77dbb212f36e34f37
 filelock==3.20.0 --hash=sha256:339b4732ffda5cd79b13f4e2711a31b0365ce445d95d243bb996273d072546a2
 typing-extensions==4.15.0 --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
