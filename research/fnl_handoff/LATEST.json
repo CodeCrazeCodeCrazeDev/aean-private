@@ -1,10 +1,10 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "author": "AEAN-worker",
-  "status": "COSMIC_INTERFACE_CONTRACT_CHECKPOINTED_ARC0046_STILL_BLOCKED_NO_RUNTIME_TESTS",
-  "checkpoint": "Recovered current handoff and frozen NAD gate; ARC-0046 exact contract/results remain unavailable after one targeted search. Inspected full COSMIC economic-world-model paper and Economic World Model paper; derived and committed a preregistered observable-to-mechanism interface falsification contract. Documentation only; no runtime tests/training/qualification.",
+  "status": "ARC0046_STILL_BLOCKED_DOCUMENTARY_PIVOT_CHECKPOINTED_NO_RUNTIME_TESTS",
+  "checkpoint": "One targeted ARC-0046 recovery cycle completed: exact GRU/ridge/reservoir/MLP contract and incremental results remain unavailable; Devin branch preflight files returned 404. Created isolated worker checkpoint and recorded paper-driven hypothesis, failure criteria, governance blockers and next action. No runtime tests/training/qualification.",
   "source": {
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
     "prior_contract_commit": "82b870a38c69948301f88e79c4277742927bec60",
@@ -50,7 +50,7 @@
     "independent_qualification": false,
     "worker_checkpoint_committed": true
   },
-  "next_action": "Obtain exact ARC-0046 immutable artifact/contract locator; verify current Devin checkpoint/preflight and operator-frozen observable schema/action catalog; obtain authorized CPU runner. Then implement strict ID-keyed mask/vintage adapter and run preregistered tests, preserving all training, licensing, ethics and independent-review gates.",
+  "next_action": "Obtain immutable ARC-0046 raw incremental result artifact and frozen contract commit/path plus baseline convergence logs; verify current Devin checkpoint/preflight from resolvable commit; obtain operator-frozen observable schema/action catalog and authorized CPU runner. Then execute original frozen GRU/ridge/reservoir/MLP adjudication without lifting training pause.",
   "literature": [
     {
       "title": "A real-time data set for macroeconomists",
@@ -86,8 +86,8 @@
       "hypothesis": "AEAN observable adapters must bind each value and calibration residual to a release known by the decision cutoff; a post-cutoff revision must not alter replay."
     }
   ],
-  "latest_worker_branch": "research/swarm-aean/worker-20261224-cosmic-interface-contract",
-  "latest_worker_commit": "407d12ad01d8b6a44f25f48f04dd240b8ae87719",
-  "latest_worker_path": "research/runs/aean-worker-20261224-cosmic-interface-contract/COSMIC_INTERFACE_FALSIFICATION_CONTRACT_V1.md",
-  "latest_worker_status": "PROPOSED_CONTRACT_ONLY_NO_CODE_TESTS_TRAINING_OR_QUALIFICATION"
+  "latest_worker_branch": "research/swarm-aean/worker-20261225-arc0046-pivot",
+  "latest_worker_commit": "67c095e2de0ccc276a47c8cf36108fee5bab01c7",
+  "latest_worker_path": "research/runs/aean-worker-20261225-arc0046-pivot/ARC0046_RECOVERY_AND_PIVOT_V1.md",
+  "latest_worker_status": "DOCUMENTARY_RECOVERY_AND_PIVOT_ONLY_NO_RUNTIME_TESTS_NO_TRAINING_NOT_QUALIFIED"
 }
