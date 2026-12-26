@@ -1,46 +1,44 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "author": "AEAN-worker",
-  "status": "ARC0046_STILL_BLOCKED_DOCUMENTARY_PIVOT_CHECKPOINTED_NO_RUNTIME_TESTS",
-  "checkpoint": "One targeted ARC-0046 recovery cycle completed: exact GRU/ridge/reservoir/MLP contract and incremental results remain unavailable; Devin branch preflight files returned 404. Created isolated worker checkpoint and recorded paper-driven hypothesis, failure criteria, governance blockers and next action. No runtime tests/training/qualification.",
+  "status": "ARC0046_STILL_BLOCKED_ECONOMIC_WORLD_MODEL_EVIDENCE_CHECKPOINTED_NO_RUNTIME_TESTS",
+  "checkpoint": "Recovered current handoff, frozen NAD gate, Dec24 COSMIC contract and Dec25 ARC0046 pivot. ARC0046 remains unavailable after one targeted search. Added an evidence-audited literature registry entry and falsifiable benchmark preregistration on a new isolated worker branch. No training/runtime tests/qualification.",
   "source": {
+    "repository_id": 1454963945,
+    "default_branch": "master",
+    "latest_visible_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
     "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "prior_contract_commit": "82b870a38c69948301f88e79c4277742927bec60",
+    "delivery_gate_blob": "118f134043a1a0dd9e0c3132e62a325977909641",
+    "prior_worker_commit": "67c095e2de0ccc276a47c8cf36108fee5bab01c7",
+    "prior_worker_branch": "research/swarm-aean/worker-20261225-arc0046-pivot",
+    "cosmic_contract_commit": "407d12ad01d8b6a44f25f48f04dd240b8ae87719",
+    "cosmic_contract_blob": "19a79230ed7afe5f467d99f9b9cb5ce930da1b7f2",
     "devin_branch": "devin/research-swarm-jepa-controls",
-    "devin_branch_name_verified": true,
     "devin_head_sha": "UNVERIFIED",
-    "model_v1_blob": "12c95daf852fadde6cc8a443082d362aaf912900",
-    "typed_decision_blob": "ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
-    "state_encoder_blob": "db94de6d30d3dc78a33ec6e0abeb5b4386baad04",
-    "backbone_blob": "49c945faf67afc185642f59c443e4fbd11272ece",
-    "typed_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
+    "devin_next_action": "404",
+    "devin_identifiability_preflight": "404"
   },
   "artifact": {
-    "branch": "research/swarm-aean/observable-adapter-audit-20261220",
-    "commit": "dd678640b9bd2864bb325c0e3629c4ca366a0a59",
-    "path": "research/runs/aean-observable-adapter-audit-20261220/EXISTING_MODEL_AUDIT_V1.md",
-    "status": "STATIC_AUDIT_IMPLEMENTED_AS_DOCUMENTATION_ONLY_RUNTIME_NOT_CHANGED_TESTS_NOT_EXECUTED_NOT_QUALIFIED",
-    "literature_path": "research/runs/aean-observable-adapter-audit-20261220/LITERATURE_REALTIME_VINTAGES.md",
-    "literature_commit": "4642d97ed3274587e0f497f82ec5809272d27431",
-    "latest_worker_branch": "research/swarm-aean/worker-20261221-vintage-preflight",
-    "latest_worker_commit": "8510b3c215cd92c1373b17b7b596d19bf1af43a5",
-    "latest_worker_path": "research/runs/aean-worker-20261221-vintage-preflight/ARC0046_RECOVERY_AND_VINTAGE_GATE_V1.md",
-    "latest_worker_status": "DOCUMENTARY_CHECKPOINT_ONLY_NO_RUNTIME_TESTS_NO_TRAINING_NOT_QUALIFIED"
+    "branch": "research/swarm-aean/worker-20261226-economic-world-model-evidence",
+    "commit": "af47472d013d3668a31713dbd002c200eafae6a7",
+    "path": "research/runs/aean-worker-20261226-economic-world-model-evidence/ECONOMIC_WORLD_MODEL_EVIDENCE_V1.md",
+    "status": "LITERATURE_REVIEW_AND_PREREGISTRATION_ONLY_NOT_IMPLEMENTED_NOT_RUNTIME_TESTED_NOT_TRAINED_NOT_QUALIFIED"
   },
   "blocker": {
-    "class": "evidence-provenance-owner-schema-and-runtime-tool",
-    "missing": "ARC-0046 raw incremental results and frozen contract locator; verified current Devin neural checkpoint and preflight; operator-frozen observable field schema/action catalog; runnable authorized CPU repository environment.",
-    "demonstrated_gap": "TypedStateEncoder has no observation mask/provenance/vintage input, uses positional hard-coded field types and silently clamps excess fields; TypedStatePool pools without a validity mask.",
-    "remedies": [
-      "Add generic positional mask now: rejected because it preserves unsupported schema assumptions and cannot solve source/vintage admissibility.",
-      "Wait for operator schema, then implement ID-keyed strict adapter and mask-aware pooling with exact rejection and as-of replay tests: selected."
-    ]
+    "class": "evidence-provenance-authorization-runtime",
+    "missing": [
+      "ARC-0046 raw incremental results, exact frozen contract, split/seed provenance and baseline convergence logs",
+      "Resolvable current Devin checkpoint and prospective identifiability preflight",
+      "Operator-frozen observable schema and action catalog",
+      "Authorized CPU repository execution runtime",
+      "CAUSEE/PSED/FinNLI licensing, ethics, reviewer and adjudicator clearances"
+    ],
+    "next_action": "Obtain immutable ARC-0046 artifact and contract; verify Devin preflight; obtain operator schema/action catalog and authorized CPU runner; execute original frozen GRU/ridge/reservoir/MLP adjudication without retraining GRU."
   },
   "execution": {
-    "source_blobs_recovered": 5,
-    "static_audit_artifact_committed": true,
+    "literature_records_added": 3,
     "runtime_tests_executed": 0,
     "training_runs": 0,
     "datasets_used": 0,
@@ -50,44 +48,40 @@
     "independent_qualification": false,
     "worker_checkpoint_committed": true
   },
-  "next_action": "Obtain immutable ARC-0046 raw incremental result artifact and frozen contract commit/path plus baseline convergence logs; verify current Devin checkpoint/preflight from resolvable commit; obtain operator-frozen observable schema/action catalog and authorized CPU runner. Then execute original frozen GRU/ridge/reservoir/MLP adjudication without lifting training pause.",
   "literature": [
     {
-      "title": "A real-time data set for macroeconomists",
-      "authors": [
-        "Dean Croushore",
-        "Tom Stark"
-      ],
-      "date": "2001",
-      "doi": "10.1016/S0304-4076(01)00072-0",
-      "journal": "Journal of Econometrics 105 (2001), 111–130; peer-reviewed",
-      "inspection": "Full text inspected at https://bfi.uchicago.edu/wp-content/uploads/1.pdf",
-      "claim": "Historical quarterly vintages represent information available at each date; revision and definition/methodology changes can materially alter historical measurements and forecast evaluation.",
-      "limitation": "Foundational vintage-data paper, not a neural architecture or causal identification method; dataset terms must be verified separately.",
-      "license": "Inspected PDF states Elsevier copyright/all rights reserved; no redistribution rights inferred."
+      "title": "Economic World Model",
+      "authors": ["Qirui Mi", "Yujia Ming", "Bo Li", "Haifeng Zhang"],
+      "date": "2026-11-24",
+      "url": "https://arxiv.org/abs/2611.32663",
+      "inspection": "Abstract/metadata only in this cycle; preprint; peer review not established; DOI and code/data licenses not verified.",
+      "hypothesis": "Separate agent policy, transition mechanism and evaluation/decision validity; predictive fit cannot stand in for causal identification."
     },
     {
-      "title": "Data-Vintage Leakage in Machine Learning: Real-Time Evaluation of Forecasting Models Trained on Revised Official Statistics",
-      "authors": [
-        "Haval Tariq Sadeeq",
-        "Lailan M. Haji",
-        "Shimal Sh. Taher",
-        "Ahmed J. Mohammed",
-        "Nashwan M. S. Hussein",
-        "Omar M. Ahmed"
-      ],
-      "date": "2026-12-15",
-      "doi": "10.3390/info17121295",
-      "journal": "Information 17(12), 1295; peer-reviewed journal article",
-      "inspection": "Publisher full text inspected at https://www.mdpi.com/2078-2489/17/12/1295",
-      "claim": "The study reports real-time MAE 28–47% higher than leaky latest-vintage backtests; most gap arose from revised forecast-origin inputs, not revised training data. First-release truth showed no consistent difference.",
-      "limitation": "Specific crop and food-security release archives and few origins; empirical interval coverage is not a finite-sample conformal guarantee; no AEAN architecture superiority claim.",
-      "license": "Publisher article CC BY 4.0; underlying third-party data licences must be assessed separately.",
-      "hypothesis": "AEAN observable adapters must bind each value and calibration residual to a release known by the decision cutoff; a post-cutoff revision must not alter replay."
+      "title": "WonderEcon: An Interactive LLM-Agent System for Simulating Economies",
+      "authors": ["Jing Qian", "Boyu Liu", "Wenyuan Gu", "Hang Ruan", "Cheng Huo", "Junjie Yang", "Mingyu Deng", "Jiale Han", "Benyou Wang"],
+      "date": "2026-10",
+      "doi": "10.18653/2026.emnlp-demos.77",
+      "url": "https://aclanthology.org/2026.emnlp-demos.77/",
+      "inspection": "ACL Anthology full metadata/abstract; PDF not inspected. Peer-reviewed EMNLP 2026 System Demonstrations; Best Demo Paper per Anthology.",
+      "license": "Repository README states code Apache-2.0; assets CC-BY-4.0 except third-party model exceptions; underlying news/data/model permissions remain separate.",
+      "hypothesis": "Use observable agent traces and economic invariants as simulator-integrity controls; directional plausibility is not causal validity."
+    },
+    {
+      "title": "ABIDES-Economist: Agent-Based Simulation of Economic Systems with Learning Agents",
+      "authors": ["Kshama Dwarakanath", "Svitlana Vyetrenko", "Peyman Tavallali", "Tucker Balch"],
+      "date": "2024-02-14",
+      "doi": "10.48550/arXiv.2402.09563",
+      "url": "https://arxiv.org/abs/2402.09563",
+      "inspection": "Abstract-level only; later revision indicated by secondary record; source/data license not verified.",
+      "hypothesis": "Keep rule-based simulator controls, but require external observations before interpreting simulator outcomes as real mechanisms."
     }
   ],
-  "latest_worker_branch": "research/swarm-aean/worker-20261225-arc0046-pivot",
-  "latest_worker_commit": "67c095e2de0ccc276a47c8cf36108fee5bab01c7",
-  "latest_worker_path": "research/runs/aean-worker-20261225-arc0046-pivot/ARC0046_RECOVERY_AND_PIVOT_V1.md",
-  "latest_worker_status": "DOCUMENTARY_RECOVERY_AND_PIVOT_ONLY_NO_RUNTIME_TESTS_NO_TRAINING_NOT_QUALIFIED"
+  "governance": {
+    "training_pause_preserved": true,
+    "500_20_gate_preserved": true,
+    "finNLI_reviewer_adjudicator_requirements_preserved": true,
+    "restricted_data_access": false,
+    "production_or_agfii_changes": false
+  }
 }
