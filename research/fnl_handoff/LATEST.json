@@ -1,87 +1,81 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "author": "AEAN-worker",
-  "status": "ARC0046_STILL_BLOCKED_ECONOMIC_WORLD_MODEL_EVIDENCE_CHECKPOINTED_NO_RUNTIME_TESTS",
-  "checkpoint": "Recovered current handoff, frozen NAD gate, Dec24 COSMIC contract and Dec25 ARC0046 pivot. ARC0046 remains unavailable after one targeted search. Added an evidence-audited literature registry entry and falsifiable benchmark preregistration on a new isolated worker branch. No training/runtime tests/qualification.",
+  "status": "ARC0046_BLOCKED_CAUSAL_GAME_INTERVENTION_CONTRACT_CHECKPOINTED_NO_RUNTIME_TESTS",
+  "checkpoint": "Recovered current repository identity, frozen NAD gate, Dec26 worker checkpoint, stable handoff and Dec24 COSMIC contract. One targeted ARC-0046 code search returned zero results. Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md still return 404 at the verified branch head. Added a distinct falsifiable stakeholder/policy-timing intervention contract based on the abstract of a peer-reviewed UAI paper. No runtime tests, model training, dataset access or qualification.",
   "source": {
     "repository_id": 1454963945,
     "default_branch": "master",
-    "latest_visible_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
+    "verified_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
+    "delivery_gate_commit": "7eb4f715cfc493c440e3517c700758004dce0e37",
     "delivery_gate_blob": "118f134043a1a0dd9e0c3132e62a325977909641",
-    "prior_worker_commit": "67c095e2de0ccc276a47c8cf36108fee5bab01c7",
-    "prior_worker_branch": "research/swarm-aean/worker-20261225-arc0046-pivot",
+    "previous_worker_commit": "af47472d013d3668a31713dbd002c200eafae6a7",
+    "previous_worker_artifact_blob": "8eb0f0b8291142a6290fbdc00271b2cb04cbbab0",
     "cosmic_contract_commit": "407d12ad01d8b6a44f25f48f04dd240b8ae87719",
     "cosmic_contract_blob": "19a79230ed7afe5f467d99f9b9cb5ce930da1b7f2",
     "devin_branch": "devin/research-swarm-jepa-controls",
-    "devin_head_sha": "UNVERIFIED",
+    "devin_head_sha": "7777d80a638eb7f96baa5e883c679a8287d18dac",
     "devin_next_action": "404",
     "devin_identifiability_preflight": "404"
   },
   "artifact": {
-    "branch": "research/swarm-aean/worker-20261226-economic-world-model-evidence",
-    "commit": "af47472d013d3668a31713dbd002c200eafae6a7",
-    "path": "research/runs/aean-worker-20261226-economic-world-model-evidence/ECONOMIC_WORLD_MODEL_EVIDENCE_V1.md",
-    "status": "LITERATURE_REVIEW_AND_PREREGISTRATION_ONLY_NOT_IMPLEMENTED_NOT_RUNTIME_TESTED_NOT_TRAINED_NOT_QUALIFIED"
+    "branch": "research/swarm-aean/worker-20261227-causal-game-intervention",
+    "commit": "d60e43e47c86a6978ffdfa09147e2371e9be2e32",
+    "path": "research/runs/aean-worker-20261227-causal-game-intervention/CAUSAL_GAME_INTERVENTION_ADDENDUM_V1.md",
+    "status": "PROPOSED_CONTRACT_ONLY_NOT_IMPLEMENTED_NOT_RUNTIME_TESTED_NOT_TRAINED_NOT_QUALIFIED"
   },
-  "blocker": {
-    "class": "evidence-provenance-authorization-runtime",
-    "missing": [
-      "ARC-0046 raw incremental results, exact frozen contract, split/seed provenance and baseline convergence logs",
-      "Resolvable current Devin checkpoint and prospective identifiability preflight",
-      "Operator-frozen observable schema and action catalog",
-      "Authorized CPU repository execution runtime",
-      "CAUSEE/PSED/FinNLI licensing, ethics, reviewer and adjudicator clearances"
-    ],
-    "next_action": "Obtain immutable ARC-0046 artifact and contract; verify Devin preflight; obtain operator schema/action catalog and authorized CPU runner; execute original frozen GRU/ridge/reservoir/MLP adjudication without retraining GRU."
+  "arc0046": {
+    "targeted_search": "zero_results",
+    "raw_incremental_results": "unavailable",
+    "frozen_contract": "unavailable",
+    "split_seed_provenance": "unavailable",
+    "baseline_convergence_warnings": "unavailable",
+    "adjudication": "not_performed; frozen GRU was not retrained"
   },
+  "literature": [
+    {
+      "title": "Characterising Interventions in Causal Games",
+      "authors": ["Manuj Mishra", "James Fox", "Michael Wooldridge"],
+      "date": "2024-07-15_to_2024-07-19",
+      "venue": "UAI 2024; Proceedings of Machine Learning Research 244:2560-2572",
+      "url": "https://proceedings.mlr.press/v244/mishra24a.html",
+      "inspection": "Publisher metadata and abstract only; linked PDF inaccessible; no DOI/arXiv ID listed on inspected page.",
+      "claim": "Causal-game intervention semantics depend on whether agents commit policies before intervention disclosure or adapt after disclosure; paper reports sound/complete primitive intervention characterization.",
+      "license": "No code/model/data license verified; no artifacts acquired.",
+      "hypothesis": "Require explicit stakeholder policy timing and utility scope in intervention requests; missing semantics must fail closed."
+    }
+  ],
   "execution": {
-    "literature_records_added": 3,
+    "repository_reads": "completed",
+    "isolated_branch_created": true,
+    "artifact_committed": true,
     "runtime_tests_executed": 0,
     "training_runs": 0,
     "datasets_used": 0,
     "cpu_threads_measured": null,
     "peak_memory_measured": null,
     "spend_usd": 0,
-    "independent_qualification": false,
-    "worker_checkpoint_committed": true
+    "independent_qualification": false
   },
-  "literature": [
-    {
-      "title": "Economic World Model",
-      "authors": ["Qirui Mi", "Yujia Ming", "Bo Li", "Haifeng Zhang"],
-      "date": "2026-11-24",
-      "url": "https://arxiv.org/abs/2611.32663",
-      "inspection": "Abstract/metadata only in this cycle; preprint; peer review not established; DOI and code/data licenses not verified.",
-      "hypothesis": "Separate agent policy, transition mechanism and evaluation/decision validity; predictive fit cannot stand in for causal identification."
-    },
-    {
-      "title": "WonderEcon: An Interactive LLM-Agent System for Simulating Economies",
-      "authors": ["Jing Qian", "Boyu Liu", "Wenyuan Gu", "Hang Ruan", "Cheng Huo", "Junjie Yang", "Mingyu Deng", "Jiale Han", "Benyou Wang"],
-      "date": "2026-10",
-      "doi": "10.18653/2026.emnlp-demos.77",
-      "url": "https://aclanthology.org/2026.emnlp-demos.77/",
-      "inspection": "ACL Anthology full metadata/abstract; PDF not inspected. Peer-reviewed EMNLP 2026 System Demonstrations; Best Demo Paper per Anthology.",
-      "license": "Repository README states code Apache-2.0; assets CC-BY-4.0 except third-party model exceptions; underlying news/data/model permissions remain separate.",
-      "hypothesis": "Use observable agent traces and economic invariants as simulator-integrity controls; directional plausibility is not causal validity."
-    },
-    {
-      "title": "ABIDES-Economist: Agent-Based Simulation of Economic Systems with Learning Agents",
-      "authors": ["Kshama Dwarakanath", "Svitlana Vyetrenko", "Peyman Tavallali", "Tucker Balch"],
-      "date": "2024-02-14",
-      "doi": "10.48550/arXiv.2402.09563",
-      "url": "https://arxiv.org/abs/2402.09563",
-      "inspection": "Abstract-level only; later revision indicated by secondary record; source/data license not verified.",
-      "hypothesis": "Keep rule-based simulator controls, but require external observations before interpreting simulator outcomes as real mechanisms."
-    }
-  ],
+  "blocker": {
+    "class": "evidence_provenance_authorization_runtime",
+    "missing": [
+      "ARC-0046 raw incremental results, exact frozen contract, split/seed provenance and baseline convergence logs",
+      "Resolvable Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md at current branch head",
+      "Operator-frozen observable schema and action catalog, including stakeholder and policy-timing semantics",
+      "Authorized CPU repository execution runtime",
+      "CAUSEE/PSED/FinNLI licensing, ethics, independent reviewer and adjudicator clearances"
+    ],
+    "next_action": "Obtain immutable ARC-0046 artifact and contract plus convergence diagnostics; verify Devin preflight and operator authorization; then execute original frozen GRU/ridge/reservoir/MLP adjudication without retraining GRU. Separately implement the T1-T7 interface falsifiers in the new addendum only after schema freeze and runner authorization."
+  },
   "governance": {
     "training_pause_preserved": true,
     "500_20_gate_preserved": true,
     "finNLI_reviewer_adjudicator_requirements_preserved": true,
     "restricted_data_access": false,
-    "production_or_agfii_changes": false
+    "production_or_agfii_changes": false,
+    "no_merge_or_deployment": true
   }
 }
