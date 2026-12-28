@@ -1,59 +1,59 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "author": "AEAN-worker",
-  "status": "ARC0046_BLOCKED_CAUSAL_GAME_INTERVENTION_CONTRACT_CHECKPOINTED_NO_RUNTIME_TESTS",
-  "checkpoint": "Recovered current repository identity, frozen NAD gate, Dec26 worker checkpoint, stable handoff and Dec24 COSMIC contract. One targeted ARC-0046 code search returned zero results. Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md still return 404 at the verified branch head. Added a distinct falsifiable stakeholder/policy-timing intervention contract based on the abstract of a peer-reviewed UAI paper. No runtime tests, model training, dataset access or qualification.",
+  "status": "ARC0046_BLOCKED_ECONCAUSAL_SOURCE_ADMISSIBILITY_CHECKPOINTED_NO_RUNTIME_TESTS",
+  "checkpoint": "Recovered current master SHA and prior handoff; one ARC-0046 search again returned zero results. Executed a source/licensing/version-scope review of EconCausal and committed a non-training benchmark admissibility record on a new isolated worker branch. No dataset acquisition, inference, training or runtime tests.",
   "source": {
     "repository_id": 1454963945,
     "default_branch": "master",
     "verified_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "delivery_gate_commit": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "delivery_gate_blob": "118f134043a1a0dd9e0c3132e62a325977909641",
-    "previous_worker_commit": "af47472d013d3668a31713dbd002c200eafae6a7",
-    "previous_worker_artifact_blob": "8eb0f0b8291142a6290fbdc00271b2cb04cbbab0",
-    "cosmic_contract_commit": "407d12ad01d8b6a44f25f48f04dd240b8ae87719",
-    "cosmic_contract_blob": "19a79230ed7afe5f467d99f9b9cb5ce930da1b7f2",
-    "devin_branch": "devin/research-swarm-jepa-controls",
+    "verified_by": "fetch_commit(master)",
+    "frozen_delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
+    "previous_handoff_blob_before_update": "fa27a465789f2a0ff80db4b6cf8bc8e7a44539bd",
+    "previous_worker_commit": "d60e43e47c86a6978ffdfa09147e2371e9be2e32",
     "devin_head_sha": "7777d80a638eb7f96baa5e883c679a8287d18dac",
-    "devin_next_action": "404",
-    "devin_identifiability_preflight": "404"
-  },
-  "artifact": {
-    "branch": "research/swarm-aean/worker-20261227-causal-game-intervention",
-    "commit": "d60e43e47c86a6978ffdfa09147e2371e9be2e32",
-    "path": "research/runs/aean-worker-20261227-causal-game-intervention/CAUSAL_GAME_INTERVENTION_ADDENDUM_V1.md",
-    "status": "PROPOSED_CONTRACT_ONLY_NOT_IMPLEMENTED_NOT_RUNTIME_TESTED_NOT_TRAINED_NOT_QUALIFIED"
+    "devin_required_files": "404 at previously verified head; no authorization inferred"
   },
   "arc0046": {
-    "targeted_search": "zero_results",
+    "targeted_search_this_cycle": "zero results for ARC-0046 awi_mech_v5",
     "raw_incremental_results": "unavailable",
     "frozen_contract": "unavailable",
     "split_seed_provenance": "unavailable",
+    "frozen_gru_identity": "unavailable",
     "baseline_convergence_warnings": "unavailable",
-    "adjudication": "not_performed; frozen GRU was not retrained"
+    "adjudication": "not performed; no retraining or synthetic substitute"
+  },
+  "artifact": {
+    "branch": "research/swarm-aean/worker-20261228-econcausal-admissibility",
+    "commit": "8a9987029f83c53f0533a384f41dd7b580e69e92",
+    "path": "research/runs/aean-worker-20261228-econcausal-admissibility/ECONCAUSAL_ADMISSIBILITY_AND_HYPOTHESIS_V1.md",
+    "status": "SOURCE_AND_LICENSE_REVIEW_COMMITTED; PROPOSED_EVALUATION_ONLY; NO DATA ACQUIRED; NO EXECUTION; NO TRAINING; NOT QUALIFIED"
   },
   "literature": [
     {
-      "title": "Characterising Interventions in Causal Games",
-      "authors": ["Manuj Mishra", "James Fox", "Michael Wooldridge"],
-      "date": "2024-07-15_to_2024-07-19",
-      "venue": "UAI 2024; Proceedings of Machine Learning Research 244:2560-2572",
-      "url": "https://proceedings.mlr.press/v244/mishra24a.html",
-      "inspection": "Publisher metadata and abstract only; linked PDF inaccessible; no DOI/arXiv ID listed on inspected page.",
-      "claim": "Causal-game intervention semantics depend on whether agents commit policies before intervention disclosure or adapt after disclosure; paper reports sound/complete primitive intervention characterization.",
-      "license": "No code/model/data license verified; no artifacts acquired.",
-      "hypothesis": "Require explicit stakeholder policy timing and utility scope in intervention requests; missing semantics must fail closed."
+      "dedup_key": "arXiv:2510.07231",
+      "title": "EconCausal: A Context-Aware Economic Reasoning Benchmark for Large Language Models",
+      "authors": ["Donggyu Lee", "Hyeok Yun", "Meeyoung Cha", "Sungwon Park", "Sangyoon Park", "Jihee Kim"],
+      "first_public_posting": "2025-10-08",
+      "current_snapshot": "October 2026 manuscript snapshot; generated 2026-10-13; project page says anonymized manuscript for review",
+      "inspection": "abstract, project page, repository overview and dataset-card metadata only; no full paper/PDF inspection",
+      "license": "dataset CC BY-NC 4.0; companion evaluator MIT per dataset card, exact file license not independently fetched; underlying source papers remain third-party IP",
+      "claim_scope": "context-conditioned causal sign reasoning and misinformation robustness; author-reported benchmark results, not independently replicated",
+      "hypothesis": "explicit context and source-study metadata plus abstention should reduce cross-context sign-transfer errors; evaluate only with source-paper-disjoint splits and label isolation",
+      "limitation": "not a temporal economic world-model, identified intervention, counterfactual, stakeholder equilibrium, planning or realized-outcome benchmark"
     }
   ],
   "execution": {
     "repository_reads": "completed",
     "isolated_branch_created": true,
     "artifact_committed": true,
-    "runtime_tests_executed": 0,
+    "source_license_review": "completed from public metadata",
+    "dataset_downloads": 0,
+    "runtime_tests": 0,
+    "model_inference_runs": 0,
     "training_runs": 0,
-    "datasets_used": 0,
     "cpu_threads_measured": null,
     "peak_memory_measured": null,
     "spend_usd": 0,
@@ -62,13 +62,13 @@
   "blocker": {
     "class": "evidence_provenance_authorization_runtime",
     "missing": [
-      "ARC-0046 raw incremental results, exact frozen contract, split/seed provenance and baseline convergence logs",
-      "Resolvable Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md at current branch head",
-      "Operator-frozen observable schema and action catalog, including stakeholder and policy-timing semantics",
-      "Authorized CPU repository execution runtime",
-      "CAUSEE/PSED/FinNLI licensing, ethics, independent reviewer and adjudicator clearances"
+      "ARC-0046 raw incremental results, frozen contract, split/seed provenance, frozen GRU identity and baseline convergence logs",
+      "resolvable Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md at current head",
+      "operator-approved observable schema/action catalog and positive prospective preflight",
+      "authorized CPU repository execution runtime",
+      "applicable dataset/ethics/reviewer/adjudicator clearances including FinNLI requirements"
     ],
-    "next_action": "Obtain immutable ARC-0046 artifact and contract plus convergence diagnostics; verify Devin preflight and operator authorization; then execute original frozen GRU/ridge/reservoir/MLP adjudication without retraining GRU. Separately implement the T1-T7 interface falsifiers in the new addendum only after schema freeze and runner authorization."
+    "next_action": "Recover immutable ARC-0046 results and exact contract plus baseline convergence logs. Do not rerun the same search if unavailable. After operator authorization and runner access, freeze a source-paper-disjoint EconCausal evaluation with exact October 2026 snapshot hashes and label-isolation tests; do not train under the current pause."
   },
   "governance": {
     "training_pause_preserved": true,
