@@ -1,81 +1,84 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "author": "AEAN-worker",
-  "status": "ARC0046_BLOCKED_ECONCAUSAL_SOURCE_ADMISSIBILITY_CHECKPOINTED_NO_RUNTIME_TESTS",
-  "checkpoint": "Recovered current master SHA and prior handoff; one ARC-0046 search again returned zero results. Executed a source/licensing/version-scope review of EconCausal and committed a non-training benchmark admissibility record on a new isolated worker branch. No dataset acquisition, inference, training or runtime tests.",
+  "status": "ARC0046_UNAVAILABLE; DEVIN_MODEL_SKELETON_RECOVERED; OBSERVABLE_ADAPTER_GAP_IDENTIFIED; PROPERTY_HARNESS_ONLY",
+  "checkpoint": "Recovered exact Devin K3/EFM/typed-decision source files at pinned commit 7777d80a638eb7f96baa5e883c679a8287d18dac after earlier 404. Audited frozen NAD delivery gate and existing typed-decision tests. No adapter files found at queried paths. Ran an independent PyTorch property harness reproducing typed decode semantics, not repository source: 809 cases passed, 0.151782s, one thread, peak RSS 305280 KiB. Committed source audit and paper-derived hypothesis to an isolated branch.",
   "source": {
     "repository_id": 1454963945,
     "default_branch": "master",
     "verified_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "verified_by": "fetch_commit(master)",
     "frozen_delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "previous_handoff_blob_before_update": "fa27a465789f2a0ff80db4b6cf8bc8e7a44539bd",
-    "previous_worker_commit": "d60e43e47c86a6978ffdfa09147e2371e9be2e32",
-    "devin_head_sha": "7777d80a638eb7f96baa5e883c679a8287d18dac",
-    "devin_required_files": "404 at previously verified head; no authorization inferred"
+    "devin_source_commit": "7777d80a638eb7f96baa5e883c679a8287d18dac",
+    "devin_model_blob": "12c95daf852fadde6cc8a443082d362aaf912900",
+    "devin_typed_decision_blob": "ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
+    "devin_config_blob": "0d876fbc1b52eaebe459576b57dcf0e50e57e5a2",
+    "devin_model_core_blob": "66ec74e022ab39aa7b1e3a19321c3477e6176ac0",
+    "devin_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
   },
   "arc0046": {
-    "targeted_search_this_cycle": "zero results for ARC-0046 awi_mech_v5",
-    "raw_incremental_results": "unavailable",
-    "frozen_contract": "unavailable",
-    "split_seed_provenance": "unavailable",
-    "frozen_gru_identity": "unavailable",
-    "baseline_convergence_warnings": "unavailable",
-    "adjudication": "not performed; no retraining or synthetic substitute"
+    "status": "BLOCKED_UNAVAILABLE",
+    "last_targeted_search": "2026-12-28 zero matches; not repeated this cycle per one-retry rule",
+    "missing": ["raw incremental results", "frozen acceptance contract", "split/seed provenance", "frozen GRU checkpoint identity", "ridge/reservoir/MLP convergence logs"],
+    "adjudication": "not performed"
   },
-  "artifact": {
-    "branch": "research/swarm-aean/worker-20261228-econcausal-admissibility",
-    "commit": "8a9987029f83c53f0533a384f41dd7b580e69e92",
-    "path": "research/runs/aean-worker-20261228-econcausal-admissibility/ECONCAUSAL_ADMISSIBILITY_AND_HYPOTHESIS_V1.md",
-    "status": "SOURCE_AND_LICENSE_REVIEW_COMMITTED; PROPOSED_EVALUATION_ONLY; NO DATA ACQUIRED; NO EXECUTION; NO TRAINING; NOT QUALIFIED"
+  "adapter_audit": {
+    "status": "SOURCE_AUDITED_GAP_CANDIDATE",
+    "queried_missing_paths": ["aean/observable_state.py", "aean/decision_adapter.py", "tests/test_model_v1.py"],
+    "identified_gaps": ["explicit field availability masks", "timestamp/as-of cutoff and provenance propagation", "typed observable-to-token/state/action-catalog mapping", "unknown-mechanism status distinct from epistemic scalar", "counterfactual identification status"],
+    "caveat": "path-level nonexistence only; no proof equivalent code is absent elsewhere"
   },
-  "literature": [
-    {
-      "dedup_key": "arXiv:2510.07231",
-      "title": "EconCausal: A Context-Aware Economic Reasoning Benchmark for Large Language Models",
-      "authors": ["Donggyu Lee", "Hyeok Yun", "Meeyoung Cha", "Sungwon Park", "Sangyoon Park", "Jihee Kim"],
-      "first_public_posting": "2025-10-08",
-      "current_snapshot": "October 2026 manuscript snapshot; generated 2026-10-13; project page says anonymized manuscript for review",
-      "inspection": "abstract, project page, repository overview and dataset-card metadata only; no full paper/PDF inspection",
-      "license": "dataset CC BY-NC 4.0; companion evaluator MIT per dataset card, exact file license not independently fetched; underlying source papers remain third-party IP",
-      "claim_scope": "context-conditioned causal sign reasoning and misinformation robustness; author-reported benchmark results, not independently replicated",
-      "hypothesis": "explicit context and source-study metadata plus abstention should reduce cross-context sign-transfer errors; evaluate only with source-paper-disjoint splits and label isolation",
-      "limitation": "not a temporal economic world-model, identified intervention, counterfactual, stakeholder equilibrium, planning or realized-outcome benchmark"
-    }
-  ],
   "execution": {
-    "repository_reads": "completed",
-    "isolated_branch_created": true,
-    "artifact_committed": true,
-    "source_license_review": "completed from public metadata",
-    "dataset_downloads": 0,
-    "runtime_tests": 0,
-    "model_inference_runs": 0,
-    "training_runs": 0,
-    "cpu_threads_measured": null,
-    "peak_memory_measured": null,
+    "harness": "independent reimplementation of typed-decision decode semantics; did not import repository source",
+    "cases": 809,
+    "assertions": "all passed",
+    "elapsed_seconds": 0.151782,
+    "torch_version": "2.10.0+cpu",
+    "torch_threads": 1,
+    "peak_rss_kib": 305280,
+    "repository_tests": 0,
+    "model_forward": 0,
+    "inference": 0,
+    "training": 0,
+    "data_downloads": 0,
     "spend_usd": 0,
-    "independent_qualification": false
+    "qualification": false
   },
-  "blocker": {
-    "class": "evidence_provenance_authorization_runtime",
-    "missing": [
-      "ARC-0046 raw incremental results, frozen contract, split/seed provenance, frozen GRU identity and baseline convergence logs",
-      "resolvable Devin NEXT_ACTION.md and IDENTIFIABILITY_PREFLIGHT_SPEC_V1.md at current head",
-      "operator-approved observable schema/action catalog and positive prospective preflight",
-      "authorized CPU repository execution runtime",
-      "applicable dataset/ethics/reviewer/adjudicator clearances including FinNLI requirements"
-    ],
-    "next_action": "Recover immutable ARC-0046 results and exact contract plus baseline convergence logs. Do not rerun the same search if unavailable. After operator authorization and runner access, freeze a source-paper-disjoint EconCausal evaluation with exact October 2026 snapshot hashes and label-isolation tests; do not train under the current pause."
+  "literature": [{
+    "dedup_key": "arXiv:2610.00012",
+    "title": "When Do Causal World Models Help Modular LLM Agents",
+    "authors": ["Xinyuan Song", "Zekun Cai"],
+    "first_posted": "2026-07-12",
+    "latest_version_metadata": "v2 revised 2026-10-29",
+    "inspection": "abstract/metadata only; full text unavailable through current open attempt",
+    "peer_review": "not established; treated as preprint",
+    "doi": "not established",
+    "license": "code/model/data licenses not established; no artifacts acquired",
+    "hypothesis": "action-conditioned causal interfaces should abstain outside support of identified intervention-response evidence and improve held-out intervention prediction/regret only when coverage and identifiability conditions hold",
+    "limitations": "modular LLM/tool environments, not macroeconomic or stakeholder-equilibrium evidence; no independent replication"
+  }],
+  "artifact": {
+    "branch": "research/swarm-aean/worker-20261229-observable-surface-audit",
+    "commit": "fa8808c7e39300e359031de2951819ba9fbe95f7",
+    "path": "research/runs/aean-worker-20261229-observable-surface-audit/OBSERVABLE_DECISION_SURFACE_AUDIT_V1.md",
+    "status": "SOURCE_AUDIT_COMMITTED; HARNESS_REIMPLEMENTATION_ONLY; NOT MODEL_TESTED; NOT TRAINED; NOT QUALIFIED"
+  },
+  "blockers": {
+    "class": "evidence_provenance_authorization_and_runtime",
+    "missing": ["ARC-0046 immutable evidence and frozen contract", "operator-approved observable schema/action catalog", "positive prospective preflight and reviewer/operator signoff", "authorized repository CPU runner", "data/ethics/FinNLI reviewer and adjudicator clearances"],
+    "safe_remedies_compared": ["repeat ARC-0046 searches, rejected after targeted failure", "recover exact frozen source and audit justified observable adapter gap, selected"]
   },
   "governance": {
     "training_pause_preserved": true,
+    "finNLI_requirements_preserved": true,
+    "reviewer_and_adjudicator_required": true,
     "500_20_gate_preserved": true,
-    "finNLI_reviewer_adjudicator_requirements_preserved": true,
-    "restricted_data_access": false,
-    "production_or_agfii_changes": false,
-    "no_merge_or_deployment": true
-  }
+    "production_changes": false,
+    "merges": false,
+    "deployment": false,
+    "agfii_changes": false,
+    "restricted_data_access": false
+  },
+  "next_action": "Obtain operator-approved observable schema/action catalog and locate the exact current Devin adapter contract. Then implement only a schema/provenance/mask/as-of/unknown-status adapter with tests after runtime authorization. Keep ARC-0046 adjudication separate; do not reconstruct missing evidence from summaries."
 }
