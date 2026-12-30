@@ -1,95 +1,127 @@
 {
-  "schema":"fnl-handoff-v1",
-  "project":"AEAN",
-  "date":"2026-12-29",
-  "author":"AEAN-worker",
-  "status":"ARC0046_UNAVAILABLE; DEVIN_MODEL_SKELETON_RECOVERED; OBSERVABLE_ADAPTER_GAP_CANDIDATE; HF_SNAPSHOT_LICENSE_VERIFIED; PROPERTY_HARNESS_ONLY",
-  "checkpoint":"Recovered exact Devin K3/EFM/typed-decision source at 7777d80a638eb7f96baa5e883c679a8287d18dac. Audited frozen delivery gate and existing typed-decision test file. Ran independent PyTorch property harness reimplementing typed decode semantics, not repository source: 809 cases passed, 0.151782s, one thread, 305280 KiB peak RSS. Verified EconCausal October 13, 2026 HF snapshot, exact manifest hashes and data/software license files without acquiring rows. Committed two isolated evidence files.",
-  "source":{
-    "repository_id":1454963945,
-    "verified_master_sha":"d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "frozen_delivery_gate":"7eb4f715cfc493c440e3517c700758004dce0e37",
-    "devin_source_commit":"7777d80a638eb7f96baa5e883c679a8287d18dac",
-    "model_blob":"12c95daf852fadde6cc8a443082d362aaf912900",
-    "typed_decision_blob":"ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
-    "config_blob":"0d876fbc1b52eaebe459576b57dcf0e50e57e5a2",
-    "model_core_blob":"66ec74e022ab39aa7b1e3a19321c3477e6176ac0",
-    "typed_test_blob":"89123840466c07829f0340af58a8f781b873cd3b"
+  "schema": "fnl-handoff-v1",
+  "project": "AEAN",
+  "date": "2026-12-30",
+  "author": "AEAN-worker",
+  "status": "ARC0046_UNAVAILABLE; CAUSAL_STATE_IDENTIFICATION_CONTRACT_RECORDED; NO_MODEL_TEST_OR_TRAINING; NOT_QUALIFIED",
+  "checkpoint": "Recovered exact Devin K3/EFM/typed-decision source at 7777d80a638eb7f96baa5e883c679a8287d18dac. Audited frozen delivery gate and existing typed-decision test file. Ran independent PyTorch property harness reimplementing typed decode semantics, not repository source: 809 cases passed, 0.151782s, one thread, 305280 KiB peak RSS. Verified EconCausal October 13, 2026 HF snapshot, exact manifest hashes and data/software license files without acquiring rows. Committed two isolated evidence files.",
+  "source": {
+    "repository_id": 1454963945,
+    "verified_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
+    "frozen_delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
+    "devin_source_commit": "7777d80a638eb7f96baa5e883c679a8287d18dac",
+    "model_blob": "12c95daf852fadde6cc8a443082d362aaf912900",
+    "typed_decision_blob": "ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
+    "config_blob": "0d876fbc1b52eaebe459576b57dcf0e50e57e5a2",
+    "model_core_blob": "66ec74e022ab39aa7b1e3a19321c3477e6176ac0",
+    "typed_test_blob": "89123840466c07829f0340af58a8f781b873cd3b"
   },
-  "arc0046":{
-    "status":"BLOCKED_UNAVAILABLE",
-    "last_targeted_search":"2026-12-28 zero matches; not repeated 2026-12-29",
-    "missing":["raw incremental results","frozen contract","split/seed provenance","frozen GRU checkpoint identity","ridge/reservoir/MLP convergence logs"],
-    "adjudication":"not performed"
+  "arc0046": {
+    "status": "BLOCKED_UNAVAILABLE",
+    "last_targeted_search": "2026-12-28 zero matches; not repeated 2026-12-29",
+    "missing": [
+      "raw incremental results",
+      "frozen contract",
+      "split/seed provenance",
+      "frozen GRU checkpoint identity",
+      "ridge/reservoir/MLP convergence logs"
+    ],
+    "adjudication": "not performed"
   },
-  "adapter_audit":{
-    "status":"SOURCE_AUDITED_GAP_CANDIDATE",
-    "queried_missing_paths":["aean/observable_state.py","aean/decision_adapter.py","tests/test_model_v1.py"],
-    "gaps":["explicit availability masks","as-of timestamp and provenance propagation","typed observable/action-catalog mapping","unknown-mechanism status separate from epistemic scalar","counterfactual identification status"],
-    "caveat":"queried paths absent only; equivalent implementation elsewhere not ruled out"
+  "adapter_audit": {
+    "status": "SOURCE_AUDITED_GAP_CANDIDATE",
+    "queried_missing_paths": [
+      "aean/observable_state.py",
+      "aean/decision_adapter.py",
+      "tests/test_model_v1.py"
+    ],
+    "gaps": [
+      "explicit availability masks",
+      "as-of timestamp and provenance propagation",
+      "typed observable/action-catalog mapping",
+      "unknown-mechanism status separate from epistemic scalar",
+      "counterfactual identification status"
+    ],
+    "caveat": "queried paths absent only; equivalent implementation elsewhere not ruled out"
   },
-  "execution":{
-    "harness":"independent PyTorch reimplementation; repository source not imported",
-    "cases":809,
-    "assertions":"all passed",
-    "elapsed_seconds":0.151782,
-    "torch":"2.10.0+cpu",
-    "threads":1,
-    "peak_rss_kib":305280,
-    "repository_tests":0,
-    "model_forward":0,
-    "inference":0,
-    "training":0,
-    "dataset_rows_acquired":0,
-    "spend_usd":0,
-    "qualified":false
+  "execution": {
+    "harness": "independent PyTorch reimplementation; repository source not imported",
+    "cases": 809,
+    "assertions": "all passed",
+    "elapsed_seconds": 0.151782,
+    "torch": "2.10.0+cpu",
+    "threads": 1,
+    "peak_rss_kib": 305280,
+    "repository_tests": 0,
+    "model_forward": 0,
+    "inference": 0,
+    "training": 0,
+    "dataset_rows_acquired": 0,
+    "spend_usd": 0,
+    "qualified": false
   },
-  "econcausal_snapshot":{
-    "repo":"qwqw3535/econcausal-benchmark",
-    "revision":"b812c182bb6c40bfa73631bb901b675ab39f1724",
-    "release_date":"2026-10-13",
-    "anonymous_snapshot_revision":"51ffd74c",
-    "data_license":"CC BY-NC 4.0",
-    "software_license":"MIT",
-    "manifest_blob":"ec5bc89d84584b6523f08e0e2fd087e6458f16ef",
-    "task2_rows":415,
-    "task3_rows":1245,
-    "task2_sign_mismatch":124,
-    "source_papers":2595,
-    "data_row_downloads":0,
-    "artifact":"research/runs/aean-worker-20261229-observable-surface-audit/ECONCAUSAL_SNAPSHOT_LICENSE_ADDENDUM_V1.md",
-    "commit":"d15f0d0e76722822c641ea3e410fd4d6febfbeb2"
+  "econcausal_snapshot": {
+    "repo": "qwqw3535/econcausal-benchmark",
+    "revision": "b812c182bb6c40bfa73631bb901b675ab39f1724",
+    "release_date": "2026-10-13",
+    "anonymous_snapshot_revision": "51ffd74c",
+    "data_license": "CC BY-NC 4.0",
+    "software_license": "MIT",
+    "manifest_blob": "ec5bc89d84584b6523f08e0e2fd087e6458f16ef",
+    "task2_rows": 415,
+    "task3_rows": 1245,
+    "task2_sign_mismatch": 124,
+    "source_papers": 2595,
+    "data_row_downloads": 0,
+    "artifact": "research/runs/aean-worker-20261229-observable-surface-audit/ECONCAUSAL_SNAPSHOT_LICENSE_ADDENDUM_V1.md",
+    "commit": "d15f0d0e76722822c641ea3e410fd4d6febfbeb2"
   },
-  "literature":[{
-    "dedup_key":"arXiv:2610.00012",
-    "title":"When Do Causal World Models Help Modular LLM Agents",
-    "authors":["Xinyuan Song","Zekun Cai"],
-    "first_posted":"2026-07-12",
-    "latest_version":"v2 metadata revised 2026-10-29",
-    "inspection":"abstract and metadata only; full text open attempt failed",
-    "peer_review":"not established",
-    "license":"not established; no code, model or data acquired",
-    "hypothesis":"action-conditioned causal interface should abstain outside support of identified intervention-response evidence",
-    "limitation":"modular LLM/tool scope; no macroeconomic or stakeholder equilibrium evidence"
-  }],
-  "artifacts":{
-    "branch":"research/swarm-aean/worker-20261229-observable-surface-audit",
-    "source_audit_commit":"fa8808c7e39300e359031de2951819ba9fbe95f7",
-    "source_audit_path":"research/runs/aean-worker-20261229-observable-surface-audit/OBSERVABLE_DECISION_SURFACE_AUDIT_V1.md",
-    "license_addendum_commit":"d15f0d0e76722822c641ea3e410fd4d6febfbeb2",
-    "license_addendum_path":"research/runs/aean-worker-20261229-observable-surface-audit/ECONCAUSAL_SNAPSHOT_LICENSE_ADDENDUM_V1.md",
-    "status":"SOURCE_AUDIT_AND_LICENSE_REVIEW_COMMITTED; PROPERTY_HARNESS_ONLY; NOT_MODEL_TESTED; NOT_TRAINED; NOT_QUALIFIED"
+  "literature": [
+    {
+      "dedup_key": "arXiv:2610.00012",
+      "title": "When Do Causal World Models Help Modular LLM Agents",
+      "authors": [
+        "Xinyuan Song",
+        "Zekun Cai"
+      ],
+      "first_posted": "2026-07-12",
+      "latest_version": "v2 metadata revised 2026-10-29",
+      "inspection": "abstract and metadata only; full text open attempt failed",
+      "peer_review": "not established",
+      "license": "not established; no code, model or data acquired",
+      "hypothesis": "action-conditioned causal interface should abstain outside support of identified intervention-response evidence",
+      "limitation": "modular LLM/tool scope; no macroeconomic or stakeholder equilibrium evidence"
+    }
+  ],
+  "artifacts": {
+    "branch": "research/swarm-aean/worker-20261229-observable-surface-audit",
+    "source_audit_commit": "fa8808c7e39300e359031de2951819ba9fbe95f7",
+    "source_audit_path": "research/runs/aean-worker-20261229-observable-surface-audit/OBSERVABLE_DECISION_SURFACE_AUDIT_V1.md",
+    "license_addendum_commit": "d15f0d0e76722822c641ea3e410fd4d6febfbeb2",
+    "license_addendum_path": "research/runs/aean-worker-20261229-observable-surface-audit/ECONCAUSAL_SNAPSHOT_LICENSE_ADDENDUM_V1.md",
+    "status": "SOURCE_AUDIT_AND_LICENSE_REVIEW_COMMITTED; PROPERTY_HARNESS_ONLY; NOT_MODEL_TESTED; NOT_TRAINED; NOT_QUALIFIED"
   },
-  "governance":{
-    "training_pause_preserved":true,
-    "positive_preflight_required":true,
-    "operator_and_independent_review_required":true,
-    "FinNLI_review_and_adjudicator_required":true,
-    "500_20_gate_preserved":true,
-    "production_changes":false,
-    "merge_or_deploy":false,
-    "AGFII_changes":false,
-    "restricted_data_access":false
+  "governance": {
+    "training_pause_preserved": true,
+    "positive_preflight_required": true,
+    "operator_and_independent_review_required": true,
+    "FinNLI_review_and_adjudicator_required": true,
+    "500_20_gate_preserved": true,
+    "production_changes": false,
+    "merge_or_deploy": false,
+    "AGFII_changes": false,
+    "restricted_data_access": false
   },
-  "next_action":"Operator to provide/approve the observable economic schema and action catalog and identify the authoritative Devin adapter contract. Then implement only the schema/provenance/mask/as-of/unknown-status adapter after runner authorization. ARC-0046 raw evidence and frozen contract remain separate unresolved prerequisites; do not reconstruct from summaries."
+  "next_action": "Operator to provide/approve the observable economic schema and action catalog and identify the authoritative Devin adapter contract. Then implement only the schema/provenance/mask/as-of/unknown-status adapter after runner authorization. ARC-0046 raw evidence and frozen contract remain separate unresolved prerequisites; do not reconstruct from summaries.",
+  "latest_cycle": {
+    "branch": "research/swarm-aean/worker-20261230-causal-state-contract",
+    "artifact": "research/runs/aean-worker-20261230-causal-state-contract/CAUSAL_STATE_IDENTIFICATION_CONTRACT_V1.md",
+    "commit": "16e93d4e7a9f69dd5e750e1c7e5cdbb02596462d",
+    "parent_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
+    "work_unit": "Full-text review of David et al. (2026), arXiv:2605.05404v3; derived typed causal-state identification/abstention contract and preregistered future-test falsifiers.",
+    "paper_access": "Full text and online appendix inspected, not abstract-only.",
+    "execution": "No model inference, repository tests, training, dataset acquisition, or ARC-0046 adjudication. Single targeted ARC-0046 path recovery attempt returned 404.",
+    "governance_preserved": true,
+    "next_action": "Obtain operator-approved observable economic schema/action catalog and authoritative Devin adapter contract; only then implement and test the adapter under existing positive preflight and reviewer/operator gates. Recover ARC-0046 raw contract/results separately."
+  }
 }
