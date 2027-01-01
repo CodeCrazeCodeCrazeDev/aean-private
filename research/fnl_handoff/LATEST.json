@@ -1,55 +1,49 @@
 {
   "schema": "fnl-handoff-v1",
   "project": "AEAN",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "author": "AEAN-worker",
-  "status": "ARC0046_UNAVAILABLE; ENDOGENOUS_CONTEXT_CAUSAL_DISCOVERY_HYPOTHESIS_RECORDED; NO_MODEL_TEST_OR_TRAINING; NOT_QUALIFIED",
+  "status": "OBSERVABLE_ADAPTER_SOURCE_AUDIT_COMPLETE; CONTRACT_MISSING; NO_TEST_EXECUTION; NO_TRAINING; NOT_QUALIFIED",
   "source": {
     "repository_id": 1454963945,
     "verified_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
     "frozen_delivery_gate": "7eb4f715cfc493c440e3517c700758004dce0e37",
-    "prior_handoff_blob": "03048c095e53794ce953f6170e12591da400c111"
+    "prior_handoff_blob": "e0a87d50f9e1c12c636e666e6b5d3f6f2a4322e1"
+  },
+  "latest_cycle": {
+    "branch": "research/swarm-aean/worker-20270101-observable-adapter-contract",
+    "artifact": "research/runs/aean-worker-20270101-observable-adapter-contract/OBSERVABLE_ADAPTER_SOURCE_AUDIT_V1.md",
+    "commit": "ad423d3247980a9b291a9560eca552c37e95e242",
+    "parent_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
+    "work_unit": "Recover exact frozen delivery gate and Devin K3/EFM/typed-decision source; audit whether observable adapter contract exists; inspect a current causal-discovery benchmark paper; publish a versioned, non-authorizing adapter contract audit.",
+    "source_audit": {
+      "deven_source_commit": "7777d80a638eb7f96baa5e883c679a8287d18dac",
+      "model_v1_blob": "12c95daf852fadde6cc8a443082d362aaf912900",
+      "typed_decision_blob": "ac13f6edd4ed64bb4b2bd1e5dc62b64a43574ed2",
+      "model_blob": "66ec74e022ab39aa7b1e3a19321c3477e6176ac0",
+      "config_blob": "0d876fbc1b52eaebe459576b57dcf0e50e57e5a2",
+      "finding": "Existing model machinery and typed decision grammar do not define the approved economic field schema, units, timestamp/cutoff semantics, missingness, provenance, action preconditions, intervention status, or reason-coded unknown-mechanism status."
+    },
+    "literature": {
+      "dedup_key": "arXiv:2609.11897v1",
+      "title": "CausalArena: Benchmarking Causal Discovery in the Foundation Model Era",
+      "authors": ["Zi-Rong Li", "Si-Yang Liu", "Tian-Zuo Wang", "Han-Jia Ye"],
+      "date": "2026-09-10",
+      "inspection": "Full 47-page PDF inspected",
+      "peer_review": "No peer-reviewed venue established in inspected record; arXiv preprint v1",
+      "url": "https://arxiv.org/abs/2609.11897",
+      "license": "Code/model/dataset licenses not established from inspected PDF; no assets downloaded",
+      "hypothesis": "H-AEAN-OBS-01: preserve time, availability, provenance and intervention status as typed first-class observable data; reject stale/missing/mislabeled inputs and abstain when identification support is absent."
+    },
+    "execution": "Source and contract inspection only. No local checkout, Python process, model test, forward pass, benchmark, training, dataset acquisition or inference. CPU/RSS/latency/throughput not measured.",
+    "governance_preserved": true
   },
   "arc0046": {
     "status": "BLOCKED_UNAVAILABLE",
-    "targeted_attempt": "awi_mech_v5.json at b90700f52a8305b11cae3053de0afe1bc1782e25 returned GitHub 404 on 2026-12-31",
-    "missing": [
-      "raw incremental results",
-      "frozen acceptance contract",
-      "split/seed provenance",
-      "frozen GRU checkpoint identity",
-      "ridge/reservoir/MLP convergence warnings/logs"
-    ],
-    "adjudication": "NOT_PERFORMED"
+    "targeted_attempt": "Previous cycle attempted awi_mech_v5.json at b90700f52a8305b11cae3053de0afe1bc1782e25 and received 404. This cycle did not repeat the same guessed path.",
+    "adjudication": "NOT_PERFORMED",
+    "missing": ["raw incremental results", "frozen acceptance contract", "split/seed provenance", "frozen GRU checkpoint identity", "ridge/reservoir/MLP convergence warnings/logs"]
   },
-  "latest_cycle": {
-    "branch": "research/swarm-aean/worker-20261231-context-causal-discovery",
-    "artifact": "research/runs/aean-worker-20261231-context-causal-discovery/CONTEXT_CAUSAL_DISCOVERY_REVIEW_V1.md",
-    "commit": "7e26b8e9894af71774684517925d37fbca8d6efe",
-    "parent_master_sha": "d13c1b5b4ac60c2d3623ada91315e3b1f3a19e0b",
-    "work_unit": "One targeted ARC-0046 raw-path recovery attempt; after 404, full-text inspection of Günther et al. NeurIPS 2024 and a falsifiable endogenous-context causal-discovery hypothesis.",
-    "paper_access": "Full 42-page proceedings PDF inspected.",
-    "execution": "No model test, inference, training, dataset acquisition, or CPU benchmark. Literature/design checkpoint only.",
-    "governance_preserved": true
-  },
-  "literature": [
-    {
-      "dedup_key": "DOI:10.52202/079017-1143",
-      "title": "Causal discovery with endogenous context variables",
-      "authors": [
-        "Wiebke Günther",
-        "Oana-Iuliana Popescu",
-        "Martin Rabel",
-        "Urmi Ninad",
-        "Andreas Gerhardus",
-        "Jakob Runge"
-      ],
-      "venue": "NeurIPS 2024 Main Conference",
-      "inspection": "Full text, 42-page proceedings PDF",
-      "license": "Code/model/data license not established; no assets acquired",
-      "hypothesis": "H-AEAN-CTX-01: do not infer context-specific causal structure by naive regime filtering when context may be endogenous; expose causal claims only under explicit assumptions/support, otherwise unknown/abstain."
-    }
-  ],
   "governance": {
     "training_pause_preserved": true,
     "positive_preflight_required": true,
@@ -62,5 +56,5 @@
     "restricted_data_access": false,
     "spend_usd": 0
   },
-  "next_action": "Recover ARC-0046 raw results, frozen contract, split/seed manifest, frozen GRU hash and baseline convergence logs; obtain operator-approved observable schema/action catalog and authoritative Devin adapter contract. No training/adjudication until existing preflight and reviewer/operator gates pass."
+  "next_action": "Obtain operator-approved observable schema/action catalog and authoritative Devin adapter contract. Then implement the smallest deterministic adapter with field identity/units, time cutoff, availability mask, provenance/admissibility, action preconditions, observational-versus-interventional status and reason-coded unknown/abstention; run shape/mask/finite/leakage tests and CPU smoke only after source/environment authorization. Do not train. Recover ARC-0046 only from an exact raw object/contract reference, then adjudicate frozen GRU against ridge, reservoir and MLP under the original split and seed contract."
 }
